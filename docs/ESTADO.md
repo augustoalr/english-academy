@@ -1,18 +1,18 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-14 12:10 (+04:00) por Arranque inicial
+Última actualización: 2026-12-14 14:10 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- En curso: Ninguna tarea iniciada todavía (estructura base del manual recién creada).
-- Bloqueado por el humano: Crear repo en GitHub, subir archivos iniciales, activar protección de `main` (PR + check `verify`) y crear proyecto de Supabase para desarrollo/pruebas.
-- Próxima tarea propuesta: `T-01` — Base del proyecto (React + TS + Vite + Tailwind + tokens + `verify`).
+- En curso: `T-01` — Base del proyecto, tokens de diseño y `verify` (conversación `"T-01 base"`, rama `t-01-base-proyecto`).
+- Bloqueado por el humano: Ninguno para `T-01` (confirmar proyecto de Supabase listo antes de iniciar `T-02`; Cloudflare Pages se configurará al llegar a `T-11`).
+- Próxima tarea propuesta: `T-02` — Esquema inicial de BD, perfiles, roles y RLS `[DELICADA]` (al fusionar `T-01`).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-01 Base del proyecto y `verify` | — | — | — | — | ⏳ Pendiente | | | | | Primera tarea recomendada |
+| T-01 Base del proyecto y `verify` | T-01 base | `t-01-base-proyecto` | local | — | 🛠️ En curso | 2026-12-14 | | | | Prompt en `docs/prompts/T-01.md` |
 | T-02 Esquema BD, perfiles, roles y RLS | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-01 |
 | T-03 Auth cuenta A1 (+18) y rutas protegidas | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-02 |
 | T-04 Currículo versionado y seed `A1-U01-L01` | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-02 |
@@ -28,9 +28,9 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APREND
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
 ## Pendiente del humano
-- [ ] Inicializar Git, crear repositorio en GitHub y subir la estructura inicial a `main`.
-- [ ] Activar la protección de `main` en GitHub (PR obligatorio + check `verify` obligatorio) y verificarla con un PR de prueba que falle.
-- [ ] Crear el proyecto de Supabase (entorno desarrollo/pruebas) y guardar variables SOLO en local (`.env.local`) y paneles.
+- [x] Inicializar Git, crear repositorio en GitHub y subir la estructura inicial a `main`.
+- [x] Activar la protección de `main` en GitHub (PR obligatorio + check `verify` obligatorio) y verificarla con un PR de prueba que falle.
+- [ ] Confirmar el proyecto de Supabase (entorno desarrollo/pruebas) y variables en `.env.local` y paneles (necesario antes de `T-02`).
 - [ ] Crear el proyecto en Cloudflare Pages (cuando lleguemos a `T-11` o desde el inicio para tener previews).
 
 ## Problemas abiertos conocidos
