@@ -1,0 +1,136 @@
+/*
+ * English Academy — Semantic Design Tokens
+ * Source of truth: docs/spec/09_DESIGN_SYSTEM_AND_UX.md
+ *
+ * WCAG 2.2 AA contrast validation (normal text >= 4.5:1):
+ * - Deep Navy (#172B4D) on White (#FFFFFF): 14.10:1 | on Soft White (#F7F8FA): 13.27:1
+ * - Neutral Gray (#667085) on White (#FFFFFF): 4.97:1 | on Soft White (#F7F8FA): 4.68:1
+ * - Academic Blue base (#3977D5) is 4.40:1 on White -> used for borders/accents/focus;
+ *   darkened accessible action tone (#295FB3) achieves 6.21:1 on White and 5.84:1 on Soft White.
+ * - Learning Green base (#259A76) is 3.52:1 on White -> used for accents/borders;
+ *   darkened accessible success text (#166B51) achieves 6.45:1 on White and 5.89:1 on Mint Soft (#ECF7F3).
+ * - Warm Amber base (#E7A64B) is 2.11:1 on White -> used for accents/borders;
+ *   darkened accessible warning text (#8A530B) achieves 6.32:1 on White and 5.89:1 on Amber Soft (#FDF6EB).
+ * - Error text (#B42318) achieves 6.57:1 on White and 6.05:1 on Error Soft (#FEF3F2).
+ */
+
+:root {
+  /* Provisional academic palette (base values) */
+  --palette-deep-navy: #172b4d;
+  --palette-soft-white: #f7f8fa;
+  --palette-academic-blue: #3977d5;
+  --palette-learning-green: #259a76;
+  --palette-warm-amber: #e7a64b;
+  --palette-white: #ffffff;
+  --palette-neutral-gray: #667085;
+
+  /* Validated semantic surfaces */
+  --surface-page: var(--palette-soft-white);
+  --surface-card: var(--palette-white);
+  --surface-subtle: #eef2f7;
+  --surface-english-example: #eef4fc;
+  --surface-success: #ecf7f3;
+  --surface-warning: #fdf6eb;
+  --surface-error: #fef3f2;
+  --surface-navy: var(--palette-deep-navy);
+
+  /* Validated semantic text colors */
+  --ink-primary: var(--palette-deep-navy);
+  --ink-secondary: #525e73;
+  --ink-muted: var(--palette-neutral-gray);
+  --ink-on-dark: var(--palette-white);
+  --ink-action: #295fb3;
+  --ink-success: #166b51;
+  --ink-warning: #8a530b;
+  --ink-error: #b42318;
+
+  /* Validated interactive colors */
+  --action-primary-bg: #295fb3;
+  --action-primary-hover: #1f4d94;
+  --action-secondary-bg: var(--palette-white);
+  --action-secondary-hover: #eef2f7;
+
+  /* Borders and accents */
+  --border-subtle: #d9e0ea;
+  --border-control: #8b95a7;
+  --border-accent: var(--palette-academic-blue);
+  --border-success: var(--palette-learning-green);
+  --border-warning: var(--palette-warm-amber);
+  --border-error: #d92d20;
+
+  /* Typography */
+  --font-family-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-family-example: 'Georgia', 'Cambria', 'Times New Roman', serif;
+  --font-size-display: clamp(1.625rem, 1.35rem + 1.2vw, 2.25rem);
+  --font-size-heading: 1.25rem;
+  --font-size-subheading: 1.0625rem;
+  --font-size-body: 1rem;
+  --font-size-example: 1.125rem;
+  --font-size-caption: 0.875rem;
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.6;
+  --measure-reading: 65ch;
+  --container-max: 64rem;
+
+  /* Spacing and layout */
+  --space-xs: 0.375rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --touch-target-min: 2.75rem;
+
+  /* Radii and elevation */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-pill: 9999px;
+  --shadow-card: 0 1px 3px rgba(23, 43, 77, 0.08), 0 1px 2px rgba(23, 43, 77, 0.04);
+
+  /* Focus ring & motion */
+  --focus-ring-color: var(--palette-academic-blue);
+  --focus-ring-width: 0.1875rem;
+  --focus-ring-offset: 0.125rem;
+  --transition-fast: 150ms ease;
+}
+
+@theme {
+  --color-surface-page: var(--surface-page);
+  --color-surface-card: var(--surface-card);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-english: var(--surface-english-example);
+  --color-surface-success: var(--surface-success);
+  --color-surface-warning: var(--surface-warning);
+  --color-surface-error: var(--surface-error);
+  --color-surface-navy: var(--surface-navy);
+
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-on-dark: var(--ink-on-dark);
+  --color-ink-action: var(--ink-action);
+  --color-ink-success: var(--ink-success);
+  --color-ink-warning: var(--ink-warning);
+  --color-ink-error: var(--ink-error);
+
+  --color-action-primary: var(--action-primary-bg);
+  --color-action-primary-hover: var(--action-primary-hover);
+  --color-action-secondary: var(--action-secondary-bg);
+  --color-action-secondary-hover: var(--action-secondary-hover);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-control: var(--border-control);
+  --color-border-accent: var(--border-accent);
+  --color-border-success: var(--border-success);
+  --color-border-warning: var(--border-warning);
+  --color-border-error: var(--border-error);
+
+  --font-sans: var(--font-family-sans);
+  --font-example: var(--font-family-example);
+
+  --radius-control: var(--radius-md);
+  --radius-card: var(--radius-lg);
+  --radius-pill: var(--radius-pill);
+  --shadow-card: var(--shadow-card);
+}

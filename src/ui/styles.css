@@ -1,0 +1,115 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    background-color: var(--surface-page);
+    color: var(--ink-primary);
+    font-family: var(--font-family-sans);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-normal);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: clip;
+    background-color: var(--surface-page);
+    color: var(--ink-primary);
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.ea-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-md);
+}
+
+.ea-reading-width {
+  max-width: var(--measure-reading);
+}
+
+.ea-display-title {
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-tight);
+}
+
+.ea-heading {
+  font-size: var(--font-size-heading);
+  line-height: var(--line-height-tight);
+}
+
+.ea-subheading {
+  font-size: var(--font-size-subheading);
+  line-height: var(--line-height-tight);
+}
+
+.ea-caption {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-normal);
+}
+
+.ea-english-example {
+  font-family: var(--font-family-example);
+  font-size: var(--font-size-example);
+  line-height: var(--line-height-normal);
+}
+
+.ea-touch-target {
+  min-height: var(--touch-target-min);
+  min-width: var(--touch-target-min);
+}
+
+.ea-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: var(--space-sm);
+  z-index: 50;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-navy);
+  color: var(--ink-on-dark);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.ea-skip-link:focus {
+  left: var(--space-md);
+}
+
+.ea-spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+  border: 0.1875rem solid var(--border-subtle);
+  border-top-color: var(--action-primary-bg);
+  animation: ea-spin 0.8s linear infinite;
+}
+
+@keyframes ea-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ea-spinner {
+    animation: none;
+  }
+}

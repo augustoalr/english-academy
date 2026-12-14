@@ -28,7 +28,7 @@ Antes de producir las 36 unidades y 180 lecciones, construimos una primera reban
 - [docs/spec/INDEX.md](docs/spec/INDEX.md) — Especificación completa original (`00` al `11`).
 
 ## Instalación y ejecución local
-*(Disponible a partir de la tarea `T-01`)*
+*(Disponible desde `T-01`; requiere Node.js 22+ y el comando `npm run verify` ya está activo)*
 
 ```bash
 cp .env.example .env.local
