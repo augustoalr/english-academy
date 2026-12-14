@@ -7,7 +7,7 @@ Este archivo vive en `main` (nunca en otra rama) y se actualiza junto con `docs/
 
 | Fecha | Tarea | PR | Lección (1 línea, palabras simples) | Concepto nuevo | Tipo de error (si hubo) | ¿Repetido? |
 |---|---|---|---|---|---|---|
-| *(Se añadirá al fusionar T-01)* | — | — | — | — | — | — |
+| 2026-12-14 | T-01 | #4 | Separar la pantalla, la lógica y Supabase desde el inicio —y bloquear cruces con ESLint— evita mezclas difíciles de corregir después. | Separación de capas, tokens de diseño y reglas automáticas en ESLint (`verify`) | Ninguno | No |
 
 ## Errores que se repiten (candidatos a regla)
 - *(Ninguno todavía. Si el mismo tipo de error aparece 2 veces, el Manager propondrá una regla R-20… con su "Por qué" y un control estructural.)*

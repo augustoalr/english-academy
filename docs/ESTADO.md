@@ -1,19 +1,19 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-14 14:10 (+04:00) por Manager
+Última actualización: 2026-12-14 14:40 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- En curso: `T-01` — Base del proyecto, tokens de diseño y `verify` (conversación `"T-01 base"`, rama `t-01-base-proyecto`).
-- Bloqueado por el humano: Ninguno para `T-01` (confirmar proyecto de Supabase listo antes de iniciar `T-02`; Cloudflare Pages se configurará al llegar a `T-11`).
-- Próxima tarea propuesta: `T-02` — Esquema inicial de BD, perfiles, roles y RLS `[DELICADA]` (al fusionar `T-01`).
+- En curso: `T-02` — Esquema inicial de BD, perfiles, roles y RLS `[DELICADA]` (prompt en validación previa con el Revisor en conversación `"Revisor T-02"`).
+- Bloqueado por el humano: Aprobar la devDependency `@electric-sql/pglite` (Apache-2.0) para pruebas reales de RLS en local y CI (`verify:db`), y llevar el prompt de `T-02` al Revisor (Cloudflare Pages quedará para `T-11`).
+- Próxima tarea propuesta: `T-02` (tras `APTO` del Revisor al prompt).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-01 Base del proyecto y `verify` | T-01 base | `t-01-base-proyecto` | local | — | 🛠️ En curso | 2026-12-14 | | | | Prompt en `docs/prompts/T-01.md` |
-| T-02 Esquema BD, perfiles, roles y RLS | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-01 |
+| T-01 Base del proyecto y `verify` | T-01 base | `t-01-base-proyecto` | local | #4 | ✅ Fusionada | 2026-12-14 | `070340b` | 1 | 0 | CI verde a la primera; prueba funcional pendiente |
+| T-02 Esquema BD, perfiles, roles y RLS | Revisor T-02 | `t-02-esquema-rls` | local | — | 🔍 En revisión | 2026-12-14 | | | | `[DELICADA]` Prompt en validación previa del Revisor (R-02) |
 | T-03 Auth cuenta A1 (+18) y rutas protegidas | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-02 |
 | T-04 Currículo versionado y seed `A1-U01-L01` | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-02 |
 | T-05 Validación de 3 ejercicios en servidor | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-04 |
@@ -30,7 +30,7 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 ## Pendiente del humano
 - [x] Inicializar Git, crear repositorio en GitHub y subir la estructura inicial a `main`.
 - [x] Activar la protección de `main` en GitHub (PR obligatorio + check `verify` obligatorio) y verificarla con un PR de prueba que falle.
-- [ ] Confirmar el proyecto de Supabase (entorno desarrollo/pruebas) y variables en `.env.local` y paneles (necesario antes de `T-02`).
+- [x] Confirmar el proyecto de Supabase (`english-academy-dev`, Postgres 17, activo) y variables públicas en `.env.local`.
 - [ ] Crear el proyecto en Cloudflare Pages (cuando lleguemos a `T-11` o desde el inicio para tener previews).
 
 ## Problemas abiertos conocidos
@@ -42,5 +42,5 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 - `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador +18 para aprobación de Augusto) → se crea en `T-12` (antes de abrir a usuarios reales).
 
 ## Métricas (actualizar al cerrar cada tarea)
-- Lead time medio: — · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 0
-- CI verde al primer intento: 0 / 0 · Lecciones anotadas: 0
+- Lead time medio: ~30 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 0
+- CI verde al primer intento: 1 / 1 · Lecciones anotadas: 1
