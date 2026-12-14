@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check required project structure and secret hygiene
+        run: |
+          set -euo pipefail
+          for f in AGENTS.md docs/MANAGER.md docs/ESTADO.md docs/TAREAS.md docs/APRENDIZAJE.md .env.example; do
+            if [ ! -f "$f" ]; then
+              echo "ERROR: Falta archivo obligatorio: $f"
+              exit 1
+            fi
+          done
+
+          # Impedir que se suban archivos .env con secretos
+          ENV_FILES=$(git ls-files '.env' '.env.*' | grep -v '^\.env\.example$' || true)
+          if [ -n "$ENV_FILES" ]; then
+            echo "ERROR: Se detectaron archivos .env rastreados por git:"
+            echo "$ENV_FILES"
+            exit 1
+          fi
+
+          # Impedir prefijos públicos para la service role key en código fuente
+          if [ -d "src" ]; then
+            if grep -rnE "(VITE_|NEXT_PUBLIC_).*SERVICE_ROLE" src/; then
+              echo "ERROR: Jamás expongas la service role key en variables públicas del frontend."
+              exit 1
+            fi
+          fi
+
+      - name: Setup Node.js (when app exists)
+        if: hashFiles('package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies and run verify
+        if: hashFiles('package.json') != ''
+        run: |
+          npm ci
+          npm run verify
+
+      - name: Validate SQL migrations presence and naming (when migrations exist)
+        if: hashFiles('supabase/migrations/*.sql') != ''
+        run: |
+          set -euo pipefail
+          for file in supabase/migrations/*.sql; do
+            if [ ! -s "$file" ]; then
+              echo "ERROR: La migración $file está vacía."
+              exit 1
+            fi
+          done
+          if [ -f "package.json" ] && node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts['verify:db'] ? 0 : 1)"; then
+            npm run verify:db
+          fi

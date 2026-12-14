@@ -1,0 +1,35 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno y secretos (NUNCA subir a git)
+.env
+.env.*
+!.env.example
+
+# Builds y salidas generadas
+dist/
+dist-ssr/
+build/
+coverage/
+.wrangler/
+
+# Supabase local temporal
+.supabase/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
