@@ -1,0 +1,2792 @@
+{
+  "schema_version": "1.0.0",
+  "content_package_id": "PILOT-A1-U01",
+  "generated_for": "English Academy — Bloque 2 (Piloto Unidad A1-U01)",
+  "editorial_status": "draft",
+  "review_gate_status": "pending_human_language_and_academic_review",
+  "ai_self_approval_notice": "Este archivo fue redactado como borrador estructurado y NO está aprobado académicamente. Requiere revisión humana de precisión lingüística, alineación MCER y prueba con estudiantes adultos antes de publicarse.",
+  "security_contract": {
+    "answer_key_isolation": "CRÍTICO: Todo objeto bajo 'server_only_answer_keys' debe almacenarse únicamente en tablas/RPC de servidor protegidas por RLS (nunca en payloads públicos enviados al navegador del estudiante). Los objetos dentro de 'lessons' y 'unit_assessment.items' están limpios de claves de respuesta.",
+    "normalization_policy_ref": "docs/spec/05_EXERCISE_ENGINE_SPECIFICATION.md#4"
+  },
+  "baseline_alignment": {
+    "audience": "adults_18_plus_spanish_speakers",
+    "default_english_variety": "US_international",
+    "uk_variants_annotated": true,
+    "instruction_language": "es_neutral_international",
+    "vertical_slice_anchor_lesson": "A1-U01-L01",
+    "vertical_slice_exercise_types": [
+      "multiple_choice",
+      "fill_in_the_blank",
+      "word_ordering"
+    ],
+    "audio_status": "deferred_in_vertical_slice_scripts_prepared_for_phase_2",
+    "automated_free_writing_or_asr_scoring": false
+  },
+  "unit": {
+    "id": "A1-U01",
+    "level_id": "A1",
+    "order": 1,
+    "title_en": "Introductions",
+    "title_es": "Presentaciones y saludos",
+    "summary_es": "Aprende a saludar, despedirte, presentarte indicando tu nombre, país y ocupación, hacer preguntas básicas con el verbo be y presentar a otra persona en contextos internacionales cotidianos.",
+    "main_theme": "Saludar, despedirse, presentarse y presentar a una tercera persona indicando origen y ocupación básica.",
+    "real_world_context": "Primer día en un curso internacional en línea, evento de bienvenida o encuentro inicial con compañeros y colegas de distintos países.",
+    "prerequisites": [],
+    "learning_outcomes": [
+      {
+        "id": "A1-U01-OUT-01",
+        "statement_en": "Greet people and say goodbye appropriately according to the time of day and level of formality.",
+        "statement_es": "Saludar y despedirse adecuadamente según el momento del día y el grado de cercanía."
+      },
+      {
+        "id": "A1-U01-OUT-02",
+        "statement_en": "Introduce oneself with name, country of origin, and basic job using affirmative and negative forms of be with a/an.",
+        "statement_es": "Presentarse indicando nombre, país de origen y ocupación básica usando oraciones afirmativas y negativas con be y a/an."
+      },
+      {
+        "id": "A1-U01-OUT-03",
+        "statement_en": "Ask and answer simple yes/no and what/where questions with be about identity, origin, and occupation.",
+        "statement_es": "Formular y responder preguntas simples de sí/no y con what/where usando be sobre identidad, origen y ocupación."
+      },
+      {
+        "id": "A1-U01-OUT-04",
+        "statement_en": "Briefly introduce a third person and comprehend short written self-introductions in an international context.",
+        "statement_es": "Presentar brevemente a una tercera persona y comprender presentaciones escritas cortas en un contexto internacional."
+      }
+    ],
+    "grammar_tags": [
+      "GRM-A1-01",
+      "GRM-A1-02",
+      "GRM-A1-03",
+      "GRM-A1-04"
+    ],
+    "vocabulary_tags": [
+      "VOC-A1-01"
+    ],
+    "function_tags": [
+      "FUN-A1-01"
+    ],
+    "pronunciation_tags": [
+      "PRO-A1-01"
+    ],
+    "cefr_orientation": {
+      "status": "provisional_paraphrase_pending_expert_verification",
+      "reference_framework": "Council of Europe CEFR Companion Volume (2020) — A1 orientation",
+      "official_codes_claimed": false,
+      "accreditation_claimed": false,
+      "paraphrased_scales": [
+        "Overall Spoken Interaction (A1): manejar intercambios breves y predecibles de saludo y presentación con apoyo.",
+        "Giving Personal Information (A1): presentarse y responder preguntas elementales sobre nombre, origen y ocupación.",
+        "Reading for Orientation / Short Personal Texts (A1): extraer datos concretos de perfiles cortos."
+      ]
+    },
+    "unit_vocabulary_bank": [
+      {
+        "vocab_id": "VOC-A1-01-01",
+        "lemma": "hello / hi",
+        "part_of_speech": "interjection",
+        "meaning_es": "hola (hello es neutro/cortés; hi es más cercano o informal)",
+        "example_en": "Hello, I'm Elena. Hi, Kenji!",
+        "example_translation_es": "Hola, soy Elena. ¡Hola, Kenji!",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L01",
+        "topic_tags": ["greetings"],
+        "register": "neutral_to_informal",
+        "us_form": "hello / hi",
+        "uk_form": null,
+        "pronunciation_hint": "/həˈloʊ/ · /haɪ/ — aspira la 'h' suavemente como un suspiro.",
+        "audio_asset_id": null,
+        "review_priority": "high"
+      },
+      {
+        "vocab_id": "VOC-A1-01-02",
+        "lemma": "good morning / good afternoon / good evening",
+        "part_of_speech": "phrase",
+        "meaning_es": "buenos días / buenas tardes / buenas noches (solo saludo al llegar)",
+        "example_en": "Good evening, everyone. Welcome to the session.",
+        "example_translation_es": "Buenas noches a todos. Bienvenidos a la sesión.",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L01",
+        "topic_tags": ["greetings"],
+        "register": "neutral_to_formal",
+        "us_form": "good morning / afternoon / evening",
+        "uk_form": null,
+        "pronunciation_hint": "'evening' tiene 2 sílabas: /ˈiːvnɪŋ/ (EV-ning).",
+        "audio_asset_id": null,
+        "review_priority": "high"
+      },
+      {
+        "vocab_id": "VOC-A1-01-03",
+        "lemma": "good night / goodbye / see you later",
+        "part_of_speech": "phrase",
+        "meaning_es": "buenas noches (solo despedida) / adiós / hasta luego",
+        "example_en": "Goodbye, Carlos. See you later!",
+        "example_translation_es": "Adiós, Carlos. ¡Hasta luego!",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L01",
+        "topic_tags": ["farewells"],
+        "register": "neutral_to_informal",
+        "us_form": "good night / goodbye / see you later",
+        "uk_form": null,
+        "pronunciation_hint": "'night' se pronuncia /naɪt/ ('gh' muda).",
+        "audio_asset_id": null,
+        "review_priority": "high"
+      },
+      {
+        "vocab_id": "VOC-A1-01-04",
+        "lemma": "nice to meet you",
+        "part_of_speech": "phrase",
+        "meaning_es": "mucho gusto / encantado(a) de conocerte (solo la primera vez que conoces a alguien)",
+        "example_en": "Nice to meet you, Sofia. — Nice to meet you, too.",
+        "example_translation_es": "Mucho gusto, Sofía. — Igualmente.",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L01",
+        "topic_tags": ["introductions", "politeness"],
+        "register": "neutral",
+        "us_form": "Nice to meet you.",
+        "uk_form": "Pleased to meet you. (variante cortés común en UK)",
+        "pronunciation_hint": "/naɪs tə miːt juː/ — 'meet' lleva /iː/ larga.",
+        "audio_asset_id": null,
+        "review_priority": "high"
+      },
+      {
+        "vocab_id": "VOC-A1-01-05",
+        "lemma": "name",
+        "part_of_speech": "noun",
+        "meaning_es": "nombre",
+        "example_en": "My name is Daniel.",
+        "example_translation_es": "Mi nombre es Daniel.",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L01",
+        "topic_tags": ["introductions"],
+        "register": "neutral",
+        "us_form": "name",
+        "uk_form": null,
+        "pronunciation_hint": "/neɪm/ ('e' final muda).",
+        "audio_asset_id": null,
+        "review_priority": "high"
+      },
+      {
+        "vocab_id": "VOC-A1-01-06",
+        "lemma": "country / city",
+        "part_of_speech": "noun",
+        "meaning_es": "país / ciudad",
+        "example_en": "Peru is a country, and Lima is a city.",
+        "example_translation_es": "Perú es un país y Lima es una ciudad.",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L01",
+        "topic_tags": ["origin"],
+        "register": "neutral",
+        "us_form": "country / city",
+        "uk_form": null,
+        "pronunciation_hint": "'country' /ˈkʌntri/ (sin sonido /u/); 'city' /ˈsɪti/.",
+        "audio_asset_id": null,
+        "review_priority": "medium"
+      },
+      {
+        "vocab_id": "VOC-A1-01-07",
+        "lemma": "from",
+        "part_of_speech": "preposition",
+        "meaning_es": "de (procedencia u origen)",
+        "example_en": "I'm from Mexico.",
+        "example_translation_es": "Soy de México.",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L01",
+        "topic_tags": ["origin"],
+        "register": "neutral",
+        "us_form": "from",
+        "uk_form": null,
+        "pronunciation_hint": "/frəm/ en medio de frase; /frɑːm/ al final de pregunta ('Where are you FROM?').",
+        "audio_asset_id": null,
+        "review_priority": "high"
+      },
+      {
+        "vocab_id": "VOC-A1-01-08",
+        "lemma": "student",
+        "part_of_speech": "noun",
+        "meaning_es": "estudiante",
+        "example_en": "I'm a student in this course.",
+        "example_translation_es": "Soy estudiante en este curso.",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L02",
+        "topic_tags": ["jobs"],
+        "register": "neutral",
+        "us_form": "student",
+        "uk_form": null,
+        "pronunciation_hint": "/ˈstuːdənt/ — evita decir '*es-tudent' (sin 'e' inicial).",
+        "audio_asset_id": null,
+        "review_priority": "high"
+      },
+      {
+        "vocab_id": "VOC-A1-01-09",
+        "lemma": "teacher",
+        "part_of_speech": "noun",
+        "meaning_es": "profesor(a) / maestro(a)",
+        "example_en": "Laura is a teacher in Madrid.",
+        "example_translation_es": "Laura es profesora en Madrid.",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L02",
+        "topic_tags": ["jobs"],
+        "register": "neutral",
+        "us_form": "teacher",
+        "uk_form": null,
+        "pronunciation_hint": "/ˈtiːtʃər/ — 'ea' suena /iː/ larga.",
+        "audio_asset_id": null,
+        "review_priority": "high"
+      },
+      {
+        "vocab_id": "VOC-A1-01-10",
+        "lemma": "doctor",
+        "part_of_speech": "noun",
+        "meaning_es": "médico(a) / doctor(a)",
+        "example_en": "He's a doctor at a clinic.",
+        "example_translation_es": "Él es médico en una clínica.",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L02",
+        "topic_tags": ["jobs"],
+        "register": "neutral",
+        "us_form": "doctor",
+        "uk_form": null,
+        "pronunciation_hint": "/ˈdɑːktər/ — acento en la primera sílaba (DOC-tor).",
+        "audio_asset_id": null,
+        "review_priority": "high"
+      },
+      {
+        "vocab_id": "VOC-A1-01-11",
+        "lemma": "engineer",
+        "part_of_speech": "noun",
+        "meaning_es": "ingeniero(a)",
+        "example_en": "Kenji is an engineer from Japan.",
+        "example_translation_es": "Kenji es ingeniero de Japón.",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L02",
+        "topic_tags": ["jobs"],
+        "register": "neutral",
+        "us_form": "engineer",
+        "uk_form": null,
+        "pronunciation_hint": "/ˌendʒɪˈnɪr/ — empieza con sonido vocal, por eso lleva 'an' (an engineer).",
+        "audio_asset_id": null,
+        "review_priority": "high"
+      },
+      {
+        "vocab_id": "VOC-A1-01-12",
+        "lemma": "nurse",
+        "part_of_speech": "noun",
+        "meaning_es": "enfermero(a)",
+        "example_en": "David is a nurse in Lima.",
+        "example_translation_es": "David es enfermero en Lima.",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L02",
+        "topic_tags": ["jobs"],
+        "register": "neutral",
+        "us_form": "nurse",
+        "uk_form": null,
+        "pronunciation_hint": "/nɜːrs/ — una sola sílaba.",
+        "audio_asset_id": null,
+        "review_priority": "medium"
+      },
+      {
+        "vocab_id": "VOC-A1-01-13",
+        "lemma": "designer",
+        "part_of_speech": "noun",
+        "meaning_es": "diseñador(a)",
+        "example_en": "She isn't a doctor; she's a designer.",
+        "example_translation_es": "Ella no es médica; es diseñadora.",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L02",
+        "topic_tags": ["jobs"],
+        "register": "neutral",
+        "us_form": "designer",
+        "uk_form": null,
+        "pronunciation_hint": "/dɪˈzaɪnər/ — la 'g' es muda.",
+        "audio_asset_id": null,
+        "review_priority": "medium"
+      },
+      {
+        "vocab_id": "VOC-A1-01-14",
+        "lemma": "architect",
+        "part_of_speech": "noun",
+        "meaning_es": "arquitecto(a)",
+        "example_en": "Marta is an architect.",
+        "example_translation_es": "Marta es arquitecta.",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L02",
+        "topic_tags": ["jobs"],
+        "register": "neutral",
+        "us_form": "architect",
+        "uk_form": null,
+        "pronunciation_hint": "/ˈɑːrkɪtekt/ — 'ch' suena /k/; lleva 'an' (an architect).",
+        "audio_asset_id": null,
+        "review_priority": "high"
+      },
+      {
+        "vocab_id": "VOC-A1-01-15",
+        "lemma": "colleague / friend",
+        "part_of_speech": "noun",
+        "meaning_es": "colega de trabajo / amigo(a)",
+        "example_en": "This is Lucas. He's my colleague.",
+        "example_translation_es": "Este es Lucas. Es mi colega.",
+        "level": "A1",
+        "unit_id": "A1-U01",
+        "introduced_at": "A1-U01-L05",
+        "topic_tags": ["introductions", "relationships"],
+        "register": "neutral",
+        "us_form": "colleague / coworker / friend",
+        "uk_form": "colleague / friend ('coworker' es más propio de US)",
+        "pronunciation_hint": "'colleague' /ˈkɑːliːɡ/ (2 sílabas); 'friend' /frend/.",
+        "audio_asset_id": null,
+        "review_priority": "medium"
+      }
+    ]
+  },
+  "lessons": [
+    {
+      "id": "A1-U01-L01",
+      "level_id": "A1",
+      "unit_id": "A1-U01",
+      "order": 1,
+      "vertical_slice_target": true,
+      "title_es": "Saludos y presentaciones básicas",
+      "title_en": "Greetings & Basic Introductions",
+      "summary_es": "Aprende a saludar según el momento del día, despedirte con naturalidad y presentarte diciendo tu nombre y país de origen en inglés.",
+      "estimated_minutes": 15,
+      "prerequisites": [],
+      "learning_objectives": [
+        "Saludar y despedirse adecuadamente en inglés diferenciando Good evening (saludo) de Good night (despedida).",
+        "Presentarse diciendo nombre y país de origen con I'm / My name is / I'm from.",
+        "Responder cortésmente en un primer encuentro usando Nice to meet you y How are you?."
+      ],
+      "success_criteria": [
+        "Resuelve correctamente al menos 5 de 6 ejercicios objetivos de saludos y autopresentación.",
+        "Redacta una presentación personal de 3 a 4 oraciones sin omitir el pronombre sujeto 'I'."
+      ],
+      "skill_tags": ["vocabulary", "grammar", "reading", "writing", "spoken_interaction_guided"],
+      "grammar_tags": ["GRM-A1-01", "GRM-A1-02"],
+      "vocabulary_tags": ["VOC-A1-01"],
+      "function_tags": ["FUN-A1-01"],
+      "pronunciation_tags": ["PRO-A1-01"],
+      "content_version": 1,
+      "status": "draft",
+      "author": "academic_designer_ai_draft",
+      "reviewer": null,
+      "sections": [
+        {
+          "section_id": "A1-U01-L01-S01",
+          "cycle_stage": "understand",
+          "type": "objectives",
+          "title_es": "Lo que vas a lograr hoy",
+          "items_es": [
+            "Saludar y despedirte según el momento del día.",
+            "Decir tu nombre y de qué país vienes con naturalidad.",
+            "Responder con cortesía cuando conoces a alguien por primera vez."
+          ]
+        },
+        {
+          "section_id": "A1-U01-L01-S02",
+          "cycle_stage": "understand",
+          "type": "context",
+          "title_es": "Situación real: primer día en un curso internacional",
+          "body_es": "Imagina que te conectas a la primera sesión de un curso internacional para adultos. En la sala hay personas de Colombia, Japón, España y Canadá. Antes de empezar, todos se saludan y dicen su nombre y su país. En esta lección vas a dominar exactamente las frases que necesitas para ese primer encuentro."
+        },
+        {
+          "section_id": "A1-U01-L01-S03",
+          "cycle_stage": "understand",
+          "type": "vocabulary",
+          "title_es": "Expresiones y vocabulario esencial",
+          "vocab_refs": [
+            "VOC-A1-01-01",
+            "VOC-A1-01-02",
+            "VOC-A1-01-03",
+            "VOC-A1-01-04",
+            "VOC-A1-01-05",
+            "VOC-A1-01-06",
+            "VOC-A1-01-07"
+          ],
+          "pronunciation_tip_es": "Foco de inteligibilidad (PRO-A1-01): En inglés, la 'h' de hello y hi SÍ suena, como un suspiro suave (no muda como en español, ni fuerte como 'j'). Además, en el habla cotidiana casi siempre usamos la contracción I'm (/aɪm/) en lugar de separar I am."
+        },
+        {
+          "section_id": "A1-U01-L01-S04",
+          "cycle_stage": "understand",
+          "type": "explanation",
+          "title_es": "Cómo saludar y presentarte en inglés",
+          "blocks": [
+            {
+              "subtitle_es": "1. Saludar y despedirse según la hora",
+              "body_es": "Usa Hello (neutro y válido en casi cualquier situación) o Hi (más cercano). Según la hora del día: Good morning (mañana), Good afternoon (tarde) y Good evening (al llegar por la tarde-noche). Atención: Good night se usa SOLO para despedirse por la noche o antes de dormir, nunca para saludar al llegar."
+            },
+            {
+              "subtitle_es": "2. Decir tu nombre y país con 'I am / I'm'",
+              "body_es": "Para presentarte puedes decir 'My name is Elena' o, más natural al hablar, 'I'm Elena'. Para indicar tu origen usa 'I'm from + país o ciudad' ('I'm from Colombia'). Regla de oro desde el día 1: en inglés SIEMPRE debes escribir el sujeto ('I'). Nunca digas '*Am from Colombia' ni '*Is nice to meet you'."
+            },
+            {
+              "subtitle_es": "3. Primer encuentro cortés (nota US / UK)",
+              "body_es": "Cuando conoces a alguien por primera vez, di 'Nice to meet you.' (Mucho gusto) y responde 'Nice to meet you, too.' (Igualmente). En Reino Unido también escucharás 'Pleased to meet you.' Para preguntar cómo está alguien, usa 'How are you?' y responde 'I'm fine, thanks. And you?' o 'I'm good, thanks.' (muy común en inglés estadounidense)."
+            }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L01-S05",
+          "cycle_stage": "observe",
+          "type": "examples",
+          "title_es": "Ejemplos naturales en contexto",
+          "items": [
+            {
+              "en": "Good morning! My name is Elena.",
+              "es": "¡Buenos días! Mi nombre es Elena.",
+              "note_es": "Saludo claro y profesional por la mañana."
+            },
+            {
+              "en": "Hi, I'm Kenji. I'm from Japan.",
+              "es": "Hola, soy Kenji. Soy de Japón.",
+              "note_es": "Contracción natural I'm + from para origen."
+            },
+            {
+              "en": "Nice to meet you, Elena. — Nice to meet you, too.",
+              "es": "Mucho gusto, Elena. — Igualmente.",
+              "note_es": "'too' al final significa 'también'."
+            },
+            {
+              "en": "Good evening, everyone! How are you?",
+              "es": "¡Buenas noches a todos! ¿Cómo están?",
+              "note_es": "Saludo al iniciar una reunión o clase nocturna."
+            },
+            {
+              "en": "Goodbye, Sofia. See you later! Good night!",
+              "es": "Adiós, Sofía. ¡Hasta luego! ¡Buenas noches!",
+              "note_es": "Good night usado correctamente al despedirse."
+            }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L01-S06",
+          "cycle_stage": "observe",
+          "type": "dialogue",
+          "title_es": "Diálogo modelo: bienvenida al curso (19:00 h)",
+          "context_es": "Elena y Kenji se conocen por primera vez en una clase en línea a las 7:00 p. m.",
+          "audio_status": "deferred_in_vertical_slice",
+          "turns": [
+            {
+              "speaker": "Elena",
+              "en": "Good evening! I'm Elena. I'm from Colombia.",
+              "es": "¡Buenas noches! Soy Elena. Soy de Colombia."
+            },
+            {
+              "speaker": "Kenji",
+              "en": "Hi, Elena! My name is Kenji. I'm from Japan.",
+              "es": "¡Hola, Elena! Mi nombre es Kenji. Soy de Japón."
+            },
+            {
+              "speaker": "Elena",
+              "en": "Nice to meet you, Kenji. How are you?",
+              "es": "Mucho gusto, Kenji. ¿Cómo estás?"
+            },
+            {
+              "speaker": "Kenji",
+              "en": "I'm good, thanks. Nice to meet you, too!",
+              "es": "Estoy bien, gracias. ¡Mucho gusto también!"
+            }
+          ],
+          "guided_observation_es": "Observa tres detalles en el diálogo: (1) Elena dice 'Good evening' porque están empezando a las 7:00 p. m., no 'Good night'. (2) Ambos usan el sujeto 'I' ('I'm Elena', 'I'm from Japan'). (3) Kenji responde con 'too' al final: 'Nice to meet you, too.'"
+        },
+        {
+          "section_id": "A1-U01-L01-S07",
+          "cycle_stage": "practice",
+          "type": "practice",
+          "title_es": "Práctica interactiva (Vertical Slice: 3 formatos)",
+          "exercises": [
+            {
+              "exercise_id": "A1-U01-L01-EX01",
+              "type": "multiple_choice",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Elige la opción más adecuada para la situación.",
+              "prompt": "Llegas a una reunión internacional en línea a las 8:00 p. m. ¿Qué saludo dices al entrar?",
+              "options": [
+                { "id": "a", "text": "Good night, everyone!" },
+                { "id": "b", "text": "Good evening, everyone!" },
+                { "id": "c", "text": "Goodbye, everyone!" },
+                { "id": "d", "text": "Good morning, everyone!" }
+              ],
+              "skill_tags": ["vocabulary", "pragmatics"],
+              "grammar_tags": [],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L01-EX02",
+              "type": "multiple_choice",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Selecciona la respuesta más natural.",
+              "prompt": "Sofia te dice al conocerte por primera vez: \"Hello, I'm Sofia. Nice to meet you.\" ¿Cómo respondes?",
+              "options": [
+                { "id": "a", "text": "See you later, Sofia." },
+                { "id": "b", "text": "I'm from Sofia." },
+                { "id": "c", "text": "Nice to meet you, too, Sofia." },
+                { "id": "d", "text": "Good night, Sofia." }
+              ],
+              "skill_tags": ["spoken_interaction_guided", "vocabulary"],
+              "grammar_tags": [],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L01-EX03",
+              "type": "fill_in_the_blank",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Completa la oración con el sujeto y verbo correctos (puedes usar contracción o forma completa).",
+              "prompt": "Completa la presentación diciendo 'Soy Elena':",
+              "stimulus": "Hello! ___ Elena.",
+              "input_hint_es": "Escribe 1 o 2 palabras en inglés (ej. forma contraída o completa de 'yo soy').",
+              "skill_tags": ["grammar"],
+              "grammar_tags": ["GRM-A1-01", "GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L01-EX04",
+              "type": "fill_in_the_blank",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Completa la preposición de origen.",
+              "prompt": "Completa con la preposición correcta para indicar tu país:",
+              "stimulus": "Hi! My name is Mateo. I'm ___ Peru.",
+              "input_hint_es": "Escribe 1 palabra en inglés.",
+              "skill_tags": ["vocabulary", "grammar"],
+              "grammar_tags": ["GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L01-EX05",
+              "type": "word_ordering",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Ordena las palabras para formar una oración natural de presentación.",
+              "prompt": "Construye una presentación completa con tu nombre y saludo inicial:",
+              "tokens": ["name", "Hello,", "Daniel.", "my", "is"],
+              "skill_tags": ["grammar", "writing"],
+              "grammar_tags": ["GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "medium",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L01-EX06",
+              "type": "word_ordering",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Ordena las palabras para responder con cortesía al conocer a alguien.",
+              "prompt": "Forma la expresión de cortesía para decir 'Mucho gusto también':",
+              "tokens": ["meet", "Nice", "you,", "to", "too."],
+              "skill_tags": ["vocabulary", "spoken_interaction_guided"],
+              "grammar_tags": [],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "medium",
+              "points": 1,
+              "content_version": 1
+            }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L01-S08",
+          "cycle_stage": "apply",
+          "type": "production",
+          "title_es": "Aplicación guiada: tu primera presentación",
+          "grading_mode": "self_assessed_no_automated_ai_scoring",
+          "task_es": "Escribe un mensaje breve de 3 a 4 oraciones para presentarte en el foro del curso (usa tu nombre real o uno inventado). Luego léelo en voz alta dos veces cuidando el sonido suave de la 'h' en Hello/Hi y la contracción I'm.",
+          "required_elements_es": [
+            "Un saludo apropiado (Hello / Hi / Good morning / Good evening).",
+            "Tu nombre con 'I'm…' o 'My name is…'.",
+            "Tu país o ciudad con 'I'm from…'.",
+            "Una frase de cierre cortés ('Nice to meet you!')."
+          ],
+          "model_response_en": "Hello, everyone! My name is Carla. I'm from Mexico. Nice to meet you!",
+          "model_response_es": "¡Hola a todos! Mi nombre es Carla. Soy de México. ¡Mucho gusto!",
+          "self_assessment_checklist_es": [
+            "¿Incluí siempre 'I' (en mayúscula) antes del verbo?",
+            "¿Usé 'from' antes de mi país o ciudad?",
+            "¿Evité usar 'Good night' como saludo de entrada?",
+            "¿Practiqué leer mis oraciones en voz alta con ritmo natural?"
+          ]
+        },
+        {
+          "section_id": "A1-U01-L01-S09",
+          "cycle_stage": "reflect",
+          "type": "lesson_review",
+          "title_es": "Resumen y repaso inteligente",
+          "summary_points_es": [
+            "Good evening saluda al llegar por la noche; Good night solo despide.",
+            "En inglés el sujeto es obligatorio: I'm Ana (nunca *Am Ana).",
+            "Usa I'm from + país/ciudad y responde Nice to meet you, too."
+          ],
+          "reflection_prompt_es": "¿Qué expresión te resultó más natural y cuál quieres repasar mañana en el Centro de Repaso?",
+          "smart_review_seed_items": [
+            {
+              "review_item_id": "REV-A1-U01-L01-01",
+              "target_type": "functional_phrase",
+              "target_ref": "VOC-A1-01-02",
+              "linked_exercise_id": "A1-U01-L01-EX01",
+              "rationale_es": "Distinción crítica Good evening vs Good night para hispanohablantes."
+            },
+            {
+              "review_item_id": "REV-A1-U01-L01-02",
+              "target_type": "grammar_concept",
+              "target_ref": "GRM-A1-02",
+              "linked_exercise_id": "A1-U01-L01-EX03",
+              "rationale_es": "Uso obligatorio del pronombre sujeto 'I' con 'be' (I'm / I am)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A1-U01-L02",
+      "level_id": "A1",
+      "unit_id": "A1-U01",
+      "order": 2,
+      "vertical_slice_target": false,
+      "title_es": "Pronombres sujeto, el verbo be y profesiones (a / an)",
+      "title_en": "Subject Pronouns, the Verb be & Jobs (a / an)",
+      "summary_es": "Domina todos los pronombres sujeto, las formas afirmativa y negativa de be con contracciones y el uso obligatorio de a / an para hablar de ocupaciones.",
+      "estimated_minutes": 18,
+      "prerequisites": ["A1-U01-L01"],
+      "learning_objectives": [
+        "Seleccionar el pronombre sujeto adecuado (I, you, he, she, it, we, they) para personas, grupos y cosas.",
+        "Formar oraciones afirmativas y negativas con be (am/is/are, am not/isn't/aren't).",
+        "Indicar profesiones en singular usando correctamente a o an según el sonido inicial."
+      ],
+      "success_criteria": [
+        "Resuelve correctamente al menos 5 de 6 ejercicios de pronombres, be (+/-) y a/an.",
+        "Redacta 4 oraciones describiendo su profesión y la de dos personas más sin omitir a/an."
+      ],
+      "skill_tags": ["grammar", "vocabulary", "writing"],
+      "grammar_tags": ["GRM-A1-01", "GRM-A1-02", "GRM-A1-04"],
+      "vocabulary_tags": ["VOC-A1-01"],
+      "function_tags": ["FUN-A1-01"],
+      "pronunciation_tags": ["PRO-A1-01"],
+      "content_version": 1,
+      "status": "draft",
+      "author": "academic_designer_ai_draft",
+      "reviewer": null,
+      "sections": [
+        {
+          "section_id": "A1-U01-L02-S01",
+          "cycle_stage": "understand",
+          "type": "objectives",
+          "title_es": "Lo que vas a lograr hoy",
+          "items_es": [
+            "Usar los 7 pronombres sujeto del inglés sin omitirlos.",
+            "Afirmar y negar datos sobre ti y sobre otras personas con be.",
+            "Decir tu profesión y la de otras personas usando a o an correctamente."
+          ]
+        },
+        {
+          "section_id": "A1-U01-L02-S02",
+          "cycle_stage": "understand",
+          "type": "context",
+          "title_es": "Situación real: conocer a tus compañeros del grupo",
+          "body_es": "En el grupo internacional ya sabes decir tu nombre y país. Ahora quieres hablar de tus compañeros: qué hacen, de dónde son y corregir datos equivocados ('No, ella no es médica; es diseñadora')."
+        },
+        {
+          "section_id": "A1-U01-L02-S03",
+          "cycle_stage": "understand",
+          "type": "vocabulary",
+          "title_es": "Ocupaciones cotidianas",
+          "vocab_refs": [
+            "VOC-A1-01-08",
+            "VOC-A1-01-09",
+            "VOC-A1-01-10",
+            "VOC-A1-01-11",
+            "VOC-A1-01-12",
+            "VOC-A1-01-13",
+            "VOC-A1-01-14"
+          ],
+          "pronunciation_tip_es": "Atención a 'student': empieza directo con /s/ (STOO-dent), sin agregar una 'e' antes. En 'architect', la 'ch' suena /k/ (AR-ki-tekt)."
+        },
+        {
+          "section_id": "A1-U01-L02-S04",
+          "cycle_stage": "understand",
+          "type": "explanation",
+          "title_es": "Pronombres sujeto, be (+/-) y la regla de a / an",
+          "blocks": [
+            {
+              "subtitle_es": "1. Los 7 pronombres sujeto y el verbo be",
+              "body_es": "I am (I'm) · You are (You're — sirve para 'tú', 'usted' y 'ustedes') · He is (He's — él) · She is (She's — ella) · It is (It's — una cosa, ciudad o país) · We are (We're — nosotros/as) · They are (They're — ellos/as y también cosas en plural). En negativo añade 'not': I'm not · you aren't (o you're not) · he/she/it isn't (o 's not) · we/they aren't (o 're not)."
+            },
+            {
+              "subtitle_es": "2. Profesiones en singular: 'a' o 'an' es obligatorio",
+              "body_es": "En español decimos 'Soy doctora' sin artículo, pero en inglés SIEMPRE lleva a o an antes de una profesión en singular: 'I'm a doctor.' Usa 'a' antes de sonido de consonante (a teacher, a nurse, a student) y 'an' antes de sonido de vocal (an engineer, an architect). En plural NO se usa a/an: 'They are engineers.'"
+            },
+            {
+              "subtitle_es": "3. Errores frecuentes que vas a evitar",
+              "body_es": "Evita (1) '*She is architect' → 'She is an architect', (2) '*Is a big city' → 'It's a big city' (nunca omitas 'it'), y (3) '*They is from Spain' → 'They are from Spain'."
+            }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L02-S05",
+          "cycle_stage": "observe",
+          "type": "examples",
+          "title_es": "Ejemplos en contexto",
+          "items": [
+            {
+              "en": "I'm a nurse, and I'm not a student anymore.",
+              "es": "Soy enfermero/a y ya no soy estudiante.",
+              "note_es": "Afirmativo y negativo con I'm / I'm not."
+            },
+            {
+              "en": "Kenji is an engineer. He isn't a teacher.",
+              "es": "Kenji es ingeniero. No es profesor.",
+              "note_es": "'an' antes de sonido vocálico /e/ en engineer."
+            },
+            {
+              "en": "Marta is an architect. She's from Chile.",
+              "es": "Marta es arquitecta. Ella es de Chile.",
+              "note_es": "'She's' = She is."
+            },
+            {
+              "en": "Lima is in Peru. It's a big city.",
+              "es": "Lima está en Perú. Es una ciudad grande.",
+              "note_es": "Usa 'It' para ciudades, países y objetos singulares."
+            },
+            {
+              "en": "We're designers. We aren't doctors.",
+              "es": "Somos diseñadores. No somos médicos.",
+              "note_es": "En plural ('designers', 'doctors') no se usa a/an."
+            }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L02-S06",
+          "cycle_stage": "observe",
+          "type": "dialogue",
+          "title_es": "Diálogo modelo: aclarando quién es quién",
+          "context_es": "Elena le cuenta a su amigo Luis quiénes están en su grupo de estudio.",
+          "audio_status": "deferred_in_vertical_slice",
+          "turns": [
+            {
+              "speaker": "Elena",
+              "en": "Look, that's Sofia. She's from Spain, and she's an architect.",
+              "es": "Mira, esa es Sofía. Es de España y es arquitecta."
+            },
+            {
+              "speaker": "Luis",
+              "en": "And Kenji? He's a teacher, right?",
+              "es": "¿Y Kenji? Es profesor, ¿verdad?"
+            },
+            {
+              "speaker": "Elena",
+              "en": "No, he isn't a teacher. He's an engineer. And Marco and Ana are nurses. They're from Argentina.",
+              "es": "No, no es profesor. Es ingeniero. Y Marco y Ana son enfermeros. Son de Argentina."
+            }
+          ],
+          "guided_observation_es": "Fíjate en cómo 'Marco and Ana' se sustituye por 'They' ('They're from Argentina') y en que 'nurses' en plural ya NO lleva 'a'."
+        },
+        {
+          "section_id": "A1-U01-L02-S07",
+          "cycle_stage": "practice",
+          "type": "practice",
+          "title_es": "Práctica controlada y semicontrolada",
+          "exercises": [
+            {
+              "exercise_id": "A1-U01-L02-EX01",
+              "type": "multiple_choice",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Elige la oración gramaticalmente correcta.",
+              "prompt": "¿Cuál de las siguientes oraciones está escrita correctamente en inglés?",
+              "options": [
+                { "id": "a", "text": "Marta is architect." },
+                { "id": "b", "text": "Marta is a architect." },
+                { "id": "c", "text": "Marta is an architect." },
+                { "id": "d", "text": "Marta are an architect." }
+              ],
+              "skill_tags": ["grammar"],
+              "grammar_tags": ["GRM-A1-02", "GRM-A1-04"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L02-EX02",
+              "type": "fill_in_the_blank",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Completa con el pronombre sujeto y la forma correcta de be (afirmativa).",
+              "prompt": "Sustituye 'Madrid' por el pronombre sujeto correcto + be:",
+              "stimulus": "Madrid is in Spain. ___ a big city.",
+              "input_hint_es": "Escribe 1 o 2 palabras (ej. contracción o forma completa).",
+              "skill_tags": ["grammar"],
+              "grammar_tags": ["GRM-A1-01", "GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L02-EX03",
+              "type": "fill_in_the_blank",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Completa con la forma NEGATIVA correcta de be.",
+              "prompt": "Niega la profesión de Kenji:",
+              "stimulus": "Kenji is an engineer. He ___ a doctor.",
+              "input_hint_es": "Usa la forma negativa de 'is' (contraída o completa).",
+              "skill_tags": ["grammar"],
+              "grammar_tags": ["GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L02-EX04",
+              "type": "matching",
+              "mvp_slice_compatible": false,
+              "instruction_es": "Une cada sujeto de la izquierda con el complemento que concuerda correctamente.",
+              "prompt": "Empareja sujeto + verbo be + ocupación:",
+              "left_items": [
+                { "id": "L1", "text": "I" },
+                { "id": "L2", "text": "She" },
+                { "id": "L3", "text": "We" },
+                { "id": "L4", "text": "It" }
+              ],
+              "right_items": [
+                { "id": "R1", "text": "'s an engineer." },
+                { "id": "R2", "text": "'m a student." },
+                { "id": "R3", "text": "'s a small country." },
+                { "id": "R4", "text": "'re teachers." }
+              ],
+              "skill_tags": ["grammar"],
+              "grammar_tags": ["GRM-A1-01", "GRM-A1-02", "GRM-A1-04"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "medium",
+              "points": 2,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L02-EX05",
+              "type": "word_ordering",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Ordena las palabras para formar una oración negativa correcta.",
+              "prompt": "Indica que ellos no son de Canadá:",
+              "tokens": ["aren't", "Canada.", "They", "from"],
+              "skill_tags": ["grammar", "writing"],
+              "grammar_tags": ["GRM-A1-01", "GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "medium",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L02-EX06",
+              "type": "sentence_transformation",
+              "mvp_slice_compatible": false,
+              "instruction_es": "Reescribe la oración en forma NEGATIVA manteniendo el mismo sujeto y profesión.",
+              "prompt": "Transforma a negativa:",
+              "stimulus": "She is a designer.",
+              "input_hint_es": "Escribe la oración completa en negativo (con o sin contracción).",
+              "skill_tags": ["grammar", "writing"],
+              "grammar_tags": ["GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "medium",
+              "points": 1,
+              "content_version": 1
+            }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L02-S08",
+          "cycle_stage": "apply",
+          "type": "production",
+          "title_es": "Aplicación guiada: presenta tu profesión y la de dos personas",
+          "grading_mode": "self_assessed_no_automated_ai_scoring",
+          "task_es": "Escribe 4 oraciones: (1) tu profesión o la de un personaje con a/an, (2) una oración negativa diciendo qué NO eres, (3) una oración sobre un hombre ('He's…') y (4) una sobre una mujer ('She's…').",
+          "required_elements_es": [
+            "Uso correcto de a o an en profesiones singulares.",
+            "Al menos una oración negativa con 'm not / isn't / aren't.",
+            "Uso correcto de He y She sin omitir el sujeto."
+          ],
+          "model_response_en": "I'm a designer. I'm not a doctor. Carlos is an engineer. He's from Chile. Ana is a nurse. She's from Peru.",
+          "model_response_es": "Soy diseñador(a). No soy médico(a). Carlos es ingeniero. Es de Chile. Ana es enfermera. Es de Perú.",
+          "self_assessment_checklist_es": [
+            "¿Puse 'a' antes de consonante y 'an' antes de sonido vocal (an engineer, an architect)?",
+            "¿Evité poner a/an si usé una profesión en plural?",
+            "¿Concordé bien I + am, he/she/it + is y we/they + are?"
+          ]
+        },
+        {
+          "section_id": "A1-U01-L02-S09",
+          "cycle_stage": "reflect",
+          "type": "lesson_review",
+          "title_es": "Resumen y repaso inteligente",
+          "summary_points_es": [
+            "be en presente: I am ('m), you/we/they are ('re), he/she/it is ('s).",
+            "Usa It para países, ciudades y objetos en singular; nunca omitas el sujeto.",
+            "Profesiones en singular siempre llevan a (sonido consonante) o an (sonido vocal)."
+          ],
+          "reflection_prompt_es": "¿Cometiste algún error al elegir entre a y an o al conjugar is/are? Anótalo para reforzarlo.",
+          "smart_review_seed_items": [
+            {
+              "review_item_id": "REV-A1-U01-L02-01",
+              "target_type": "grammar_concept",
+              "target_ref": "GRM-A1-04",
+              "linked_exercise_id": "A1-U01-L02-EX01",
+              "rationale_es": "Uso obligatorio de a/an antes de profesiones en singular."
+            },
+            {
+              "review_item_id": "REV-A1-U01-L02-02",
+              "target_type": "grammar_concept",
+              "target_ref": "GRM-A1-01",
+              "linked_exercise_id": "A1-U01-L02-EX02",
+              "rationale_es": "Uso obligatorio de 'It' para ciudades/países/cosas."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A1-U01-L03",
+      "level_id": "A1",
+      "unit_id": "A1-U01",
+      "order": 3,
+      "vertical_slice_target": false,
+      "title_es": "Preguntas básicas y respuestas cortas con be",
+      "title_en": "Asking Basic Questions & Short Answers with be",
+      "summary_es": "Aprende a formular preguntas cerradas (Sí/No) y preguntas abiertas con What y Where usando el verbo be, y a responder de forma natural con respuestas cortas.",
+      "estimated_minutes": 18,
+      "prerequisites": ["A1-U01-L02"],
+      "learning_objectives": [
+        "Formular preguntas de Sí/No con be invirtiendo correctamente el verbo y el sujeto (Are you…?, Is she…?).",
+        "Responder con respuestas cortas correctas (Yes, I am — nunca *Yes, I'm — y No, I'm not / No, he isn't).",
+        "Hacer y responder preguntas abiertas con What y Where (What's your name?, Where are you from?)."
+      ],
+      "success_criteria": [
+        "Resuelve correctamente al menos 5 de 6 ejercicios de preguntas y respuestas cortas con be.",
+        "Completa un diálogo breve de presentación haciendo 3 preguntas correctas sin omitir ni desordenar el verbo be."
+      ],
+      "skill_tags": ["grammar", "spoken_interaction_guided", "writing"],
+      "grammar_tags": ["GRM-A1-02", "GRM-A1-03"],
+      "vocabulary_tags": ["VOC-A1-01"],
+      "function_tags": ["FUN-A1-01"],
+      "pronunciation_tags": ["PRO-A1-01"],
+      "content_version": 1,
+      "status": "draft",
+      "author": "academic_designer_ai_draft",
+      "reviewer": null,
+      "sections": [
+        {
+          "section_id": "A1-U01-L03-S01",
+          "cycle_stage": "understand",
+          "type": "objectives",
+          "title_es": "Lo que vas a lograr hoy",
+          "items_es": [
+            "Hacer preguntas de Sí/No con be invirtiendo el orden de las palabras.",
+            "Responder con respuestas cortas naturales sin caer en la trampa de *Yes, I'm.",
+            "Preguntar el nombre y el país de origen con What y Where."
+          ]
+        },
+        {
+          "section_id": "A1-U01-L03-S02",
+          "cycle_stage": "understand",
+          "type": "context",
+          "title_es": "Situación real: romper el hielo en un encuentro internacional",
+          "body_es": "En un evento profesional o en una clase en línea no basta con hablar de ti: también necesitas preguntar a los demás cómo se llaman, de dónde son y si son estudiantes o profesionales. En inglés, hacer una pregunta con be solo requiere cambiar el orden de dos piezas."
+        },
+        {
+          "section_id": "A1-U01-L03-S03",
+          "cycle_stage": "understand",
+          "type": "explanation",
+          "title_es": "Cómo preguntar y responder con be",
+          "blocks": [
+            {
+              "subtitle_es": "1. Preguntas de Sí/No: invierte be y el sujeto",
+              "body_es": "En afirmativo decimos 'You are from Mexico.' Para preguntar, pasamos 'Are' delante del sujeto: 'Are you from Mexico?' Lo mismo con he/she/it: 'She is a doctor.' → 'Is she a doctor?' Recuerda: en inglés SOLO se escribe signo de interrogación al final (?)."
+            },
+            {
+              "subtitle_es": "2. Respuestas cortas: regla crítica sin contracción afirmativa",
+              "body_es": "Cuando respondes 'Sí' de forma corta, NUNCA contraigas el verbo be: di 'Yes, I am.' (NUNCA '*Yes, I'm.'), 'Yes, she is.' (NUNCA '*Yes, she's.'), 'Yes, they are.' En negativo SÍ usamos contracciones naturales: 'No, I'm not.', 'No, she isn't.', 'No, they aren't.'"
+            },
+            {
+              "subtitle_es": "3. Preguntas abiertas con What y Where",
+              "body_es": "Coloca What o Where al inicio y mantén el orden invertido (be + sujeto): 'What's your name?' (¿Cómo te llamas? / ¿Cuál es tu nombre?), 'Where are you from?' (¿De dónde eres?), 'Where is he from?' Atención al orden: en inglés cotidiano 'from' va al FINAL de la pregunta ('Where are you from?', no '*From where are you?')."
+            }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L03-S04",
+          "cycle_stage": "observe",
+          "type": "examples",
+          "title_es": "Ejemplos con entonación recomendada",
+          "items": [
+            {
+              "en": "Are you a student? [↗] — Yes, I am. / No, I'm not.",
+              "es": "¿Eres estudiante? — Sí, lo soy. / No, no lo soy.",
+              "note_es": "Entonación ascendente [↗] al final de preguntas de Sí/No."
+            },
+            {
+              "en": "Is Daniel from Brazil? [↗] — No, he isn't. He's from Peru.",
+              "es": "¿Daniel es de Brasil? — No, no lo es. Es de Perú.",
+              "note_es": "Respuesta corta negativa + dato correcto."
+            },
+            {
+              "en": "What's your name? [↘] — My name's Sofia.",
+              "es": "¿Cuál es tu nombre? — Me llamo Sofía.",
+              "note_es": "Entonación descendente [↘] en preguntas con What/Where."
+            },
+            {
+              "en": "Where are you from? [↘] — I'm from Costa Rica.",
+              "es": "¿De dónde eres? — Soy de Costa Rica.",
+              "note_es": "'from' siempre al final de la pregunta."
+            },
+            {
+              "en": "Where are Lucas and Ana from? [↘] — They're from Portugal.",
+              "es": "¿De dónde son Lucas y Ana? — Son de Portugal.",
+              "note_es": "Sujeto plural ('Lucas and Ana') usa 'are'."
+            }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L03-S05",
+          "cycle_stage": "observe",
+          "type": "dialogue",
+          "title_es": "Diálogo modelo: conversación en la sala de bienvenida",
+          "context_es": "Sofia conversa con un nuevo participante llamado Omar antes de que comience la clase.",
+          "audio_status": "deferred_in_vertical_slice",
+          "turns": [
+            {
+              "speaker": "Sofia",
+              "en": "Hello! What's your name?",
+              "es": "¡Hola! ¿Cuál es tu nombre?"
+            },
+            {
+              "speaker": "Omar",
+              "en": "Hi! I'm Omar. Nice to meet you.",
+              "es": "¡Hola! Soy Omar. Mucho gusto."
+            },
+            {
+              "speaker": "Sofia",
+              "en": "Nice to meet you, too. Where are you from, Omar?",
+              "es": "Igualmente. ¿De dónde eres, Omar?"
+            },
+            {
+              "speaker": "Omar",
+              "en": "I'm from Morocco. And you? Are you from Mexico?",
+              "es": "Soy de Marruecos. ¿Y tú? ¿Eres de México?"
+            },
+            {
+              "speaker": "Sofia",
+              "en": "No, I'm not. I'm from Spain. Are you a student?",
+              "es": "No, no lo soy. Soy de España. ¿Eres estudiante?"
+            },
+            {
+              "speaker": "Omar",
+              "en": "Yes, I am! And I'm a designer, too.",
+              "es": "¡Sí, lo soy! Y también soy diseñador."
+            }
+          ],
+          "guided_observation_es": "Observa que Omar responde 'Yes, I am!' (sin contracción) y Sofia responde 'No, I'm not.' (con contracción). También nota que nadie dice '*Where you are from?': siempre va 'are' antes de 'you'."
+        },
+        {
+          "section_id": "A1-U01-L03-S06",
+          "cycle_stage": "practice",
+          "type": "practice",
+          "title_es": "Práctica de preguntas y respuestas cortas",
+          "exercises": [
+            {
+              "exercise_id": "A1-U01-L03-EX01",
+              "type": "multiple_choice",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Elige la respuesta corta gramaticalmente correcta.",
+              "prompt": "Alguien te pregunta: \"Are you from Ecuador?\" (y sí eres de Ecuador). ¿Cuál es la respuesta corta correcta?",
+              "options": [
+                { "id": "a", "text": "Yes, I'm." },
+                { "id": "b", "text": "Yes, I am." },
+                { "id": "c", "text": "Yes, am." },
+                { "id": "d", "text": "Yes, I are." }
+              ],
+              "skill_tags": ["grammar"],
+              "grammar_tags": ["GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L03-EX02",
+              "type": "word_ordering",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Ordena las palabras para preguntar de dónde es alguien.",
+              "prompt": "Forma la pregunta correcta para '¿De dónde eres?':",
+              "tokens": ["from?", "you", "Where", "are"],
+              "skill_tags": ["grammar", "spoken_interaction_guided"],
+              "grammar_tags": ["GRM-A1-02", "GRM-A1-03"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L03-EX03",
+              "type": "fill_in_the_blank",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Completa la pregunta con la palabra interrogativa correcta (What o Where).",
+              "prompt": "Completa la pregunta para saber el nombre de otra persona:",
+              "stimulus": "___ is your name?",
+              "input_hint_es": "Escribe 1 palabra en inglés.",
+              "skill_tags": ["grammar"],
+              "grammar_tags": ["GRM-A1-03"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L03-EX04",
+              "type": "short_answer",
+              "mvp_slice_compatible": false,
+              "instruction_es": "Escribe la respuesta corta NEGATIVA correcta para la pregunta.",
+              "prompt": "Responde que NO (respuesta corta completa con pronombre y be):",
+              "stimulus": "Is Maria a doctor? — ___ (No)",
+              "input_hint_es": "Ejemplo de formato: 'No, he isn't.' (usa 'she' para Maria).",
+              "skill_tags": ["grammar", "writing"],
+              "grammar_tags": ["GRM-A1-01", "GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "medium",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L03-EX05",
+              "type": "sentence_transformation",
+              "mvp_slice_compatible": false,
+              "instruction_es": "Convierte la oración afirmativa en una pregunta de Sí/No.",
+              "prompt": "Transforma en pregunta:",
+              "stimulus": "They are engineers.",
+              "input_hint_es": "Invierte el orden y termina con signo de interrogación (?)",
+              "skill_tags": ["grammar", "writing"],
+              "grammar_tags": ["GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "medium",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L03-EX06",
+              "type": "multiple_choice",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Elige la pregunta correctamente estructurada.",
+              "prompt": "Quieres saber de dónde es Kenji. ¿Cuál es la pregunta correcta?",
+              "options": [
+                { "id": "a", "text": "Where Kenji is from?" },
+                { "id": "b", "text": "From where is Kenji?" },
+                { "id": "c", "text": "Where is Kenji from?" },
+                { "id": "d", "text": "Where are Kenji from?" }
+              ],
+              "skill_tags": ["grammar"],
+              "grammar_tags": ["GRM-A1-02", "GRM-A1-03"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "medium",
+              "points": 1,
+              "content_version": 1
+            }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L03-S07",
+          "cycle_stage": "apply",
+          "type": "production",
+          "title_es": "Aplicación guiada: mini-entrevista de primer contacto",
+          "grading_mode": "self_assessed_no_automated_ai_scoring",
+          "task_es": "Imagina que conoces a un nuevo compañero llamado Diego en un evento internacional. Escribe un diálogo corto de 6 líneas donde le haces 3 preguntas (nombre, país y si es estudiante o profesional) y él responde usando respuestas cortas.",
+          "required_elements_es": [
+            "Una pregunta con 'What's your name?' o 'What is your name?'.",
+            "Una pregunta con 'Where are you from?'.",
+            "Una pregunta de Sí/No con 'Are you a(n)…?' y su respuesta corta correcta."
+          ],
+          "model_response_en": "A: Hi! What's your name?\nB: Hello! I'm Diego. Nice to meet you.\nA: Nice to meet you, too. Where are you from?\nB: I'm from Uruguay.\nA: Are you a teacher?\nB: No, I'm not. I'm an engineer.",
+          "model_response_es": "A: ¡Hola! ¿Cómo te llamas?\nB: ¡Hola! Soy Diego. Mucho gusto.\nA: Igualmente. ¿De dónde eres?\nB: Soy de Uruguay.\nA: ¿Eres profesor?\nB: No, no lo soy. Soy ingeniero.",
+          "self_assessment_checklist_es": [
+            "¿Invertí el verbo be antes del sujeto en todas las preguntas ('Are you…?', 'Where are you…?')?",
+            "¿Puse 'from' al final en 'Where are you from?'?",
+            "¿Evité contraer las respuestas cortas afirmativas ('Yes, I am', nunca '*Yes, I'm')?"
+          ]
+        },
+        {
+          "section_id": "A1-U01-L03-S08",
+          "cycle_stage": "reflect",
+          "type": "lesson_review",
+          "title_es": "Resumen y repaso inteligente",
+          "summary_points_es": [
+            "Preguntas Sí/No con be: Am/Is/Are + sujeto + …? (entonación ascendente ↗).",
+            "Respuestas cortas afirmativas NUNCA llevan contracción: Yes, I am. / Yes, she is.",
+            "Preguntas abiertas: What's your name? / Where are you from? (entonación descendente ↘)."
+          ],
+          "reflection_prompt_es": "¿Recuerdas sin dudar cuándo NO se contrae la respuesta corta? Practica responder 3 preguntas en voz alta.",
+          "smart_review_seed_items": [
+            {
+              "review_item_id": "REV-A1-U01-L03-01",
+              "target_type": "grammar_concept",
+              "target_ref": "GRM-A1-02",
+              "linked_exercise_id": "A1-U01-L03-EX01",
+              "rationale_es": "Evitar la contracción en respuestas cortas afirmativas (Yes, I am)."
+            },
+            {
+              "review_item_id": "REV-A1-U01-L03-02",
+              "target_type": "grammar_concept",
+              "target_ref": "GRM-A1-03",
+              "linked_exercise_id": "A1-U01-L03-EX02",
+              "rationale_es": "Orden exacto de 'Where are you from?' con 'from' al final."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A1-U01-L04",
+      "level_id": "A1",
+      "unit_id": "A1-U01",
+      "order": 4,
+      "vertical_slice_target": false,
+      "title_es": "Leer y comprender presentaciones internacionales",
+      "title_en": "Reading & Understanding International Introductions",
+      "summary_es": "Lee perfiles reales de estudiantes adultos de distintos países, extrae datos clave con precisión y prepárate para la comprensión auditiva de presentaciones.",
+      "estimated_minutes": 18,
+      "prerequisites": ["A1-U01-L03"],
+      "learning_objectives": [
+        "Comprender perfiles cortos de presentación (70–95 palabras totales) extrayendo nombre, ciudad, país y ocupación.",
+        "Verificar si una afirmación es verdadera o falsa usando exclusivamente la evidencia del texto.",
+        "Reconocer presentaciones de terceras personas y preguntas frecuentes en un foro y un guion de bienvenida."
+      ],
+      "success_criteria": [
+        "Resuelve correctamente al menos 5 de 6 ejercicios de comprensión lectora y verificación de datos.",
+        "Formula 3 preguntas coherentes dirigidas a uno de los participantes del texto leído."
+      ],
+      "skill_tags": ["reading", "listening_script_prepared", "vocabulary", "writing"],
+      "grammar_tags": ["GRM-A1-01", "GRM-A1-02", "GRM-A1-03", "GRM-A1-04"],
+      "vocabulary_tags": ["VOC-A1-01"],
+      "function_tags": ["FUN-A1-01"],
+      "pronunciation_tags": ["PRO-A1-01"],
+      "content_version": 1,
+      "status": "draft",
+      "author": "academic_designer_ai_draft",
+      "reviewer": null,
+      "sections": [
+        {
+          "section_id": "A1-U01-L04-S01",
+          "cycle_stage": "understand",
+          "type": "objectives",
+          "title_es": "Lo que vas a lograr hoy",
+          "items_es": [
+            "Leer presentaciones reales de un foro internacional sin traducir palabra por palabra.",
+            "Localizar datos específicos (ciudad, país, ocupación) para responder preguntas y verdadero/falso.",
+            "Distinguir qué dice exactamente el texto y qué NO dice."
+          ]
+        },
+        {
+          "section_id": "A1-U01-L04-S02",
+          "cycle_stage": "understand",
+          "type": "context",
+          "title_es": "Estrategia de lectura A1: busca las palabras clave",
+          "body_es": "Cuando lees en inglés en nivel A1, no necesitas entender todas las palabras a la primera. Busca nombres propios (llevan mayúscula), la palabra 'from' (para encontrar países y ciudades) y 'a / an' (para detectar ocupaciones)."
+        },
+        {
+          "section_id": "A1-U01-L04-S03",
+          "cycle_stage": "observe",
+          "type": "reading",
+          "title_es": "Lectura: Foro de bienvenida del curso internacional",
+          "reading_metadata": {
+            "source_marker": "original_content",
+            "rights_status": "original_academy_material",
+            "target_level": "A1",
+            "level_rationale": "Oraciones cortas con be en presente, pronombres sujeto, a/an y léxico de VOC-A1-01; vocabulario desconocido mínimo y transparente (online, group, welcome).",
+            "word_count": 84,
+            "new_vocabulary_count": 3,
+            "comprehension_objectives": [
+              "Identificar el país, la ciudad y la profesión de 3 participantes.",
+              "Comprobar afirmaciones verdaderas y falsas con evidencia literal del texto."
+            ]
+          },
+          "passage_title_en": "Welcome to Our International Study Group!",
+          "passage_en": "Post 1 — Mateo:\nHello, everyone! My name is Mateo. I'm from Medellín, in Colombia. I'm an architect, and I'm a new student here. Nice to meet you all!\n\nPost 2 — Mei:\nGood evening! I'm Mei. I'm from Taipei. I'm not a teacher; I'm a nurse. My friend Leo is in this group, too. He's a designer from Canada.\n\nPost 3 — Lucas:\nHi! I'm Lucas, and I'm from Lisbon, Portugal. I'm an engineer. Lisbon is a beautiful city. Nice to meet you!",
+          "glossary_es": [
+            { "en": "everyone / you all", "es": "todos / ustedes" },
+            { "en": "here", "es": "aquí" },
+            { "en": "beautiful", "es": "hermosa / bonita" }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L04-S04",
+          "cycle_stage": "observe",
+          "type": "listening",
+          "title_es": "Guion de bienvenida (preparado para fase de audio)",
+          "asset_status": "deferred_in_vertical_slice",
+          "fallback_note_es": "En el Vertical Slice actual (solo texto), lee este guion en voz alta siguiendo las marcas de acento. En la siguiente fase se añadirá el audio grabado en inglés estadounidense claro (~100 palabras/minuto).",
+          "audio_metadata": {
+            "audio_asset_id": null,
+            "planned_variety": "US_international_clear",
+            "planned_speech_rate_wpm": 100,
+            "speakers": ["Host (female, US)", "Guest (male, international clear)"]
+          },
+          "transcript_en": "Host: Good morning! Welcome to English Academy. I'm Rachel. I'm from Chicago, and I'm a teacher.\nGuest: Hello, Rachel! My name is Bruno. I'm from Brazil. I'm a doctor, and I'm a student in Level A1.\nHost: Nice to meet you, Bruno!\nGuest: Nice to meet you, too!",
+          "pronunciation_reading_cue_es": "Al leerlo en voz alta, destaca las contracciones: I'm RAchel, I'm from ChiCAgo, I'm a TEACHer, I'm a DOCtor."
+        },
+        {
+          "section_id": "A1-U01-L04-S05",
+          "cycle_stage": "practice",
+          "type": "practice",
+          "title_es": "Práctica de comprensión lectora",
+          "exercises": [
+            {
+              "exercise_id": "A1-U01-L04-EX01",
+              "type": "reading_comprehension",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Responde según la lectura del foro de bienvenida.",
+              "prompt": "¿Cuál es la profesión de Mateo según el Post 1?",
+              "options": [
+                { "id": "a", "text": "He is an engineer." },
+                { "id": "b", "text": "He is an architect." },
+                { "id": "c", "text": "He is a teacher." },
+                { "id": "d", "text": "He is a designer." }
+              ],
+              "skill_tags": ["reading"],
+              "grammar_tags": ["GRM-A1-02", "GRM-A1-04"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L04-EX02",
+              "type": "reading_comprehension",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Responde según la lectura del foro de bienvenida.",
+              "prompt": "¿De qué país es Leo, el amigo de Mei (Post 2)?",
+              "options": [
+                { "id": "a", "text": "Colombia" },
+                { "id": "b", "text": "Portugal" },
+                { "id": "c", "text": "Canada" },
+                { "id": "d", "text": "Japan" }
+              ],
+              "skill_tags": ["reading"],
+              "grammar_tags": ["GRM-A1-01", "GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L04-EX03",
+              "type": "true_false",
+              "mvp_slice_compatible": false,
+              "instruction_es": "Indica si la afirmación es Verdadera (True) o Falsa (False) según el foro.",
+              "prompt": "Mei is a teacher.",
+              "options": [
+                { "id": "true", "text": "True (Verdadero)" },
+                { "id": "false", "text": "False (Falso)" }
+              ],
+              "skill_tags": ["reading"],
+              "grammar_tags": ["GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L04-EX04",
+              "type": "true_false",
+              "mvp_slice_compatible": false,
+              "instruction_es": "Indica si la afirmación es Verdadera (True) o Falsa (False) según el foro.",
+              "prompt": "Lucas is an engineer from Lisbon, Portugal.",
+              "options": [
+                { "id": "true", "text": "True (Verdadero)" },
+                { "id": "false", "text": "False (Falso)" }
+              ],
+              "skill_tags": ["reading"],
+              "grammar_tags": ["GRM-A1-02", "GRM-A1-04"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L04-EX05",
+              "type": "matching",
+              "mvp_slice_compatible": false,
+              "instruction_es": "Empareja a cada persona del foro con su profesión exacta.",
+              "prompt": "Relaciona persona y ocupación según la lectura:",
+              "left_items": [
+                { "id": "L1", "text": "Mateo" },
+                { "id": "L2", "text": "Mei" },
+                { "id": "L3", "text": "Leo" },
+                { "id": "L4", "text": "Lucas" }
+              ],
+              "right_items": [
+                { "id": "R1", "text": "designer" },
+                { "id": "R2", "text": "engineer" },
+                { "id": "R3", "text": "architect" },
+                { "id": "R4", "text": "nurse" }
+              ],
+              "skill_tags": ["reading", "vocabulary"],
+              "grammar_tags": [],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "medium",
+              "points": 2,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L04-EX06",
+              "type": "fill_in_the_blank",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Completa la oración sobre Bruno usando la información del guion de bienvenida.",
+              "prompt": "Completa con la profesión de Bruno según el guion de bienvenida (1 palabra):",
+              "stimulus": "Bruno is from Brazil. He is a ___ and a student in Level A1.",
+              "input_hint_es": "Escribe 1 palabra del guion de bienvenida.",
+              "skill_tags": ["reading", "vocabulary"],
+              "grammar_tags": ["GRM-A1-04"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L04-S06",
+          "cycle_stage": "apply",
+          "type": "production",
+          "title_es": "Aplicación guiada: responde a un compañero del foro",
+          "grading_mode": "self_assessed_no_automated_ai_scoring",
+          "task_es": "Elige a Mateo, Mei o Lucas del foro y escríbele una respuesta breve (3–4 oraciones): salúdalo, di tu nombre y país, menciona si tienes o no la misma profesión y despídete con cortesía.",
+          "required_elements_es": [
+            "Saludo dirigido al nombre del compañero ('Hi, Lucas!').",
+            "Tu presentación con 'I'm…' y 'I'm from…'.",
+            "Una oración afirmativa o negativa sobre ocupación ('I'm not an engineer; I'm a…').",
+            "Cierre cortés ('Nice to meet you!')."
+          ],
+          "model_response_en": "Hi, Lucas! I'm Elena. I'm from Colombia. I'm not an engineer; I'm a teacher. Nice to meet you!",
+          "model_response_es": "¡Hola, Lucas! Soy Elena. Soy de Colombia. No soy ingeniera; soy profesora. ¡Mucho gusto!",
+          "self_assessment_checklist_es": [
+            "¿Usé correctamente a / an antes de la profesión?",
+            "¿Incluí el sujeto 'I' en cada oración?",
+            "¿Revisé que mi respuesta corresponda de verdad al post que elegí?"
+          ]
+        },
+        {
+          "section_id": "A1-U01-L04-S07",
+          "cycle_stage": "reflect",
+          "type": "lesson_review",
+          "title_es": "Resumen y repaso inteligente",
+          "summary_points_es": [
+            "Puedes comprender textos cortos reales buscando palabras ancla: nombres, 'from' y 'a/an'.",
+            "Las oraciones negativas ('I'm not a teacher') cambian por completo el sentido en preguntas de Verdadero/Falso.",
+            "En la siguiente lección integrarás todo para presentarte y presentar a una tercera persona."
+          ],
+          "reflection_prompt_es": "¿Pudiste entender la idea principal de los 3 perfiles sin traducir cada palabra?",
+          "smart_review_seed_items": [
+            {
+              "review_item_id": "REV-A1-U01-L04-01",
+              "target_type": "vocabulary_item",
+              "target_ref": "VOC-A1-01-14",
+              "linked_exercise_id": "A1-U01-L04-EX01",
+              "rationale_es": "Reforzar 'an architect' en comprensión lectora."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A1-U01-L05",
+      "level_id": "A1",
+      "unit_id": "A1-U01",
+      "order": 5,
+      "vertical_slice_target": false,
+      "title_es": "Preséntate y presenta a otra persona (Aplicación y cierre)",
+      "title_en": "Introduce Yourself & Others — Application & Unit Review",
+      "summary_es": "Integra todo lo aprendido en A1-U01 para presentarte, presentar a un colega o amigo usando This is… y prepararte para la evaluación de unidad.",
+      "estimated_minutes": 20,
+      "prerequisites": ["A1-U01-L04"],
+      "learning_objectives": [
+        "Presentar brevemente a una tercera persona con 'This is [name]. He's/She's from… He's/She's a(n)…'.",
+        "Combinar saludos, be (+/-/?), a/an y preguntas What/Where en un intercambio realista de tres personas.",
+        "Redactar y ensayar en voz alta una presentación personal completa (40–55 palabras) verificada con criterios claros."
+      ],
+      "success_criteria": [
+        "Resuelve correctamente al menos 5 de 6 ejercicios integradores de cierre de unidad.",
+        "Completa la tarea escrita y oral de presentación propia y de un tercero cumpliendo los 5 puntos de la rúbrica."
+      ],
+      "skill_tags": ["grammar", "vocabulary", "writing", "spoken_production_guided", "spoken_interaction_guided"],
+      "grammar_tags": ["GRM-A1-01", "GRM-A1-02", "GRM-A1-03", "GRM-A1-04"],
+      "vocabulary_tags": ["VOC-A1-01"],
+      "function_tags": ["FUN-A1-01"],
+      "pronunciation_tags": ["PRO-A1-01"],
+      "content_version": 1,
+      "status": "draft",
+      "author": "academic_designer_ai_draft",
+      "reviewer": null,
+      "sections": [
+        {
+          "section_id": "A1-U01-L05-S01",
+          "cycle_stage": "understand",
+          "type": "objectives",
+          "title_es": "Lo que vas a lograr hoy",
+          "items_es": [
+            "Presentar a un amigo o colega usando 'This is…'.",
+            "Repasar y evitar los 5 errores más comunes de hispanohablantes en la Unidad 1.",
+            "Producir tu presentación completa (escrita y oral) lista para la vida real."
+          ]
+        },
+        {
+          "section_id": "A1-U01-L05-S02",
+          "cycle_stage": "understand",
+          "type": "vocabulary",
+          "title_es": "Vocabulario final de la unidad",
+          "vocab_refs": ["VOC-A1-01-15"],
+          "pronunciation_tip_es": "En 'This is Daniel', une naturalmente las dos palabras: This_is (/ðɪs‿ɪz/)."
+        },
+        {
+          "section_id": "A1-U01-L05-S03",
+          "cycle_stage": "understand",
+          "type": "explanation",
+          "title_es": "Presentar a alguien más + lista de errores a evitar en A1-U01",
+          "blocks": [
+            {
+              "subtitle_es": "1. Presentar a una tercera persona: 'This is…'",
+              "body_es": "Cuando presentas a un amigo o colega a otra persona, usa 'This is + nombre': 'Kenji, this is David. He's my colleague. He's from Peru, and he's a nurse.' No digas '*He is David' para señalarlo al presentarlo por primera vez; 'This is…' es la fórmula natural en inglés."
+            },
+            {
+              "subtitle_es": "2. Los 5 errores clave que ya sabes evitar",
+              "body_es": "(1) Nunca omitas el sujeto: 'I'm from Chile' / 'It's a big city'. (2) Profesiones en singular siempre llevan a/an: 'an engineer', 'a doctor'. (3) 'Good evening' saluda; 'Good night' despide. (4) Respuestas cortas afirmativas sin contracción: 'Yes, I am.' (5) Orden en preguntas: 'Where are you from?' ('are' antes de 'you', 'from' al final)."
+            }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L05-S04",
+          "cycle_stage": "observe",
+          "type": "dialogue",
+          "title_es": "Diálogo integrador: presentando a un colega",
+          "context_es": "En un descanso de una conferencia en línea, Elena presenta a su colega David a Kenji.",
+          "audio_status": "deferred_in_vertical_slice",
+          "turns": [
+            {
+              "speaker": "Elena",
+              "en": "Hi, Kenji! How are you?",
+              "es": "¡Hola, Kenji! ¿Cómo estás?"
+            },
+            {
+              "speaker": "Kenji",
+              "en": "I'm fine, thanks, Elena. And you?",
+              "es": "Estoy bien, gracias, Elena. ¿Y tú?"
+            },
+            {
+              "speaker": "Elena",
+              "en": "I'm good, thanks. Kenji, this is David. He's my colleague.",
+              "es": "Estoy bien, gracias. Kenji, este es David. Es mi colega."
+            },
+            {
+              "speaker": "Kenji",
+              "en": "Hello, David! Nice to meet you. Where are you from?",
+              "es": "¡Hola, David! Mucho gusto. ¿De dónde eres?"
+            },
+            {
+              "speaker": "David",
+              "en": "Nice to meet you, too, Kenji! I'm from Peru. Are you an architect?",
+              "es": "¡Igualmente, Kenji! Soy de Perú. ¿Eres arquitecto?"
+            },
+            {
+              "speaker": "Kenji",
+              "en": "No, I'm not. I'm an engineer from Japan. And you?",
+              "es": "No, no lo soy. Soy ingeniero de Japón. ¿Y tú?"
+            },
+            {
+              "speaker": "David",
+              "en": "I'm a nurse in Lima.",
+              "es": "Soy enfermero en Lima."
+            }
+          ],
+          "guided_observation_es": "Este diálogo integra los 4 objetivos de toda la Unidad 1: saludo, presentación de un tercero con 'This is…', pregunta abierta 'Where are you from?', pregunta cerrada 'Are you an architect?', respuesta corta 'No, I'm not' y uso correcto de 'an/a'."
+        },
+        {
+          "section_id": "A1-U01-L05-S05",
+          "cycle_stage": "practice",
+          "type": "practice",
+          "title_es": "Práctica integradora de toda la Unidad 1",
+          "exercises": [
+            {
+              "exercise_id": "A1-U01-L05-EX01",
+              "type": "multiple_choice",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Elige la forma más natural de presentar a tu colega Ana a un compañero.",
+              "prompt": "Estás con tu colega Ana y quieres presentársela a Kenji. ¿Qué dices?",
+              "options": [
+                { "id": "a", "text": "Kenji, it is Ana." },
+                { "id": "b", "text": "Kenji, this is Ana. She's my colleague." },
+                { "id": "c", "text": "Kenji, are Ana my colleague." },
+                { "id": "d", "text": "Kenji, from Ana my colleague." }
+              ],
+              "skill_tags": ["spoken_interaction_guided", "grammar"],
+              "grammar_tags": ["GRM-A1-01", "GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L05-EX02",
+              "type": "fill_in_the_blank",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Completa con 'a' o 'an'.",
+              "prompt": "Elige el artículo indefinido correcto para la profesión:",
+              "stimulus": "This is Kenji. He's ___ engineer from Japan.",
+              "input_hint_es": "Escribe 1 palabra: 'a' o 'an'.",
+              "skill_tags": ["grammar"],
+              "grammar_tags": ["GRM-A1-04"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "easy",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L05-EX03",
+              "type": "word_ordering",
+              "mvp_slice_compatible": true,
+              "instruction_es": "Ordena las palabras para preguntar si ella es enfermera.",
+              "prompt": "Forma la pregunta de Sí/No correcta:",
+              "tokens": ["a", "nurse?", "she", "Is"],
+              "skill_tags": ["grammar"],
+              "grammar_tags": ["GRM-A1-02", "GRM-A1-04"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "medium",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L05-EX04",
+              "type": "sentence_transformation",
+              "mvp_slice_compatible": false,
+              "instruction_es": "Corrige el error en la oración reescribiéndola correctamente.",
+              "prompt": "Corrige la oración (falta un elemento obligatorio del inglés):",
+              "stimulus": "Am from Argentina.",
+              "input_hint_es": "Escribe la oración completa corregida (con o sin contracción).",
+              "skill_tags": ["grammar", "writing"],
+              "grammar_tags": ["GRM-A1-01", "GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "medium",
+              "points": 1,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L05-EX05",
+              "type": "matching",
+              "mvp_slice_compatible": false,
+              "instruction_es": "Empareja cada frase o pregunta con la respuesta más natural.",
+              "prompt": "Conecta pregunta/saludo con su respuesta:",
+              "left_items": [
+                { "id": "L1", "text": "What's your name?" },
+                { "id": "L2", "text": "Where are you from?" },
+                { "id": "L3", "text": "Nice to meet you." },
+                { "id": "L4", "text": "Are you a doctor?" }
+              ],
+              "right_items": [
+                { "id": "R1", "text": "No, I'm not. I'm a nurse." },
+                { "id": "R2", "text": "Nice to meet you, too." },
+                { "id": "R3", "text": "I'm from Mexico." },
+                { "id": "R4", "text": "My name is Sara." }
+              ],
+              "skill_tags": ["spoken_interaction_guided", "vocabulary"],
+              "grammar_tags": ["GRM-A1-02", "GRM-A1-03"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "medium",
+              "points": 2,
+              "content_version": 1
+            },
+            {
+              "exercise_id": "A1-U01-L05-EX06",
+              "type": "short_answer",
+              "mvp_slice_compatible": false,
+              "instruction_es": "Responde con una respuesta corta AFIRMATIVA correcta (recuerda la regla sobre contracciones).",
+              "prompt": "Responde que SÍ a la pregunta sobre Lucas:",
+              "stimulus": "Is Lucas from Portugal? — ___ (Yes)",
+              "input_hint_es": "Formato: 'Yes, [pronombre] [verbo be].'",
+              "skill_tags": ["grammar"],
+              "grammar_tags": ["GRM-A1-01", "GRM-A1-02"],
+              "vocabulary_tags": ["VOC-A1-01"],
+              "difficulty": "medium",
+              "points": 1,
+              "content_version": 1
+            }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L05-S06",
+          "cycle_stage": "apply",
+          "type": "production",
+          "title_es": "Proyecto final de unidad: preséntate y presenta a alguien cercano",
+          "grading_mode": "self_assessed_no_automated_ai_scoring",
+          "task_es": "Parte A (Escritura guiada, 40–55 palabras): Escribe un párrafo corto presentándote (saludo, nombre, país, profesión y una profesión que NO tienes) y presentando a un amigo o colega ('This is…').\nParte B (Producción oral autoguiada, 30 segundos): Lee tu texto dos veces en voz alta, luego intenta decirlo mirando solo palabras clave.",
+          "required_elements_es": [
+            "Saludo adecuado y cierre cortés ('Nice to meet you!').",
+            "Tu nombre, país ('I'm from…') y ocupación con a/an.",
+            "Al menos una oración negativa con be ('I'm not…' o 'He/She isn't…').",
+            "Presentación de una tercera persona con 'This is…' + 'He's/She's…'."
+          ],
+          "model_response_en": "Good morning! My name is Elena, and I'm from Colombia. I'm a designer. I'm not a teacher. This is my colleague, David. He's from Peru, and he's a nurse. Nice to meet you!",
+          "model_response_es": "¡Buenos días! Mi nombre es Elena y soy de Colombia. Soy diseñadora. No soy profesora. Este es mi colega, David. Es de Perú y es enfermero. ¡Mucho gusto!",
+          "rubric_self_assessment": [
+            {
+              "criterion_es": "Sujetos obligatorios",
+              "check_es": "Todas mis oraciones incluyen sujeto (I, he, she, it, we, they) y nunca omití 'I' ni 'It'."
+            },
+            {
+              "criterion_es": "Concordancia de be",
+              "check_es": "Usé correctamente am con I, is con he/she/it y are con you/we/they (también en negativo)."
+            },
+            {
+              "criterion_es": "Artículo a / an en profesiones",
+              "check_es": "Puse 'a' antes de sonido consonante y 'an' antes de sonido vocal (an engineer, an architect)."
+            },
+            {
+              "criterion_es": "Fórmula 'This is…' y cortesía",
+              "check_es": "Usé 'This is…' para presentar a la otra persona y saludé/cerré con naturalidad."
+            },
+            {
+              "criterion_es": "Práctica oral en voz alta",
+              "check_es": "Leí en voz alta cuidando la 'h' suave en Hello/Hi y el ritmo fluido de las contracciones."
+            }
+          ]
+        },
+        {
+          "section_id": "A1-U01-L05-S07",
+          "cycle_stage": "reflect",
+          "type": "lesson_review",
+          "title_es": "Cierre de la Unidad A1-U01 y siguiente paso",
+          "summary_points_es": [
+            "Ya puedes saludar, despedirte, presentarte, hacer preguntas básicas con be y presentar a otra persona.",
+            "Antes de pasar a A1-U02 (Información personal: edad, nacionalidades, números y deletreo), realiza la Evaluación de Unidad A1-U01.",
+            "Cualquier ejercicio fallado quedará programado automáticamente en tu Centro de Repaso determinista."
+          ],
+          "reflection_prompt_es": "¿Cuál de los 4 objetivos de la Unidad 1 dominas con seguridad y cuál prefieres repasar antes del examen de unidad?",
+          "smart_review_seed_items": [
+            {
+              "review_item_id": "REV-A1-U01-L05-01",
+              "target_type": "functional_phrase",
+              "target_ref": "VOC-A1-01-15",
+              "linked_exercise_id": "A1-U01-L05-EX01",
+              "rationale_es": "Uso de 'This is…' para presentar a una tercera persona."
+            },
+            {
+              "review_item_id": "REV-A1-U01-L05-02",
+              "target_type": "grammar_concept",
+              "target_ref": "GRM-A1-02",
+              "linked_exercise_id": "A1-U01-L05-EX06",
+              "rationale_es": "Consolidación de respuestas cortas afirmativas sin contracción."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "unit_assessment": {
+    "assessment_id": "A1-U01-ASSESS",
+    "unit_id": "A1-U01",
+    "level_id": "A1",
+    "content_version": 1,
+    "status": "draft",
+    "title_es": "Evaluación de Unidad A1-U01 — Presentaciones y saludos",
+    "title_en": "Unit Assessment A1-U01 — Introductions",
+    "blueprint": {
+      "outcomes_assessed": [
+        "A1-U01-OUT-01",
+        "A1-U01-OUT-02",
+        "A1-U01-OUT-03",
+        "A1-U01-OUT-04"
+      ],
+      "skills_assessed": [
+        "grammar_in_context",
+        "vocabulary_and_pragmatics",
+        "sentence_building",
+        "reading_comprehension",
+        "guided_writing_self_assessed"
+      ],
+      "objective_item_count": 10,
+      "total_objective_points": 10,
+      "pass_threshold_percent": 80,
+      "pass_threshold_note": "HIPÓTESIS CONFIGURABLE DEL PRODUCTO (8/10 = 80 %): no constituye un estándar oficial CEFR y debe calibrarse con datos del piloto.",
+      "estimated_minutes": 10,
+      "time_limit_enforced": false,
+      "retry_policy": "Ilimitado; se conserva el historial completo de intentos con marca temporal y versión de contenido.",
+      "security_policy": "Claves aisladas exclusivamente en 'server_only_answer_keys'; validación y puntaje calculados únicamente en servidor/RPC.",
+      "limitations_disclosure_es": "Esta evaluación mide comprensión lectora y precisión gramatical/léxica de A1-U01 mediante ítems objetivos. La tarea de escritura/expresión oral incluida se autoevalúa con rúbrica y no otorga calificación automática ni certifica dominio CEFR oficial.",
+      "weighting": {
+        "multiple_choice": 3,
+        "fill_in_the_blank": 3,
+        "word_ordering": 2,
+        "reading_comprehension_and_tf": 2
+      }
+    },
+    "reading_stimulus": {
+      "source_marker": "original_content",
+      "title_en": "Conference Name Badges & Bio",
+      "passage_en": "Good afternoon! My name is Clara. I'm from Quito, Ecuador. I'm a doctor, and I'm not a student. This is my colleague, Samir. He's from Jordan, and he's an engineer. We're in the international workshop together.",
+      "word_count": 36
+    },
+    "items": [
+      {
+        "exercise_id": "A1-U01-ASSESS-Q01",
+        "type": "multiple_choice",
+        "outcome_ref": "A1-U01-OUT-01",
+        "instruction_es": "Elige la despedida correcta.",
+        "prompt": "Son las 10:30 p. m. y terminas una videollamada con tu grupo de estudio. ¿Qué dices al despedirte?",
+        "options": [
+          { "id": "a", "text": "Good evening!" },
+          { "id": "b", "text": "Good night! See you later!" },
+          { "id": "c", "text": "Nice to meet you!" },
+          { "id": "d", "text": "Good afternoon!" }
+        ],
+        "skill_tags": ["vocabulary", "pragmatics"],
+        "grammar_tags": [],
+        "vocabulary_tags": ["VOC-A1-01"],
+        "difficulty": "easy",
+        "points": 1
+      },
+      {
+        "exercise_id": "A1-U01-ASSESS-Q02",
+        "type": "multiple_choice",
+        "outcome_ref": "A1-U01-OUT-02",
+        "instruction_es": "Selecciona la oración completamente correcta.",
+        "prompt": "¿Cuál de las siguientes oraciones NO tiene errores?",
+        "options": [
+          { "id": "a", "text": "He is engineer from Chile." },
+          { "id": "b", "text": "He is a engineer from Chile." },
+          { "id": "c", "text": "He is an engineer from Chile." },
+          { "id": "d", "text": "He are an engineer from Chile." }
+        ],
+        "skill_tags": ["grammar"],
+        "grammar_tags": ["GRM-A1-02", "GRM-A1-04"],
+        "vocabulary_tags": ["VOC-A1-01"],
+        "difficulty": "easy",
+        "points": 1
+      },
+      {
+        "exercise_id": "A1-U01-ASSESS-Q03",
+        "type": "multiple_choice",
+        "outcome_ref": "A1-U01-OUT-03",
+        "instruction_es": "Elige la respuesta corta correcta.",
+        "prompt": "\"Is Sofia an architect?\" (Sí, lo es).",
+        "options": [
+          { "id": "a", "text": "Yes, she's." },
+          { "id": "b", "text": "Yes, she is." },
+          { "id": "c", "text": "Yes, is she." },
+          { "id": "d", "text": "Yes, her is." }
+        ],
+        "skill_tags": ["grammar"],
+        "grammar_tags": ["GRM-A1-01", "GRM-A1-02"],
+        "vocabulary_tags": ["VOC-A1-01"],
+        "difficulty": "medium",
+        "points": 1
+      },
+      {
+        "exercise_id": "A1-U01-ASSESS-Q04",
+        "type": "fill_in_the_blank",
+        "outcome_ref": "A1-U01-OUT-02",
+        "instruction_es": "Completa con el pronombre sujeto + be (afirmativo) referido a la ciudad.",
+        "prompt": "Completa el espacio usando el pronombre para 'Bogotá' + be:",
+        "stimulus": "Bogotá is in Colombia. ___ a big city.",
+        "input_hint_es": "1 o 2 palabras (contraída o completa).",
+        "skill_tags": ["grammar"],
+        "grammar_tags": ["GRM-A1-01", "GRM-A1-02"],
+        "vocabulary_tags": ["VOC-A1-01"],
+        "difficulty": "easy",
+        "points": 1
+      },
+      {
+        "exercise_id": "A1-U01-ASSESS-Q05",
+        "type": "fill_in_the_blank",
+        "outcome_ref": "A1-U01-OUT-02",
+        "instruction_es": "Completa con la forma NEGATIVA de be para 'we'.",
+        "prompt": "Indica que nosotros NO somos estudiantes:",
+        "stimulus": "We ___ students. We are teachers.",
+        "input_hint_es": "Forma negativa de 'are' (contraída o completa).",
+        "skill_tags": ["grammar"],
+        "grammar_tags": ["GRM-A1-02"],
+        "vocabulary_tags": ["VOC-A1-01"],
+        "difficulty": "easy",
+        "points": 1
+      },
+      {
+        "exercise_id": "A1-U01-ASSESS-Q06",
+        "type": "fill_in_the_blank",
+        "outcome_ref": "A1-U01-OUT-03",
+        "instruction_es": "Completa la pregunta abierta de origen con la palabra que falta al final.",
+        "prompt": "Completa con la preposición que falta:",
+        "stimulus": "Where are Ana and Marco ___?",
+        "input_hint_es": "Escribe 1 palabra.",
+        "skill_tags": ["grammar", "vocabulary"],
+        "grammar_tags": ["GRM-A1-03"],
+        "vocabulary_tags": ["VOC-A1-01"],
+        "difficulty": "easy",
+        "points": 1
+      },
+      {
+        "exercise_id": "A1-U01-ASSESS-Q07",
+        "type": "word_ordering",
+        "outcome_ref": "A1-U01-OUT-03",
+        "instruction_es": "Ordena las palabras para preguntar el nombre de alguien.",
+        "prompt": "Construye la pregunta correctamente:",
+        "tokens": ["name?", "is", "your", "What"],
+        "skill_tags": ["grammar"],
+        "grammar_tags": ["GRM-A1-02", "GRM-A1-03"],
+        "vocabulary_tags": ["VOC-A1-01"],
+        "difficulty": "easy",
+        "points": 1
+      },
+      {
+        "exercise_id": "A1-U01-ASSESS-Q08",
+        "type": "word_ordering",
+        "outcome_ref": "A1-U01-OUT-04",
+        "instruction_es": "Ordena las palabras para presentar a tu colega David.",
+        "prompt": "Construye la presentación de una tercera persona:",
+        "tokens": ["colleague,", "is", "David.", "my", "This"],
+        "skill_tags": ["grammar", "spoken_interaction_guided"],
+        "grammar_tags": ["GRM-A1-02"],
+        "vocabulary_tags": ["VOC-A1-01"],
+        "difficulty": "medium",
+        "points": 1
+      },
+      {
+        "exercise_id": "A1-U01-ASSESS-Q09",
+        "type": "reading_comprehension",
+        "outcome_ref": "A1-U01-OUT-04",
+        "instruction_es": "Responde según el texto 'Conference Name Badges & Bio'.",
+        "prompt": "¿Cuál es la profesión de Samir según la lectura?",
+        "options": [
+          { "id": "a", "text": "He is a doctor." },
+          { "id": "b", "text": "He is an engineer." },
+          { "id": "c", "text": "He is a student." },
+          { "id": "d", "text": "He is a teacher." }
+        ],
+        "skill_tags": ["reading"],
+        "grammar_tags": ["GRM-A1-02", "GRM-A1-04"],
+        "vocabulary_tags": ["VOC-A1-01"],
+        "difficulty": "easy",
+        "points": 1
+      },
+      {
+        "exercise_id": "A1-U01-ASSESS-Q10",
+        "type": "true_false",
+        "outcome_ref": "A1-U01-OUT-04",
+        "instruction_es": "Responde Verdadero o Falso según el texto 'Conference Name Badges & Bio'.",
+        "prompt": "Clara is a student from Ecuador.",
+        "options": [
+          { "id": "true", "text": "True (Verdadero)" },
+          { "id": "false", "text": "False (Falso)" }
+        ],
+        "skill_tags": ["reading"],
+        "grammar_tags": ["GRM-A1-02"],
+        "vocabulary_tags": ["VOC-A1-01"],
+        "difficulty": "medium",
+        "points": 1
+      }
+    ],
+    "guided_productive_task": {
+      "task_id": "A1-U01-ASSESS-PROD",
+      "scored_automatically": false,
+      "outcome_refs": ["A1-U01-OUT-01", "A1-U01-OUT-02", "A1-U01-OUT-04"],
+      "instruction_es": "Tarea productiva guiada (autoevaluada, sin calificación automática): Escribe una presentación de 45–55 palabras para un taller internacional en línea incluyéndote a ti y a un colega ficticio o real. Luego léela en voz alta.",
+      "model_answer_en": "Good evening, everyone! I'm Carlos, and I'm from Mexico. I'm an engineer. I'm not a designer. This is my friend, Laura. She's from Spain, and she's a doctor. Nice to meet you!",
+      "self_assessment_rubric_es": [
+        "Saludo y despedida/cortesía adecuados al momento del día.",
+        "Nombre, país y profesión propia usando 'I' y a/an correctamente.",
+        "Una oración negativa correcta con be ('m not / isn't / aren't).",
+        "Presentación de una tercera persona con 'This is…' + 'He's / She's…'."
+      ]
+    }
+  },
+  "server_only_answer_keys": {
+    "A1-U01-L01-EX01": {
+      "exercise_type": "multiple_choice",
+      "correct_option_id": "b",
+      "expected_answer": "Good evening, everyone!",
+      "accepted_answers": ["b"],
+      "feedback_correct_es": "¡Exacto! 'Good evening' es el saludo correcto al llegar a una reunión o clase por la noche.",
+      "feedback_incorrect_es": "Recuerda: al llegar por la noche saludamos con 'Good evening'. 'Good night' se usa solo para despedirse.",
+      "feedback_by_distractor": {
+        "a": "'Good night' es una despedida (al irse o antes de dormir), no un saludo de entrada.",
+        "c": "'Goodbye' significa adiós; sirve para despedirse, no para saludar al llegar.",
+        "d": "'Good morning' se usa por la mañana, no a las 8:00 p. m."
+      },
+      "explanation_es": "En inglés existe una diferencia clara que en español no hacemos: 'Good evening' saluda al llegar por la tarde-noche; 'Good night' solo despide.",
+      "example_en": "Good evening, everyone! Welcome to our class.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L01-EX02": {
+      "exercise_type": "multiple_choice",
+      "correct_option_id": "c",
+      "expected_answer": "Nice to meet you, too, Sofia.",
+      "accepted_answers": ["c"],
+      "feedback_correct_es": "¡Muy bien! 'Nice to meet you, too.' es la respuesta natural para decir 'Mucho gusto también / Igualmente'.",
+      "feedback_incorrect_es": "Cuando alguien te dice 'Nice to meet you' al conocerte, respondemos con 'Nice to meet you, too.'",
+      "feedback_by_distractor": {
+        "a": "'See you later' es una despedida ('Hasta luego'), no una respuesta al presentarte.",
+        "b": "'I'm from…' indica tu país o ciudad, no el nombre de la persona con la que hablas.",
+        "d": "'Good night' es una despedida nocturna."
+      },
+      "explanation_es": "Al añadir 'too' al final ('Nice to meet you, too.'), devuelves la cortesía en un primer encuentro.",
+      "example_en": "Nice to meet you, Kenji. — Nice to meet you, too.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L01-EX03": {
+      "exercise_type": "fill_in_the_blank",
+      "expected_answer": "I'm",
+      "accepted_answers": ["I'm", "I am", "My name is", "My name's"],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": true,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Correcto! Incluiste el sujeto y el verbo completos ('I'm' / 'I am' / 'My name is').",
+      "feedback_incorrect_es": "Recuerda que en inglés el sujeto es obligatorio: escribe 'I'm' o 'I am' (también es válido 'My name is').",
+      "common_error_feedback": {
+        "am": "Falta el pronombre sujeto 'I'. En inglés nunca se omite: escribe 'I'm' o 'I am'.",
+        "im": "Falta el apóstrofo en la contracción: se escribe \"I'm\" (o la forma completa 'I am').",
+        "i is": "Con 'I' siempre usamos 'am', nunca 'is': 'I am' o 'I'm'."
+      },
+      "explanation_es": "Para presentarte usas 'I'm + nombre' (o 'I am + nombre' / 'My name is + nombre'). Nunca omitas el pronombre 'I'.",
+      "example_en": "Hello! I'm Elena. I'm from Colombia.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L01-EX04": {
+      "exercise_type": "fill_in_the_blank",
+      "expected_answer": "from",
+      "accepted_answers": ["from"],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": false,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Exacto! Usamos 'from' para indicar país o ciudad de origen.",
+      "feedback_incorrect_es": "Para indicar de qué país vienes, la preposición en inglés es 'from' ('I'm from Peru').",
+      "common_error_feedback": {
+        "of": "Aunque 'de' a veces se traduce como 'of', para procedencia u origen siempre usamos 'from'.",
+        "in": "'in' indica ubicación actual ('I'm in Peru'), pero para origen usamos 'from'."
+      },
+      "explanation_es": "La estructura fija para procedencia es 'be + from + país/ciudad'.",
+      "example_en": "I'm from Mexico, and she's from Spain.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L01-EX05": {
+      "exercise_type": "word_ordering",
+      "expected_answer": "Hello, my name is Daniel.",
+      "expected_token_order": ["Hello,", "my", "name", "is", "Daniel."],
+      "accepted_answers": ["Hello, my name is Daniel."],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": false,
+        "normalize_typographic_apostrophe": true,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Perfecto! El orden natural es: saludo ('Hello,') + sujeto ('my name') + verbo ('is') + nombre ('Daniel.').",
+      "feedback_incorrect_es": "Revisa el orden: primero va el saludo ('Hello,'), luego 'my name', después el verbo 'is' y al final 'Daniel.'.",
+      "explanation_es": "Las oraciones afirmativas con be siguen siempre el orden Sujeto + be + complemento.",
+      "example_en": "Hello, my name is Elena.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L01-EX06": {
+      "exercise_type": "word_ordering",
+      "expected_answer": "Nice to meet you, too.",
+      "expected_token_order": ["Nice", "to", "meet", "you,", "too."],
+      "accepted_answers": ["Nice to meet you, too."],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": false,
+        "normalize_typographic_apostrophe": true,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Excelente! 'Nice to meet you, too.' es el bloque fijo exacto.",
+      "feedback_incorrect_es": "Recuerda la frase fija: 'Nice to meet you,' y al final 'too.' ('también').",
+      "explanation_es": "'too' con significado de 'también' se coloca al final de la expresión, normalmente precedido de coma.",
+      "example_en": "Nice to meet you, too.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L02-EX01": {
+      "exercise_type": "multiple_choice",
+      "correct_option_id": "c",
+      "expected_answer": "Marta is an architect.",
+      "accepted_answers": ["c"],
+      "feedback_correct_es": "¡Correcto! 'Marta' usa 'is' y 'architect' empieza con sonido vocálico (/ɑː/), por eso lleva 'an'.",
+      "feedback_incorrect_es": "Revisa dos reglas: con 'Marta' (she) se usa 'is', y las profesiones en singular llevan 'a/an' según el sonido inicial.",
+      "feedback_by_distractor": {
+        "a": "En inglés no puedes omitir el artículo antes de una profesión en singular ('*is architect' es incorrecto).",
+        "b": "'architect' empieza con sonido vocal (/ɑː/), así que lleva 'an', no 'a'.",
+        "d": "'Marta' es tercera persona singular (she), por eso usa 'is', no 'are'."
+      },
+      "explanation_es": "Antes de una profesión en singular siempre usamos 'a' (sonido consonante) o 'an' (sonido vocal: an architect, an engineer).",
+      "example_en": "Kenji is an engineer, and Marta is an architect.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L02-EX02": {
+      "exercise_type": "fill_in_the_blank",
+      "expected_answer": "It's",
+      "accepted_answers": ["It's", "It is"],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": true,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Muy bien! Para ciudades, países y objetos en singular usamos 'It's' o 'It is'.",
+      "feedback_incorrect_es": "Como 'Madrid' es una ciudad (un lugar singular, no una persona), el pronombre sujeto es 'It' + 'is' → 'It's' o 'It is'.",
+      "common_error_feedback": {
+        "is": "Falta el sujeto 'It'. En inglés no podemos empezar con 'Is' en una afirmación.",
+        "she is": "'Madrid' no es una persona; usa 'It' para ciudades y países.",
+        "she's": "'Madrid' no es una persona; usa 'It's' para ciudades y países.",
+        "its": "'Its' sin apóstrofo es posesivo; aquí necesitas la contracción de 'It is' → \"It's\"."
+      },
+      "explanation_es": "Usamos 'It' (nunca he/she ni sujeto vacío) para referirnos a ciudades, países, lugares y objetos en singular.",
+      "example_en": "Lima is in Peru. It's a big city.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L02-EX03": {
+      "exercise_type": "fill_in_the_blank",
+      "expected_answer": "isn't",
+      "accepted_answers": ["isn't", "is not", "'s not"],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": true,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Correcto! La forma negativa con 'He' es 'isn't' (o 'is not').",
+      "feedback_incorrect_es": "Para negar con 'He', usa 'isn't' o 'is not'.",
+      "common_error_feedback": {
+        "not": "Falta el verbo be ('is'): escribe 'isn't' o 'is not'.",
+        "no is": "En inglés el negativo de 'is' se forma poniendo 'not' DESPUÉS de 'is': 'is not' / 'isn't'.",
+        "aren't": "'aren't' se usa con you/we/they; con 'He' usamos 'isn't'."
+      },
+      "explanation_es": "El negativo de 'be' coloca 'not' después del verbo: 'is not' → contracción 'isn't'.",
+      "example_en": "He isn't a doctor; he's an engineer.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L02-EX04": {
+      "exercise_type": "matching",
+      "expected_pairs": {
+        "L1": "R2",
+        "L2": "R1",
+        "L3": "R4",
+        "L4": "R3"
+      },
+      "feedback_correct_es": "¡Excelente! Concordaste cada pronombre con su forma de be y su significado (persona vs país).",
+      "feedback_incorrect_es": "Verifica cada pareja: I → 'm a student; She → 's an engineer; We → 're teachers (plural); It → 's a small country.",
+      "explanation_es": "Recuerda: I + 'm, he/she/it + 's, we/you/they + 're; y 'It' se usa para lugares/países, no para personas.",
+      "example_en": "I'm a student. She's an engineer. We're teachers. It's a small country.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L02-EX05": {
+      "exercise_type": "word_ordering",
+      "expected_answer": "They aren't from Canada.",
+      "expected_token_order": ["They", "aren't", "from", "Canada."],
+      "accepted_answers": ["They aren't from Canada."],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": false,
+        "normalize_typographic_apostrophe": true,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Muy bien! Orden exacto: sujeto ('They') + verbo negativo ('aren't') + 'from Canada.'.",
+      "feedback_incorrect_es": "En una oración negativa el orden es Sujeto + aren't + complemento: 'They aren't from Canada.'.",
+      "explanation_es": "Con 'They' (ellos/ellas) usamos 'are' en afirmativo y 'aren't' (are not) en negativo.",
+      "example_en": "They aren't from Canada; they're from Peru.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L02-EX06": {
+      "exercise_type": "sentence_transformation",
+      "expected_answer": "She isn't a designer.",
+      "accepted_answers": [
+        "She isn't a designer.",
+        "She is not a designer.",
+        "She's not a designer."
+      ],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": true,
+        "strip_terminal_punctuation": true
+      },
+      "feedback_correct_es": "¡Perfecto! Las tres formas ('She isn't…', 'She is not…', 'She's not…') son correctas y naturales.",
+      "feedback_incorrect_es": "Para transformar 'She is a designer.' en negativa, agrega 'not' después de 'is': 'She isn't a designer.' o 'She is not a designer.'.",
+      "common_error_feedback": {
+        "she no is a designer": "En inglés nunca usamos 'no is'; pon 'not' después de 'is': 'She isn't a designer.'",
+        "she doesn't is a designer": "Con el verbo 'be' NO se usa 'doesn't'; basta con 'isn't' / 'is not'."
+      },
+      "explanation_es": "El verbo 'be' se niega directamente con 'not' sin necesitar ningún otro auxiliar.",
+      "example_en": "She isn't a designer; she's an architect.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L03-EX01": {
+      "exercise_type": "multiple_choice",
+      "correct_option_id": "b",
+      "expected_answer": "Yes, I am.",
+      "accepted_answers": ["b"],
+      "feedback_correct_es": "¡Correcto! En respuestas cortas afirmativas NUNCA contraemos el verbo be: siempre 'Yes, I am.'.",
+      "feedback_incorrect_es": "Recuerda la regla clave: en respuestas cortas afirmativas NO se usa contracción; la forma correcta es 'Yes, I am.'.",
+      "feedback_by_distractor": {
+        "a": "'*Yes, I'm.' es incorrecto: en respuestas cortas afirmativas nunca se contrae el verbo be.",
+        "c": "Falta el pronombre sujeto 'I'.",
+        "d": "'I' siempre va con 'am', nunca con 'are'."
+      },
+      "explanation_es": "Puedes decir 'Yes, I'm from Ecuador' (oración larga), pero si respondes corto debe ser 'Yes, I am.' sin contracción.",
+      "example_en": "Are you from Ecuador? — Yes, I am.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L03-EX02": {
+      "exercise_type": "word_ordering",
+      "expected_answer": "Where are you from?",
+      "expected_token_order": ["Where", "are", "you", "from?"],
+      "accepted_answers": ["Where are you from?"],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": false,
+        "normalize_typographic_apostrophe": true,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Exacto! 'Where are you from?' coloca 'are' antes de 'you' y 'from' al final.",
+      "feedback_incorrect_es": "En inglés el orden de pregunta es: palabra Wh- ('Where') + verbo be ('are') + sujeto ('you') + 'from?'.",
+      "explanation_es": "A diferencia del español ('¿De dónde eres?'), en inglés cotidiano 'from' va al final de la pregunta.",
+      "example_en": "Where are you from? — I'm from Colombia.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L03-EX03": {
+      "exercise_type": "fill_in_the_blank",
+      "expected_answer": "What",
+      "accepted_answers": ["What"],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": false,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Muy bien! Para preguntar el nombre usamos 'What' ('What is your name?' / 'What's your name?').",
+      "feedback_incorrect_es": "Para preguntar el nombre usamos 'What' (¿Cuál es tu nombre?). 'Where' se usa solo para lugares.",
+      "common_error_feedback": {
+        "where": "'Where' pregunta por un lugar ('¿Dónde?'), no por un nombre.",
+        "how": "Aunque en español decimos '¿Cómo te llamas?', en inglés siempre decimos 'What is your name?', nunca '*How is your name?'."
+      },
+      "explanation_es": "'What is your name?' literalmente pregunta '¿Cuál es tu nombre?'; es la fórmula estándar en inglés.",
+      "example_en": "What is your name? — My name is Sofia.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L03-EX04": {
+      "exercise_type": "short_answer",
+      "expected_answer": "No, she isn't.",
+      "accepted_answers": [
+        "No, she isn't.",
+        "No, she is not.",
+        "No, she's not."
+      ],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": true,
+        "strip_terminal_punctuation": true
+      },
+      "feedback_correct_es": "¡Correcto! Usaste 'she' para Maria y la forma negativa de be ('No, she isn't.').",
+      "feedback_incorrect_es": "En respuestas cortas sustituimos 'Maria' por el pronombre 'she': 'No, she isn't.' (o 'No, she's not.' / 'No, she is not.').",
+      "common_error_feedback": {
+        "no, maria isn't": "En respuestas cortas siempre sustituimos el nombre por un pronombre: usa 'she' en vez de 'Maria'.",
+        "no, he isn't": "Cuidado con el pronombre: para Maria usamos 'she', no 'he'."
+      },
+      "explanation_es": "Las respuestas cortas siempre llevan pronombre sujeto (nunca el nombre propio) + verbo be.",
+      "example_en": "Is Maria a doctor? — No, she isn't. She's a designer.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L03-EX05": {
+      "exercise_type": "sentence_transformation",
+      "expected_answer": "Are they engineers?",
+      "accepted_answers": ["Are they engineers?"],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": false,
+        "strip_terminal_punctuation": true
+      },
+      "feedback_correct_es": "¡Excelente! Pasaste 'Are' al principio delante de 'they' para formar la pregunta.",
+      "feedback_incorrect_es": "Para hacer una pregunta con be, invierte sujeto y verbo: 'They are engineers.' → 'Are they engineers?'.",
+      "common_error_feedback": {
+        "do they are engineers": "Con el verbo 'be' nunca añadimos 'do'; solo invertimos 'Are' y 'they'.",
+        "are they an engineers": "En plural ('engineers') nunca se usa 'a/an'."
+      },
+      "explanation_es": "En preguntas de Sí/No con be, el verbo siempre va primero: 'Are they…?'",
+      "example_en": "Are they engineers? — Yes, they are.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L03-EX06": {
+      "exercise_type": "multiple_choice",
+      "correct_option_id": "c",
+      "expected_answer": "Where is Kenji from?",
+      "accepted_answers": ["c"],
+      "feedback_correct_es": "¡Correcto! 'Where' + 'is' (singular para Kenji) + sujeto ('Kenji') + 'from?'.",
+      "feedback_incorrect_es": "Recuerda el orden de preguntas abiertas con be: Where + is/are + sujeto + from?",
+      "feedback_by_distractor": {
+        "a": "Falta invertir el verbo 'is' antes de 'Kenji'.",
+        "b": "En inglés cotidiano 'from' va al final ('Where is Kenji from?'), no al principio.",
+        "d": "'Kenji' es una persona (he), por eso necesita 'is', no 'are'."
+      },
+      "explanation_es": "Toda pregunta con Where y el verbo be sigue la estructura: Where + am/is/are + sujeto (+ from)?",
+      "example_en": "Where is Kenji from? — He's from Japan.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L04-EX01": {
+      "exercise_type": "reading_comprehension",
+      "correct_option_id": "b",
+      "expected_answer": "He is an architect.",
+      "accepted_answers": ["b"],
+      "evidence_span": "Post 1 — Mateo: \"I'm an architect, and I'm a new student here.\"",
+      "feedback_correct_es": "¡Exacto! En el Post 1, Mateo dice directamente: \"I'm an architect\".",
+      "feedback_incorrect_es": "Vuelve a revisar el Post 1 (Mateo): ahí indica exactamente su profesión después de 'I'm an…'.",
+      "feedback_by_distractor": {
+        "a": "Lucas (Post 3) es ingeniero, no Mateo.",
+        "c": "Nadie en el foro es profesor; Mei dice específicamente \"I'm not a teacher\".",
+        "d": "Leo (amigo de Mei, Post 2) es diseñador, no Mateo."
+      },
+      "explanation_es": "Localizar el nombre propio y las palabras tras 'I'm a/an' te permite confirmar ocupaciones rápidamente.",
+      "example_en": "Mateo is an architect from Colombia.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L04-EX02": {
+      "exercise_type": "reading_comprehension",
+      "correct_option_id": "c",
+      "expected_answer": "Canada",
+      "accepted_answers": ["c"],
+      "evidence_span": "Post 2 — Mei: \"My friend Leo is in this group, too. He's a designer from Canada.\"",
+      "feedback_correct_es": "¡Correcto! En el Post 2, Mei menciona: \"He's a designer from Canada.\"",
+      "feedback_incorrect_es": "Revisa el final del Post 2 (Mei): ahí habla de su amigo Leo y dice de qué país viene.",
+      "feedback_by_distractor": {
+        "a": "Colombia es el país de Mateo (Post 1).",
+        "b": "Portugal es el país de Lucas (Post 3).",
+        "d": "Japón no se menciona en el foro de lectura."
+      },
+      "explanation_es": "El pronombre 'He' en la última oración del Post 2 se refiere a 'Leo'.",
+      "example_en": "Leo is from Canada.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L04-EX03": {
+      "exercise_type": "true_false",
+      "correct_option_id": "false",
+      "expected_answer": "False",
+      "accepted_answers": ["false"],
+      "evidence_span": "Post 2 — Mei: \"I'm not a teacher; I'm a nurse.\"",
+      "feedback_correct_es": "¡Bien detectado! Es Falso: Mei aclara explícitamente \"I'm not a teacher; I'm a nurse.\"",
+      "feedback_incorrect_es": "Fíjate en la negación del Post 2: Mei dice \"I'm NOT a teacher; I'm a nurse.\"",
+      "explanation_es": "En comprensión lectora es clave fijarse en las negaciones ('not / isn't / aren't') para no caer en trampas de palabra suelta.",
+      "example_en": "Mei isn't a teacher; she's a nurse.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L04-EX04": {
+      "exercise_type": "true_false",
+      "correct_option_id": "true",
+      "expected_answer": "True",
+      "accepted_answers": ["true"],
+      "evidence_span": "Post 3 — Lucas: \"I'm from Lisbon, Portugal. I'm an engineer.\"",
+      "feedback_correct_es": "¡Correcto! Es Verdadero: Lucas confirma tanto su ciudad/país (Lisbon, Portugal) como su profesión (engineer).",
+      "feedback_incorrect_es": "Vuelve al Post 3: Lucas escribe \"I'm from Lisbon, Portugal. I'm an engineer.\", así que la afirmación es Verdadera.",
+      "explanation_es": "Todos los datos de la oración coinciden exactamente con la evidencia del Post 3.",
+      "example_en": "Lucas is an engineer from Lisbon, Portugal.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L04-EX05": {
+      "exercise_type": "matching",
+      "expected_pairs": {
+        "L1": "R3",
+        "L2": "R4",
+        "L3": "R1",
+        "L4": "R2"
+      },
+      "evidence_span": "Post 1: Mateo = architect; Post 2: Mei = nurse, Leo = designer; Post 3: Lucas = engineer.",
+      "feedback_correct_es": "¡Perfecto! Relacionaste correctamente las 4 personas del foro con sus ocupaciones.",
+      "feedback_incorrect_es": "Revisa el texto: Mateo = architect, Mei = nurse, Leo = designer, Lucas = engineer.",
+      "explanation_es": "Cruzar nombres propios con sustantivos tras 'a/an' permite sintetizar varios perfiles cortos sin confusión.",
+      "example_en": "Mateo is an architect, Mei is a nurse, Leo is a designer, and Lucas is an engineer.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L04-EX06": {
+      "exercise_type": "fill_in_the_blank",
+      "expected_answer": "doctor",
+      "accepted_answers": ["doctor"],
+      "evidence_span": "Guion de bienvenida: \"Bruno: I'm a doctor, and I'm a student in Level A1.\"",
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": false,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Exacto! En el guion de bienvenida Bruno dice \"I'm a doctor, and I'm a student in Level A1.\"",
+      "feedback_incorrect_es": "Revisa lo que dice Bruno en el guion de bienvenida: su profesión es 'doctor'.",
+      "common_error_feedback": {
+        "a doctor": "El artículo 'a' ya está escrito en la frase ('He is a ___'); escribe solo 'doctor'.",
+        "teacher": "Rachel (la anfitriona) es la profesora ('teacher'); Bruno es 'doctor'."
+      },
+      "explanation_es": "Presta atención al artículo que ya viene antes del espacio para no repetirlo.",
+      "example_en": "Bruno is a doctor from Brazil.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L05-EX01": {
+      "exercise_type": "multiple_choice",
+      "correct_option_id": "b",
+      "expected_answer": "Kenji, this is Ana. She's my colleague.",
+      "accepted_answers": ["b"],
+      "feedback_correct_es": "¡Muy bien! 'This is + nombre' es la forma natural y cortés de presentar a una tercera persona.",
+      "feedback_incorrect_es": "Para presentar a una persona a otra, usamos 'This is [nombre]' seguido de 'She's / He's…'.",
+      "feedback_by_distractor": {
+        "a": "No usamos 'It is' para señalar y presentar a una persona que está a nuestro lado; usamos 'This is'.",
+        "c": "Orden y verbo incorrectos ('are' no concuerda con Ana y falta sujeto/estructura de presentación).",
+        "d": "Falta el verbo be y 'from' no sirve para presentar a alguien."
+      },
+      "explanation_es": "En presentaciones cara a cara o en videollamada, la fórmula natural es 'This is [nombre]. He's/She's…'",
+      "example_en": "Kenji, this is David. He's my colleague.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L05-EX02": {
+      "exercise_type": "fill_in_the_blank",
+      "expected_answer": "an",
+      "accepted_answers": ["an"],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": false,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Correcto! 'engineer' empieza con sonido vocálico (/e/), así que lleva 'an'.",
+      "feedback_incorrect_es": "Como 'engineer' comienza con sonido de vocal, el artículo correcto es 'an' ('an engineer').",
+      "common_error_feedback": {
+        "a": "'a' va antes de sonido de consonante; antes de sonido de vocal ('engineer') siempre usamos 'an'."
+      },
+      "explanation_es": "Regla de a / an: 'a' + sonido consonante (a nurse, a doctor); 'an' + sonido vocal (an engineer, an architect).",
+      "example_en": "He's an engineer from Japan.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L05-EX03": {
+      "exercise_type": "word_ordering",
+      "expected_answer": "Is she a nurse?",
+      "expected_token_order": ["Is", "she", "a", "nurse?"],
+      "accepted_answers": ["Is she a nurse?"],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": false,
+        "normalize_typographic_apostrophe": false,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Excelente! Pregunta de Sí/No con orden invertido y artículo obligatorio: 'Is she a nurse?'.",
+      "feedback_incorrect_es": "Recuerda: en pregunta de Sí/No el verbo be va primero ('Is') + sujeto ('she') + artículo ('a') + profesión ('nurse?').",
+      "explanation_es": "Las preguntas con be invierten sujeto y verbo y mantienen 'a/an' antes de profesiones en singular.",
+      "example_en": "Is she a nurse? — Yes, she is.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L05-EX04": {
+      "exercise_type": "sentence_transformation",
+      "expected_answer": "I'm from Argentina.",
+      "accepted_answers": ["I'm from Argentina.", "I am from Argentina."],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": true,
+        "strip_terminal_punctuation": true
+      },
+      "feedback_correct_es": "¡Muy bien! Corregiste la omisión del sujeto añadiendo 'I' ('I'm from Argentina.' / 'I am from Argentina.').",
+      "feedback_incorrect_es": "El error en '*Am from Argentina.' es que falta el pronombre sujeto 'I'. Escribe 'I'm from Argentina.' o 'I am from Argentina.'.",
+      "explanation_es": "A diferencia del español ('Soy de Argentina'), en inglés el pronombre sujeto 'I' nunca puede omitirse.",
+      "example_en": "I'm from Argentina, and my colleague is from Chile.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L05-EX05": {
+      "exercise_type": "matching",
+      "expected_pairs": {
+        "L1": "R4",
+        "L2": "R3",
+        "L3": "R2",
+        "L4": "R1"
+      },
+      "feedback_correct_es": "¡Perfecto! Emparejaste las cuatro interacciones clave de toda la Unidad 1.",
+      "feedback_incorrect_es": "Revisa cada par: What's your name? → My name is Sara; Where are you from? → I'm from Mexico; Nice to meet you → Nice to meet you, too; Are you a doctor? → No, I'm not. I'm a nurse.",
+      "explanation_es": "Reconocer rápido el tipo de pregunta (What / Where / Are you / cortesía) te ayuda a responder sin bloquearte.",
+      "example_en": "Where are you from? — I'm from Mexico.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-L05-EX06": {
+      "exercise_type": "short_answer",
+      "expected_answer": "Yes, he is.",
+      "accepted_answers": ["Yes, he is."],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": true,
+        "strip_terminal_punctuation": true
+      },
+      "feedback_correct_es": "¡Excelente! Usaste el pronombre 'he' y no contrajiste el verbo ('Yes, he is.').",
+      "feedback_incorrect_es": "Para responder que sí sobre Lucas usa el pronombre 'he' y la forma completa sin contracción: 'Yes, he is.'.",
+      "common_error_feedback": {
+        "yes, he's": "En respuestas cortas afirmativas NUNCA se contrae el verbo be: escribe 'Yes, he is.'.",
+        "yes, lucas is": "En respuestas cortas sustituimos el nombre por el pronombre sujeto: 'Yes, he is.'."
+      },
+      "explanation_es": "Regla universal de respuestas cortas afirmativas con be: Yes, + pronombre + am/is/are (sin contracción).",
+      "example_en": "Is Lucas from Portugal? — Yes, he is.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-ASSESS-Q01": {
+      "exercise_type": "multiple_choice",
+      "correct_option_id": "b",
+      "expected_answer": "Good night! See you later!",
+      "accepted_answers": ["b"],
+      "feedback_correct_es": "¡Correcto! Al despedirte por la noche se usa 'Good night' (y 'See you later').",
+      "feedback_incorrect_es": "Para despedirte por la noche la expresión correcta es 'Good night! See you later!'.",
+      "feedback_by_distractor": {
+        "a": "'Good evening' se usa para saludar al llegar, no para despedirse.",
+        "c": "'Nice to meet you' se usa al conocer a alguien por primera vez.",
+        "d": "'Good afternoon' es un saludo de la tarde."
+      },
+      "explanation_es": "Recuerda la distinción: Good evening = saludo al llegar de noche; Good night = despedida nocturna.",
+      "example_en": "Good night! See you later!",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-ASSESS-Q02": {
+      "exercise_type": "multiple_choice",
+      "correct_option_id": "c",
+      "expected_answer": "He is an engineer from Chile.",
+      "accepted_answers": ["c"],
+      "feedback_correct_es": "¡Exacto! Concordancia correcta ('He is') + artículo correcto antes de sonido vocal ('an engineer').",
+      "feedback_incorrect_es": "Verifica sujeto+verbo ('He is') y artículo obligatorio antes de sonido vocálico ('an engineer').",
+      "feedback_by_distractor": {
+        "a": "Falta el artículo 'an' antes de la profesión en singular.",
+        "b": "'engineer' empieza con sonido vocal, por lo que requiere 'an', no 'a'.",
+        "d": "'He' va con 'is', nunca con 'are'."
+      },
+      "explanation_es": "Con profesiones en singular siempre incluimos a/an según el sonido inicial de la palabra.",
+      "example_en": "He is an engineer from Chile.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-ASSESS-Q03": {
+      "exercise_type": "multiple_choice",
+      "correct_option_id": "b",
+      "expected_answer": "Yes, she is.",
+      "accepted_answers": ["b"],
+      "feedback_correct_es": "¡Correcto! Pronombre sujeto 'she' + 'is' sin contracción.",
+      "feedback_incorrect_es": "La respuesta corta afirmativa correcta para Sofia es 'Yes, she is.' (sin contracción y con pronombre sujeto).",
+      "feedback_by_distractor": {
+        "a": "Las respuestas cortas afirmativas con be nunca se contraen ('*Yes, she's' es incorrecto).",
+        "c": "En respuestas afirmativas el sujeto va antes del verbo ('she is', no 'is she').",
+        "d": "'her' no es pronombre sujeto; el sujeto femenino es 'she'."
+      },
+      "explanation_es": "Orden de respuesta corta afirmativa: Yes, + pronombre sujeto + am/is/are.",
+      "example_en": "Is Sofia an architect? — Yes, she is.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-ASSESS-Q04": {
+      "exercise_type": "fill_in_the_blank",
+      "expected_answer": "It's",
+      "accepted_answers": ["It's", "It is"],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": true,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Muy bien! Para referirte a Bogotá (una ciudad) usas 'It's' o 'It is'.",
+      "feedback_incorrect_es": "Una ciudad usa el pronombre sujeto 'It' seguido de 'is': 'It's' o 'It is'.",
+      "common_error_feedback": {
+        "is": "Falta el sujeto obligatorio 'It': escribe 'It's' o 'It is'.",
+        "its": "Recuerda el apóstrofo para la contracción de 'It is': \"It's\"."
+      },
+      "explanation_es": "En inglés nunca se omite el sujeto; para ciudades y lugares en singular se usa 'It'.",
+      "example_en": "Bogotá is in Colombia. It's a big city.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-ASSESS-Q05": {
+      "exercise_type": "fill_in_the_blank",
+      "expected_answer": "aren't",
+      "accepted_answers": ["aren't", "are not", "'re not"],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": true,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Correcto! Con 'We' la negación de be es 'aren't' o 'are not'.",
+      "feedback_incorrect_es": "Con 'We' usamos la forma plural negativa de be: 'aren't' o 'are not'.",
+      "common_error_feedback": {
+        "isn't": "'isn't' es singular (he/she/it); con 'We' usamos 'aren't'.",
+        "not": "Falta el verbo 'are': escribe 'aren't' o 'are not'."
+      },
+      "explanation_es": "Negativo de 'we are': 'we aren't' / 'we are not' / 'we're not'.",
+      "example_en": "We aren't students. We are teachers.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-ASSESS-Q06": {
+      "exercise_type": "fill_in_the_blank",
+      "expected_answer": "from",
+      "accepted_answers": ["from"],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": true,
+        "normalize_typographic_apostrophe": false,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Exacto! 'Where are Ana and Marco from?' coloca 'from' al final.",
+      "feedback_incorrect_es": "Para preguntar el origen de alguien falta la preposición 'from' al final de la pregunta.",
+      "explanation_es": "La estructura fija de pregunta de origen es 'Where + am/is/are + sujeto + from?'.",
+      "example_en": "Where are Ana and Marco from? — They're from Argentina.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-ASSESS-Q07": {
+      "exercise_type": "word_ordering",
+      "expected_answer": "What is your name?",
+      "expected_token_order": ["What", "is", "your", "name?"],
+      "accepted_answers": ["What is your name?"],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": false,
+        "normalize_typographic_apostrophe": false,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Perfecto! 'What is your name?' tiene el orden exacto de pregunta abierta con be.",
+      "feedback_incorrect_es": "El orden correcto es: 'What' + 'is' + 'your' + 'name?'.",
+      "explanation_es": "Las preguntas con What colocan el verbo 'is' antes de 'your name'.",
+      "example_en": "What is your name? — My name is Clara.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-ASSESS-Q08": {
+      "exercise_type": "word_ordering",
+      "expected_answer": "This is my colleague, David.",
+      "expected_token_order": ["This", "is", "my", "colleague,", "David."],
+      "accepted_answers": ["This is my colleague, David."],
+      "normalization_rules": {
+        "unicode_nfc": true,
+        "trim_whitespace": true,
+        "collapse_internal_whitespace": true,
+        "case_insensitive": false,
+        "normalize_typographic_apostrophe": false,
+        "strip_terminal_punctuation": false
+      },
+      "feedback_correct_es": "¡Excelente! 'This is my colleague, David.' es la fórmula natural para presentar a un colega.",
+      "feedback_incorrect_es": "El orden correcto para presentar a alguien es: 'This' + 'is' + 'my' + 'colleague,' + 'David.'.",
+      "explanation_es": "Usa siempre 'This is…' al presentar a una tercera persona.",
+      "example_en": "This is my colleague, David. He's from Peru.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-ASSESS-Q09": {
+      "exercise_type": "reading_comprehension",
+      "correct_option_id": "b",
+      "expected_answer": "He is an engineer.",
+      "accepted_answers": ["b"],
+      "evidence_span": "Conference Name Badges & Bio: \"This is my colleague, Samir. He's from Jordan, and he's an engineer.\"",
+      "feedback_correct_es": "¡Correcto! El texto indica claramente que Samir es ingeniero ('he's an engineer').",
+      "feedback_incorrect_es": "Vuelve a leer la oración sobre Samir: \"He's from Jordan, and he's an engineer.\"",
+      "feedback_by_distractor": {
+        "a": "Clara es la médica ('I'm a doctor'), no Samir.",
+        "c": "Clara aclara que no es estudiante y el texto no dice que Samir sea estudiante.",
+        "d": "No se menciona la palabra 'teacher' en el texto."
+      },
+      "explanation_es": "Conectar el pronombre 'he' con el nombre previo ('Samir') permite ubicar su profesión exacta.",
+      "example_en": "Samir is an engineer from Jordan.",
+      "review_status": "verified_independently_draft"
+    },
+    "A1-U01-ASSESS-Q10": {
+      "exercise_type": "true_false",
+      "correct_option_id": "false",
+      "expected_answer": "False",
+      "accepted_answers": ["false"],
+      "evidence_span": "Conference Name Badges & Bio: \"I'm from Quito, Ecuador. I'm a doctor, and I'm not a student.\"",
+      "feedback_correct_es": "¡Bien visto! Es Falso: aunque Clara sí es de Ecuador, aclara expresamente \"I'm not a student\" (es médica).",
+      "feedback_incorrect_es": "Cuidado con el detalle negativo: Clara sí es de Ecuador, pero dice \"I'm a doctor, and I'm NOT a student.\"",
+      "explanation_es": "Para que una afirmación sea Verdadera, TODAS sus partes deben coincidir con el texto.",
+      "example_en": "Clara is from Ecuador, and she's a doctor (not a student).",
+      "review_status": "verified_independently_draft"
+    }
+  },
+  "review_and_qa_record": {
+    "editorial_workflow_state": "DRAFT",
+    "next_required_gate": "LANGUAGE_REVIEW → ACADEMIC_REVIEW → QA_REVIEW → HUMAN_APPROVAL",
+    "self_check_passes_completed_by_author": [
+      "Pass 1 — Precisión lingüística (inglés US base + notas UK, español neutro internacional).",
+      "Pass 2 — Adecuación de nivel A1 (progresión L01 saludos → L02 be +/- y a/an → L03 preguntas y respuestas cortas → L04 lectura → L05 integración y This is…).",
+      "Pass 3 — Resolución independiente de los 40 ítems objetivos (30 de lección + 10 de evaluación).",
+      "Pass 4 — Revisión adversarial: se eliminó la ambigüedad en A1-U01-L01-EX03 (doble espacio reducido a un único blanco claro) y en A1-U01-L04-EX06 (estímulo acotado para que solo 'doctor' sea respuesta válida y no 'student').",
+      "Pass 5 — Aislamiento de seguridad: 0 claves de respuesta dentro de 'lessons' o 'unit_assessment.items'; 40/40 aisladas en 'server_only_answer_keys'."
+    ],
+    "vertical_slice_readiness_notes": {
+      "lesson_a1_u01_l01": "Contiene 6 ejercicios objetivos usando exactamente los 3 tipos del Vertical Slice (2 multiple_choice, 2 fill_in_the_blank, 2 word_ordering) y 2 ítems semilla para Smart Review determinista.",
+      "phase_2_exercise_types_in_l02_to_l05": [
+        "matching",
+        "sentence_transformation",
+        "short_answer",
+        "true_false",
+        "reading_comprehension"
+      ],
+      "deferred_assets": "Guiones de audio preparados en L04 con 'asset_status: deferred_in_vertical_slice'; ningún enlace roto."
+    },
+    "human_validation_required": [
+      "Revisión de un especialista EFL/CEFR externo antes de marcar 'APPROVED' o 'PUBLISHED'.",
+      "Prueba piloto con estudiantes adultos hispanohablantes (+18) para validar claridad de instrucciones, tiempos (15–20 min/lección), dificultad real y usabilidad móvil."
+    ]
+  }
+}
