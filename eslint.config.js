@@ -3,6 +3,22 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
+const pgliteRestrictedPaths = [
+  {
+    name: '@electric-sql/pglite',
+    message:
+      'El cliente navegador (src/) no puede importar @electric-sql/pglite. Es una dependencia exclusiva de pruebas de BD.',
+  },
+];
+
+const pgliteRestrictedPatterns = [
+  {
+    group: ['@electric-sql/*'],
+    message:
+      'El cliente navegador (src/) no puede importar módulos de @electric-sql/*. Es una dependencia exclusiva de pruebas de BD.',
+  },
+];
+
 export default tseslint.config(
   {
     ignores: ['dist/**', 'coverage/**', 'node_modules/**'],
@@ -24,12 +40,25 @@ export default tseslint.config(
     },
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...pgliteRestrictedPaths],
+          patterns: [...pgliteRestrictedPatterns],
+        },
+      ],
+    },
+  },
+  {
     files: ['src/ui/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           paths: [
+            ...pgliteRestrictedPaths,
             {
               name: '@supabase/supabase-js',
               message:
@@ -37,6 +66,7 @@ export default tseslint.config(
             },
           ],
           patterns: [
+            ...pgliteRestrictedPatterns,
             {
               group: ['@supabase/*'],
               message:
@@ -54,6 +84,7 @@ export default tseslint.config(
         'error',
         {
           paths: [
+            ...pgliteRestrictedPaths,
             {
               name: 'react',
               message:
@@ -71,6 +102,7 @@ export default tseslint.config(
             },
           ],
           patterns: [
+            ...pgliteRestrictedPatterns,
             {
               group: [
                 'react/*',
