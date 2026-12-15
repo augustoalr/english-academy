@@ -1,21 +1,21 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-14 14:40 (+04:00) por Manager
+Última actualización: 2026-12-15 10:55 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- En curso: `T-02` — Esquema inicial de BD, perfiles, roles y RLS `[DELICADA]` (prompt en validación previa con el Revisor en conversación `"Revisor T-02"`).
-- Bloqueado por el humano: Aprobar la devDependency `@electric-sql/pglite` (Apache-2.0) para pruebas reales de RLS en local y CI (`verify:db`), y llevar el prompt de `T-02` al Revisor (Cloudflare Pages quedará para `T-11`).
-- Próxima tarea propuesta: `T-02` (tras `APTO` del Revisor al prompt).
+- En curso: `T-02` — Esquema inicial de BD, perfiles, roles y RLS `[DELICADA]` (conversación `"T-02 esquema-rls"`, rama `t-02-esquema-rls`, prompt `APTO` por Revisor).
+- Bloqueado por el humano: Ninguno para `T-02` (`@electric-sql/pglite` y `@types/node` aprobados; Cloudflare Pages quedará para `T-11`).
+- Próxima tarea propuesta: `T-03` — Autenticación de cuenta A1 (+18) y rutas protegidas `[DELICADA]` (al fusionar `T-02`; `docs/curriculum/` ya fusionado en `main` `b0e9d91` para `T-04`).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
 | T-01 Base del proyecto y `verify` | T-01 base | `t-01-base-proyecto` | local | #4 | ✅ Fusionada | 2026-12-14 | `070340b` | 1 | 0 | CI verde a la primera; prueba funcional pendiente |
-| T-02 Esquema BD, perfiles, roles y RLS | Revisor T-02 | `t-02-esquema-rls` | local | — | 🔍 En revisión | 2026-12-14 | | | | `[DELICADA]` Prompt en validación previa del Revisor (R-02) |
+| T-02 Esquema BD, perfiles, roles y RLS | T-02 esquema-rls | `t-02-esquema-rls` | local | — | 🛠️ En curso | 2026-12-15 | | | 4 | `[DELICADA]` Prompt `APTO` por Revisor (4 hallazgos en prompt); guardado en `docs/prompts/T-02.md` |
 | T-03 Auth cuenta A1 (+18) y rutas protegidas | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-02 |
-| T-04 Currículo versionado y seed `A1-U01-L01` | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-02 |
+| T-04 Currículo versionado y seed `A1-U01-L01` | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-02; usar `docs/curriculum/INDEX.md` y `pilot_A1_U01.json` (`b0e9d91`) |
 | T-05 Validación de 3 ejercicios en servidor | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-04 |
 | T-06 Dashboard y catálogo `A1-U01` | — | — | — | — | ⏳ Pendiente | | | | | Depende de T-03, T-04 |
 | T-07 Lesson player y 3 ejercicios accesibles | — | — | — | — | ⏳ Pendiente | | | | | Depende de T-05, T-06 |
@@ -42,5 +42,5 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 - `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador +18 para aprobación de Augusto) → se crea en `T-12` (antes de abrir a usuarios reales).
 
 ## Métricas (actualizar al cerrar cada tarea)
-- Lead time medio: ~30 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 0
+- Lead time medio: ~30 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 1
 - CI verde al primer intento: 1 / 1 · Lecciones anotadas: 1
