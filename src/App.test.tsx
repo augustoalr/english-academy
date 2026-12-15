@@ -1,10 +1,14 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { createSuccessResult } from './domain/appStatus';
+import type { CurrentSessionData } from './domain/auth';
 import { es } from './i18n/es';
+import type { AuthService } from './services/authService';
+import { createMemoryNavigationAdapter } from './ui/router/historyRouter';
 
 describe('Pantalla base de English Academy', () => {
-  it('renderiza landmarks semánticos, textos en español y estado honesto sin configurar', () => {
+  it('renderiza landmarks semánticos, textos en español y estado honesto sin configurar (sin formularios mock)', () => {
     render(
       <App
         readiness={{
@@ -13,6 +17,7 @@ describe('Pantalla base de English Academy', () => {
           missingVariables: ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'],
           hasInvalidUrl: false,
         }}
+        navigation={createMemoryNavigationAdapter('/')}
       />,
     );
 
@@ -26,70 +31,72 @@ describe('Pantalla base de English Academy', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: es.hero.title }),
     ).toBeInTheDocument();
-    expect(screen.getByText(es.connection.unconfiguredBadge)).toBeInTheDocument();
-    expect(screen.getByText(es.connection.unconfiguredTitle)).toBeInTheDocument();
+    expect(
+      screen.getByText(es.connection.unconfiguredBadge),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(es.connection.unconfiguredTitle),
+    ).toBeInTheDocument();
     expect(screen.getByText('VITE_SUPABASE_URL')).toBeInTheDocument();
     expect(screen.getByText('VITE_SUPABASE_ANON_KEY')).toBeInTheDocument();
     expect(
-      screen.getByText(es.typographySample.englishPhrase),
-    ).toHaveAttribute('lang', 'en');
+      screen.queryByRole('button', { name: es.auth.login.submitLabel }),
+    ).not.toBeInTheDocument();
   });
 
-  it('muestra el estado configurado cuando Supabase cuenta con credenciales públicas válidas', () => {
-    render(
-      <App
-        readiness={{
-          status: 'configured',
-          isConfigured: true,
-          missingVariables: [],
-          hasInvalidUrl: false,
-        }}
-      />,
-    );
-
-    expect(screen.getByText(es.connection.configuredBadge)).toBeInTheDocument();
-    expect(screen.getByText(es.connection.configuredTitle)).toBeInTheDocument();
-  });
-
-  it('permite previsualizar de forma accesible los estados loading, error y empty', () => {
+  it('muestra el aviso de URL inválida cuando VITE_SUPABASE_URL tiene formato incorrecto', () => {
     render(
       <App
         readiness={{
           status: 'unconfigured',
           isConfigured: false,
-          missingVariables: ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'],
-          hasInvalidUrl: false,
+          missingVariables: [],
+          hasInvalidUrl: true,
         }}
+        navigation={createMemoryNavigationAdapter('/login')}
       />,
     );
 
-    fireEvent.click(
-      screen.getByRole('button', { name: es.statePreview.options.loading }),
-    );
-    expect(screen.getByRole('status')).toHaveTextContent(
-      es.statePreview.loadingTitle,
-    );
-
-    fireEvent.click(
-      screen.getByRole('button', { name: es.statePreview.options.error }),
-    );
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      es.statePreview.errorTitle,
-    );
-    fireEvent.click(
-      screen.getByRole('button', { name: es.states.error.defaultRetryLabel }),
-    );
+    expect(screen.getByText(es.connection.invalidUrlTitle)).toBeInTheDocument();
     expect(
-      screen.getByText(`${es.statePreview.errorRetryCountLabel} 1`),
-    ).toBeInTheDocument();
+      screen.queryByRole('button', { name: es.auth.login.submitLabel }),
+    ).not.toBeInTheDocument();
+  });
 
-    fireEvent.click(
-      screen.getByRole('button', { name: es.statePreview.options.empty }),
-    );
-    expect(screen.getByText(es.statePreview.emptyTitle)).toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole('button', { name: es.statePreview.emptyActionLabel }),
-    );
-    expect(screen.getByText(es.statePreview.readyTitle)).toBeInTheDocument();
+  it('cuando el entorno está configurado, protege / redirigiendo usuarios sin sesión a /login', async () => {
+    const fakeAuthService: AuthService = {
+      getReadiness: () => ({
+        status: 'configured',
+        isConfigured: true,
+        missingVariables: [],
+        hasInvalidUrl: false,
+      }),
+      getCurrentSession: vi.fn(async () =>
+        createSuccessResult<CurrentSessionData>({
+          status: 'unauthenticated',
+          user: null,
+          profile: null,
+        }),
+      ),
+      loadOwnProfile: vi.fn(),
+      confirmAdultMajority: vi.fn(),
+      subscribeAuthChanges: vi.fn(() => () => {}),
+      signUp: vi.fn(),
+      signIn: vi.fn(),
+      signOut: vi.fn(),
+      requestPasswordReset: vi.fn(),
+      updatePassword: vi.fn(),
+    };
+
+    const nav = createMemoryNavigationAdapter('/');
+
+    render(<App authService={fakeAuthService} navigation={nav} />);
+
+    await waitFor(() => {
+      expect(nav.getLocation().pathname).toBe('/login');
+      expect(
+        screen.getByRole('heading', { level: 1, name: es.auth.login.title }),
+      ).toBeInTheDocument();
+    });
   });
 });
