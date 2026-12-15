@@ -1,12 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-15 15:02 (+04:00) por Manager
+Última actualización: 2026-12-15 16:00 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- En curso: `T-05` — Motor de normalización y validación de respuestas en servidor (3 tipos) `[DELICADA]` (prompt en validación previa con el Revisor en conversación `"Revisor T-05"`).
-- Bloqueado por el humano: Llevar el prompt de `T-05` al Revisor (`R-02`); prueba funcional de `T-03` pendiente; Cloudflare Pages quedará para `T-11`.
-- Próxima tarea propuesta: `T-05` (tras `APTO` del Revisor al prompt; `T-04` ya aplicada en `english-academy-dev` con 0 alertas de seguridad).
+- En curso: `T-05` — Motor de normalización y validación de respuestas en servidor (3 tipos) `[DELICADA]` (conversación `"T-05 validacion-servidor"`, rama `t-05-validacion-servidor`, prompt `APTO` por Revisor).
+- Bloqueado por el humano: Ninguno para `T-05` (prueba funcional de `T-03` pendiente; Cloudflare Pages quedará para `T-11`).
+- Próxima tarea propuesta: `T-06` — Dashboard del estudiante y catálogo de `A1-U01` (al fusionar `T-05`).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -16,7 +16,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APREND
 | T-02 Esquema BD, perfiles, roles y RLS | T-02 esquema-rls | `t-02-esquema-rls` | local | #8 | ✅ Fusionada | 2026-12-15 | `bbffc34` | 1 | 4 | `[DELICADA]` Revisor `APROBADO`; aplicada en `english-academy-dev` (0 alertas seguridad) |
 | T-03 Auth cuenta A1 (+18) y rutas protegidas | T-03 auth-rutas | `t-03-auth-rutas` | local | #11 | ✅ Fusionada | 2026-12-15 | `17409e6` | 1 | 4 | `[DELICADA]` Revisor `APROBADO`; prueba funcional pendiente |
 | T-04 Currículo versionado y seed `A1-U01-L01` | T-04 curriculo-seed | `t-04-curriculo-seed` | local | #14 | ✅ Fusionada | 2026-12-15 | `3ac103c` | 1 | 4 | `[DELICADA]` Revisor `APROBADO`; aplicada en `english-academy-dev` (0 alertas seguridad) |
-| T-05 Validación de 3 ejercicios en servidor | Revisor T-05 | `t-05-validacion-servidor` | local | — | 🔍 En revisión | 2026-12-15 | | | | `[DELICADA]` Prompt en validación previa del Revisor (R-02, R-20) |
+| T-05 Validación de 3 ejercicios en servidor | T-05 validacion-servidor | `t-05-validacion-servidor` | local | — | 🛠️ En curso | 2026-12-15 | | | 4 | `[DELICADA]` Prompt `APTO` por Revisor (4 hallazgos en prompt); guardado en `docs/prompts/T-05.md` |
 | T-06 Dashboard y catálogo `A1-U01` | — | — | — | — | ⏳ Pendiente | | | | | Depende de T-03, T-04 |
 | T-07 Lesson player y 3 ejercicios accesibles | — | — | — | — | ⏳ Pendiente | | | | | Depende de T-05, T-06 |
 | T-08 Persistencia de progreso y cierre lección | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-05, T-07 |
@@ -42,5 +42,5 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 - `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador +18 para aprobación de Augusto) → se crea en `T-12` (antes de abrir a usuarios reales).
 
 ## Métricas (actualizar al cerrar cada tarea)
-- Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 3
+- Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 4
 - CI verde al primer intento: 4 / 4 · Lecciones anotadas: 4
