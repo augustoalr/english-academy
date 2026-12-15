@@ -416,6 +416,7 @@ export const ServerAnswerKeySchema = z.discriminatedUnion('exercise_type', [
 ]);
 
 export type CurriculumStatus = z.infer<typeof CurriculumStatusSchema>;
+export type NormalizationRules = z.infer<typeof NormalizationRulesSchema>;
 export type PublicUnit = z.infer<typeof PublicUnitSchema>;
 export type PublicExercisePrompt = z.infer<typeof PublicExercisePromptSchema>;
 export type PublicLessonContent = z.infer<typeof PublicLessonContentSchema>;

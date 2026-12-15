@@ -75,7 +75,7 @@ flowchart LR
 #### 4. Esquema privado (`private`)
 - No expuesto por PostgREST; `USAGE` concedido únicamente a `authenticated` para evaluación de políticas RLS (`revoke all` para `public` y `anon`).
 - `private.is_admin()` (`language sql stable security definer set search_path = ''`, sin parámetros): consulta `public.user_roles` + `public.roles` para `(select auth.uid())` y `code = 'admin'` evitando recursión RLS (`42P17`). `EXECUTE` revocado a `public`/`anon` y concedido solo a `authenticated`.
-- `private.handle_new_user()`, `private.set_updated_at()`, `private.enforce_lesson_version_immutability()`, `private.enforce_exercise_version_immutability()` y `private.enforce_answer_key_immutability()`: `EXECUTE` revocado a `public`, `anon` y `authenticated`.
+- `private.handle_new_user()`, `private.set_updated_at()`, `private.enforce_lesson_version_immutability()`, `private.enforce_exercise_version_immutability()`, `private.enforce_answer_key_immutability()` y `private.normalize_exercise_text(text, jsonb)`: `EXECUTE` revocado a `public`, `anon` y `authenticated`.
 
 ### Esquema implementado (`T-04`: `supabase/migrations/20261215000100_curriculum_versioning_and_seed_a1_u01_l01.sql`)
 
@@ -111,11 +111,35 @@ flowchart LR
   - `exercises` y `exercise_versions`: `published` enlazado a `lesson_versions` y `lessons` ambos `published` (impidiendo fugas de ejercicios nuevos creados solo en borradores `v2`), o admin.
 - **Semilla idempotente (`on conflict ... do nothing`):** `english-academy-a1-b1` → `A1` → `A1-U01` (4 objetivos, 15 vocabulario US/UK) → `A1-U01-L01` v1 `published` (9 secciones `S01`–`S09`), 6 ejercicios (`EX01`–`EX06`: 2 `multiple_choice`, 2 `fill_in_the_blank`, 2 `word_ordering`) y sus 6 claves aisladas en `exercise_answer_keys`.
 
-### Tablas planificadas (próximas tareas: `T-05`, `T-08`, `T-09` y `T-10`)
+### Esquema implementado (`T-05`: `supabase/migrations/20261215000200_exercise_attempts_and_submit_rpc.sql`)
+
+#### 1. Registro append-only de intentos (`public.exercise_attempts`)
+- **Columnas y restricciones:**
+  - `id uuid primary key default gen_random_uuid()`
+  - `user_id uuid not null references auth.users(id) on delete cascade`
+  - `lesson_id text not null references public.lessons(id) on delete restrict`
+  - `lesson_version_id uuid not null references public.lesson_versions(id) on delete restrict`
+  - `exercise_id text not null references public.exercises(id) on delete restrict`
+  - `exercise_version_id uuid not null references public.exercise_versions(id) on delete restrict`
+  - `content_version integer not null check (content_version > 0)`
+  - `raw_response jsonb not null`, `normalized_response text not null`, `is_correct boolean not null`, `outcome text not null check (outcome in ('correct', 'incorrect'))`, `score smallint not null check (score >= 0)`, `max_score smallint not null check (max_score > 0 and score <= max_score)`, `feedback_es text not null`, `submitted_at timestamptz not null default now()`.
+  - Restricción de coherencia `exercise_attempts_is_correct_outcome_check`: `(is_correct and outcome = 'correct') or (not is_correct and outcome = 'incorrect')`.
+- **Índices en FKs y consultas:** `idx_exercise_attempts_user_submitted (user_id, submitted_at desc)`, `idx_exercise_attempts_user_lesson_version (user_id, lesson_version_id)`, `idx_exercise_attempts_lesson_id`, `idx_exercise_attempts_lesson_version_id`, `idx_exercise_attempts_exercise_id` e `idx_exercise_attempts_exercise_version_id`.
+- **Privilegios y RLS:** `revoke all` a `public`, `anon` y `authenticated`; `grant select` únicamente a `authenticated` (sin `INSERT`, `UPDATE` ni `DELETE` directos para clientes; escritura solo vía `public.submit_exercise_attempt`). RLS activo con política `exercise_attempts_select_own_or_admin` (`user_id = (select auth.uid()) or (select private.is_admin())`). `anon` tiene acceso 0.
+
+#### 2. Normalización conservadora (`private.normalize_exercise_text(p_input text, p_rules jsonb)`)
+- Función `immutable` en esquema `private` (`set search_path = ''`, `EXECUTE` revocado a `public`, `anon` y `authenticated`).
+- Aplica los 6 pasos conservadores en orden (`unicode_nfc`, `trim_whitespace`, `collapse_internal_whitespace`, `normalize_typographic_apostrophe` para `’`/`‘`/`` ` `` → `'`, `strip_terminal_punctuation` con re-recorte si `trim_whitespace = true`, y `case_insensitive`) usando la clase explícita de espacios `[ \t\n\r\f\u000B\u00A0]` en paridad exacta con `src/domain/answerNormalization.ts` (incluyendo NBSP `U+00A0`, sin fuzzy matching).
+
+#### 3. RPC de evaluación en servidor (`public.submit_exercise_attempt(p_exercise_version_id uuid, p_response jsonb)`)
+- Función `security definer` (`set search_path = ''`, `EXECUTE` revocado a `public` y `anon`, concedido solo a `authenticated`).
+- Valida identidad exclusivamente vía `auth.uid()` (`42501` si es `null`), verifica la cadena completa publicada (`exercise_versions → lesson_versions → exercises → lessons` con `current_published_version_id = lv.id` → `units → levels → programs` + `exercise_answer_keys`, devolviendo `P0002` si no aplica) y valida estrictamente `p_response` según `exercise_type` (`multiple_choice`, `fill_in_the_blank`, `word_ordering`, rechazando claves extra, tipos no-string, multisets inválidos o textos vacíos/> 500 chars con `22023`).
+- Inserta el intento en `public.exercise_attempts` y devuelve únicamente el resultado público (`attempt_id`, `exercise_version_id`, `exercise_id`, `content_version`, `is_correct`, `outcome`, `score`, `max_score`, `normalized_response`, `feedback_es`, `explanation_es`, `example_en`, `review_tags` y `correct_answer_display` solo si `is_correct = true`, `null` si falla), consumido en cliente mediante `src/services/exerciseAttemptService.ts` y validado con `SubmitAttemptResponseSchema` (`src/domain/exerciseAttempt.ts`).
+
+### Tablas planificadas (próximas tareas: `T-08`, `T-09` y `T-10`)
 
 | Tabla | Clave | Propósito | Quién puede leer/escribir (RLS) |
 |---|---|---|---|
-| `exercise_attempts` | `id` | Historial de respuestas, puntaje y feedback | Dueño lee los suyos; inserción validada en servidor |
 | `lesson_progress` | `(user_id, lesson_id)` | Estado de avance y finalización de lección | Dueño lee lo suyo; cierre validado por servidor (`complete_lesson`) |
 | `review_items`, `user_review_schedule` | `id` | Ítems y fechas de Smart Review determinista | Dueño lee/actualiza los suyos vía servidor |
 | `audit_logs` | `id` | Registro inmutable de publicaciones y acciones admin | Solo lectura admin; escritura vía servidor |
