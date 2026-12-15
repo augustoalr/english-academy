@@ -1,8 +1,56 @@
+import type { AuthErrorCode } from '../domain/auth';
+import type { AuthFieldErrorCode } from '../domain/authValidation';
+
+const authServiceErrors: Readonly<Record<AuthErrorCode, string>> = {
+  INVALID_CREDENTIALS:
+    'El correo electrónico o la contraseña no son correctos. Revisa tus datos e inténtalo de nuevo.',
+  EMAIL_NOT_CONFIRMED:
+    'Tu correo electrónico aún no está confirmado. Revisa tu bandeja de entrada para activar la cuenta.',
+  RATE_LIMITED:
+    'Has realizado demasiados intentos en poco tiempo. Espera unos minutos antes de volver a intentarlo.',
+  NETWORK_ERROR:
+    'No pudimos conectarnos con el servidor en este momento. Verifica tu conexión a internet e inténtalo nuevamente.',
+  WEAK_PASSWORD:
+    'La contraseña no cumple con los requisitos mínimos de seguridad. Elige una contraseña diferente de al menos 8 caracteres.',
+  RECOVERY_SESSION_REQUIRED:
+    'El enlace de recuperación no es válido o ha expirado. Solicita un nuevo enlace para cambiar tu contraseña.',
+  PROFILE_LOAD_FAILED:
+    'No pudimos cargar tu perfil de estudiante en este momento. Intenta nuevamente o cierra sesión.',
+  ADULT_CONFIRMATION_REQUIRED:
+    'Debes confirmar que eres mayor de 18 años para crear una cuenta en este piloto.',
+  BACKEND_NOT_CONFIGURED:
+    'El entorno no tiene configurada la conexión con Supabase.',
+  INVALID_CONFIG:
+    'La configuración de conexión con Supabase no es válida.',
+  UNEXPECTED_ERROR:
+    'Ocurrió un problema inesperado al procesar tu solicitud. Intenta nuevamente en unos segundos.',
+};
+
+const authValidationErrors: Readonly<Record<AuthFieldErrorCode, string>> = {
+  EMAIL_REQUIRED: 'Ingresa tu correo electrónico.',
+  EMAIL_INVALID: 'Ingresa un correo electrónico con formato válido.',
+  PASSWORD_REQUIRED: 'Ingresa tu contraseña.',
+  PASSWORD_TOO_SHORT: 'La contraseña debe tener al menos 8 caracteres.',
+  PASSWORD_CONFIRMATION_REQUIRED: 'Confirma tu contraseña para continuar.',
+  PASSWORDS_DO_NOT_MATCH: 'Las contraseñas no coinciden.',
+  DISPLAY_NAME_TOO_LONG:
+    'El nombre visible no puede superar los 100 caracteres.',
+  ADULT_CONFIRMATION_REQUIRED:
+    'Debes confirmar que eres mayor de 18 años para continuar.',
+};
+
 export const es = {
   brand: {
     name: 'English Academy',
     tagline: 'Piloto A1 · Inglés internacional',
     skipToContent: 'Saltar al contenido principal',
+  },
+  header: {
+    navLabel: 'Navegación principal',
+    signOutButton: 'Cerrar sesión',
+    signingOutButton: 'Cerrando sesión…',
+    loginLink: 'Iniciar sesión',
+    registerLink: 'Crear cuenta',
   },
   hero: {
     eyebrow: 'Piloto académico A1 · Solo adultos (+18)',
@@ -30,51 +78,20 @@ export const es = {
     configuredBadge: 'Conectado',
     configuredTitle: 'Entorno configurado con credenciales públicas de Supabase',
     configuredDescription:
-      'El cliente de servicios detectó la URL del proyecto y la clave pública (anon key). Las operaciones con base de datos y autenticación se habilitarán en las siguientes tareas del piloto.',
+      'El cliente de servicios detectó la URL del proyecto y la clave pública (anon key).',
     unconfiguredBadge: 'Sin configurar',
     unconfiguredTitle: 'Entorno local o de verificación sin conexión activa',
     unconfiguredDescription:
-      'No se configuraron las variables públicas del entorno. La interfaz funciona en modo seguro sin mostrar datos falsos de producción ni fallar al compilar.',
+      'No se configuraron las variables públicas del entorno. La interfaz funciona en modo seguro sin mostrar datos falsos de producción ni habilitar formularios simulados.',
     invalidUrlTitle: 'URL de Supabase con formato inválido',
     invalidUrlDescription:
       'Revisa el valor configurado en VITE_SUPABASE_URL dentro de tu archivo .env.local para asegurar que comience con https://.',
     missingVariablesLabel: 'Variables pendientes en .env.local:',
   },
-  typographySample: {
-    sectionTitle: 'Convención tipográfica del curso',
-    sectionDescription:
-      'Distinguimos visualmente los ejemplos en inglés de las explicaciones en español para facilitar la lectura sin recargar la pantalla.',
-    englishLabel: 'Ejemplo en inglés (base US)',
-    englishPhrase: 'Good morning. My name is Ana, and I am from Lima.',
-    ukNoteLabel: 'Nota UK',
-    ukNoteText:
-      'En inglés británico y estadounidense esta presentación formal se usa igual en contexto laboral o académico.',
-    spanishLabel: 'Explicación en español neutro',
-    spanishExplanation:
-      'Se utiliza "Good morning" para saludar antes del mediodía y "My name is…" para presentarse de forma clara y cortés.',
-  },
   statePreview: {
-    sectionTitle: 'Estados reutilizables de la interfaz',
-    sectionDescription:
-      'Comprueba cómo responde cada componente accesible ante carga, error con reintento y ausencia de contenido, manteniendo lectura cómoda desde 360 px.',
-    controlsLabel: 'Seleccionar estado de vista previa',
-    options: {
-      ready: 'Vista lista',
-      loading: 'Cargando',
-      error: 'Error',
-      empty: 'Sin contenido',
-    },
-    readyBadge: 'Disponible',
-    readyTitle: 'Base lista para el recorrido A1-U01',
-    readyDescription:
-      'Los componentes base respetan navegación por teclado, contraste WCAG 2.2 AA y ajuste seguro de palabras largas sin desplazamiento horizontal.',
-    loadingTitle: 'Cargando vista de unidad A1-U01…',
-    loadingDescription:
-      'Estamos preparando la estructura académica y verificando tu progreso guardado.',
     errorTitle: 'No pudimos cargar el contenido en este momento',
     errorDescription:
       'Verifica tu conexión o vuelve a intentarlo. Tu avance no se ha perdido.',
-    errorRetryCountLabel: 'Reintentos realizados en esta vista previa:',
     emptyTitle: 'Aún no hay lecciones disponibles en esta vista',
     emptyDescription:
       'Cuando se publique la lección A1-U01-L01 en Supabase, aparecerá aquí lista para estudiar.',
@@ -83,7 +100,8 @@ export const es = {
   states: {
     loading: {
       defaultTitle: 'Cargando…',
-      defaultDescription: 'Espera un momento mientras preparamos la información.',
+      defaultDescription:
+        'Espera un momento mientras preparamos la información.',
     },
     error: {
       badge: 'Error',
@@ -94,8 +112,125 @@ export const es = {
     empty: {
       badge: 'Sin contenido',
       defaultTitle: 'No hay elementos para mostrar',
-      defaultDescription: 'Cuando haya información disponible la verás en este espacio.',
+      defaultDescription:
+        'Cuando haya información disponible la verás en este espacio.',
     },
+  },
+  auth: {
+    errors: authServiceErrors,
+    validation: authValidationErrors,
+    sessionLoading: {
+      title: 'Verificando tu sesión…',
+      description:
+        'Estamos comprobando tus credenciales de forma segura antes de abrir tu espacio de estudio.',
+    },
+    redirectingToLogin: {
+      title: 'Redirigiendo al inicio de sesión…',
+      description: 'Necesitas iniciar sesión para acceder al área de estudio.',
+    },
+    fields: {
+      emailLabel: 'Correo electrónico',
+      emailPlaceholder: 'nombre@correo.com',
+      passwordLabel: 'Contraseña',
+      passwordHint: 'Usa al menos 8 caracteres.',
+      confirmPasswordLabel: 'Confirmar contraseña',
+      newPasswordLabel: 'Nueva contraseña',
+      confirmNewPasswordLabel: 'Confirmar nueva contraseña',
+      displayNameLabel: 'Nombre visible (opcional)',
+      displayNameHint:
+        'Opcional. Hasta 100 caracteres. No pedimos fecha de nacimiento.',
+      displayNamePlaceholder: 'Cómo prefieres que te saludemos',
+      adultCheckboxLabel:
+        'Confirmo que soy mayor de 18 años y acepto participar en el piloto para adultos.',
+    },
+    login: {
+      eyebrow: 'Acceso al curso A1',
+      title: 'Iniciar sesión',
+      description:
+        'Ingresa con tu cuenta de estudiante adulto (+18) para continuar tu estudio.',
+      submitLabel: 'Iniciar sesión',
+      submittingLabel: 'Iniciando sesión…',
+      forgotPasswordLink: '¿Olvidaste tu contraseña?',
+      noAccountPrompt: '¿Aún no tienes cuenta?',
+      registerLink: 'Crear cuenta A1 (+18)',
+    },
+    register: {
+      eyebrow: 'Piloto solo adultos (+18)',
+      title: 'Crear cuenta A1',
+      description:
+        'Crea tu cuenta con datos mínimos: correo electrónico, contraseña y confirmación de mayoría de edad (+18).',
+      submitLabel: 'Crear cuenta',
+      submittingLabel: 'Creando cuenta…',
+      hasAccountPrompt: '¿Ya tienes una cuenta?',
+      loginLink: 'Iniciar sesión',
+      confirmationBadge: 'Revisa tu correo',
+      confirmationTitle: 'Solicitud de registro recibida',
+      confirmationDescription:
+        'Si el correo ingresado está disponible para registro, recibirás un mensaje con el enlace de confirmación para activar tu cuenta. Revisa también tu carpeta de correo no deseado.',
+      backToLoginLink: 'Volver a iniciar sesión',
+    },
+    forgotPassword: {
+      eyebrow: 'Recuperación de acceso',
+      title: 'Recuperar contraseña',
+      description:
+        'Ingresa tu correo electrónico y te enviaremos un enlace seguro para restablecer tu contraseña.',
+      submitLabel: 'Enviar enlace de recuperación',
+      submittingLabel: 'Enviando enlace…',
+      sentBadge: 'Instrucciones enviadas',
+      sentTitle: 'Revisa tu correo electrónico',
+      sentDescription:
+        'Si existe una cuenta asociada a ese correo electrónico, recibirás un enlace para restablecer tu contraseña en los próximos minutos.',
+      backToLoginLink: 'Volver a iniciar sesión',
+    },
+    resetPassword: {
+      eyebrow: 'Recuperación de acceso',
+      title: 'Restablecer contraseña',
+      description:
+        'Elige una nueva contraseña de al menos 8 caracteres para recuperar el acceso a tu cuenta.',
+      submitLabel: 'Guardar nueva contraseña',
+      submittingLabel: 'Guardando contraseña…',
+      invalidSessionTitle: 'Enlace de recuperación no disponible',
+      invalidSessionDescription:
+        'Necesitas abrir esta página desde un enlace de recuperación válido y vigente. Solicita uno nuevo para continuar.',
+      requestNewLinkLabel: 'Solicitar nuevo enlace',
+      backToLoginLink: 'Volver a iniciar sesión',
+    },
+    profileError: {
+      title: 'No pudimos cargar tu perfil',
+      description:
+        'Tu sesión está activa, pero ocurrió un error al consultar tu perfil de estudiante. Por seguridad, no podemos abrir el curso hasta verificarlo.',
+      retryLabel: 'Reintentar',
+      signOutLabel: 'Cerrar sesión',
+    },
+    adultGate: {
+      badge: 'Confirmación requerida',
+      title: 'Confirma que eres mayor de 18 años',
+      description:
+        'Este piloto inicial de English Academy está disponible únicamente para estudiantes adultos (+18). Confirma tu mayoría de edad para habilitar tu acceso al curso A1.',
+      confirmButton: 'Confirmar mayoría de edad (+18)',
+      confirmingButton: 'Guardando confirmación…',
+      signOutButton: 'Cerrar sesión',
+      checkboxRequiredAlert:
+        'Marca la casilla de confirmación (+18) antes de continuar.',
+    },
+  },
+  learnerHome: {
+    eyebrow: 'Área privada del estudiante · Nivel A1',
+    greetingPrefix: 'Hola,',
+    accountVerifiedBadge: 'Cuenta +18 verificada',
+    passwordUpdatedBadge: 'Contraseña actualizada',
+    passwordUpdatedNotice:
+      'Tu contraseña se actualizó correctamente. Ya puedes continuar con tu sesión segura.',
+    dismissNoticeLabel: 'Ocultar aviso',
+    introDescription:
+      'Este es tu espacio personal del piloto A1 de English Academy. Estudiarás inglés internacional con base estadounidense (US), notas de variantes británicas (UK) y explicaciones claras en español neutro.',
+    accountEmailLabel: 'Correo de la cuenta',
+    pilotHighlightsTitle: 'Resumen del piloto A1',
+    catalogPendingBadge: 'Próxima entrega',
+    catalogPendingTitle: 'El catálogo de la unidad A1-U01 llegará en T-06',
+    catalogPendingDescription:
+      'Tu cuenta y tus permisos de seguridad ya están activos. En la siguiente etapa (T-06) verás aquí la unidad A1-U01 y tu acceso directo a la lección A1-U01-L01.',
+    signOutErrorPrefix: 'No pudimos cerrar sesión:',
   },
   footer: {
     pilotNotice:

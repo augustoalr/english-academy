@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildLoginPathWithReturn,
+  extractReturnPathFromSearch,
+  hasSensitiveAuthParams,
+  isPublicAuthRoute,
+  resolveAppRoute,
+  sanitizeReturnPath,
+} from './authRoutes';
+
+describe('authRoutes y prevención de open-redirect', () => {
+  it('identifica rutas públicas de autenticación y resuelve desconocidas hacia /', () => {
+    expect(isPublicAuthRoute('/login')).toBe(true);
+    expect(isPublicAuthRoute('/register')).toBe(true);
+    expect(isPublicAuthRoute('/forgot-password')).toBe(true);
+    expect(isPublicAuthRoute('/reset-password')).toBe(true);
+    expect(isPublicAuthRoute('/')).toBe(false);
+    expect(isPublicAuthRoute('/desconocida')).toBe(false);
+
+    expect(resolveAppRoute('/login')).toBe('/login');
+    expect(resolveAppRoute('/reset-password/')).toBe('/reset-password');
+    expect(resolveAppRoute('/')).toBe('/');
+    expect(resolveAppRoute('/cualquier-otra')).toBe('/');
+  });
+
+  it('bloquea payloads de open-redirect y caracteres peligrosos en sanitizeReturnPath', () => {
+    const unsafeCandidates = [
+      null,
+      undefined,
+      '',
+      '   ',
+      '/\\evil.com',
+      '\\evil.com',
+      '//evil.com',
+      '///evil.com',
+      'https://evil.com',
+      'http://evil.com/path',
+      'javascript:alert(1)',
+      'data:text/html,<script>alert(1)</script>',
+      '/\n//evil.com',
+      '/\r/evil.com',
+      '/\t/evil.com',
+      '/ruta\u0000oculta',
+      'evil.com/dashboard',
+    ];
+
+    for (const candidate of unsafeCandidates) {
+      expect(sanitizeReturnPath(candidate)).toBe('/');
+    }
+  });
+
+  it('bloquea rutas públicas de autenticación como destino de returnTo para evitar bucles', () => {
+    expect(sanitizeReturnPath('/login')).toBe('/');
+    expect(sanitizeReturnPath('/login/')).toBe('/');
+    expect(sanitizeReturnPath('/login?returnTo=/')).toBe('/');
+    expect(sanitizeReturnPath('/register')).toBe('/');
+    expect(sanitizeReturnPath('/forgot-password')).toBe('/');
+    expect(sanitizeReturnPath('/reset-password')).toBe('/');
+    expect(sanitizeReturnPath('/reset-password?code=secret')).toBe('/');
+  });
+
+  it('conserva rutas internas válidas y sanea query strings de returnTo', () => {
+    expect(sanitizeReturnPath('/')).toBe('/');
+    expect(sanitizeReturnPath('/units/a1-u01?tab=overview')).toBe(
+      '/units/a1-u01?tab=overview',
+    );
+
+    expect(extractReturnPathFromSearch('?returnTo=%2Funits%2Fa1-u01')).toBe(
+      '/units/a1-u01',
+    );
+    expect(extractReturnPathFromSearch('?returnTo=https%3A%2F%2Fevil.com')).toBe(
+      '/',
+    );
+    expect(extractReturnPathFromSearch('?returnTo=%2Flogin')).toBe('/');
+
+    expect(buildLoginPathWithReturn('/')).toBe('/login');
+    expect(buildLoginPathWithReturn('/login')).toBe('/login');
+    expect(buildLoginPathWithReturn('https://evil.com')).toBe('/login');
+    expect(buildLoginPathWithReturn('/units/a1-u01')).toBe(
+      '/login?returnTo=%2Funits%2Fa1-u01',
+    );
+  });
+
+  it('detecta parámetros sensibles de autenticación en search o hash', () => {
+    expect(hasSensitiveAuthParams('?code=pkce-123', '')).toBe(true);
+    expect(hasSensitiveAuthParams('?token_hash=abc&type=recovery', '')).toBe(
+      true,
+    );
+    expect(hasSensitiveAuthParams('', '#access_token=jwt&type=recovery')).toBe(
+      true,
+    );
+    expect(hasSensitiveAuthParams('?tab=1', '#section')).toBe(false);
+  });
+});

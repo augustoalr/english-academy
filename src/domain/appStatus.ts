@@ -13,14 +13,14 @@ export type ServiceErrorCode =
   | 'INVALID_CONFIG'
   | 'UNEXPECTED_ERROR';
 
-export interface ServiceError {
-  readonly code: ServiceErrorCode;
+export interface ServiceError<E extends string = ServiceErrorCode> {
+  readonly code: E;
   readonly retryable: boolean;
 }
 
-export type ServiceResult<T> =
+export type ServiceResult<T, E extends string = ServiceErrorCode> =
   | { readonly ok: true; readonly data: T }
-  | { readonly ok: false; readonly error: ServiceError };
+  | { readonly ok: false; readonly error: ServiceError<E> };
 
 export interface BackendReadinessSnapshot {
   readonly status: BackendConnectionStatus;
@@ -29,14 +29,14 @@ export interface BackendReadinessSnapshot {
   readonly hasInvalidUrl: boolean;
 }
 
-export function createSuccessResult<T>(data: T): ServiceResult<T> {
+export function createSuccessResult<T>(data: T): ServiceResult<T, never> {
   return { ok: true, data };
 }
 
-export function createErrorResult(
-  code: ServiceErrorCode,
+export function createErrorResult<E extends string = ServiceErrorCode>(
+  code: E,
   retryable = false,
-): ServiceResult<never> {
+): ServiceResult<never, E> {
   return {
     ok: false,
     error: {
