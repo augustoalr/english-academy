@@ -75,16 +75,46 @@ flowchart LR
 #### 4. Esquema privado (`private`)
 - No expuesto por PostgREST; `USAGE` concedido únicamente a `authenticated` para evaluación de políticas RLS (`revoke all` para `public` y `anon`).
 - `private.is_admin()` (`language sql stable security definer set search_path = ''`, sin parámetros): consulta `public.user_roles` + `public.roles` para `(select auth.uid())` y `code = 'admin'` evitando recursión RLS (`42P17`). `EXECUTE` revocado a `public`/`anon` y concedido solo a `authenticated`.
-- `private.handle_new_user()` y `private.set_updated_at()`: `EXECUTE` revocado a `public`, `anon` y `authenticated`.
+- `private.handle_new_user()`, `private.set_updated_at()`, `private.enforce_lesson_version_immutability()`, `private.enforce_exercise_version_immutability()` y `private.enforce_answer_key_immutability()`: `EXECUTE` revocado a `public`, `anon` y `authenticated`.
 
-### Tablas planificadas (próximas tareas: `T-04`, `T-05`, `T-08`, `T-09` y `T-10`)
+### Esquema implementado (`T-04`: `supabase/migrations/20261215000100_curriculum_versioning_and_seed_a1_u01_l01.sql`)
+
+#### 1. Catálogo curricular (`public.programs`, `public.levels`, `public.units`, `public.lessons`)
+- IDs estables `text` (`english-academy-a1-b1`, `A1`, `A1-U01`, `A1-U01-L01`) y estado `status in ('draft', 'published', 'retired')`.
+- `public.programs`: `id`, `title_en`, `title_es`, `description_es`, `status`, `created_at`, `updated_at`.
+- `public.levels`: `id`, `program_id` (`references public.programs(id) on delete restrict`), `sort_order > 0`, `title_en`, `title_es`, `status`, `unique (program_id, sort_order)`.
+- `public.units`: `id`, `level_id` (`references public.levels(id) on delete restrict`), `sort_order > 0`, `title_en`, `title_es`, `summary_es`, `learning_outcomes jsonb` (array), `vocabulary_bank jsonb` (array), `status`, `unique (level_id, sort_order)`.
+- `public.lessons`: `id`, `unit_id` (`references public.units(id) on delete restrict`), `sort_order > 0`, `current_published_version_id uuid null`, `status`, `unique (unit_id, sort_order)`.
+  - **FK compuesta `lessons_current_published_version_fkey`:** `foreign key (id, current_published_version_id) references public.lesson_versions (lesson_id, id) on delete restrict` (`MATCH SIMPLE` permite `NULL` en borradores y garantiza en BD que el puntero apunta a una versión de esa misma lección).
+
+#### 2. Versiones inmutables de lecciones y ejercicios (`public.lesson_versions`, `public.exercises`, `public.exercise_versions`)
+- `public.lesson_versions`: `id uuid`, `lesson_id`, `version_number > 0`, `status`, `title_en`, `title_es`, `summary_es`, `estimated_minutes > 0`, `content_json jsonb`, `published_at`, `published_by` (`references auth.users(id) on delete set null`), `retired_at`, `unique (lesson_id, version_number)`, `unique (lesson_id, id)`.
+  - Índice único parcial: `idx_lesson_versions_one_published` en `(lesson_id) where status = 'published'`.
+- `public.exercises`: `id text` (`A1-U01-L01-EX01`..`EX06`), `lesson_id` (`references public.lessons(id) on delete restrict`), `sort_order > 0`, `unique (lesson_id, sort_order)`.
+- `public.exercise_versions`: `id uuid`, `exercise_id`, `lesson_version_id` (`references public.lesson_versions(id) on delete restrict`), `version_number > 0`, `status`, `exercise_type in ('multiple_choice', 'fill_in_the_blank', 'word_ordering')`, `prompt_payload jsonb`, `points > 0`, `unique (exercise_id, version_number)`, `unique (lesson_version_id, exercise_id)`.
+  - Índice único parcial: `idx_exercise_versions_one_published` en `(exercise_id) where status = 'published'`.
+- **Restricción `CHECK` recursiva anti-fuga (`not jsonb_path_exists(...)`):** aplicada tanto en `lesson_versions.content_json` como en `exercise_versions.prompt_payload` para rechazar en raíz y en cualquier nivel anidado las 10 claves privadas de respuesta (`correct_option_id`, `expected_answer`, `accepted_answers`, `expected_pairs`, `expected_token_order`, `server_only_answer_keys`, `answer_spec`, `feedback_by_distractor`, `common_error_feedback`, `feedback_correct_es`). Espejada en dominio puro en `src/domain/curriculumSchema.ts` (`Zod`) y reforzada con regla ESLint `no-restricted-imports` impidiendo importar `docs/curriculum/**` o `*pilot_*.json` desde `src/`.
+
+#### 3. Aislamiento de claves de respuesta (`public.exercise_answer_keys`)
+- `exercise_version_id uuid primary key references public.exercise_versions(id) on delete restrict`, `answer_spec jsonb not null`, `created_at`, `updated_at`.
+- **0 `GRANT` y 0 políticas RLS para `anon` y `authenticated`** (acceso 0 desde el navegador tanto para estudiantes como para administradores; solo futuras RPC `SECURITY DEFINER` de servidor en `T-05`).
+
+#### 4. Índices de FK, triggers de inmutabilidad, privilegios y RLS
+- **Índices en todas las FKs:** `idx_levels_program_id`, `idx_units_level_id`, `idx_lessons_unit_id`, `idx_lessons_current_published_version_id` (parcial `where current_published_version_id is not null`), `idx_lesson_versions_lesson_id`, `idx_lesson_versions_published_by` (parcial `where published_by is not null`), `idx_exercises_lesson_id`, `idx_exercise_versions_exercise_id`, `idx_exercise_versions_lesson_version_id`.
+- **Triggers `BEFORE UPDATE` (`private.set_updated_at()`):** activos en las 8 tablas nuevas.
+- **Triggers de inmutabilidad (`BEFORE UPDATE OR DELETE`, en `private`, `set search_path = ''`):**
+  - `enforce_lesson_version_immutability` y `enforce_exercise_version_immutability`: impiden `DELETE` sobre `published`/`retired`, impiden todo `UPDATE` sobre `retired`, y sobre `published` permiten únicamente la transición `published → retired` sin alterar `id` ni campos de contenido.
+  - `enforce_answer_key_immutability`: impide `UPDATE`/`DELETE` sobre `exercise_answer_keys` cuando la `exercise_version` asociada está en `published` o `retired`.
+- **Mínimo privilegio y RLS:** `revoke all` en las 8 tablas a `public`, `anon` y `authenticated`; `grant select` a `authenticated` únicamente en las 7 tablas públicas del catálogo (sin escritura directa ni `GRANT` sobre `exercise_answer_keys`); `anon` tiene acceso 0 en las 8 tablas. RLS activo en las 8 tablas:
+  - `programs`, `levels`, `units`, `lessons`: `status = 'published' or (select private.is_admin())`.
+  - `lesson_versions`: `published` con lección padre `published`, o admin.
+  - `exercises` y `exercise_versions`: `published` enlazado a `lesson_versions` y `lessons` ambos `published` (impidiendo fugas de ejercicios nuevos creados solo en borradores `v2`), o admin.
+- **Semilla idempotente (`on conflict ... do nothing`):** `english-academy-a1-b1` → `A1` → `A1-U01` (4 objetivos, 15 vocabulario US/UK) → `A1-U01-L01` v1 `published` (9 secciones `S01`–`S09`), 6 ejercicios (`EX01`–`EX06`: 2 `multiple_choice`, 2 `fill_in_the_blank`, 2 `word_ordering`) y sus 6 claves aisladas en `exercise_answer_keys`.
+
+### Tablas planificadas (próximas tareas: `T-05`, `T-08`, `T-09` y `T-10`)
 
 | Tabla | Clave | Propósito | Quién puede leer/escribir (RLS) |
 |---|---|---|---|
-| `programs`, `levels`, `units`, `lessons` | `id` | Estructura curricular (`A1`, `A1-U01`, `A1-U01-L01`) | Lectura de publicados para autenticados; escritura solo admin |
-| `lesson_versions` | `id` | Contenido estructurado inmutable por versión | Estudiantes solo `status = 'published'`; borradores solo admin |
-| `exercises`, `exercise_versions` | `id` | Enunciados y opciones visibles al estudiante | Estudiantes solo publicados (sin claves de respuesta) |
-| `exercise_answer_keys` | `exercise_version_id` | Claves `answer_spec` y variantes aceptadas | **0 acceso para estudiantes**; solo servidor/RPC y admin |
 | `exercise_attempts` | `id` | Historial de respuestas, puntaje y feedback | Dueño lee los suyos; inserción validada en servidor |
 | `lesson_progress` | `(user_id, lesson_id)` | Estado de avance y finalización de lección | Dueño lee lo suyo; cierre validado por servidor (`complete_lesson`) |
 | `review_items`, `user_review_schedule` | `id` | Ítems y fechas de Smart Review determinista | Dueño lee/actualiza los suyos vía servidor |

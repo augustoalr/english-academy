@@ -19,6 +19,21 @@ const pgliteRestrictedPatterns = [
   },
 ];
 
+const curriculumSeedRestrictedPatterns = [
+  {
+    group: [
+      '**/docs/curriculum/**',
+      '**/docs/curriculum/*',
+      'docs/curriculum/**',
+      'docs/curriculum/*',
+      '*pilot_*.json',
+      '**/*pilot_*.json',
+    ],
+    message:
+      'El cliente navegador (src/) no puede importar docs/curriculum/** ni archivos *pilot_*.json porque contienen server_only_answer_keys.',
+  },
+];
+
 export default tseslint.config(
   {
     ignores: ['dist/**', 'coverage/**', 'node_modules/**'],
@@ -46,7 +61,10 @@ export default tseslint.config(
         'error',
         {
           paths: [...pgliteRestrictedPaths],
-          patterns: [...pgliteRestrictedPatterns],
+          patterns: [
+            ...pgliteRestrictedPatterns,
+            ...curriculumSeedRestrictedPatterns,
+          ],
         },
       ],
     },
@@ -67,6 +85,7 @@ export default tseslint.config(
           ],
           patterns: [
             ...pgliteRestrictedPatterns,
+            ...curriculumSeedRestrictedPatterns,
             {
               group: ['@supabase/*'],
               message:
@@ -103,6 +122,7 @@ export default tseslint.config(
           ],
           patterns: [
             ...pgliteRestrictedPatterns,
+            ...curriculumSeedRestrictedPatterns,
             {
               group: [
                 'react/*',
