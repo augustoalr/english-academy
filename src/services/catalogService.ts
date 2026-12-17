@@ -1,0 +1,529 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import {
+  createErrorResult,
+  createSuccessResult,
+} from '../domain/appStatus';
+import {
+  deriveCatalogLessonStatus,
+  hasForbiddenCurriculumKeys,
+  type CatalogErrorCode,
+  type CatalogLessonSummary,
+  type CatalogLevelSummary,
+  type CatalogResult,
+  type CatalogUnitDetail,
+  type CatalogUnitSummary,
+  type CefrLevelId,
+  type DashboardSnapshot,
+} from '../domain/catalog';
+import { PublicUnitSchema } from '../domain/curriculumSchema';
+import {
+  backendClient,
+  type BackendClientWrapper,
+} from './supabaseClient';
+
+export interface CatalogService {
+  readonly getDashboardSnapshot: () => Promise<CatalogResult<DashboardSnapshot>>;
+  readonly getUnitDetail: (
+    unitId: string,
+  ) => Promise<CatalogResult<CatalogUnitDetail>>;
+  readonly getLessonSummary: (
+    lessonId: string,
+  ) => Promise<CatalogResult<CatalogLessonSummary>>;
+}
+
+interface LevelRow {
+  readonly id: CefrLevelId;
+  readonly program_id: string;
+  readonly sort_order: number;
+  readonly title_en: string;
+  readonly title_es: string;
+  readonly status: string;
+}
+
+interface UnitRow {
+  readonly id: string;
+  readonly level_id: CefrLevelId;
+  readonly sort_order: number;
+  readonly title_en: string;
+  readonly title_es: string;
+  readonly summary_es: string;
+  readonly learning_outcomes: unknown;
+  readonly vocabulary_bank: unknown;
+  readonly status: string;
+}
+
+interface LessonRow {
+  readonly id: string;
+  readonly unit_id: string;
+  readonly sort_order: number;
+  readonly current_published_version_id: string | null;
+  readonly status: string;
+}
+
+interface LessonVersionMetadataRow {
+  readonly id: string;
+  readonly lesson_id: string;
+  readonly version_number: number;
+  readonly status: string;
+  readonly title_en: string;
+  readonly title_es: string;
+  readonly summary_es: string;
+  readonly estimated_minutes: number;
+}
+
+interface ExerciseAttemptRow {
+  readonly lesson_id: string;
+  readonly exercise_id: string;
+}
+
+interface SupabaseLikeError {
+  readonly code?: string;
+  readonly status?: number;
+  readonly name?: string;
+  readonly message?: string;
+}
+
+const LEVEL_SELECT_COLUMNS =
+  'id, program_id, sort_order, title_en, title_es, status';
+const UNIT_SELECT_COLUMNS =
+  'id, level_id, sort_order, title_en, title_es, summary_es, learning_outcomes, vocabulary_bank, status';
+const LESSON_SELECT_COLUMNS =
+  'id, unit_id, sort_order, current_published_version_id, status';
+const LESSON_VERSION_METADATA_COLUMNS =
+  'id, lesson_id, version_number, status, title_en, title_es, summary_es, estimated_minutes';
+const ATTEMPT_SELECT_COLUMNS = 'lesson_id, exercise_id';
+
+function extractErrorInfo(error: unknown): SupabaseLikeError {
+  if (typeof error !== 'object' || error === null) {
+    return {};
+  }
+  const candidate = error as Record<string, unknown>;
+  return {
+    code: typeof candidate.code === 'string' ? candidate.code : undefined,
+    status: typeof candidate.status === 'number' ? candidate.status : undefined,
+    name: typeof candidate.name === 'string' ? candidate.name : undefined,
+    message: typeof candidate.message === 'string' ? candidate.message : undefined,
+  };
+}
+
+function mapCatalogError(error: unknown): CatalogResult<never> {
+  const info = extractErrorInfo(error);
+  if (
+    info.status === 401 ||
+    info.code === 'PGRST301' ||
+    info.code === '42501'
+  ) {
+    return createErrorResult<CatalogErrorCode>('UNAUTHENTICATED', false);
+  }
+
+  if (
+    info.name === 'TypeError' ||
+    info.status === 0 ||
+    (info.message && info.message.toLowerCase().includes('fetch'))
+  ) {
+    return createErrorResult<CatalogErrorCode>('NETWORK_ERROR', true);
+  }
+
+  return createErrorResult<CatalogErrorCode>('UNEXPECTED_ERROR', true);
+}
+
+function countPracticedExercisesByLesson(
+  attempts: readonly ExerciseAttemptRow[],
+): ReadonlyMap<string, number> {
+  const exercisesByLesson = new Map<string, Set<string>>();
+  for (const attempt of attempts) {
+    let set = exercisesByLesson.get(attempt.lesson_id);
+    if (!set) {
+      set = new Set<string>();
+      exercisesByLesson.set(attempt.lesson_id, set);
+    }
+    set.add(attempt.exercise_id);
+  }
+
+  const counts = new Map<string, number>();
+  for (const [lessonId, exerciseSet] of exercisesByLesson.entries()) {
+    counts.set(lessonId, exerciseSet.size);
+  }
+  return counts;
+}
+
+function buildLessonSummary(
+  lesson: LessonRow,
+  version: LessonVersionMetadataRow,
+  practicedExercisesCount: number,
+): CatalogLessonSummary {
+  return {
+    id: lesson.id,
+    unitId: lesson.unit_id,
+    sortOrder: lesson.sort_order,
+    versionId: version.id,
+    versionNumber: version.version_number,
+    titleEn: version.title_en,
+    titleEs: version.title_es,
+    summaryEs: version.summary_es,
+    estimatedMinutes: version.estimated_minutes,
+    status: deriveCatalogLessonStatus(practicedExercisesCount),
+    practicedExercisesCount,
+  };
+}
+
+function mapLevelRow(row: LevelRow): CatalogLevelSummary {
+  return {
+    id: row.id,
+    sortOrder: row.sort_order,
+    titleEn: row.title_en,
+    titleEs: row.title_es,
+  };
+}
+
+async function fetchAttemptsForLessons(
+  client: SupabaseClient,
+  lessonIds: readonly string[],
+): Promise<CatalogResult<ReadonlyMap<string, number>>> {
+  if (lessonIds.length === 0) {
+    return createSuccessResult(new Map<string, number>());
+  }
+
+  const { data, error } = await client
+    .from('exercise_attempts')
+    .select(ATTEMPT_SELECT_COLUMNS)
+    .in('lesson_id', [...lessonIds]);
+
+  if (error) {
+    return mapCatalogError(error);
+  }
+
+  return createSuccessResult(
+    countPracticedExercisesByLesson((data ?? []) as ExerciseAttemptRow[]),
+  );
+}
+
+export function createCatalogService(
+  clientProvider: BackendClientWrapper = backendClient,
+): CatalogService {
+  const getClientOrError = (): CatalogResult<SupabaseClient> => {
+    const clientResult = clientProvider.getClient();
+    if (!clientResult.ok) {
+      return createErrorResult<CatalogErrorCode>(
+        clientResult.error.code,
+        clientResult.error.retryable,
+      );
+    }
+    return createSuccessResult(clientResult.data);
+  };
+
+  return {
+    async getDashboardSnapshot() {
+      const clientResult = getClientOrError();
+      if (!clientResult.ok) {
+        return clientResult;
+      }
+      const client = clientResult.data;
+
+      try {
+        const [levelsRes, unitsRes, lessonsRes, versionsRes] = await Promise.all([
+          client
+            .from('levels')
+            .select(LEVEL_SELECT_COLUMNS)
+            .eq('status', 'published')
+            .order('sort_order', { ascending: true }),
+          client
+            .from('units')
+            .select(UNIT_SELECT_COLUMNS)
+            .eq('status', 'published')
+            .order('sort_order', { ascending: true }),
+          client
+            .from('lessons')
+            .select(LESSON_SELECT_COLUMNS)
+            .eq('status', 'published')
+            .order('sort_order', { ascending: true }),
+          client
+            .from('lesson_versions')
+            .select(LESSON_VERSION_METADATA_COLUMNS)
+            .eq('status', 'published'),
+        ]);
+
+        if (levelsRes.error) return mapCatalogError(levelsRes.error);
+        if (unitsRes.error) return mapCatalogError(unitsRes.error);
+        if (lessonsRes.error) return mapCatalogError(lessonsRes.error);
+        if (versionsRes.error) return mapCatalogError(versionsRes.error);
+
+        const levelRows = (levelsRes.data ?? []) as LevelRow[];
+        const unitRows = (unitsRes.data ?? []) as UnitRow[];
+        const lessonRows = (lessonsRes.data ?? []) as LessonRow[];
+        const versionRows = (versionsRes.data ?? []) as LessonVersionMetadataRow[];
+
+        if (
+          hasForbiddenCurriculumKeys(levelRows) ||
+          hasForbiddenCurriculumKeys(unitRows) ||
+          hasForbiddenCurriculumKeys(lessonRows) ||
+          hasForbiddenCurriculumKeys(versionRows)
+        ) {
+          return createErrorResult<CatalogErrorCode>('UNEXPECTED_ERROR', false);
+        }
+
+        const attemptsResult = await fetchAttemptsForLessons(
+          client,
+          lessonRows.map((lesson) => lesson.id),
+        );
+        if (!attemptsResult.ok) {
+          return attemptsResult;
+        }
+        const practicedByLesson = attemptsResult.data;
+
+        const versionById = new Map<string, LessonVersionMetadataRow>();
+        for (const version of versionRows) {
+          versionById.set(version.id, version);
+        }
+
+        const lessonsByUnit = new Map<string, CatalogLessonSummary[]>();
+        for (const lesson of lessonRows) {
+          if (!lesson.current_published_version_id) {
+            continue;
+          }
+          const version = versionById.get(lesson.current_published_version_id);
+          if (!version) {
+            continue;
+          }
+          const summary = buildLessonSummary(
+            lesson,
+            version,
+            practicedByLesson.get(lesson.id) ?? 0,
+          );
+          const list = lessonsByUnit.get(lesson.unit_id) ?? [];
+          list.push(summary);
+          lessonsByUnit.set(lesson.unit_id, list);
+        }
+
+        const units: CatalogUnitSummary[] = unitRows.map((unit) => {
+          const unitLessons = lessonsByUnit.get(unit.id) ?? [];
+          return {
+            id: unit.id,
+            levelId: unit.level_id,
+            sortOrder: unit.sort_order,
+            titleEn: unit.title_en,
+            titleEs: unit.title_es,
+            summaryEs: unit.summary_es,
+            publishedLessonsCount: unitLessons.length,
+            completedLessonsCount: 0,
+          };
+        });
+
+        const currentLevel = levelRows[0] ? mapLevelRow(levelRows[0]) : null;
+        const currentUnit = units[0] ?? null;
+        const recommendedLesson = currentUnit
+          ? (lessonsByUnit.get(currentUnit.id)?.[0] ?? null)
+          : null;
+        const publishedLessonsCount = units.reduce(
+          (total, unit) => total + unit.publishedLessonsCount,
+          0,
+        );
+
+        return createSuccessResult<DashboardSnapshot>({
+          currentLevel,
+          currentUnit,
+          recommendedLesson,
+          completedLessonsCount: 0,
+          publishedLessonsCount,
+          dueReviewCount: 0,
+          units,
+        });
+      } catch (error) {
+        return mapCatalogError(error);
+      }
+    },
+
+    async getUnitDetail(unitId) {
+      const clientResult = getClientOrError();
+      if (!clientResult.ok) {
+        return clientResult;
+      }
+      const client = clientResult.data;
+
+      try {
+        const { data: unitData, error: unitError } = await client
+          .from('units')
+          .select(UNIT_SELECT_COLUMNS)
+          .eq('id', unitId)
+          .eq('status', 'published')
+          .maybeSingle();
+
+        if (unitError) {
+          return mapCatalogError(unitError);
+        }
+
+        if (!unitData) {
+          return createErrorResult<CatalogErrorCode>('NOT_FOUND', false);
+        }
+
+        if (hasForbiddenCurriculumKeys(unitData)) {
+          return createErrorResult<CatalogErrorCode>('UNEXPECTED_ERROR', false);
+        }
+
+        const parsedUnit = PublicUnitSchema.safeParse(unitData);
+        if (!parsedUnit.success) {
+          return createErrorResult<CatalogErrorCode>('UNEXPECTED_ERROR', false);
+        }
+        const unit = parsedUnit.data;
+
+        const [levelRes, lessonsRes] = await Promise.all([
+          client
+            .from('levels')
+            .select(LEVEL_SELECT_COLUMNS)
+            .eq('id', unit.level_id)
+            .eq('status', 'published')
+            .maybeSingle(),
+          client
+            .from('lessons')
+            .select(LESSON_SELECT_COLUMNS)
+            .eq('unit_id', unit.id)
+            .eq('status', 'published')
+            .order('sort_order', { ascending: true }),
+        ]);
+
+        if (levelRes.error) return mapCatalogError(levelRes.error);
+        if (lessonsRes.error) return mapCatalogError(lessonsRes.error);
+
+        const levelRow = levelRes.data as LevelRow | null;
+        if (!levelRow) {
+          return createErrorResult<CatalogErrorCode>('NOT_FOUND', false);
+        }
+
+        const lessonRows = (lessonsRes.data ?? []) as LessonRow[];
+        if (hasForbiddenCurriculumKeys(lessonRows)) {
+          return createErrorResult<CatalogErrorCode>('UNEXPECTED_ERROR', false);
+        }
+
+        const versionIds = lessonRows
+          .map((lesson) => lesson.current_published_version_id)
+          .filter((id): id is string => typeof id === 'string' && id.length > 0);
+
+        let versionRows: LessonVersionMetadataRow[] = [];
+        if (versionIds.length > 0) {
+          const versionsRes = await client
+            .from('lesson_versions')
+            .select(LESSON_VERSION_METADATA_COLUMNS)
+            .in('id', versionIds)
+            .eq('status', 'published');
+
+          if (versionsRes.error) {
+            return mapCatalogError(versionsRes.error);
+          }
+          versionRows = (versionsRes.data ?? []) as LessonVersionMetadataRow[];
+          if (hasForbiddenCurriculumKeys(versionRows)) {
+            return createErrorResult<CatalogErrorCode>('UNEXPECTED_ERROR', false);
+          }
+        }
+
+        const attemptsResult = await fetchAttemptsForLessons(
+          client,
+          lessonRows.map((lesson) => lesson.id),
+        );
+        if (!attemptsResult.ok) {
+          return attemptsResult;
+        }
+        const practicedByLesson = attemptsResult.data;
+
+        const versionById = new Map<string, LessonVersionMetadataRow>();
+        for (const version of versionRows) {
+          versionById.set(version.id, version);
+        }
+
+        const lessons: CatalogLessonSummary[] = [];
+        for (const lesson of lessonRows) {
+          if (!lesson.current_published_version_id) {
+            continue;
+          }
+          const version = versionById.get(lesson.current_published_version_id);
+          if (!version) {
+            continue;
+          }
+          lessons.push(
+            buildLessonSummary(
+              lesson,
+              version,
+              practicedByLesson.get(lesson.id) ?? 0,
+            ),
+          );
+        }
+
+        return createSuccessResult<CatalogUnitDetail>({
+          id: unit.id,
+          levelId: unit.level_id,
+          sortOrder: unit.sort_order,
+          titleEn: unit.title_en,
+          titleEs: unit.title_es,
+          summaryEs: unit.summary_es,
+          publishedLessonsCount: lessons.length,
+          completedLessonsCount: 0,
+          level: mapLevelRow(levelRow),
+          learningOutcomes: unit.learning_outcomes,
+          vocabularyBank: unit.vocabulary_bank,
+          lessons,
+        });
+      } catch (error) {
+        return mapCatalogError(error);
+      }
+    },
+
+    async getLessonSummary(lessonId) {
+      const clientResult = getClientOrError();
+      if (!clientResult.ok) {
+        return clientResult;
+      }
+      const client = clientResult.data;
+
+      try {
+        const { data: lessonData, error: lessonError } = await client
+          .from('lessons')
+          .select(LESSON_SELECT_COLUMNS)
+          .eq('id', lessonId)
+          .eq('status', 'published')
+          .maybeSingle();
+
+        if (lessonError) {
+          return mapCatalogError(lessonError);
+        }
+
+        const lesson = lessonData as LessonRow | null;
+        if (!lesson || !lesson.current_published_version_id) {
+          return createErrorResult<CatalogErrorCode>('NOT_FOUND', false);
+        }
+
+        const [versionRes, attemptsResult] = await Promise.all([
+          client
+            .from('lesson_versions')
+            .select(LESSON_VERSION_METADATA_COLUMNS)
+            .eq('id', lesson.current_published_version_id)
+            .eq('status', 'published')
+            .maybeSingle(),
+          fetchAttemptsForLessons(client, [lesson.id]),
+        ]);
+
+        if (versionRes.error) return mapCatalogError(versionRes.error);
+        if (!attemptsResult.ok) return attemptsResult;
+
+        const version = versionRes.data as LessonVersionMetadataRow | null;
+        if (!version) {
+          return createErrorResult<CatalogErrorCode>('NOT_FOUND', false);
+        }
+
+        if (hasForbiddenCurriculumKeys(version)) {
+          return createErrorResult<CatalogErrorCode>('UNEXPECTED_ERROR', false);
+        }
+
+        return createSuccessResult(
+          buildLessonSummary(
+            lesson,
+            version,
+            attemptsResult.data.get(lesson.id) ?? 0,
+          ),
+        );
+      } catch (error) {
+        return mapCatalogError(error);
+      }
+    },
+  };
+}
+
+export const catalogService = createCatalogService();

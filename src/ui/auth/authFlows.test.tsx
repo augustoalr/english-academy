@@ -200,7 +200,7 @@ describe('Flujos de autenticación y rutas protegidas (T-03)', () => {
       ).toBeInTheDocument();
     });
     expect(
-      screen.getByText(es.learnerHome.catalogPendingTitle),
+      screen.getByText(es.learnerHome.accountVerifiedBadge),
     ).toBeInTheDocument();
 
     fireEvent.click(
@@ -305,7 +305,7 @@ describe('Flujos de autenticación y rutas protegidas (T-03)', () => {
 
     // No debe mostrar el área A1 todavía
     expect(
-      screen.queryByText(es.learnerHome.catalogPendingTitle),
+      screen.queryByText(es.learnerHome.accountVerifiedBadge),
     ).not.toBeInTheDocument();
 
     fireEvent.click(
@@ -318,7 +318,7 @@ describe('Flujos de autenticación y rutas protegidas (T-03)', () => {
     await waitFor(() => {
       expect(harness.mocks.confirmAdultMajority).toHaveBeenCalledWith('user-2');
       expect(
-        screen.getByText(es.learnerHome.catalogPendingTitle),
+        screen.getByText(es.learnerHome.accountVerifiedBadge),
       ).toBeInTheDocument();
     });
   });
@@ -352,7 +352,7 @@ describe('Flujos de autenticación y rutas protegidas (T-03)', () => {
       screen.getByRole('button', { name: es.auth.profileError.signOutLabel }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText(es.learnerHome.catalogPendingTitle),
+      screen.queryByText(es.learnerHome.accountVerifiedBadge),
     ).not.toBeInTheDocument();
 
     fireEvent.click(
@@ -361,7 +361,7 @@ describe('Flujos de autenticación y rutas protegidas (T-03)', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(es.learnerHome.catalogPendingTitle),
+        screen.getByText(es.learnerHome.accountVerifiedBadge),
       ).toBeInTheDocument();
     });
   });
@@ -528,7 +528,7 @@ describe('Flujos de autenticación y rutas protegidas (T-03)', () => {
       });
       expect(nav.getLocation().pathname).toBe('/');
       expect(
-        screen.getByText(es.learnerHome.catalogPendingTitle),
+        screen.getByText(es.learnerHome.accountVerifiedBadge),
       ).toBeInTheDocument();
     });
   });

@@ -8,7 +8,21 @@ export const PUBLIC_AUTH_ROUTES = [
 ] as const;
 
 export type PublicAuthRoute = (typeof PUBLIC_AUTH_ROUTES)[number];
-export type AppRoute = typeof PRIVATE_HOME_ROUTE | PublicAuthRoute;
+export type UnitCatalogRoute = `/units/${string}`;
+export type LessonPlayerRoute = `/lessons/${string}`;
+export type AppRoute =
+  | typeof PRIVATE_HOME_ROUTE
+  | PublicAuthRoute
+  | UnitCatalogRoute
+  | LessonPlayerRoute;
+
+export type ParsedAppRoute =
+  | { readonly kind: 'home' }
+  | { readonly kind: 'public_auth'; readonly route: PublicAuthRoute }
+  | { readonly kind: 'unit'; readonly unitId: string }
+  | { readonly kind: 'lesson'; readonly lessonId: string };
+
+const SAFE_ROUTE_PARAM_PATTERN = /^[A-Za-z0-9_-]+$/;
 
 const SAFE_INTERNAL_ORIGIN = 'https://academy.local';
 // eslint-disable-next-line no-control-regex
@@ -35,12 +49,63 @@ export function isPublicAuthRoute(pathname: string): pathname is PublicAuthRoute
   return (PUBLIC_AUTH_ROUTES as readonly string[]).includes(normalized);
 }
 
-export function resolveAppRoute(pathname: string): AppRoute {
+export function isValidRouteParam(value: string): boolean {
+  return SAFE_ROUTE_PARAM_PATTERN.test(value);
+}
+
+export function buildUnitPath(unitId: string): UnitCatalogRoute {
+  return `/units/${unitId}`;
+}
+
+export function buildLessonPath(lessonId: string): LessonPlayerRoute {
+  return `/lessons/${lessonId}`;
+}
+
+export function parseAppRoute(pathname: string): ParsedAppRoute | null {
   const normalized = normalizePathname(pathname);
-  if (isPublicAuthRoute(normalized)) {
-    return normalized;
+  if (normalized === PRIVATE_HOME_ROUTE) {
+    return { kind: 'home' };
   }
-  return PRIVATE_HOME_ROUTE;
+
+  if (isPublicAuthRoute(normalized)) {
+    return { kind: 'public_auth', route: normalized };
+  }
+
+  const segments = normalized.split('/').filter((segment) => segment.length > 0);
+  const prefix = segments[0];
+  const param = segments[1];
+  if (segments.length === 2 && prefix && param) {
+    if (prefix === 'units' && isValidRouteParam(param)) {
+      return { kind: 'unit', unitId: param };
+    }
+    if (prefix === 'lessons' && isValidRouteParam(param)) {
+      return { kind: 'lesson', lessonId: param };
+    }
+  }
+
+  return null;
+}
+
+export function isKnownAppRoute(pathname: string): boolean {
+  return parseAppRoute(pathname) !== null;
+}
+
+export function resolveAppRoute(pathname: string): AppRoute {
+  const parsed = parseAppRoute(pathname);
+  if (!parsed) {
+    return PRIVATE_HOME_ROUTE;
+  }
+
+  switch (parsed.kind) {
+    case 'home':
+      return PRIVATE_HOME_ROUTE;
+    case 'public_auth':
+      return parsed.route;
+    case 'unit':
+      return buildUnitPath(parsed.unitId);
+    case 'lesson':
+      return buildLessonPath(parsed.lessonId);
+  }
 }
 
 export function sanitizeReturnPath(
