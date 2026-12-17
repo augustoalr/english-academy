@@ -12,6 +12,14 @@ import {
 import { es } from '../i18n/es';
 import type { AuthService } from '../services/authService';
 import type { CatalogService } from '../services/catalogService';
+import {
+  exerciseAttemptService as defaultExerciseAttemptService,
+  type ExerciseAttemptService,
+} from '../services/exerciseAttemptService';
+import {
+  lessonPlayerService as defaultLessonPlayerService,
+  type LessonPlayerService,
+} from '../services/lessonPlayerService';
 import { AdultConfirmationGate } from './auth/AdultConfirmationGate';
 import { ForgotPasswordPage } from './auth/ForgotPasswordPage';
 import { LoginPage } from './auth/LoginPage';
@@ -19,7 +27,7 @@ import { ProfileLoadErrorView } from './auth/ProfileLoadErrorView';
 import { RegisterPage } from './auth/RegisterPage';
 import { ResetPasswordPage } from './auth/ResetPasswordPage';
 import { useAuthSession } from './auth/useAuthSession';
-import { LessonBridgeView } from './catalog/LessonBridgeView';
+import { LessonPlayerView } from './lesson/LessonPlayerView';
 import { UnitDetailView } from './catalog/UnitDetailView';
 import { ConnectionStatusCard } from './components/ConnectionStatusCard';
 import { LoadingState } from './components/LoadingState';
@@ -33,6 +41,8 @@ export interface AppShellProps {
   readonly readiness: BackendReadinessSnapshot;
   readonly authService: AuthService;
   readonly catalogService: CatalogService;
+  readonly lessonPlayerService?: LessonPlayerService;
+  readonly exerciseAttemptService?: ExerciseAttemptService;
   readonly navigation: NavigationAdapter;
 }
 
@@ -40,11 +50,14 @@ export function AppShell({
   readiness,
   authService,
   catalogService,
+  lessonPlayerService = defaultLessonPlayerService,
+  exerciseAttemptService = defaultExerciseAttemptService,
   navigation,
 }: AppShellProps) {
   const { location, route, navigate, replace } = useRouter(navigation);
   const [passwordUpdatedNotice, setPasswordUpdatedNotice] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState(false);
 
   const parsedRoute = parseAppRoute(location.pathname);
 
@@ -125,10 +138,13 @@ export function AppShell({
   };
 
   const handleSignOut = async () => {
+    setSignOutError(false);
     const result = await session.signOut();
     if (result.ok) {
       setPasswordUpdatedNotice(false);
       replace('/login');
+    } else {
+      setSignOutError(true);
     }
     return result;
   };
@@ -253,6 +269,7 @@ export function AppShell({
       if (parsedRoute?.kind === 'unit') {
         return (
           <UnitDetailView
+            key={parsedRoute.unitId}
             unitId={parsedRoute.unitId}
             catalogService={catalogService}
             onNavigate={navigate}
@@ -262,9 +279,11 @@ export function AppShell({
 
       if (parsedRoute?.kind === 'lesson') {
         return (
-          <LessonBridgeView
+          <LessonPlayerView
+            key={parsedRoute.lessonId}
             lessonId={parsedRoute.lessonId}
-            catalogService={catalogService}
+            lessonPlayerService={lessonPlayerService}
+            exerciseAttemptService={exerciseAttemptService}
             onNavigate={navigate}
           />
         );
@@ -365,6 +384,14 @@ export function AppShell({
         tabIndex={-1}
         className="ea-container flex-1 space-y-6 py-8"
       >
+        {signOutError ? (
+          <div
+            role="alert"
+            className="rounded-control border border-border-error bg-surface-error p-4 font-semibold text-ink-error ea-caption"
+          >
+            {es.signOutError}
+          </div>
+        ) : null}
         {renderMainContent()}
       </main>
 

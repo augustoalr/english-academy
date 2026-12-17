@@ -1,0 +1,308 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createSuccessResult } from '../domain/appStatus';
+import { createLessonPlayerService } from './lessonPlayerService';
+import type { BackendClientWrapper } from './supabaseClient';
+
+const VERSION_UUID = '10000000-0000-4000-8000-000000000101';
+const EX01_UUID = '20000000-0000-4000-8000-000000000001';
+
+function createValidLessonVersionRow() {
+  return {
+    id: VERSION_UUID,
+    lesson_id: 'A1-U01-L01',
+    version_number: 1,
+    status: 'published',
+    title_en: 'Hello! Greetings and Introductions',
+    title_es: '¡Hola! Saludos y presentaciones',
+    summary_es: 'Aprende a saludar y presentarte en inglés.',
+    estimated_minutes: 12,
+    content_json: {
+      prerequisites: [],
+      learning_objectives: ['Saludar con naturalidad'],
+      success_criteria: ['Usa Hello y Hi'],
+      skill_tags: ['speaking'],
+      grammar_tags: ['verb_to_be'],
+      vocabulary_tags: ['greetings'],
+      function_tags: ['greeting'],
+      pronunciation_tags: ['stress'],
+      sections: [
+        {
+          section_id: 'sec-1',
+          cycle_stage: 'understand',
+          type: 'objectives',
+          title_es: 'Objetivos',
+          items_es: ['Saludar en inglés'],
+        },
+        {
+          section_id: 'sec-2',
+          cycle_stage: 'understand',
+          type: 'vocabulary',
+          title_es: 'Vocabulario clave',
+          vocab_refs: ['VOC-A1-01-01'],
+          pronunciation_tip_es: 'Pronuncia la h suave.',
+        },
+        {
+          section_id: 'sec-3',
+          cycle_stage: 'practice',
+          type: 'practice',
+          title_es: 'Práctica guiada',
+          exercises: [
+            {
+              exercise_id: 'EX01',
+              mvp_slice_compatible: true,
+              type: 'multiple_choice',
+              instruction_es: 'Elige el saludo correcto.',
+              prompt: '_____, I am Ana.',
+              options: [
+                { id: 'a', text: 'Hello' },
+                { id: 'b', text: 'Goodbye' },
+              ],
+              skill_tags: ['reading'],
+              grammar_tags: ['greetings'],
+              vocabulary_tags: ['hello'],
+              difficulty: 'easy',
+              points: 10,
+              content_version: 1,
+            },
+          ],
+        },
+      ],
+    },
+  };
+}
+
+function createValidUnitRow() {
+  return {
+    id: 'A1-U01',
+    level_id: 'A1',
+    sort_order: 1,
+    title_en: 'First Contacts',
+    title_es: 'Primeros contactos',
+    summary_es: 'Saludos básicos.',
+    learning_outcomes: [
+      {
+        id: 'LO-1',
+        statement_en: 'Greet people',
+        statement_es: 'Saludar a otras personas',
+      },
+    ],
+    vocabulary_bank: [
+      {
+        vocab_id: 'VOC-A1-01-01',
+        lemma: 'hello',
+        part_of_speech: 'interjection',
+        meaning_es: 'hola',
+        example_en: 'Hello, nice to meet you.',
+        example_translation_es: 'Hola, mucho gusto.',
+        level: 'A1',
+        unit_id: 'A1-U01',
+        introduced_at: 'A1-U01-L01',
+        topic_tags: ['greetings'],
+        register: 'neutral',
+        us_form: 'hello',
+        uk_form: null,
+        pronunciation_hint: '/həˈloʊ/',
+        audio_asset_id: null,
+        review_priority: 'high',
+      },
+    ],
+    status: 'published',
+  };
+}
+
+function createMockClientProvider(
+  tableResponses: Record<string, { data: unknown; error: unknown }>,
+  queriedTables: string[] = [],
+): BackendClientWrapper {
+  const buildChain = (table: string) => {
+    queriedTables.push(table);
+    const response = tableResponses[table] ?? { data: null, error: null };
+    const chain: Record<string, unknown> = {
+      select: () => chain,
+      eq: () => chain,
+      order: () => Promise.resolve(response),
+      maybeSingle: () => Promise.resolve(response),
+      then: (
+        onFulfilled?: (value: unknown) => unknown,
+        onRejected?: (reason: unknown) => unknown,
+      ) => Promise.resolve(response).then(onFulfilled, onRejected),
+    };
+    return chain;
+  };
+
+  return {
+    isConfigured: true,
+    getReadiness: () => ({
+      status: 'configured',
+      isConfigured: true,
+      missingVariables: [],
+      hasInvalidUrl: false,
+    }),
+    getClient: () =>
+      createSuccessResult({
+        from: (table: string) => buildChain(table),
+      } as never),
+  };
+}
+
+describe('lessonPlayerService', () => {
+  it('loads published lesson, vocabulary, exercises and prior attempts without querying forbidden tables', async () => {
+    const queriedTables: string[] = [];
+    const provider = createMockClientProvider(
+      {
+        lessons: {
+          data: {
+            id: 'A1-U01-L01',
+            unit_id: 'A1-U01',
+            sort_order: 1,
+            current_published_version_id: VERSION_UUID,
+            status: 'published',
+          },
+          error: null,
+        },
+        lesson_versions: {
+          data: createValidLessonVersionRow(),
+          error: null,
+        },
+        units: {
+          data: createValidUnitRow(),
+          error: null,
+        },
+        exercises: {
+          data: [{ id: 'EX01', lesson_id: 'A1-U01-L01', sort_order: 1 }],
+          error: null,
+        },
+        exercise_versions: {
+          data: [
+            {
+              id: EX01_UUID,
+              exercise_id: 'EX01',
+              lesson_version_id: VERSION_UUID,
+              version_number: 1,
+              status: 'published',
+              exercise_type: 'multiple_choice',
+              points: 10,
+              prompt_payload:
+                createValidLessonVersionRow().content_json.sections[2]!
+                  .exercises![0],
+            },
+          ],
+          error: null,
+        },
+        exercise_attempts: {
+          data: [
+            {
+              exercise_id: 'EX01',
+              exercise_version_id: EX01_UUID,
+              is_correct: true,
+              outcome: 'correct',
+              score: 10,
+              max_score: 10,
+              feedback_es: '¡Bien hecho!',
+              submitted_at: '2026-12-17T10:00:00.000Z',
+            },
+          ],
+          error: null,
+        },
+      },
+      queriedTables,
+    );
+
+    const service = createLessonPlayerService(provider);
+    const result = await service.getPublishedLesson('A1-U01-L01');
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.lessonId).toBe('A1-U01-L01');
+      expect(result.data.unitTitleEs).toBe('Primeros contactos');
+      expect(result.data.vocabularyById['VOC-A1-01-01']?.us_form).toBe('hello');
+      expect(result.data.exercisesById.EX01?.exerciseVersionId).toBe(EX01_UUID);
+      expect(result.data.priorAttemptsByExerciseId.EX01?.isCorrect).toBe(true);
+    }
+
+    expect(queriedTables).not.toContain('exercise_answer_keys');
+    expect(queriedTables).not.toContain('lesson_progress');
+    expect(queriedTables).not.toContain('review_items');
+    expect(queriedTables).not.toContain('user_review_schedule');
+  });
+
+  it('returns NOT_FOUND when lesson does not exist', async () => {
+    const provider = createMockClientProvider({
+      lessons: { data: null, error: null },
+    });
+    const service = createLessonPlayerService(provider);
+    const result = await service.getPublishedLesson('A1-U99-L99');
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe('NOT_FOUND');
+    }
+  });
+
+  it('rejects payloads containing forbidden answer keys', async () => {
+    const badVersion = createValidLessonVersionRow();
+    (badVersion.content_json as Record<string, unknown>).correct_option_id =
+      'a';
+
+    const provider = createMockClientProvider({
+      lessons: {
+        data: {
+          id: 'A1-U01-L01',
+          unit_id: 'A1-U01',
+          sort_order: 1,
+          current_published_version_id: VERSION_UUID,
+          status: 'published',
+        },
+        error: null,
+      },
+      lesson_versions: { data: badVersion, error: null },
+      units: { data: createValidUnitRow(), error: null },
+      exercises: { data: [], error: null },
+      exercise_versions: { data: [], error: null },
+      exercise_attempts: { data: [], error: null },
+    });
+
+    const service = createLessonPlayerService(provider);
+    const result = await service.getPublishedLesson('A1-U01-L01');
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe('UNEXPECTED_ERROR');
+    }
+  });
+
+  it('maps network errors safely without leaking raw details', async () => {
+    const provider: BackendClientWrapper = {
+      isConfigured: true,
+      getReadiness: () => ({
+        status: 'configured',
+        isConfigured: true,
+        missingVariables: [],
+        hasInvalidUrl: false,
+      }),
+      getClient: () =>
+        createSuccessResult({
+          from: () => ({
+            select: () => ({
+              eq: () => ({
+                eq: () => ({
+                  maybeSingle: vi
+                    .fn()
+                    .mockRejectedValue(new TypeError('Failed to fetch')),
+                }),
+              }),
+            }),
+          }),
+        } as never),
+    };
+
+    const service = createLessonPlayerService(provider);
+    const result = await service.getPublishedLesson('A1-U01-L01');
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe('NETWORK_ERROR');
+      expect(result.error.retryable).toBe(true);
+    }
+  });
+});

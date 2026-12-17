@@ -1,0 +1,152 @@
+import { useState, type FormEvent } from 'react';
+import type { PublicExercisePrompt } from '../../../domain/curriculumSchema';
+import type {
+  AttemptErrorCode,
+  ExerciseSubmissionInput,
+  SubmitAttemptResponse,
+} from '../../../domain/exerciseAttempt';
+import type { PriorExerciseAttemptSummary } from '../../../domain/lessonPlayer';
+import { es } from '../../../i18n/es';
+import { ExerciseFeedbackPanel } from './ExerciseFeedbackPanel';
+
+type MultipleChoicePrompt = Extract<
+  PublicExercisePrompt,
+  { type: 'multiple_choice' }
+>;
+
+export interface MultipleChoiceExerciseProps {
+  readonly exerciseVersionId: string;
+  readonly prompt: MultipleChoicePrompt;
+  readonly priorAttempt?: PriorExerciseAttemptSummary;
+  readonly onSubmitAttempt: (
+    input: ExerciseSubmissionInput,
+  ) => Promise<{
+    readonly ok: boolean;
+    readonly data?: SubmitAttemptResponse;
+    readonly errorCode?: AttemptErrorCode;
+  }>;
+}
+
+export function MultipleChoiceExercise({
+  exerciseVersionId,
+  prompt,
+  priorAttempt,
+  onSubmitAttempt,
+}: MultipleChoiceExerciseProps) {
+  const copy = es.catalog.lessonPlayer.practice;
+  const [selectedOptionId, setSelectedOptionId] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitErrorCode, setSubmitErrorCode] =
+    useState<AttemptErrorCode | null>(null);
+  const [attemptResponse, setAttemptResponse] =
+    useState<SubmitAttemptResponse | null>(null);
+  const [incorrectCount, setIncorrectCount] = useState(0);
+
+  const submitCurrent = async () => {
+    if (!selectedOptionId || isSubmitting) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitErrorCode(null);
+
+    const result = await onSubmitAttempt({
+      exerciseVersionId,
+      exerciseType: 'multiple_choice',
+      response: { selected_option_id: selectedOptionId },
+    });
+
+    setIsSubmitting(false);
+
+    if (!result.ok || !result.data) {
+      setSubmitErrorCode(result.errorCode ?? 'UNEXPECTED_ERROR');
+      return;
+    }
+
+    setAttemptResponse(result.data);
+    if (!result.data.is_correct) {
+      setIncorrectCount((prev) => prev + 1);
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await submitCurrent();
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="space-y-1">
+        <p className="font-semibold text-ink-secondary ea-caption break-words">
+          {prompt.instruction_es}
+        </p>
+        <p
+          lang="en"
+          className="rounded-control border border-border-subtle bg-surface-english p-3 font-example text-ink-primary ea-example break-words"
+        >
+          {prompt.prompt}
+        </p>
+      </div>
+
+      <fieldset className="space-y-2">
+        <legend className="sr-only">{copy.multipleChoiceGroupHint}</legend>
+        {prompt.options.map((option) => {
+          const inputId = `${prompt.exercise_id}-${option.id}`;
+          const isChecked = selectedOptionId === option.id;
+
+          return (
+            <label
+              key={option.id}
+              htmlFor={inputId}
+              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-control border p-3 transition-colors ${
+                isChecked
+                  ? 'border-border-accent bg-surface-english'
+                  : 'border-border-subtle bg-surface-card hover:bg-surface-subtle'
+              }`}
+            >
+              <input
+                id={inputId}
+                type="radio"
+                name={`mc-${prompt.exercise_id}`}
+                value={option.id}
+                checked={isChecked}
+                onChange={() => setSelectedOptionId(option.id)}
+                disabled={isSubmitting}
+                className="h-4 w-4 shrink-0"
+              />
+              <span
+                lang="en"
+                className="min-w-0 font-example text-ink-primary ea-body break-words"
+              >
+                {option.text}
+              </span>
+            </label>
+          );
+        })}
+      </fieldset>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          disabled={!selectedOptionId || isSubmitting}
+          className="inline-flex min-h-11 items-center justify-center rounded-control bg-action-primary px-4 py-2 font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isSubmitting ? copy.submittingButton : copy.submitButton}
+        </button>
+      </div>
+
+      <ExerciseFeedbackPanel
+        isSubmitting={isSubmitting}
+        submitErrorCode={submitErrorCode}
+        attemptResponse={attemptResponse}
+        incorrectAttemptsCount={incorrectCount}
+        priorAttempt={priorAttempt}
+        onRetrySubmit={() => void submitCurrent()}
+        onRetryExercise={() => {
+          setAttemptResponse(null);
+          setSubmitErrorCode(null);
+        }}
+      />
+    </form>
+  );
+}

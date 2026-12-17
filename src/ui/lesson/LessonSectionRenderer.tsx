@@ -1,0 +1,489 @@
+import { useState } from 'react';
+import type { UnitVocabularyItem } from '../../domain/catalog';
+import type { PublicLessonContent } from '../../domain/curriculumSchema';
+import type {
+  AttemptErrorCode,
+  ExerciseSubmissionInput,
+  SubmitAttemptResponse,
+} from '../../domain/exerciseAttempt';
+import type {
+  PriorExerciseAttemptSummary,
+  PublishedLessonExercise,
+} from '../../domain/lessonPlayer';
+import { es } from '../../i18n/es';
+import { StatusBadge } from '../components/StatusBadge';
+import { FillInTheBlankExercise } from './exercises/FillInTheBlankExercise';
+import { MultipleChoiceExercise } from './exercises/MultipleChoiceExercise';
+import { WordOrderingExercise } from './exercises/WordOrderingExercise';
+
+type LessonSection = PublicLessonContent['sections'][number];
+
+export interface LessonSectionRendererProps {
+  readonly section: LessonSection;
+  readonly unitId: string;
+  readonly vocabularyById: Readonly<Record<string, UnitVocabularyItem>>;
+  readonly exercisesById: Readonly<Record<string, PublishedLessonExercise>>;
+  readonly priorAttemptsByExerciseId: Readonly<
+    Record<string, PriorExerciseAttemptSummary>
+  >;
+  readonly answeredExerciseIds: ReadonlySet<string>;
+  readonly onSubmitAttempt: (
+    exerciseId: string,
+    input: ExerciseSubmissionInput,
+  ) => Promise<{
+    readonly ok: boolean;
+    readonly data?: SubmitAttemptResponse;
+    readonly errorCode?: AttemptErrorCode;
+  }>;
+  readonly onNavigate: (path: string) => void;
+}
+
+export function LessonSectionRenderer({
+  section,
+  unitId,
+  vocabularyById,
+  exercisesById,
+  priorAttemptsByExerciseId,
+  answeredExerciseIds,
+  onSubmitAttempt,
+  onNavigate,
+}: LessonSectionRendererProps) {
+  const [showTranslations, setShowTranslations] = useState(false);
+  const [productionDraft, setProductionDraft] = useState('');
+  const [showModelResponse, setShowModelResponse] = useState(false);
+  const [checkedChecklistItems, setCheckedChecklistItems] = useState<
+    ReadonlySet<number>
+  >(new Set());
+
+  const copy = es.catalog.lessonPlayer;
+
+  switch (section.type) {
+    case 'objectives':
+      return (
+        <ul className="list-disc space-y-2 pl-5 text-ink-primary ea-body">
+          {section.items_es.map((item, index) => (
+            <li key={index} className="break-words">
+              {item}
+            </li>
+          ))}
+        </ul>
+      );
+
+    case 'context':
+      return (
+        <p className="text-ink-primary ea-body ea-reading-width break-words">
+          {section.body_es}
+        </p>
+      );
+
+    case 'vocabulary':
+      return (
+        <div className="space-y-4">
+          <div className="rounded-control border border-border-subtle bg-surface-subtle p-3">
+            <p className="text-ink-secondary ea-caption break-words">
+              <span className="font-semibold text-ink-primary">
+                {copy.vocabulary.tipLabel}{' '}
+              </span>
+              {section.pronunciation_tip_es}
+            </p>
+          </div>
+          <div className="space-y-3">
+            {section.vocab_refs.map((vocabRef) => {
+              const item = vocabularyById[vocabRef];
+              if (!item) {
+                return (
+                  <div
+                    key={vocabRef}
+                    className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-muted ea-caption"
+                  >
+                    {copy.vocabulary.missingRef}
+                  </div>
+                );
+              }
+              return (
+                <article
+                  key={vocabRef}
+                  className="space-y-2 rounded-control border border-border-subtle bg-surface-card p-4"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      <span
+                        lang="en"
+                        className="font-example font-bold text-ink-primary ea-example"
+                      >
+                        {item.us_form}
+                      </span>
+                      <span className="text-ink-muted ea-caption">
+                        {item.pronunciation_hint}
+                      </span>
+                    </div>
+                    <span className="font-semibold text-ink-secondary ea-caption">
+                      {item.meaning_es}
+                    </span>
+                  </div>
+                  {item.uk_form ? (
+                    <p className="text-ink-muted ea-caption">
+                      {copy.vocabulary.ukLabel}{' '}
+                      <span lang="en">{item.uk_form}</span>
+                    </p>
+                  ) : null}
+                  <div className="rounded-control border border-border-subtle bg-surface-english p-3">
+                    <p
+                      lang="en"
+                      className="font-example text-ink-primary ea-body break-words"
+                    >
+                      {item.example_en}
+                    </p>
+                    <p className="text-ink-secondary ea-caption break-words">
+                      {item.example_translation_es}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      );
+
+    case 'explanation':
+      return (
+        <div className="space-y-4">
+          {section.blocks.map((block, index) => (
+            <div
+              key={index}
+              className="space-y-1.5 rounded-control border border-border-subtle bg-surface-subtle p-4"
+            >
+              <h3 className="font-semibold text-ink-primary ea-subheading break-words">
+                {block.subtitle_es}
+              </h3>
+              <p className="text-ink-secondary ea-body break-words">
+                {block.body_es}
+              </p>
+            </div>
+          ))}
+        </div>
+      );
+
+    case 'examples':
+      return (
+        <div className="space-y-4">
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowTranslations((prev) => !prev)}
+              className="inline-flex min-h-11 items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+            >
+              {showTranslations
+                ? copy.examples.hideTranslations
+                : copy.examples.showTranslations}
+            </button>
+          </div>
+          <div className="space-y-3">
+            {section.items.map((item, index) => (
+              <div
+                key={index}
+                className="space-y-1.5 rounded-control border border-border-subtle bg-surface-english p-4"
+              >
+                <p
+                  lang="en"
+                  className="font-example font-semibold text-ink-primary ea-example break-words"
+                >
+                  {item.en}
+                </p>
+                {showTranslations ? (
+                  <p className="text-ink-secondary ea-body break-words">
+                    {item.es}
+                  </p>
+                ) : null}
+                <p className="text-ink-muted ea-caption break-words">
+                  {item.note_es}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+
+    case 'dialogue':
+      return (
+        <div className="space-y-4">
+          <p className="text-ink-secondary ea-body break-words">
+            {section.context_es}
+          </p>
+          {section.audio_status === 'deferred_in_vertical_slice' ? (
+            <div className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-secondary ea-caption">
+              {copy.dialogue.audioDeferredNotice}
+            </div>
+          ) : null}
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowTranslations((prev) => !prev)}
+              className="inline-flex min-h-11 items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+            >
+              {showTranslations
+                ? copy.examples.hideTranslations
+                : copy.examples.showTranslations}
+            </button>
+          </div>
+          <div className="space-y-2.5">
+            {section.turns.map((turn, index) => (
+              <div
+                key={index}
+                className="space-y-1 rounded-control border border-border-subtle bg-surface-english p-3"
+              >
+                <p className="font-semibold text-ink-action ea-caption">
+                  {turn.speaker}
+                </p>
+                <p
+                  lang="en"
+                  className="font-example text-ink-primary ea-example break-words"
+                >
+                  {turn.en}
+                </p>
+                {showTranslations ? (
+                  <p className="text-ink-secondary ea-caption break-words">
+                    {turn.es}
+                  </p>
+                ) : null}
+              </div>
+            ))}
+          </div>
+          <p className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-secondary ea-caption break-words">
+            {section.guided_observation_es}
+          </p>
+        </div>
+      );
+
+    case 'practice':
+      return (
+        <div className="space-y-5">
+          <p className="font-semibold text-ink-secondary ea-caption">
+            {copy.practice.progressPrefix} {answeredExerciseIds.size}{' '}
+            {copy.practice.progressOf} {section.exercises.length}
+          </p>
+          {section.exercises.map((exercisePrompt) => {
+            const published = exercisesById[exercisePrompt.exercise_id];
+            if (!published) {
+              return (
+                <div
+                  key={exercisePrompt.exercise_id}
+                  className="rounded-control border border-border-subtle bg-surface-subtle p-4 text-ink-muted ea-caption"
+                >
+                  {copy.practice.exerciseUnavailable}
+                </div>
+              );
+            }
+
+            const priorAttempt =
+              priorAttemptsByExerciseId[exercisePrompt.exercise_id];
+
+            return (
+              <div
+                key={exercisePrompt.exercise_id}
+                className="rounded-card border border-border-subtle bg-surface-card p-5 shadow-card"
+              >
+                {published.prompt.type === 'multiple_choice' ? (
+                  <MultipleChoiceExercise
+                    exerciseVersionId={published.exerciseVersionId}
+                    prompt={published.prompt}
+                    priorAttempt={priorAttempt}
+                    onSubmitAttempt={(input) =>
+                      onSubmitAttempt(exercisePrompt.exercise_id, input)
+                    }
+                  />
+                ) : null}
+
+                {published.prompt.type === 'fill_in_the_blank' ? (
+                  <FillInTheBlankExercise
+                    exerciseVersionId={published.exerciseVersionId}
+                    prompt={published.prompt}
+                    priorAttempt={priorAttempt}
+                    onSubmitAttempt={(input) =>
+                      onSubmitAttempt(exercisePrompt.exercise_id, input)
+                    }
+                  />
+                ) : null}
+
+                {published.prompt.type === 'word_ordering' ? (
+                  <WordOrderingExercise
+                    exerciseVersionId={published.exerciseVersionId}
+                    prompt={published.prompt}
+                    priorAttempt={priorAttempt}
+                    onSubmitAttempt={(input) =>
+                      onSubmitAttempt(exercisePrompt.exercise_id, input)
+                    }
+                  />
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      );
+
+    case 'production':
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge
+              label={copy.production.selfAssessedBadge}
+              variant="neutral"
+            />
+          </div>
+          <p className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-secondary ea-caption">
+            {copy.production.selfAssessedNotice}
+          </p>
+          <p className="text-ink-primary ea-body break-words">
+            {section.task_es}
+          </p>
+          <div className="space-y-1.5">
+            <p className="font-semibold text-ink-primary ea-caption">
+              {copy.production.requiredElementsTitle}
+            </p>
+            <ul className="list-disc space-y-1 pl-5 text-ink-secondary ea-caption">
+              {section.required_elements_es.map((el, index) => (
+                <li key={index}>{el}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor={`prod-draft-${section.section_id}`}
+              className="block font-semibold text-ink-primary ea-caption"
+            >
+              {copy.production.draftLabel}
+            </label>
+            <textarea
+              id={`prod-draft-${section.section_id}`}
+              rows={3}
+              lang="en"
+              value={productionDraft}
+              onChange={(event) => setProductionDraft(event.target.value)}
+              placeholder={copy.production.draftPlaceholder}
+              className="w-full rounded-control border border-border-control bg-surface-card p-3 font-example text-ink-primary ea-body"
+            />
+          </div>
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowModelResponse((prev) => !prev)}
+              className="inline-flex min-h-11 items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+            >
+              {showModelResponse
+                ? copy.production.hideModelButton
+                : copy.production.showModelButton}
+            </button>
+          </div>
+          {showModelResponse ? (
+            <div className="space-y-1.5 rounded-control border border-border-subtle bg-surface-english p-4">
+              <p className="font-semibold text-ink-secondary ea-caption">
+                {copy.production.modelTitle}
+              </p>
+              <p
+                lang="en"
+                className="font-example text-ink-primary ea-example break-words"
+              >
+                {section.model_response_en}
+              </p>
+              <p className="text-ink-secondary ea-caption break-words">
+                {section.model_response_es}
+              </p>
+            </div>
+          ) : null}
+          <div className="space-y-2">
+            <p className="font-semibold text-ink-primary ea-caption">
+              {copy.production.checklistTitle}
+            </p>
+            <ul className="space-y-2">
+              {section.self_assessment_checklist_es.map((item, index) => {
+                const isChecked = checkedChecklistItems.has(index);
+                return (
+                  <li key={index}>
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border-subtle bg-surface-card p-3">
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => {
+                          setCheckedChecklistItems((prev) => {
+                            const next = new Set(prev);
+                            if (next.has(index)) {
+                              next.delete(index);
+                            } else {
+                              next.add(index);
+                            }
+                            return next;
+                          });
+                        }}
+                        className="h-4 w-4 shrink-0"
+                      />
+                      <span className="text-ink-primary ea-caption break-words">
+                        {item}
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      );
+
+    case 'lesson_review':
+      return (
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <h3 className="font-semibold text-ink-primary ea-subheading">
+              {copy.review.summaryTitle}
+            </h3>
+            <ul className="list-disc space-y-1.5 pl-5 text-ink-primary ea-body">
+              {section.summary_points_es.map((point, index) => (
+                <li key={index}>{point}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-control border border-border-subtle bg-surface-subtle p-4">
+            <p className="font-semibold text-ink-primary ea-caption">
+              {copy.review.reflectionTitle}
+            </p>
+            <p className="mt-1 text-ink-secondary ea-body break-words">
+              {section.reflection_prompt_es}
+            </p>
+          </div>
+          <div className="space-y-2">
+            <p className="font-semibold text-ink-primary ea-caption">
+              {copy.review.smartReviewPreviewTitle}
+            </p>
+            <ul className="space-y-2">
+              {section.smart_review_seed_items.map((seed) => (
+                <li
+                  key={seed.review_item_id}
+                  className="rounded-control border border-border-subtle bg-surface-card p-3 text-ink-secondary ea-caption"
+                >
+                  {seed.rationale_es}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-secondary ea-caption">
+            {copy.review.pendingTrackingNotice}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate(`/units/${unitId}`)}
+              className="inline-flex min-h-11 items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+            >
+              {copy.backToUnitPrefix} {unitId}
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/')}
+              className="inline-flex min-h-11 items-center justify-center rounded-control bg-action-primary px-4 py-2 font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
+            >
+              {copy.backToDashboard}
+            </button>
+          </div>
+        </div>
+      );
+  }
+}
