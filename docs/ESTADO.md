@@ -1,12 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-15 16:40 (+04:00) por Manager
+Última actualización: 2026-12-17 11:10 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- En curso: `T-06` — Dashboard del estudiante y catálogo de `A1-U01` (conversación `"T-06 dashboard-catalogo"`, rama `t-06-dashboard-catalogo`, no `[DELICADA]`).
-- Bloqueado por el humano: Ninguno para `T-06` (prueba funcional de `T-03` pendiente; Cloudflare Pages quedará para `T-11`).
-- Próxima tarea propuesta: `T-07` — Reproductor de lección (`A1-U01-L01`) y 3 ejercicios interactivos (al fusionar `T-06`).
+- En curso: `T-07` — Reproductor de lección (`A1-U01-L01`) y 3 ejercicios interactivos (conversación `"T-07 lesson-player"`, rama `t-07-lesson-player`, no `[DELICADA]`).
+- Bloqueado por el humano: Ninguno para `T-07` (prueba funcional de `T-06` entregada; Cloudflare Pages quedará para `T-11`).
+- Próxima tarea propuesta: `T-08` — Persistencia de progreso y finalización de lección `[DELICADA]` (al fusionar `T-07`, con Revisor antes y después).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -17,8 +17,8 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APREND
 | T-03 Auth cuenta A1 (+18) y rutas protegidas | T-03 auth-rutas | `t-03-auth-rutas` | local | #11 | ✅ Fusionada | 2026-12-15 | `17409e6` | 1 | 4 | `[DELICADA]` Revisor `APROBADO`; prueba funcional pendiente |
 | T-04 Currículo versionado y seed `A1-U01-L01` | T-04 curriculo-seed | `t-04-curriculo-seed` | local | #14 | ✅ Fusionada | 2026-12-15 | `3ac103c` | 1 | 4 | `[DELICADA]` Revisor `APROBADO`; aplicada en `english-academy-dev` (0 alertas seguridad) |
 | T-05 Validación de 3 ejercicios en servidor | T-05 validacion-servidor | `t-05-validacion-servidor` | local | #17 | ✅ Fusionada | 2026-12-15 | `666c7f5` | 1 | 4 | `[DELICADA]` Revisor `APROBADO`; aplicada en `english-academy-dev` (Security Advisor OK) |
-| T-06 Dashboard y catálogo `A1-U01` | T-06 dashboard-catalogo | `t-06-dashboard-catalogo` | local | — | 🛠️ En curso | 2026-12-15 | | | | Prompt verificado en `docs/prompts/T-06.md` (no `[DELICADA]`) |
-| T-07 Lesson player y 3 ejercicios accesibles | — | — | — | — | ⏳ Pendiente | | | | | Depende de T-05, T-06 |
+| T-06 Dashboard y catálogo `A1-U01` | T-06 dashboard-catalogo | `t-06-dashboard-catalogo` | local | #19 | ✅ Fusionada | 2026-12-15 | `7d7078e` | 1 | 0 | CI verde a la primera; prueba funcional entregada |
+| T-07 Lesson player y 3 ejercicios accesibles | T-07 lesson-player | `t-07-lesson-player` | local | — | 🛠️ En curso | 2026-12-17 | | | | Prompt verificado en `docs/prompts/T-07.md` (no `[DELICADA]`) |
 | T-08 Persistencia de progreso y cierre lección | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-05, T-07 |
 | T-09 Smart Review determinista (1 ítem) | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-08 |
 | T-10 Publicación admin (versión inmutable) | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-04, T-08 |
@@ -43,4 +43,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 4
-- CI verde al primer intento: 5 / 5 · Lecciones anotadas: 5
+- CI verde al primer intento: 6 / 6 · Lecciones anotadas: 6
