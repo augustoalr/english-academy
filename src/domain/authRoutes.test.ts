@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildLessonPath,
   buildLoginPathWithReturn,
+  buildUnitPath,
   extractReturnPathFromSearch,
   hasSensitiveAuthParams,
+  isKnownAppRoute,
   isPublicAuthRoute,
+  parseAppRoute,
   resolveAppRoute,
   sanitizeReturnPath,
 } from './authRoutes';
@@ -90,5 +94,30 @@ describe('authRoutes y prevención de open-redirect', () => {
       true,
     );
     expect(hasSensitiveAuthParams('?tab=1', '#section')).toBe(false);
+  });
+
+  it('reconoce rutas privadas del catálogo (/units/:unitId y /lessons/:lessonId) y rechaza parámetros inválidos', () => {
+    expect(parseAppRoute('/units/A1-U01')).toEqual({
+      kind: 'unit',
+      unitId: 'A1-U01',
+    });
+    expect(parseAppRoute('/lessons/A1-U01-L01')).toEqual({
+      kind: 'lesson',
+      lessonId: 'A1-U01-L01',
+    });
+    expect(isKnownAppRoute('/units/A1-U01')).toBe(true);
+    expect(isKnownAppRoute('/lessons/A1-U01-L01')).toBe(true);
+    expect(resolveAppRoute('/units/A1-U01')).toBe('/units/A1-U01');
+    expect(resolveAppRoute('/lessons/A1-U01-L01')).toBe('/lessons/A1-U01-L01');
+    expect(buildUnitPath('A1-U01')).toBe('/units/A1-U01');
+    expect(buildLessonPath('A1-U01-L01')).toBe('/lessons/A1-U01-L01');
+
+    expect(parseAppRoute('/units/A1-U01/extra')).toBeNull();
+    expect(parseAppRoute('/units/invalid$id')).toBeNull();
+    expect(parseAppRoute('/lessons/invalid.id')).toBeNull();
+    expect(isKnownAppRoute('/otra-ruta')).toBe(false);
+    expect(buildLoginPathWithReturn('/units/A1-U01')).toBe(
+      '/login?returnTo=%2Funits%2FA1-U01',
+    );
   });
 });

@@ -1,0 +1,314 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { App } from '../../App';
+import {
+  createErrorResult,
+  createSuccessResult,
+  type BackendReadinessSnapshot,
+} from '../../domain/appStatus';
+import type {
+  CatalogLessonSummary,
+  CatalogUnitDetail,
+  DashboardSnapshot,
+} from '../../domain/catalog';
+import type { AuthService } from '../../services/authService';
+import type { CatalogService } from '../../services/catalogService';
+import { createMemoryNavigationAdapter } from '../router/historyRouter';
+
+afterEach(() => {
+  cleanup();
+});
+
+const CONFIGURED_READINESS: BackendReadinessSnapshot = {
+  status: 'configured',
+  isConfigured: true,
+  missingVariables: [],
+  hasInvalidUrl: false,
+};
+
+const SAMPLE_LESSON: CatalogLessonSummary = {
+  id: 'A1-U01-L01',
+  unitId: 'A1-U01',
+  sortOrder: 1,
+  versionId: 'lv-1',
+  versionNumber: 1,
+  titleEn: 'Greetings & Basic Introductions',
+  titleEs: 'Saludos y presentaciones básicas',
+  summaryEs: 'Aprende a saludar y presentarte en situaciones cotidianas.',
+  estimatedMinutes: 15,
+  status: 'not_started',
+  practicedExercisesCount: 0,
+};
+
+const SAMPLE_DASHBOARD: DashboardSnapshot = {
+  currentLevel: {
+    id: 'A1',
+    sortOrder: 1,
+    titleEn: 'A1 — Beginner',
+    titleEs: 'A1 — Principiante',
+  },
+  currentUnit: {
+    id: 'A1-U01',
+    levelId: 'A1',
+    sortOrder: 1,
+    titleEn: 'Introductions',
+    titleEs: 'Presentaciones y saludos',
+    summaryEs: 'Saludos básicos y presentaciones.',
+    publishedLessonsCount: 1,
+    completedLessonsCount: 0,
+  },
+  recommendedLesson: SAMPLE_LESSON,
+  completedLessonsCount: 0,
+  publishedLessonsCount: 1,
+  dueReviewCount: 0,
+  units: [
+    {
+      id: 'A1-U01',
+      levelId: 'A1',
+      sortOrder: 1,
+      titleEn: 'Introductions',
+      titleEs: 'Presentaciones y saludos',
+      summaryEs: 'Saludos básicos y presentaciones.',
+      publishedLessonsCount: 1,
+      completedLessonsCount: 0,
+    },
+  ],
+};
+
+const SAMPLE_UNIT_DETAIL: CatalogUnitDetail = {
+  id: 'A1-U01',
+  levelId: 'A1',
+  sortOrder: 1,
+  titleEn: 'Introductions',
+  titleEs: 'Presentaciones y saludos',
+  summaryEs: 'Saludos básicos y presentaciones.',
+  publishedLessonsCount: 1,
+  completedLessonsCount: 0,
+  level: {
+    id: 'A1',
+    sortOrder: 1,
+    titleEn: 'A1 — Beginner',
+    titleEs: 'A1 — Principiante',
+  },
+  learningOutcomes: [
+    {
+      id: 'lo-1',
+      statement_en: 'Greet people politely.',
+      statement_es: 'Saludar de forma cordial.',
+    },
+    {
+      id: 'lo-2',
+      statement_en: 'Introduce yourself.',
+      statement_es: 'Presentarte con tu nombre.',
+    },
+    {
+      id: 'lo-3',
+      statement_en: 'Ask basic questions.',
+      statement_es: 'Hacer preguntas básicas de cortesía.',
+    },
+    {
+      id: 'lo-4',
+      statement_en: 'Say goodbye.',
+      statement_es: 'Despedirte de forma natural.',
+    },
+  ],
+  vocabularyBank: [
+    {
+      vocab_id: 'v-1',
+      lemma: 'hello',
+      part_of_speech: 'interjection',
+      meaning_es: 'hola',
+      example_en: 'Hello, nice to meet you.',
+      example_translation_es: 'Hola, mucho gusto.',
+      level: 'A1',
+      unit_id: 'A1-U01',
+      introduced_at: 'A1-U01-L01',
+      topic_tags: ['greetings'],
+      register: 'neutral',
+      us_form: 'hello',
+      uk_form: null,
+      pronunciation_hint: 'he-LOU',
+      audio_asset_id: null,
+      review_priority: 'high',
+    },
+  ],
+  lessons: [SAMPLE_LESSON],
+};
+
+function createAuthenticatedAuthService(): AuthService {
+  return {
+    getReadiness: () => CONFIGURED_READINESS,
+    getCurrentSession: vi.fn(async () =>
+      createSuccessResult({
+        status: 'authenticated' as const,
+        user: { id: 'u-1', email: 'ana@example.com' },
+        profile: {
+          id: 'u-1',
+          displayName: 'Ana',
+          isAdultConfirmed: true,
+          preferredLocale: 'es' as const,
+        },
+      }),
+    ),
+    loadOwnProfile: vi.fn(async () =>
+      createSuccessResult({
+        id: 'u-1',
+        displayName: 'Ana',
+        isAdultConfirmed: true,
+        preferredLocale: 'es' as const,
+      }),
+    ),
+    confirmAdultMajority: vi.fn(async () =>
+      createSuccessResult({
+        id: 'u-1',
+        displayName: 'Ana',
+        isAdultConfirmed: true,
+        preferredLocale: 'es' as const,
+      }),
+    ),
+    subscribeAuthChanges: vi.fn(() => () => {}),
+    signUp: vi.fn(),
+    signIn: vi.fn(),
+    signOut: vi.fn(async () => createSuccessResult(undefined)),
+    requestPasswordReset: vi.fn(),
+    updatePassword: vi.fn(),
+  };
+}
+
+function createUnauthenticatedAuthService(): AuthService {
+  return {
+    ...createAuthenticatedAuthService(),
+    getCurrentSession: vi.fn(async () =>
+      createSuccessResult({
+        status: 'unauthenticated' as const,
+        user: null,
+        profile: null,
+      }),
+    ),
+  };
+}
+
+function createMockCatalogService(
+  overrides: Partial<CatalogService> = {},
+): CatalogService {
+  return {
+    getDashboardSnapshot: vi.fn(async () =>
+      createSuccessResult(SAMPLE_DASHBOARD),
+    ),
+    getUnitDetail: vi.fn(async () => createSuccessResult(SAMPLE_UNIT_DETAIL)),
+    getLessonSummary: vi.fn(async () => createSuccessResult(SAMPLE_LESSON)),
+    ...overrides,
+  };
+}
+
+describe('Flujos de Dashboard y Catálogo A1-U01 (T-06)', () => {
+  it('renderiza el Dashboard priorizando Continuar aprendiendo y navegando a Unidad y Lección', async () => {
+    const navigation = createMemoryNavigationAdapter('/');
+    const catalogService = createMockCatalogService();
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthenticatedAuthService()}
+        catalogService={catalogService}
+        navigation={navigation}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /continuar aprendiendo/i }),
+      ).toBeTruthy();
+    });
+
+    expect(
+      screen.getByText(/contenido publicado completado: 0 de 1 lección/i),
+    ).toBeTruthy();
+    expect(screen.queryByText(/dominio cefr/i)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /ver unidad a1-u01/i }));
+
+    await waitFor(() => {
+      expect(navigation.getLocation().pathname).toBe('/units/A1-U01');
+      expect(
+        screen.getByRole('heading', { name: /objetivos comunicativos/i }),
+      ).toBeTruthy();
+    });
+
+    expect(screen.getByText(/saludar de forma cordial/i)).toBeTruthy();
+    expect(screen.getByText(/despedirte de forma natural/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /abrir lección/i }));
+
+    await waitFor(() => {
+      expect(navigation.getLocation().pathname).toBe('/lessons/A1-U01-L01');
+      expect(
+        screen.getByText(/el reproductor interactivo se habilitará en t-07/i),
+      ).toBeTruthy();
+    });
+  });
+
+  it('muestra estado de error con Reintentar funcional y estado NOT_FOUND en unidad inexistente', async () => {
+    const navigation = createMemoryNavigationAdapter('/');
+    const getDashboardSnapshot = vi
+      .fn<CatalogService['getDashboardSnapshot']>()
+      .mockResolvedValueOnce(createErrorResult('NETWORK_ERROR', true))
+      .mockResolvedValueOnce(createSuccessResult(SAMPLE_DASHBOARD));
+
+    const catalogService = createMockCatalogService({
+      getDashboardSnapshot,
+      getUnitDetail: vi.fn(async () => createErrorResult('NOT_FOUND', false)),
+    });
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthenticatedAuthService()}
+        catalogService={catalogService}
+        navigation={navigation}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /no pudimos cargar el contenido/i }),
+      ).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /reintentar/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /continuar aprendiendo/i }),
+      ).toBeTruthy();
+    });
+
+    navigation.push('/units/NO-EXISTE');
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /contenido no encontrado/i }),
+      ).toBeTruthy();
+    });
+  });
+
+  it('redirige a /login?returnTo=%2Funits%2FA1-U01 si un usuario no autenticado entra a /units/A1-U01', async () => {
+    const navigation = createMemoryNavigationAdapter('/units/A1-U01');
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createUnauthenticatedAuthService()}
+        catalogService={createMockCatalogService()}
+        navigation={navigation}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(navigation.getLocation().pathname).toBe('/login');
+      expect(navigation.getLocation().search).toBe(
+        '?returnTo=%2Funits%2FA1-U01',
+      );
+    });
+  });
+});

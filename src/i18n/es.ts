@@ -232,6 +232,98 @@ export const es = {
       'Tu cuenta y tus permisos de seguridad ya están activos. En la siguiente etapa (T-06) verás aquí la unidad A1-U01 y tu acceso directo a la lección A1-U01-L01.',
     signOutErrorPrefix: 'No pudimos cerrar sesión:',
   },
+  navigation: {
+    ariaLabel: 'Navegación principal',
+    dashboardLink: 'Panel',
+    unitLinkPrefix: 'Unidad',
+    signOutButton: 'Cerrar sesión',
+    signingOutButton: 'Cerrando sesión…',
+  },
+  catalog: {
+    loadingDashboardTitle: 'Cargando tu panel de estudio',
+    loadingDashboardDescription:
+      'Estamos consultando tu nivel actual, las unidades publicadas y tu avance real.',
+    loadingUnitTitle: 'Cargando unidad',
+    loadingUnitDescription:
+      'Estamos consultando los objetivos comunicativos, las lecciones y el vocabulario clave.',
+    loadingLessonTitle: 'Cargando lección',
+    loadingLessonDescription:
+      'Estamos consultando los datos publicados de esta lección.',
+    errorTitle: 'No pudimos cargar el contenido',
+    errorRetryLabel: 'Reintentar',
+    errorBackToDashboardLabel: 'Volver al panel',
+    errors: {
+      UNAUTHENTICATED:
+        'Tu sesión expiró o no tienes permiso para ver este contenido. Inicia sesión nuevamente.',
+      NOT_FOUND:
+        'No encontramos este contenido o todavía no está publicado.',
+      NETWORK_ERROR:
+        'No pudimos conectar con el servidor. Verifica tu conexión e inténtalo de nuevo.',
+      BACKEND_NOT_CONFIGURED:
+        'El servicio de catálogo aún no está configurado en este entorno.',
+      INVALID_CONFIG:
+        'La configuración del servicio de catálogo no es válida en este entorno.',
+      UNEXPECTED_ERROR:
+        'Ocurrió un problema inesperado al cargar el catálogo. Inténtalo de nuevo.',
+    },
+    emptyDashboardTitle: 'Aún no hay unidades publicadas',
+    emptyDashboardDescription:
+      'Cuando se publique contenido nuevo para tu nivel, aparecerá aquí.',
+    notFoundTitle: 'Contenido no encontrado',
+    notFoundDescription:
+      'La unidad o lección que buscas no existe o todavía no está publicada.',
+    backToDashboardLabel: 'Volver al panel',
+    lessonStatuses: {
+      not_started: 'Sin iniciar',
+      in_progress: 'En progreso',
+      completed: 'Completada',
+    },
+    minutesSuffix: 'min',
+    versionPrefix: 'Versión',
+    practicedExercisesPrefix: 'Ejercicios practicados:',
+    varietyNote: 'Inglés internacional (base US con notas UK)',
+    dashboard: {
+      continueSectionTitle: 'Continuar aprendiendo',
+      continueActionLabel: 'Continuar aprendiendo',
+      viewUnitActionLabel: 'Ver unidad',
+      currentLevelLabel: 'Nivel actual',
+      currentUnitLabel: 'Unidad actual',
+      reviewsLabel: 'Repasos pendientes',
+      reviewsEmptyNote:
+        'Los repasos programados aparecerán en el Centro de Repaso al completar lecciones (T-09).',
+      progressLabel: 'Avance de contenido',
+      completedLessonsPrefix: 'Contenido publicado completado:',
+      completedLessonsOf: 'de',
+      lessonSingular: 'lección',
+      lessonPlural: 'lecciones',
+      unitsListTitle: 'Unidades publicadas',
+      openUnitLabel: 'Abrir unidad',
+    },
+    unitDetail: {
+      backToDashboard: 'Volver al panel',
+      outcomesTitle: 'Objetivos comunicativos',
+      lessonsTitle: 'Lecciones de la unidad',
+      openLessonLabel: 'Abrir lección',
+      emptyLessonsTitle: 'Esta unidad aún no tiene lecciones publicadas',
+      emptyLessonsDescription:
+        'Vuelve al panel para revisar otras unidades disponibles.',
+      vocabularyTitle: 'Vocabulario clave de la unidad',
+      vocabularyToggleShow: 'Ver vocabulario clave',
+      vocabularyToggleHide: 'Ocultar vocabulario clave',
+      vocabularyUsLabel: 'US:',
+      vocabularyUkLabel: 'UK:',
+      vocabularyExampleLabel: 'Ejemplo:',
+    },
+    lessonBridge: {
+      eyebrow: 'Vista previa de lección',
+      backToUnitPrefix: 'Volver a la unidad',
+      backToDashboard: 'Volver al panel',
+      pendingPlayerBadge: 'Próxima entrega (T-07)',
+      pendingPlayerTitle: 'El reproductor interactivo se habilitará en T-07',
+      pendingPlayerDescription:
+        'Aquí podrás practicar los ejercicios de opción múltiple, completar espacios y ordenar palabras con corrección inmediata en servidor.',
+    },
+  },
   footer: {
     pilotNotice:
       'English Academy — Piloto A1 para adultos (+18). Sin cobros activos ni certificación CEFR oficial en esta fase.',

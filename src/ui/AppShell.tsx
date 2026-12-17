@@ -3,22 +3,27 @@ import type { BackendReadinessSnapshot } from '../domain/appStatus';
 import type { SignedInSession } from '../domain/auth';
 import {
   buildLoginPathWithReturn,
+  buildUnitPath,
   extractReturnPathFromSearch,
-  isPublicAuthRoute,
+  isKnownAppRoute,
+  parseAppRoute,
   PRIVATE_HOME_ROUTE,
 } from '../domain/authRoutes';
 import { es } from '../i18n/es';
 import type { AuthService } from '../services/authService';
+import type { CatalogService } from '../services/catalogService';
 import { AdultConfirmationGate } from './auth/AdultConfirmationGate';
 import { ForgotPasswordPage } from './auth/ForgotPasswordPage';
-import { LearnerHomeView } from './auth/LearnerHomeView';
 import { LoginPage } from './auth/LoginPage';
 import { ProfileLoadErrorView } from './auth/ProfileLoadErrorView';
 import { RegisterPage } from './auth/RegisterPage';
 import { ResetPasswordPage } from './auth/ResetPasswordPage';
 import { useAuthSession } from './auth/useAuthSession';
+import { LessonBridgeView } from './catalog/LessonBridgeView';
+import { UnitDetailView } from './catalog/UnitDetailView';
 import { ConnectionStatusCard } from './components/ConnectionStatusCard';
 import { LoadingState } from './components/LoadingState';
+import { LearnerDashboardView } from './dashboard/LearnerDashboardView';
 import {
   useRouter,
   type NavigationAdapter,
@@ -27,16 +32,21 @@ import {
 export interface AppShellProps {
   readonly readiness: BackendReadinessSnapshot;
   readonly authService: AuthService;
+  readonly catalogService: CatalogService;
   readonly navigation: NavigationAdapter;
 }
 
 export function AppShell({
   readiness,
   authService,
+  catalogService,
   navigation,
 }: AppShellProps) {
   const { location, route, navigate, replace } = useRouter(navigation);
   const [passwordUpdatedNotice, setPasswordUpdatedNotice] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  const parsedRoute = parseAppRoute(location.pathname);
 
   const session = useAuthSession({
     authService,
@@ -53,11 +63,7 @@ export function AppShell({
       return;
     }
 
-    const isKnownRoute =
-      location.pathname === PRIVATE_HOME_ROUTE ||
-      isPublicAuthRoute(location.pathname);
-
-    if (!isKnownRoute) {
+    if (!isKnownAppRoute(location.pathname)) {
       if (snapshot.status === 'unauthenticated') {
         replace('/login');
       } else {
@@ -74,7 +80,8 @@ export function AppShell({
     }
 
     if (snapshot.status === 'unauthenticated') {
-      if (route === PRIVATE_HOME_ROUTE) {
+      const currentParsed = parseAppRoute(location.pathname);
+      if (currentParsed !== null && currentParsed.kind !== 'public_auth') {
         const returnTarget = `${location.pathname}${location.search}`;
         replace(buildLoginPathWithReturn(returnTarget));
       }
@@ -243,13 +250,34 @@ export function AppShell({
     }
 
     if (snapshot.user !== null && snapshot.profile !== null) {
+      if (parsedRoute?.kind === 'unit') {
+        return (
+          <UnitDetailView
+            unitId={parsedRoute.unitId}
+            catalogService={catalogService}
+            onNavigate={navigate}
+          />
+        );
+      }
+
+      if (parsedRoute?.kind === 'lesson') {
+        return (
+          <LessonBridgeView
+            lessonId={parsedRoute.lessonId}
+            catalogService={catalogService}
+            onNavigate={navigate}
+          />
+        );
+      }
+
       return (
-        <LearnerHomeView
+        <LearnerDashboardView
           user={snapshot.user}
           profile={snapshot.profile}
+          catalogService={catalogService}
           passwordUpdatedNotice={passwordUpdatedNotice}
           onDismissPasswordNotice={() => setPasswordUpdatedNotice(false)}
-          onSignOut={handleSignOut}
+          onNavigate={navigate}
         />
       );
     }
@@ -280,6 +308,55 @@ export function AppShell({
               {es.brand.tagline}
             </p>
           </div>
+
+          {readiness.isConfigured &&
+          snapshot.status === 'authenticated' &&
+          snapshot.user !== null &&
+          snapshot.profile !== null &&
+          snapshot.profile.isAdultConfirmed ? (
+            <nav
+              aria-label={es.navigation.ariaLabel}
+              className="flex flex-wrap items-center gap-2"
+            >
+              <button
+                type="button"
+                onClick={() => navigate(PRIVATE_HOME_ROUTE)}
+                aria-current={
+                  parsedRoute?.kind === 'home' ? 'page' : undefined
+                }
+                className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+              >
+                {es.navigation.dashboardLink}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(buildUnitPath('A1-U01'))}
+                aria-current={
+                  parsedRoute?.kind === 'unit' &&
+                  parsedRoute.unitId === 'A1-U01'
+                    ? 'page'
+                    : undefined
+                }
+                className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+              >
+                {`${es.navigation.unitLinkPrefix} A1-U01`}
+              </button>
+              <button
+                type="button"
+                disabled={isSigningOut}
+                onClick={async () => {
+                  setIsSigningOut(true);
+                  await handleSignOut();
+                  setIsSigningOut(false);
+                }}
+                className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-surface-card px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSigningOut
+                  ? es.navigation.signingOutButton
+                  : es.navigation.signOutButton}
+              </button>
+            </nav>
+          ) : null}
         </div>
       </header>
 
