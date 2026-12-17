@@ -242,9 +242,6 @@ describe('Flujos de Dashboard y Catálogo A1-U01 (T-06)', () => {
 
     await waitFor(() => {
       expect(navigation.getLocation().pathname).toBe('/lessons/A1-U01-L01');
-      expect(
-        screen.getByText(/el reproductor interactivo se habilitará en t-07/i),
-      ).toBeTruthy();
     });
   });
 

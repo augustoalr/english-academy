@@ -323,7 +323,108 @@ export const es = {
       pendingPlayerDescription:
         'Aquí podrás practicar los ejercicios de opción múltiple, completar espacios y ordenar palabras con corrección inmediata en servidor.',
     },
+    lessonPlayer: {
+      backToUnitPrefix: 'Volver a',
+      backToDashboard: 'Volver al panel',
+      sectionIndexLabel: 'Índice de la lección',
+      sectionProgressPrefix: 'Sección',
+      sectionProgressOf: 'de',
+      previousSection: 'Anterior',
+      nextSection: 'Siguiente',
+      cycleStages: {
+        understand: 'Comprende',
+        observe: 'Observa',
+        practice: 'Practica',
+        apply: 'Aplica',
+        reflect: 'Reflexiona',
+      },
+      vocabulary: {
+        usLabel: 'US:',
+        ukLabel: 'UK:',
+        exampleLabel: 'Ejemplo:',
+        tipLabel: 'Nota de pronunciación:',
+        missingRef: 'Referencia de vocabulario no disponible en esta unidad.',
+      },
+      examples: {
+        showTranslations: 'Mostrar traducciones',
+        hideTranslations: 'Ocultar traducciones',
+      },
+      dialogue: {
+        audioDeferredNotice:
+          'Audio diferido en el Vertical Slice: lee el diálogo con calma y observa las expresiones clave.',
+      },
+      practice: {
+        progressPrefix: 'Ejercicios respondidos:',
+        progressOf: 'de',
+        exerciseUnavailable:
+          'Este ejercicio no está disponible en la versión publicada actual.',
+        priorAttemptPrefix: 'Último intento guardado:',
+        priorAttemptCountLabel: 'Intentos:',
+        submitButton: 'Comprobar respuesta',
+        submittingButton: 'Comprobando...',
+        retrySubmitButton: 'Reintentar envío',
+        retryExerciseButton: 'Intentar de nuevo',
+        multipleChoiceGroupHint: 'Selecciona una opción',
+        fillBlankLabel: 'Tu respuesta en inglés',
+        fillBlankEmptyError: 'Escribe una respuesta antes de comprobar.',
+        wordOrderingAvailableLabel: 'Fichas disponibles',
+        wordOrderingAnswerLabel: 'Tu oración ordenada',
+        wordOrderingEmptyAnswer:
+          'Selecciona las fichas en orden para construir la oración.',
+        wordOrderingCompleteHint:
+          'Coloca todas las fichas disponibles para habilitar la comprobación.',
+        wordOrderingMoveLeft: 'Mover a la izquierda',
+        wordOrderingMoveRight: 'Mover a la derecha',
+        wordOrderingRemove: 'Quitar',
+        wordOrderingClear: 'Limpiar orden',
+        feedbackTones: {
+          correct: 'Correcto',
+          almost: 'Casi — intenta de nuevo',
+          review_point: 'Repasa este punto',
+        },
+        explanationLabel: 'Explicación:',
+        exampleLabel: 'Ejemplo en contexto:',
+        correctAnswerLabel: 'Respuesta esperada:',
+        submitErrors: {
+          UNAUTHENTICATED:
+            'Tu sesión expiró. Inicia sesión nuevamente para guardar tu intento.',
+          EXERCISE_NOT_AVAILABLE:
+            'Este ejercicio ya no está disponible en la versión publicada actual.',
+          INVALID_RESPONSE:
+            'Revisa el formato de tu respuesta antes de enviarla.',
+          NETWORK_ERROR:
+            'No pudimos conectar con el servidor. Puedes reintentar el envío.',
+          BACKEND_NOT_CONFIGURED:
+            'El servicio de corrección no está configurado en este entorno.',
+          INVALID_CONFIG:
+            'La configuración del servicio de corrección no es válida.',
+          UNEXPECTED_ERROR:
+            'Ocurrió un error al comprobar tu respuesta. Intenta de nuevo.',
+        },
+      },
+      production: {
+        selfAssessedBadge: 'Autoevaluación guiada',
+        selfAssessedNotice:
+          'Esta práctica es personal y no tiene calificación automática de IA.',
+        requiredElementsTitle: 'Elementos recomendados:',
+        draftLabel: 'Tu borrador en inglés',
+        draftPlaceholder: 'Escribe aquí tu respuesta para practicar...',
+        showModelButton: 'Mostrar respuesta modelo',
+        hideModelButton: 'Ocultar respuesta modelo',
+        modelTitle: 'Respuesta modelo',
+        checklistTitle: 'Lista de autoevaluación',
+      },
+      review: {
+        summaryTitle: 'Puntos clave de la lección',
+        reflectionTitle: 'Pregunta de reflexión',
+        smartReviewPreviewTitle: 'Semillas para Smart Review',
+        pendingTrackingNotice:
+          'El registro formal de lección completada y la programación de repasos llegarán en T-08 y T-09.',
+      },
+    },
   },
+  signOutError:
+    'No pudimos cerrar tu sesión en este momento. Inténtalo de nuevo.',
   footer: {
     pilotNotice:
       'English Academy — Piloto A1 para adultos (+18). Sin cobros activos ni certificación CEFR oficial en esta fase.',

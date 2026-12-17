@@ -8,6 +8,14 @@ import {
   catalogService as defaultCatalogService,
   type CatalogService,
 } from './services/catalogService';
+import {
+  exerciseAttemptService as defaultExerciseAttemptService,
+  type ExerciseAttemptService,
+} from './services/exerciseAttemptService';
+import {
+  lessonPlayerService as defaultLessonPlayerService,
+  type LessonPlayerService,
+} from './services/lessonPlayerService';
 import { AppShell } from './ui/AppShell';
 import {
   createBrowserNavigationAdapter,
@@ -18,6 +26,8 @@ export interface AppProps {
   readonly readiness?: BackendReadinessSnapshot;
   readonly authService?: AuthService;
   readonly catalogService?: CatalogService;
+  readonly lessonPlayerService?: LessonPlayerService;
+  readonly exerciseAttemptService?: ExerciseAttemptService;
   readonly navigation?: NavigationAdapter;
 }
 
@@ -25,6 +35,8 @@ export function App({
   readiness,
   authService = defaultAuthService,
   catalogService = defaultCatalogService,
+  lessonPlayerService = defaultLessonPlayerService,
+  exerciseAttemptService = defaultExerciseAttemptService,
   navigation,
 }: AppProps) {
   const resolvedReadiness = readiness ?? authService.getReadiness();
@@ -38,6 +50,8 @@ export function App({
       readiness={resolvedReadiness}
       authService={authService}
       catalogService={catalogService}
+      lessonPlayerService={lessonPlayerService}
+      exerciseAttemptService={exerciseAttemptService}
       navigation={resolvedNavigation}
     />
   );
