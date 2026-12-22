@@ -1,12 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-22 10:36 (+04:00) por Manager
+Última actualización: 2026-12-22 13:04 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- En curso: `T-08` — Persistencia de progreso y finalización de lección `[DELICADA]` (conversación `"T-08 progreso-leccion"`, rama `t-08-progreso-leccion`, prompt `APTO` por el Revisor a la primera).
-- Bloqueado por el humano: Ninguno (pruebas funcionales de `T-06`/`T-07` opcionales; Cloudflare Pages quedará para `T-11`).
-- Próxima tarea propuesta: `T-09` — Smart Review determinista (1 ítem programado) `[DELICADA]` (al fusionar `T-08`, con Revisor antes y después).
+- En curso: Ninguna con Coder todavía — borrador de prompt `T-09` (`[DELICADA]`) entregado para revisión del Revisor antes de codificar (R-02, R-20).
+- Bloqueado por el humano: Ninguno (prueba funcional de `T-08` entregada; Cloudflare Pages quedará para `T-11`).
+- Próxima tarea propuesta: `T-09` — Smart Review determinista (1 ítem programado) `[DELICADA]` (pasa al Coder en cuanto el Revisor dé `APTO`).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -19,8 +19,8 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APREND
 | T-05 Validación de 3 ejercicios en servidor | T-05 validacion-servidor | `t-05-validacion-servidor` | local | #17 | ✅ Fusionada | 2026-12-15 | `666c7f5` | 1 | 4 | `[DELICADA]` Revisor `APROBADO`; aplicada en `english-academy-dev` (Security Advisor OK) |
 | T-06 Dashboard y catálogo `A1-U01` | T-06 dashboard-catalogo | `t-06-dashboard-catalogo` | local | #19 | ✅ Fusionada | 2026-12-15 | `7d7078e` | 1 | 0 | CI verde a la primera; prueba funcional entregada |
 | T-07 Lesson player y 3 ejercicios accesibles | T-07 lesson-player | `t-07-lesson-player` | local | #21 | ✅ Fusionada | 2026-12-17 | `b1a7bf7` | 1 | 0 | CI verde a la primera; prueba funcional entregada |
-| T-08 Persistencia de progreso y cierre lección | T-08 progreso-leccion | `t-08-progreso-leccion` | local | — | 🛠️ En curso | 2026-12-22 | | | | `[DELICADA]` Prompt `APTO` del Revisor (1.ª ronda) en `docs/prompts/T-08.md` |
-| T-09 Smart Review determinista (1 ítem) | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-08 |
+| T-08 Persistencia de progreso y cierre lección | T-08 progreso-leccion | `t-08-progreso-leccion` | local | #24 | ✅ Fusionada | 2026-12-22 | `e4155a5` | 1 | 0 | `[DELICADA]` Prompt `APTO` y PR `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (Security Advisor OK) |
+| T-09 Smart Review determinista (1 ítem) | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Borrador de prompt listo para Revisor |
 | T-10 Publicación admin (versión inmutable) | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-04, T-08 |
 | T-11 Preparación Cloudflare Pages y `DEPLOY.md` | — | — | — | — | ⏳ Pendiente | | | | | Depende de T-09, T-10 |
 | T-12 Privacidad/Términos (+18) y `CHANGELOG.md` | — | — | — | — | ⏳ Pendiente | | | | | Depende de T-11 |
@@ -43,4 +43,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 4
-- CI verde al primer intento: 7 / 7 · Lecciones anotadas: 7
+- CI verde al primer intento: 8 / 8 · Lecciones anotadas: 8
