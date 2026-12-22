@@ -115,6 +115,7 @@ describe('catalogService (T-06)', () => {
       lessons: { data: [SAMPLE_LESSON], error: null },
       lesson_versions: { data: [SAMPLE_VERSION], error: null },
       exercise_attempts: { data: [], error: null },
+      lesson_progress: { data: [], error: null },
     });
 
     const service = createCatalogService(wrapper);
@@ -131,10 +132,69 @@ describe('catalogService (T-06)', () => {
       expect(result.data.dueReviewCount).toBe(0);
     }
 
+    expect(queriedTables).toContain('lesson_progress');
     expect(queriedTables).not.toContain('exercise_answer_keys');
-    expect(queriedTables).not.toContain('lesson_progress');
     expect(queriedTables).not.toContain('user_review_schedule');
     expect(queriedTables).not.toContain('review_items');
+  });
+
+  it('refleja estado completed y completedLessonsCount real desde lesson_progress', async () => {
+    const { wrapper } = createFakeClient({
+      levels: { data: [SAMPLE_LEVEL], error: null },
+      units: { data: [SAMPLE_UNIT], error: null },
+      lessons: { data: [SAMPLE_LESSON], error: null },
+      lesson_versions: { data: [SAMPLE_VERSION], error: null },
+      exercise_attempts: { data: [], error: null },
+      lesson_progress: {
+        data: [
+          {
+            lesson_id: 'A1-U01-L01',
+            status: 'completed',
+            submitted_exercises_count: 6,
+          },
+        ],
+        error: null,
+      },
+    });
+
+    const service = createCatalogService(wrapper);
+    const dashboardRes = await service.getDashboardSnapshot();
+    expect(dashboardRes.ok).toBe(true);
+    if (dashboardRes.ok) {
+      expect(dashboardRes.data.recommendedLesson?.status).toBe('completed');
+      expect(dashboardRes.data.recommendedLesson?.practicedExercisesCount).toBe(
+        6,
+      );
+      expect(dashboardRes.data.completedLessonsCount).toBe(1);
+      expect(dashboardRes.data.currentUnit?.completedLessonsCount).toBe(1);
+    }
+
+    const { wrapper: unitWrapper } = createFakeClient({
+      units: { data: SAMPLE_UNIT, error: null },
+      levels: { data: SAMPLE_LEVEL, error: null },
+      lessons: { data: [SAMPLE_LESSON], error: null },
+      lesson_versions: { data: [SAMPLE_VERSION], error: null },
+      exercise_attempts: { data: [], error: null },
+      lesson_progress: {
+        data: [
+          {
+            lesson_id: 'A1-U01-L01',
+            status: 'completed',
+            submitted_exercises_count: 6,
+          },
+        ],
+        error: null,
+      },
+    });
+
+    const unitRes = await createCatalogService(unitWrapper).getUnitDetail(
+      'A1-U01',
+    );
+    expect(unitRes.ok).toBe(true);
+    if (unitRes.ok) {
+      expect(unitRes.data.completedLessonsCount).toBe(1);
+      expect(unitRes.data.lessons[0]?.status).toBe('completed');
+    }
   });
 
   it('deriva in_progress cuando existen intentos previos de ejercicios distintos', async () => {

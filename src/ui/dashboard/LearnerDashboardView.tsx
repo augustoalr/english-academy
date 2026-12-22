@@ -222,7 +222,9 @@ export function LearnerDashboardView({
                   }
                   className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control bg-action-primary px-4 py-2.5 font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
                 >
-                  {es.catalog.dashboard.continueActionLabel}
+                  {loadState.data.recommendedLesson.status === 'completed'
+                    ? es.catalog.dashboard.reviewLessonActionLabel
+                    : es.catalog.dashboard.continueActionLabel}
                 </button>
                 <button
                   type="button"

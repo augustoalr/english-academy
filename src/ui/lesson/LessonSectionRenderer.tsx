@@ -10,6 +10,10 @@ import type {
   PriorExerciseAttemptSummary,
   PublishedLessonExercise,
 } from '../../domain/lessonPlayer';
+import type {
+  LessonProgressErrorCode,
+  LessonProgressSummary,
+} from '../../domain/lessonProgress';
 import { es } from '../../i18n/es';
 import { StatusBadge } from '../components/StatusBadge';
 import { FillInTheBlankExercise } from './exercises/FillInTheBlankExercise';
@@ -27,6 +31,16 @@ export interface LessonSectionRendererProps {
     Record<string, PriorExerciseAttemptSummary>
   >;
   readonly answeredExerciseIds: ReadonlySet<string>;
+  readonly lessonProgress: LessonProgressSummary | null;
+  readonly requiredExercisesCount: number;
+  readonly submittedExercisesCount: number;
+  readonly isCompleting: boolean;
+  readonly completeError: {
+    readonly code: LessonProgressErrorCode;
+    readonly retryable: boolean;
+  } | null;
+  readonly onCompleteLesson: () => void;
+  readonly onGoToPractice?: () => void;
   readonly onSubmitAttempt: (
     exerciseId: string,
     input: ExerciseSubmissionInput,
@@ -45,6 +59,13 @@ export function LessonSectionRenderer({
   exercisesById,
   priorAttemptsByExerciseId,
   answeredExerciseIds,
+  lessonProgress,
+  requiredExercisesCount,
+  submittedExercisesCount,
+  isCompleting,
+  completeError,
+  onCompleteLesson,
+  onGoToPractice,
   onSubmitAttempt,
   onNavigate,
 }: LessonSectionRendererProps) {
@@ -428,7 +449,15 @@ export function LessonSectionRenderer({
         </div>
       );
 
-    case 'lesson_review':
+    case 'lesson_review': {
+      const isCompleted = lessonProgress?.status === 'completed';
+      const displayedSubmitted = isCompleted
+        ? lessonProgress.submittedExercisesCount
+        : submittedExercisesCount;
+      const displayedRequired = isCompleted
+        ? lessonProgress.requiredExercisesCount
+        : requiredExercisesCount;
+
       return (
         <div className="space-y-4">
           <div className="space-y-2">
@@ -464,6 +493,99 @@ export function LessonSectionRenderer({
               ))}
             </ul>
           </div>
+
+          <section
+            aria-labelledby="lesson-completion-checkpoint-heading"
+            className={`space-y-3 rounded-card border p-4 ${
+              isCompleted
+                ? 'border-border-success bg-surface-success'
+                : 'border-border-subtle bg-surface-subtle'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3
+                id="lesson-completion-checkpoint-heading"
+                className="font-semibold text-ink-primary ea-subheading break-words"
+              >
+                {isCompleted
+                  ? copy.review.completedSummaryTitle
+                  : copy.review.progressTitle}
+              </h3>
+              {isCompleted ? (
+                <StatusBadge
+                  label={copy.review.completedBadge}
+                  variant="success"
+                />
+              ) : null}
+            </div>
+
+            <p className="font-semibold text-ink-secondary ea-caption break-words">
+              {`${copy.review.progressCountPrefix} ${displayedSubmitted} ${copy.review.progressCountOf} ${displayedRequired}`}
+            </p>
+
+            {isCompleted ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="space-y-1.5 text-ink-secondary ea-caption"
+              >
+                <p className="break-words">
+                  {`${copy.review.completedCorrectPrefix} ${lessonProgress.correctExercisesCount} ${copy.review.progressCountOf} ${lessonProgress.requiredExercisesCount}`}
+                </p>
+                <p className="text-ink-primary ea-body break-words">
+                  {copy.review.completedSummaryDescription}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={isCompleting}
+                    onClick={onCompleteLesson}
+                    className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control bg-action-primary px-4 py-2 font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isCompleting
+                      ? copy.review.completingButton
+                      : copy.review.completeButton}
+                  </button>
+                </div>
+
+                {completeError !== null ? (
+                  <div
+                    role="alert"
+                    className="space-y-3 rounded-control border border-border-error bg-surface-error p-3"
+                  >
+                    <p className="font-semibold text-ink-error ea-caption break-words">
+                      {copy.review.completeErrors[completeError.code]}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {completeError.code === 'INCOMPLETE_REQUIRED_EXERCISES' &&
+                      onGoToPractice ? (
+                        <button
+                          type="button"
+                          onClick={onGoToPractice}
+                          className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+                        >
+                          {copy.review.goToPracticeButton}
+                        </button>
+                      ) : null}
+                      {completeError.retryable ? (
+                        <button
+                          type="button"
+                          onClick={onCompleteLesson}
+                          className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+                        >
+                          {copy.review.retryCompleteButton}
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </section>
+
           <p className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-secondary ea-caption">
             {copy.review.pendingTrackingNotice}
           </p>
@@ -485,5 +607,6 @@ export function LessonSectionRenderer({
           </div>
         </div>
       );
+    }
   }
 }

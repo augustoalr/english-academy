@@ -20,6 +20,10 @@ import {
   lessonPlayerService as defaultLessonPlayerService,
   type LessonPlayerService,
 } from '../services/lessonPlayerService';
+import {
+  lessonProgressService as defaultLessonProgressService,
+  type LessonProgressService,
+} from '../services/lessonProgressService';
 import { AdultConfirmationGate } from './auth/AdultConfirmationGate';
 import { ForgotPasswordPage } from './auth/ForgotPasswordPage';
 import { LoginPage } from './auth/LoginPage';
@@ -43,6 +47,7 @@ export interface AppShellProps {
   readonly catalogService: CatalogService;
   readonly lessonPlayerService?: LessonPlayerService;
   readonly exerciseAttemptService?: ExerciseAttemptService;
+  readonly lessonProgressService?: LessonProgressService;
   readonly navigation: NavigationAdapter;
 }
 
@@ -52,6 +57,7 @@ export function AppShell({
   catalogService,
   lessonPlayerService = defaultLessonPlayerService,
   exerciseAttemptService = defaultExerciseAttemptService,
+  lessonProgressService = defaultLessonProgressService,
   navigation,
 }: AppShellProps) {
   const { location, route, navigate, replace } = useRouter(navigation);
@@ -284,6 +290,7 @@ export function AppShell({
             lessonId={parsedRoute.lessonId}
             lessonPlayerService={lessonPlayerService}
             exerciseAttemptService={exerciseAttemptService}
+            lessonProgressService={lessonProgressService}
             onNavigate={navigate}
           />
         );

@@ -16,6 +16,10 @@ import {
   lessonPlayerService as defaultLessonPlayerService,
   type LessonPlayerService,
 } from './services/lessonPlayerService';
+import {
+  lessonProgressService as defaultLessonProgressService,
+  type LessonProgressService,
+} from './services/lessonProgressService';
 import { AppShell } from './ui/AppShell';
 import {
   createBrowserNavigationAdapter,
@@ -28,6 +32,7 @@ export interface AppProps {
   readonly catalogService?: CatalogService;
   readonly lessonPlayerService?: LessonPlayerService;
   readonly exerciseAttemptService?: ExerciseAttemptService;
+  readonly lessonProgressService?: LessonProgressService;
   readonly navigation?: NavigationAdapter;
 }
 
@@ -37,6 +42,7 @@ export function App({
   catalogService = defaultCatalogService,
   lessonPlayerService = defaultLessonPlayerService,
   exerciseAttemptService = defaultExerciseAttemptService,
+  lessonProgressService = defaultLessonProgressService,
   navigation,
 }: AppProps) {
   const resolvedReadiness = readiness ?? authService.getReadiness();
@@ -52,6 +58,7 @@ export function App({
       catalogService={catalogService}
       lessonPlayerService={lessonPlayerService}
       exerciseAttemptService={exerciseAttemptService}
+      lessonProgressService={lessonProgressService}
       navigation={resolvedNavigation}
     />
   );

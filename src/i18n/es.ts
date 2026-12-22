@@ -285,6 +285,7 @@ export const es = {
     dashboard: {
       continueSectionTitle: 'Continuar aprendiendo',
       continueActionLabel: 'Continuar aprendiendo',
+      reviewLessonActionLabel: 'Repasar lección',
       viewUnitActionLabel: 'Ver unidad',
       currentLevelLabel: 'Nivel actual',
       currentUnitLabel: 'Unidad actual',
@@ -304,6 +305,7 @@ export const es = {
       outcomesTitle: 'Objetivos comunicativos',
       lessonsTitle: 'Lecciones de la unidad',
       openLessonLabel: 'Abrir lección',
+      reviewLessonLabel: 'Repasar lección',
       emptyLessonsTitle: 'Esta unidad aún no tiene lecciones publicadas',
       emptyLessonsDescription:
         'Vuelve al panel para revisar otras unidades disponibles.',
@@ -419,7 +421,35 @@ export const es = {
         reflectionTitle: 'Pregunta de reflexión',
         smartReviewPreviewTitle: 'Semillas para Smart Review',
         pendingTrackingNotice:
-          'El registro formal de lección completada y la programación de repasos llegarán en T-08 y T-09.',
+          'La programación automática de repasos en el Centro de Repaso llegará en T-09.',
+        progressTitle: 'Cierre de la lección',
+        progressCountPrefix: 'Ejercicios obligatorios enviados:',
+        progressCountOf: 'de',
+        completeButton: 'Finalizar lección',
+        completingButton: 'Finalizando lección…',
+        completedBadge: 'Lección completada',
+        completedSummaryTitle: 'Contenido de esta lección completado',
+        completedSummaryDescription:
+          'Completaste los ejercicios obligatorios de esta lección. Esto refleja contenido completado, no dominio definitivo: puedes volver a cualquier sección para repasar cuando quieras.',
+        completedCorrectPrefix: 'Ejercicios con al menos un acierto:',
+        goToPracticeButton: 'Ir a la sección de práctica',
+        retryCompleteButton: 'Reintentar',
+        completeErrors: {
+          UNAUTHENTICATED:
+            'Tu sesión expiró. Inicia sesión nuevamente para registrar la finalización de esta lección.',
+          LESSON_NOT_AVAILABLE:
+            'Esta versión de la lección ya no está disponible para finalizar.',
+          INCOMPLETE_REQUIRED_EXERCISES:
+            'Aún faltan ejercicios obligatorios por enviar antes de finalizar la lección.',
+          NETWORK_ERROR:
+            'No pudimos conectar con el servidor para guardar tu finalización. Puedes reintentar.',
+          BACKEND_NOT_CONFIGURED:
+            'El servicio de progreso no está configurado en este entorno.',
+          INVALID_CONFIG:
+            'La configuración del servicio de progreso no es válida.',
+          UNEXPECTED_ERROR:
+            'Ocurrió un problema inesperado al finalizar la lección. Inténtalo de nuevo.',
+        },
       },
     },
   },

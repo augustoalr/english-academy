@@ -93,6 +93,7 @@ export function FillInTheBlankExercise({
         <p className="font-semibold text-ink-secondary ea-caption break-words">
           {prompt.instruction_es}
         </p>
+        <p className="text-ink-primary ea-body break-words">{prompt.prompt}</p>
         <p
           lang="en"
           className="rounded-control border border-border-subtle bg-surface-english p-3 font-example text-ink-primary ea-example break-words"

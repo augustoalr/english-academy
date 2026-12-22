@@ -1,6 +1,6 @@
 # ARQUITECTURA — English Academy (Vertical Slice)
 
-Última actualización: 2026-12-15
+Última actualización: 2026-12-22
 Referencia técnica completa: `docs/spec/07_TECHNICAL_ARCHITECTURE_AND_DATA_MODEL.md`.
 
 ## Diagrama
@@ -136,11 +136,25 @@ flowchart LR
 - Valida identidad exclusivamente vía `auth.uid()` (`42501` si es `null`), verifica la cadena completa publicada (`exercise_versions → lesson_versions → exercises → lessons` con `current_published_version_id = lv.id` → `units → levels → programs` + `exercise_answer_keys`, devolviendo `P0002` si no aplica) y valida estrictamente `p_response` según `exercise_type` (`multiple_choice`, `fill_in_the_blank`, `word_ordering`, rechazando claves extra, tipos no-string, multisets inválidos o textos vacíos/> 500 chars con `22023`).
 - Inserta el intento en `public.exercise_attempts` y devuelve únicamente el resultado público (`attempt_id`, `exercise_version_id`, `exercise_id`, `content_version`, `is_correct`, `outcome`, `score`, `max_score`, `normalized_response`, `feedback_es`, `explanation_es`, `example_en`, `review_tags` y `correct_answer_display` solo si `is_correct = true`, `null` si falla), consumido en cliente mediante `src/services/exerciseAttemptService.ts` y validado con `SubmitAttemptResponseSchema` (`src/domain/exerciseAttempt.ts`).
 
-### Tablas planificadas (próximas tareas: `T-08`, `T-09` y `T-10`)
+### Esquema implementado (`T-08`: `supabase/migrations/20261217000100_lesson_progress_and_complete_lesson.sql`)
+
+#### 1. Progreso por estudiante y lección (`public.lesson_progress`)
+- **Columnas y restricciones:**
+  - `user_id uuid not null references auth.users(id) on delete cascade`, `lesson_id text not null references public.lessons(id) on delete restrict`, `primary key (user_id, lesson_id)`.
+  - `lesson_version_id uuid not null`, `content_version integer > 0`, `status text in ('in_progress', 'completed')`, `required_exercises_count smallint > 0`, `submitted_exercises_count smallint >= 0`, `correct_exercises_count smallint >= 0 and <= submitted_exercises_count`, `started_at`, `last_activity_at`, `completed_at`, `completed_lesson_version_id`, `completed_content_version`, `created_at`, `updated_at`.
+  - FKs compuestas `(lesson_id, lesson_version_id)` y `(lesson_id, completed_lesson_version_id)` hacia `public.lesson_versions (lesson_id, id) on delete restrict`.
+  - `CHECK` de coherencia (`lesson_progress_completion_coherence_check`): en `'completed'` exige `completed_at`, `completed_lesson_version_id`, `completed_content_version` no nulos y `submitted_exercises_count >= required_exercises_count`; en `'in_progress'` exige los tres campos de finalización en `null`.
+- **Índices:** `idx_lesson_progress_user_status (user_id, status)`, `idx_lesson_progress_lesson_id (lesson_id)`, `idx_lesson_progress_lesson_version (lesson_id, lesson_version_id)` y parcial `idx_lesson_progress_completed_lesson_version (lesson_id, completed_lesson_version_id) where completed_lesson_version_id is not null`.
+- **Privilegios y RLS:** `revoke all` a `public`, `anon`, `authenticated`; `grant select` únicamente a `authenticated`. RLS activo con política única `lesson_progress_select_own_or_admin` (`user_id = (select auth.uid()) or (select private.is_admin())`). Cero políticas de escritura directa.
+
+#### 2. Sincronización automática y cierre validado en servidor
+- **Trigger `private.sync_lesson_progress_on_attempt()` (`AFTER INSERT ON public.exercise_attempts`):** `security definer`, `set search_path = ''`, `EXECUTE` revocado a `public`, `anon` y `authenticated`. Crea/actualiza la fila en `'in_progress'` al registrar intentos y protege filas ya `'completed'` contra regresiones de estado o cambios ante futuras versiones (`v2`).
+- **RPC `public.complete_lesson(p_lesson_version_id uuid)`:** `security definer`, `set search_path = ''`, `EXECUTE` concedido únicamente a `authenticated`. Verifica `auth.uid()` (`42501`), cadena publicada completa y puntero vigente (`P0002`), idempotencia con `FOR UPDATE` (`already_completed: true` preservando `completed_at`), y envío real de todos los ejercicios obligatorios publicados (`P0001` con `hint = 'INCOMPLETE_REQUIRED_EXERCISES'` si faltan). Consumido mediante `src/services/lessonProgressService.ts` y validado con `CompleteLessonResponseSchema` (`src/domain/lessonProgress.ts`).
+
+### Tablas planificadas (próximas tareas: `T-09` y `T-10`)
 
 | Tabla | Clave | Propósito | Quién puede leer/escribir (RLS) |
 |---|---|---|---|
-| `lesson_progress` | `(user_id, lesson_id)` | Estado de avance y finalización de lección | Dueño lee lo suyo; cierre validado por servidor (`complete_lesson`) |
 | `review_items`, `user_review_schedule` | `id` | Ítems y fechas de Smart Review determinista | Dueño lee/actualiza los suyos vía servidor |
 | `audit_logs` | `id` | Registro inmutable de publicaciones y acciones admin | Solo lectura admin; escritura vía servidor |
 
