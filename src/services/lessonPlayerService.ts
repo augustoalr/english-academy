@@ -18,6 +18,11 @@ import {
   type PublishedLessonExercise,
 } from '../domain/lessonPlayer';
 import {
+  LessonProgressRowSchema,
+  mapLessonProgressRowToSummary,
+  type LessonProgressSummary,
+} from '../domain/lessonProgress';
+import {
   backendClient,
   type BackendClientWrapper,
 } from './supabaseClient';
@@ -71,6 +76,8 @@ const EXERCISE_VERSION_COLUMNS =
   'id, exercise_id, lesson_version_id, version_number, status, exercise_type, prompt_payload, points';
 const ATTEMPT_COLUMNS =
   'exercise_id, exercise_version_id, is_correct, outcome, score, max_score, feedback_es, submitted_at';
+const LESSON_PROGRESS_COLUMNS =
+  'lesson_id, lesson_version_id, content_version, status, required_exercises_count, submitted_exercises_count, correct_exercises_count, started_at, last_activity_at, completed_at, completed_lesson_version_id, completed_content_version';
 
 function extractErrorInfo(error: unknown): SupabaseLikeError {
   if (typeof error !== 'object' || error === null) {
@@ -155,6 +162,7 @@ export function createLessonPlayerService(
         exercisesQuery,
         exerciseVersionsQuery,
         attemptsQuery,
+        progressQuery,
       ] = await Promise.all([
         client
           .from('lesson_versions')
@@ -183,6 +191,11 @@ export function createLessonPlayerService(
           .select(ATTEMPT_COLUMNS)
           .eq('lesson_version_id', versionId)
           .order('submitted_at', { ascending: true }),
+        client
+          .from('lesson_progress')
+          .select(LESSON_PROGRESS_COLUMNS)
+          .eq('lesson_id', lesson.id)
+          .maybeSingle(),
       ]);
 
       if (versionQuery.error) return mapLessonPlayerError(versionQuery.error);
@@ -192,6 +205,7 @@ export function createLessonPlayerService(
         return mapLessonPlayerError(exerciseVersionsQuery.error);
       }
       if (attemptsQuery.error) return mapLessonPlayerError(attemptsQuery.error);
+      if (progressQuery.error) return mapLessonPlayerError(progressQuery.error);
 
       if (!versionQuery.data || !unitQuery.data) {
         return createErrorResult<LessonPlayerErrorCode>('NOT_FOUND', false);
@@ -265,6 +279,26 @@ export function createLessonPlayerService(
         (attemptsQuery.data ?? []) as PriorAttemptRowInput[],
       );
 
+      let lessonProgress: LessonProgressSummary | null = null;
+      if (progressQuery.data !== null && progressQuery.data !== undefined) {
+        if (findForbiddenPublicCurriculumKeys(progressQuery.data).length > 0) {
+          return createErrorResult<LessonPlayerErrorCode>(
+            'UNEXPECTED_ERROR',
+            false,
+          );
+        }
+        const parsedProgress = LessonProgressRowSchema.safeParse(
+          progressQuery.data,
+        );
+        if (!parsedProgress.success) {
+          return createErrorResult<LessonPlayerErrorCode>(
+            'UNEXPECTED_ERROR',
+            false,
+          );
+        }
+        lessonProgress = mapLessonProgressRowToSummary(parsedProgress.data);
+      }
+
       return createSuccessResult({
         lessonId: lesson.id,
         unitId: parsedUnit.data.id,
@@ -273,6 +307,7 @@ export function createLessonPlayerService(
         exercisesById,
         vocabularyById,
         priorAttemptsByExerciseId,
+        lessonProgress,
       });
     } catch (error) {
       return mapLessonPlayerError(error);

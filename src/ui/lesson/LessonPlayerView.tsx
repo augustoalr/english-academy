@@ -5,9 +5,15 @@ import type {
   SubmitAttemptResponse,
 } from '../../domain/exerciseAttempt';
 import type { LoadedLessonData } from '../../domain/lessonPlayer';
+import {
+  mapCompleteLessonResponseToSummary,
+  type LessonProgressErrorCode,
+  type LessonProgressSummary,
+} from '../../domain/lessonProgress';
 import { es } from '../../i18n/es';
 import type { ExerciseAttemptService } from '../../services/exerciseAttemptService';
 import type { LessonPlayerService } from '../../services/lessonPlayerService';
+import type { LessonProgressService } from '../../services/lessonProgressService';
 import { LoadingState } from '../components/LoadingState';
 import { LessonSectionRenderer } from './LessonSectionRenderer';
 
@@ -15,6 +21,7 @@ export interface LessonPlayerViewProps {
   readonly lessonId: string;
   readonly lessonPlayerService: LessonPlayerService;
   readonly exerciseAttemptService: ExerciseAttemptService;
+  readonly lessonProgressService: LessonProgressService;
   readonly onNavigate: (path: string) => void;
 }
 
@@ -37,6 +44,7 @@ export function LessonPlayerView({
   lessonId,
   lessonPlayerService,
   exerciseAttemptService,
+  lessonProgressService,
   onNavigate,
 }: LessonPlayerViewProps) {
   const [viewState, setViewState] = useState<ViewState>({ status: 'loading' });
@@ -44,6 +52,13 @@ export function LessonPlayerView({
   const [answeredExerciseIds, setAnsweredExerciseIds] = useState<
     ReadonlySet<string>
   >(new Set());
+  const [lessonProgress, setLessonProgress] =
+    useState<LessonProgressSummary | null>(null);
+  const [isCompleting, setIsCompleting] = useState(false);
+  const [completeError, setCompleteError] = useState<{
+    readonly code: LessonProgressErrorCode;
+    readonly retryable: boolean;
+  } | null>(null);
 
   const fetchLesson = useCallback(async () => {
     const result = await lessonPlayerService.getPublishedLesson(lessonId);
@@ -60,6 +75,8 @@ export function LessonPlayerView({
     setAnsweredExerciseIds(
       new Set(Object.keys(result.data.priorAttemptsByExerciseId)),
     );
+    setLessonProgress(result.data.lessonProgress);
+    setCompleteError(null);
     setViewState({ status: 'ready', data: result.data });
   }, [lessonId, lessonPlayerService]);
 
@@ -85,6 +102,8 @@ export function LessonPlayerView({
       setAnsweredExerciseIds(
         new Set(Object.keys(result.data.priorAttemptsByExerciseId)),
       );
+      setLessonProgress(result.data.lessonProgress);
+      setCompleteError(null);
       setViewState({ status: 'ready', data: result.data });
     });
 
@@ -111,8 +130,36 @@ export function LessonPlayerView({
       next.add(exerciseId);
       return next;
     });
+    setCompleteError((prev) =>
+      prev?.code === 'INCOMPLETE_REQUIRED_EXERCISES' ? null : prev,
+    );
 
     return { ok: true, data: result.data };
+  };
+
+  const handleCompleteLesson = async () => {
+    if (viewState.status !== 'ready' || isCompleting) {
+      return;
+    }
+
+    setIsCompleting(true);
+    setCompleteError(null);
+
+    const result = await lessonProgressService.completeLesson(
+      viewState.data.version.id,
+    );
+
+    setIsCompleting(false);
+
+    if (!result.ok) {
+      setCompleteError({
+        code: result.error.code,
+        retryable: result.error.retryable,
+      });
+      return;
+    }
+
+    setLessonProgress(mapCompleteLessonResponseToSummary(result.data));
   };
 
   if (viewState.status === 'loading') {
@@ -164,6 +211,17 @@ export function LessonPlayerView({
   const { data } = viewState;
   const sections = data.version.content_json.sections;
   const currentSection = sections[activeSectionIndex] ?? sections[0]!;
+  const practiceSectionIndex = sections.findIndex(
+    (section) => section.type === 'practice',
+  );
+  const requiredExercisesCount = Math.max(
+    Object.keys(data.exercisesById).length,
+    lessonProgress?.requiredExercisesCount ?? 0,
+  );
+  const submittedExercisesCount = Math.max(
+    answeredExerciseIds.size,
+    lessonProgress?.submittedExercisesCount ?? 0,
+  );
   const copy = es.catalog.lessonPlayer;
 
   return (
@@ -256,6 +314,19 @@ export function LessonPlayerView({
             exercisesById={data.exercisesById}
             priorAttemptsByExerciseId={data.priorAttemptsByExerciseId}
             answeredExerciseIds={answeredExerciseIds}
+            lessonProgress={lessonProgress}
+            requiredExercisesCount={requiredExercisesCount}
+            submittedExercisesCount={submittedExercisesCount}
+            isCompleting={isCompleting}
+            completeError={completeError}
+            onCompleteLesson={() => {
+              void handleCompleteLesson();
+            }}
+            onGoToPractice={
+              practiceSectionIndex >= 0
+                ? () => setActiveSectionIndex(practiceSectionIndex)
+                : undefined
+            }
             onSubmitAttempt={handleSubmitAttempt}
             onNavigate={onNavigate}
           />

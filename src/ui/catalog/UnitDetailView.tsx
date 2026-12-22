@@ -232,7 +232,9 @@ export function UnitDetailView({
                       onClick={() => onNavigate(buildLessonPath(lesson.id))}
                       className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control bg-action-primary px-4 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
                     >
-                      {es.catalog.unitDetail.openLessonLabel}
+                      {lesson.status === 'completed'
+                        ? es.catalog.unitDetail.reviewLessonLabel
+                        : es.catalog.unitDetail.openLessonLabel}
                     </button>
                   </li>
                 ))}

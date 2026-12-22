@@ -289,6 +289,77 @@ describe('Flujos de Dashboard y Catálogo A1-U01 (T-06)', () => {
     });
   });
 
+  it('muestra A1-U01-L01 como Completada en Dashboard y Unidad manteniendo acceso con Repasar lección', async () => {
+    const navigation = createMemoryNavigationAdapter('/');
+    const completedLesson: CatalogLessonSummary = {
+      ...SAMPLE_LESSON,
+      status: 'completed',
+      practicedExercisesCount: 6,
+    };
+    const completedDashboard: DashboardSnapshot = {
+      ...SAMPLE_DASHBOARD,
+      currentUnit: {
+        ...SAMPLE_DASHBOARD.currentUnit!,
+        completedLessonsCount: 1,
+      },
+      recommendedLesson: completedLesson,
+      completedLessonsCount: 1,
+      units: [
+        {
+          ...SAMPLE_DASHBOARD.units[0]!,
+          completedLessonsCount: 1,
+        },
+      ],
+    };
+    const completedUnitDetail: CatalogUnitDetail = {
+      ...SAMPLE_UNIT_DETAIL,
+      completedLessonsCount: 1,
+      lessons: [completedLesson],
+    };
+
+    const catalogService = createMockCatalogService({
+      getDashboardSnapshot: vi.fn(async () =>
+        createSuccessResult(completedDashboard),
+      ),
+      getUnitDetail: vi.fn(async () =>
+        createSuccessResult(completedUnitDetail),
+      ),
+    });
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthenticatedAuthService()}
+        catalogService={catalogService}
+        navigation={navigation}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/contenido publicado completado: 1 de 1 lección/i),
+      ).toBeTruthy();
+    });
+
+    expect(screen.getByText('Completada')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: /repasar lección/i }),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /ver unidad a1-u01/i }));
+
+    await waitFor(() => {
+      expect(navigation.getLocation().pathname).toBe('/units/A1-U01');
+      expect(screen.getByText('Completada')).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /repasar lección/i }));
+
+    await waitFor(() => {
+      expect(navigation.getLocation().pathname).toBe('/lessons/A1-U01-L01');
+    });
+  });
+
   it('redirige a /login?returnTo=%2Funits%2FA1-U01 si un usuario no autenticado entra a /units/A1-U01', async () => {
     const navigation = createMemoryNavigationAdapter('/units/A1-U01');
 

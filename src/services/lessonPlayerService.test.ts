@@ -204,6 +204,23 @@ describe('lessonPlayerService', () => {
           ],
           error: null,
         },
+        lesson_progress: {
+          data: {
+            lesson_id: 'A1-U01-L01',
+            lesson_version_id: VERSION_UUID,
+            content_version: 1,
+            status: 'completed',
+            required_exercises_count: 1,
+            submitted_exercises_count: 1,
+            correct_exercises_count: 1,
+            started_at: '2026-12-17T09:50:00.000Z',
+            last_activity_at: '2026-12-17T10:00:00.000Z',
+            completed_at: '2026-12-17T10:00:00.000Z',
+            completed_lesson_version_id: VERSION_UUID,
+            completed_content_version: 1,
+          },
+          error: null,
+        },
       },
       queriedTables,
     );
@@ -218,10 +235,12 @@ describe('lessonPlayerService', () => {
       expect(result.data.vocabularyById['VOC-A1-01-01']?.us_form).toBe('hello');
       expect(result.data.exercisesById.EX01?.exerciseVersionId).toBe(EX01_UUID);
       expect(result.data.priorAttemptsByExerciseId.EX01?.isCorrect).toBe(true);
+      expect(result.data.lessonProgress?.status).toBe('completed');
+      expect(result.data.lessonProgress?.completedContentVersion).toBe(1);
     }
 
+    expect(queriedTables).toContain('lesson_progress');
     expect(queriedTables).not.toContain('exercise_answer_keys');
-    expect(queriedTables).not.toContain('lesson_progress');
     expect(queriedTables).not.toContain('review_items');
     expect(queriedTables).not.toContain('user_review_schedule');
   });

@@ -76,6 +76,12 @@ interface ExerciseAttemptRow {
   readonly exercise_id: string;
 }
 
+interface LessonProgressCatalogRow {
+  readonly lesson_id: string;
+  readonly status: string;
+  readonly submitted_exercises_count: number;
+}
+
 interface SupabaseLikeError {
   readonly code?: string;
   readonly status?: number;
@@ -92,6 +98,8 @@ const LESSON_SELECT_COLUMNS =
 const LESSON_VERSION_METADATA_COLUMNS =
   'id, lesson_id, version_number, status, title_en, title_es, summary_es, estimated_minutes';
 const ATTEMPT_SELECT_COLUMNS = 'lesson_id, exercise_id';
+const LESSON_PROGRESS_SELECT_COLUMNS =
+  'lesson_id, status, submitted_exercises_count';
 
 function extractErrorInfo(error: unknown): SupabaseLikeError {
   if (typeof error !== 'object' || error === null) {
@@ -151,7 +159,16 @@ function buildLessonSummary(
   lesson: LessonRow,
   version: LessonVersionMetadataRow,
   practicedExercisesCount: number,
+  progressRow?: LessonProgressCatalogRow,
 ): CatalogLessonSummary {
+  const isCompleted = progressRow?.status === 'completed';
+  const effectivePracticedCount = Math.max(
+    practicedExercisesCount,
+    typeof progressRow?.submitted_exercises_count === 'number'
+      ? progressRow.submitted_exercises_count
+      : 0,
+  );
+
   return {
     id: lesson.id,
     unitId: lesson.unit_id,
@@ -162,8 +179,8 @@ function buildLessonSummary(
     titleEs: version.title_es,
     summaryEs: version.summary_es,
     estimatedMinutes: version.estimated_minutes,
-    status: deriveCatalogLessonStatus(practicedExercisesCount),
-    practicedExercisesCount,
+    status: deriveCatalogLessonStatus(effectivePracticedCount, isCompleted),
+    practicedExercisesCount: effectivePracticedCount,
   };
 }
 
@@ -196,6 +213,31 @@ async function fetchAttemptsForLessons(
   return createSuccessResult(
     countPracticedExercisesByLesson((data ?? []) as ExerciseAttemptRow[]),
   );
+}
+
+async function fetchLessonProgressForLessons(
+  client: SupabaseClient,
+  lessonIds: readonly string[],
+): Promise<CatalogResult<ReadonlyMap<string, LessonProgressCatalogRow>>> {
+  if (lessonIds.length === 0) {
+    return createSuccessResult(new Map<string, LessonProgressCatalogRow>());
+  }
+
+  const { data, error } = await client
+    .from('lesson_progress')
+    .select(LESSON_PROGRESS_SELECT_COLUMNS)
+    .in('lesson_id', [...lessonIds]);
+
+  if (error) {
+    return mapCatalogError(error);
+  }
+
+  const progressByLesson = new Map<string, LessonProgressCatalogRow>();
+  for (const row of (data ?? []) as LessonProgressCatalogRow[]) {
+    progressByLesson.set(row.lesson_id, row);
+  }
+
+  return createSuccessResult(progressByLesson);
 }
 
 export function createCatalogService(
@@ -262,14 +304,19 @@ export function createCatalogService(
           return createErrorResult<CatalogErrorCode>('UNEXPECTED_ERROR', false);
         }
 
-        const attemptsResult = await fetchAttemptsForLessons(
-          client,
-          lessonRows.map((lesson) => lesson.id),
-        );
+        const lessonIds = lessonRows.map((lesson) => lesson.id);
+        const [attemptsResult, progressResult] = await Promise.all([
+          fetchAttemptsForLessons(client, lessonIds),
+          fetchLessonProgressForLessons(client, lessonIds),
+        ]);
         if (!attemptsResult.ok) {
           return attemptsResult;
         }
+        if (!progressResult.ok) {
+          return progressResult;
+        }
         const practicedByLesson = attemptsResult.data;
+        const progressByLesson = progressResult.data;
 
         const versionById = new Map<string, LessonVersionMetadataRow>();
         for (const version of versionRows) {
@@ -289,6 +336,7 @@ export function createCatalogService(
             lesson,
             version,
             practicedByLesson.get(lesson.id) ?? 0,
+            progressByLesson.get(lesson.id),
           );
           const list = lessonsByUnit.get(lesson.unit_id) ?? [];
           list.push(summary);
@@ -297,6 +345,9 @@ export function createCatalogService(
 
         const units: CatalogUnitSummary[] = unitRows.map((unit) => {
           const unitLessons = lessonsByUnit.get(unit.id) ?? [];
+          const unitCompletedCount = unitLessons.filter(
+            (lesson) => lesson.status === 'completed',
+          ).length;
           return {
             id: unit.id,
             levelId: unit.level_id,
@@ -305,17 +356,25 @@ export function createCatalogService(
             titleEs: unit.title_es,
             summaryEs: unit.summary_es,
             publishedLessonsCount: unitLessons.length,
-            completedLessonsCount: 0,
+            completedLessonsCount: unitCompletedCount,
           };
         });
 
         const currentLevel = levelRows[0] ? mapLevelRow(levelRows[0]) : null;
         const currentUnit = units[0] ?? null;
-        const recommendedLesson = currentUnit
-          ? (lessonsByUnit.get(currentUnit.id)?.[0] ?? null)
-          : null;
+        const currentUnitLessons = currentUnit
+          ? (lessonsByUnit.get(currentUnit.id) ?? [])
+          : [];
+        const recommendedLesson =
+          currentUnitLessons.find((lesson) => lesson.status !== 'completed') ??
+          currentUnitLessons[0] ??
+          null;
         const publishedLessonsCount = units.reduce(
           (total, unit) => total + unit.publishedLessonsCount,
+          0,
+        );
+        const completedLessonsCount = units.reduce(
+          (total, unit) => total + unit.completedLessonsCount,
           0,
         );
 
@@ -323,7 +382,7 @@ export function createCatalogService(
           currentLevel,
           currentUnit,
           recommendedLesson,
-          completedLessonsCount: 0,
+          completedLessonsCount,
           publishedLessonsCount,
           dueReviewCount: 0,
           units,
@@ -415,14 +474,19 @@ export function createCatalogService(
           }
         }
 
-        const attemptsResult = await fetchAttemptsForLessons(
-          client,
-          lessonRows.map((lesson) => lesson.id),
-        );
+        const lessonIds = lessonRows.map((lesson) => lesson.id);
+        const [attemptsResult, progressResult] = await Promise.all([
+          fetchAttemptsForLessons(client, lessonIds),
+          fetchLessonProgressForLessons(client, lessonIds),
+        ]);
         if (!attemptsResult.ok) {
           return attemptsResult;
         }
+        if (!progressResult.ok) {
+          return progressResult;
+        }
         const practicedByLesson = attemptsResult.data;
+        const progressByLesson = progressResult.data;
 
         const versionById = new Map<string, LessonVersionMetadataRow>();
         for (const version of versionRows) {
@@ -443,9 +507,14 @@ export function createCatalogService(
               lesson,
               version,
               practicedByLesson.get(lesson.id) ?? 0,
+              progressByLesson.get(lesson.id),
             ),
           );
         }
+
+        const completedLessonsCount = lessons.filter(
+          (lesson) => lesson.status === 'completed',
+        ).length;
 
         return createSuccessResult<CatalogUnitDetail>({
           id: unit.id,
@@ -455,7 +524,7 @@ export function createCatalogService(
           titleEs: unit.title_es,
           summaryEs: unit.summary_es,
           publishedLessonsCount: lessons.length,
-          completedLessonsCount: 0,
+          completedLessonsCount,
           level: mapLevelRow(levelRow),
           learningOutcomes: unit.learning_outcomes,
           vocabularyBank: unit.vocabulary_bank,
@@ -490,7 +559,7 @@ export function createCatalogService(
           return createErrorResult<CatalogErrorCode>('NOT_FOUND', false);
         }
 
-        const [versionRes, attemptsResult] = await Promise.all([
+        const [versionRes, attemptsResult, progressResult] = await Promise.all([
           client
             .from('lesson_versions')
             .select(LESSON_VERSION_METADATA_COLUMNS)
@@ -498,10 +567,12 @@ export function createCatalogService(
             .eq('status', 'published')
             .maybeSingle(),
           fetchAttemptsForLessons(client, [lesson.id]),
+          fetchLessonProgressForLessons(client, [lesson.id]),
         ]);
 
         if (versionRes.error) return mapCatalogError(versionRes.error);
         if (!attemptsResult.ok) return attemptsResult;
+        if (!progressResult.ok) return progressResult;
 
         const version = versionRes.data as LessonVersionMetadataRow | null;
         if (!version) {
@@ -517,6 +588,7 @@ export function createCatalogService(
             lesson,
             version,
             attemptsResult.data.get(lesson.id) ?? 0,
+            progressResult.data.get(lesson.id),
           ),
         );
       } catch (error) {

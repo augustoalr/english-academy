@@ -5,6 +5,7 @@ import type {
   PublicLessonVersion,
 } from './curriculumSchema';
 import type { AttemptOutcome } from './exerciseAttempt';
+import type { LessonProgressSummary } from './lessonProgress';
 
 export type LessonCycleStage =
   | 'understand'
@@ -44,6 +45,7 @@ export interface LoadedLessonData {
   readonly priorAttemptsByExerciseId: Readonly<
     Record<string, PriorExerciseAttemptSummary>
   >;
+  readonly lessonProgress: LessonProgressSummary | null;
 }
 
 export type FeedbackTone = 'correct' | 'almost' | 'review_point';

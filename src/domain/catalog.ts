@@ -73,13 +73,16 @@ export interface DashboardSnapshot {
 }
 
 /**
- * Deriva el estado de la lección a partir de los intentos reales registrados.
- * En T-06 no existe `lesson_progress` (T-08), por lo que solo se distingue
- * `not_started` (0 ejercicios practicados) e `in_progress` (>= 1).
+ * Deriva el estado de la lección a partir de los intentos reales registrados
+ * y el estado de finalización persistido en `lesson_progress`.
  */
 export function deriveCatalogLessonStatus(
   practicedExercisesCount: number,
+  isCompleted = false,
 ): CatalogLessonStatus {
+  if (isCompleted) {
+    return 'completed';
+  }
   if (!Number.isFinite(practicedExercisesCount) || practicedExercisesCount <= 0) {
     return 'not_started';
   }

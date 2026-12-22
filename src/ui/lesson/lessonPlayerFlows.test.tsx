@@ -8,6 +8,7 @@ import type { AuthService } from '../../services/authService';
 import type { CatalogService } from '../../services/catalogService';
 import type { ExerciseAttemptService } from '../../services/exerciseAttemptService';
 import type { LessonPlayerService } from '../../services/lessonPlayerService';
+import type { LessonProgressService } from '../../services/lessonProgressService';
 import { createMemoryNavigationAdapter } from '../router/historyRouter';
 
 afterEach(() => {
@@ -215,6 +216,7 @@ function createSampleLoadedLesson(): LoadedLessonData {
     },
     vocabularyById: {},
     priorAttemptsByExerciseId: {},
+    lessonProgress: null,
   };
 }
 
@@ -343,6 +345,13 @@ describe('LessonPlayerView flows', () => {
       screen.getByRole('heading', { name: 'Práctica guiada' }),
     ).toBeInTheDocument();
 
+    // Verify PR #21 minor notes: MC prompt has no lang="en", FITB displays prompt above stimulus
+    const mcPromptEl = screen.getByText('_____, I am Ana.');
+    expect(mcPromptEl).not.toHaveAttribute('lang', 'en');
+    expect(
+      screen.getByText('Completa con el verbo correcto.'),
+    ).toBeInTheDocument();
+
     // 1. Multiple Choice
     fireEvent.click(screen.getByRole('radio', { name: 'Hello' }));
     const submitButtons = screen.getAllByRole('button', {
@@ -462,5 +471,125 @@ describe('LessonPlayerView flows', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       es.signOutError,
     );
+  });
+
+  it('handles INCOMPLETE_REQUIRED_EXERCISES with go-to-practice, network retry, and successful completion', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L01');
+
+    const completeLessonMock = vi
+      .fn<LessonProgressService['completeLesson']>()
+      .mockResolvedValueOnce(
+        createErrorResult('INCOMPLETE_REQUIRED_EXERCISES', false),
+      )
+      .mockResolvedValueOnce(createErrorResult('NETWORK_ERROR', true))
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          lesson_id: 'A1-U01-L01',
+          lesson_version_id: VERSION_UUID,
+          content_version: 1,
+          status: 'completed',
+          required_exercises_count: 3,
+          submitted_exercises_count: 3,
+          correct_exercises_count: 2,
+          started_at: '2026-12-22T06:00:00.000Z',
+          completed_at: '2026-12-22T06:10:00.000Z',
+          completed_lesson_version_id: VERSION_UUID,
+          completed_content_version: 1,
+          already_completed: false,
+        }),
+      );
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () =>
+            createSuccessResult(createSampleLoadedLesson()),
+        }}
+        exerciseAttemptService={{
+          submitAttempt: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        lessonProgressService={{ completeLesson: completeLessonMock }}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: '¡Hola! Saludos' }),
+    ).toBeInTheDocument();
+
+    // Go to lesson_review section via index button
+    fireEvent.click(
+      screen.getByRole('button', { name: /3\. Cierre y reflexión/i }),
+    );
+    expect(
+      screen.getByText(
+        `${es.catalog.lessonPlayer.review.progressCountPrefix} 0 ${es.catalog.lessonPlayer.review.progressCountOf} 3`,
+      ),
+    ).toBeInTheDocument();
+
+    // 1) Incomplete required exercises error -> offers button to go to practice
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.review.completeButton,
+      }),
+    );
+
+    expect(
+      await screen.findByText(
+        es.catalog.lessonPlayer.review.completeErrors
+          .INCOMPLETE_REQUIRED_EXERCISES,
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.review.goToPracticeButton,
+      }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Práctica guiada' }),
+    ).toBeInTheDocument();
+
+    // Return to lesson_review -> 2) Network error with Retry -> 3) Success
+    fireEvent.click(
+      screen.getByRole('button', { name: /3\. Cierre y reflexión/i }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.review.completeButton,
+      }),
+    );
+
+    expect(
+      await screen.findByText(
+        es.catalog.lessonPlayer.review.completeErrors.NETWORK_ERROR,
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.review.retryCompleteButton,
+      }),
+    );
+
+    expect(
+      await screen.findByText(es.catalog.lessonPlayer.review.completedBadge),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        es.catalog.lessonPlayer.review.completedSummaryDescription,
+      ),
+    ).toBeInTheDocument();
+    expect(completeLessonMock).toHaveBeenCalledTimes(3);
+    expect(completeLessonMock).toHaveBeenCalledWith(VERSION_UUID);
+
+    // Free access to review sections remains open after completion
+    fireEvent.click(
+      screen.getByRole('button', { name: /1\. Objetivos de la lección/i }),
+    );
+    expect(screen.getByText('Saludar con naturalidad')).toBeInTheDocument();
   });
 });
