@@ -236,6 +236,7 @@ export const es = {
     ariaLabel: 'Navegación principal',
     dashboardLink: 'Panel',
     unitLinkPrefix: 'Unidad',
+    reviewLink: 'Repaso',
     signOutButton: 'Cerrar sesión',
     signingOutButton: 'Cerrando sesión…',
   },
@@ -291,7 +292,11 @@ export const es = {
       currentUnitLabel: 'Unidad actual',
       reviewsLabel: 'Repasos pendientes',
       reviewsEmptyNote:
-        'Los repasos programados aparecerán en el Centro de Repaso al completar lecciones (T-09).',
+        'No tienes repasos pendientes ahora. Al completar lecciones o reforzar ejercicios aparecerán aquí.',
+      reviewsDueNoteSingular: 'Tienes 1 punto listo para repasar ahora.',
+      reviewsDueNotePluralPrefix: 'Tienes',
+      reviewsDueNotePluralSuffix: 'puntos listos para repasar ahora.',
+      openReviewCenterLabel: 'Abrir Centro de Repaso',
       progressLabel: 'Avance de contenido',
       completedLessonsPrefix: 'Contenido publicado completado:',
       completedLessonsOf: 'de',
@@ -421,7 +426,8 @@ export const es = {
         reflectionTitle: 'Pregunta de reflexión',
         smartReviewPreviewTitle: 'Semillas para Smart Review',
         pendingTrackingNotice:
-          'La programación automática de repasos en el Centro de Repaso llegará en T-09.',
+          'Los puntos clave de esta lección se programan automáticamente en el Centro de Repaso al completarla o cuando necesitas reforzar un ejercicio.',
+        goToReviewCenterButton: 'Ir al Centro de Repaso',
         progressTitle: 'Cierre de la lección',
         progressCountPrefix: 'Ejercicios obligatorios enviados:',
         progressCountOf: 'de',
@@ -451,6 +457,62 @@ export const es = {
             'Ocurrió un problema inesperado al finalizar la lección. Inténtalo de nuevo.',
         },
       },
+    },
+  },
+  smartReview: {
+    eyebrow: 'Centro de Repaso · Smart Review determinista',
+    title: 'Centro de Repaso',
+    description:
+      'Refuerza los puntos clave de tus lecciones con intervalos programados según tu historial real. Cada respuesta se evalúa en el servidor.',
+    loadingTitle: 'Cargando tu Centro de Repaso',
+    loadingDescription:
+      'Estamos consultando tus repasos pendientes y las próximas fechas programadas.',
+    errorTitle: 'No pudimos cargar tu Centro de Repaso',
+    errorRetryLabel: 'Reintentar',
+    emptyTitle: 'Aún no tienes ítems programados para repaso',
+    emptyDescription:
+      'Completa la lección A1-U01-L01 o practica sus ejercicios para que aparezcan aquí tus primeros puntos de repaso.',
+    emptyActionLabel: 'Volver al panel',
+    dueSectionTitle: 'Repasos pendientes ahora',
+    dueCounterPrefix: 'Pendientes ahora:',
+    dueNoneNotice:
+      'No tienes repasos vencidos en este momento. Consulta abajo tus próximos repasos programados.',
+    upcomingSectionTitle: 'Próximos repasos programados',
+    upcomingEmptyNote:
+      'Cuando aciertes un repaso pendiente, aparecerá aquí con su próximo intervalo programado.',
+    rationaleLabel: 'Por qué repasar este punto:',
+    sourceLessonButtonPrefix: 'Ir a la lección',
+    intervalDaySingular: '1 día',
+    intervalDaysSuffix: 'días',
+    nextReviewPrefix: 'Próximo repaso programado en',
+    upcomingIntervalPrefix: 'Intervalo actual:',
+    upcomingDuePrefix: 'Disponible a partir del',
+    completedBadge: 'Repaso completado',
+    incorrectKeepDueNotice:
+      'Este punto seguirá disponible en tu siguiente sesión de repaso. Puedes volver a intentarlo ahora mismo.',
+    nextReviewButton: 'Siguiente repaso',
+    refreshQueueButton: 'Actualizar cola',
+    explanationLabel: 'Explicación:',
+    exampleLabel: 'Ejemplo en contexto:',
+    correctAnswerLabel: 'Respuesta esperada:',
+    backToDashboard: 'Volver al panel',
+    errors: {
+      UNAUTHENTICATED:
+        'Tu sesión expiró. Inicia sesión nuevamente para consultar o enviar tus repasos.',
+      REVIEW_ITEM_NOT_AVAILABLE:
+        'Este punto de repaso ya no está disponible en el contenido publicado actual.',
+      REVIEW_ITEM_NOT_DUE:
+        'Este punto ya fue repasado y todavía no vence su próximo intervalo. Actualiza la cola para ver tus repasos pendientes.',
+      INVALID_RESPONSE:
+        'Revisa el formato de tu respuesta antes de enviarla.',
+      NETWORK_ERROR:
+        'No pudimos conectar con el servidor. Verifica tu conexión e inténtalo de nuevo.',
+      BACKEND_NOT_CONFIGURED:
+        'El servicio de repaso aún no está configurado en este entorno.',
+      INVALID_CONFIG:
+        'La configuración del servicio de repaso no es válida en este entorno.',
+      UNEXPECTED_ERROR:
+        'Ocurrió un problema inesperado al procesar tu repaso. Inténtalo de nuevo.',
     },
   },
   signOutError:

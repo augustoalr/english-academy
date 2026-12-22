@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AuthUser, UserProfile } from '../../domain/auth';
-import { buildLessonPath, buildUnitPath } from '../../domain/authRoutes';
+import {
+  buildLessonPath,
+  buildUnitPath,
+  REVIEW_ROUTE,
+} from '../../domain/authRoutes';
 import type {
   CatalogErrorCode,
   CatalogLessonStatus,
@@ -69,13 +73,13 @@ export function LearnerDashboardView({
 
   const handleRetry = useCallback(async () => {
     setLoadState({ status: 'loading' });
-    const result = await catalogService.getDashboardSnapshot();
+    const result = await catalogService.getDashboardSnapshot(user.id);
     applyResult(result);
-  }, [applyResult, catalogService]);
+  }, [applyResult, catalogService, user.id]);
 
   useEffect(() => {
     let active = true;
-    void catalogService.getDashboardSnapshot().then((result) => {
+    void catalogService.getDashboardSnapshot(user.id).then((result) => {
       if (active) {
         applyResult(result);
       }
@@ -83,7 +87,7 @@ export function LearnerDashboardView({
     return () => {
       active = false;
     };
-  }, [applyResult, catalogService]);
+  }, [applyResult, catalogService, user.id]);
 
   const displayIdentifier = profile.displayName ?? user.email;
 
@@ -279,8 +283,21 @@ export function LearnerDashboardView({
                 {loadState.data.dueReviewCount}
               </p>
               <p className="ea-caption text-ink-secondary break-words">
-                {es.catalog.dashboard.reviewsEmptyNote}
+                {loadState.data.dueReviewCount === 0
+                  ? es.catalog.dashboard.reviewsEmptyNote
+                  : loadState.data.dueReviewCount === 1
+                    ? es.catalog.dashboard.reviewsDueNoteSingular
+                    : `${es.catalog.dashboard.reviewsDueNotePluralPrefix} ${loadState.data.dueReviewCount} ${es.catalog.dashboard.reviewsDueNotePluralSuffix}`}
               </p>
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => onNavigate(REVIEW_ROUTE)}
+                  className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+                >
+                  {es.catalog.dashboard.openReviewCenterLabel}
+                </button>
+              </div>
             </section>
 
             <section

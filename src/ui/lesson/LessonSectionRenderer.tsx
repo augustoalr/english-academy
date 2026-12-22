@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { REVIEW_ROUTE } from '../../domain/authRoutes';
 import type { UnitVocabularyItem } from '../../domain/catalog';
 import type { PublicLessonContent } from '../../domain/curriculumSchema';
 import type {
@@ -590,17 +591,30 @@ export function LessonSectionRenderer({
             {copy.review.pendingTrackingNotice}
           </p>
           <div className="flex flex-wrap gap-3">
+            {isCompleted ? (
+              <button
+                type="button"
+                onClick={() => onNavigate(REVIEW_ROUTE)}
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control bg-action-primary px-4 py-2 font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
+              >
+                {copy.review.goToReviewCenterButton}
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={() => onNavigate(`/units/${unitId}`)}
-              className="inline-flex min-h-11 items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
             >
               {copy.backToUnitPrefix} {unitId}
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className="inline-flex min-h-11 items-center justify-center rounded-control bg-action-primary px-4 py-2 font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
+              className={`inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control px-4 py-2 font-semibold transition-colors ${
+                isCompleted
+                  ? 'border border-border-control bg-action-secondary text-ink-primary hover:bg-action-secondary-hover'
+                  : 'bg-action-primary text-ink-on-dark hover:bg-action-primary-hover'
+              }`}
             >
               {copy.backToDashboard}
             </button>

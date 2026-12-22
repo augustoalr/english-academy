@@ -8,6 +8,7 @@ import {
   isKnownAppRoute,
   parseAppRoute,
   PRIVATE_HOME_ROUTE,
+  REVIEW_ROUTE,
 } from '../domain/authRoutes';
 import { es } from '../i18n/es';
 import type { AuthService } from '../services/authService';
@@ -24,6 +25,10 @@ import {
   lessonProgressService as defaultLessonProgressService,
   type LessonProgressService,
 } from '../services/lessonProgressService';
+import {
+  smartReviewService as defaultSmartReviewService,
+  type SmartReviewService,
+} from '../services/smartReviewService';
 import { AdultConfirmationGate } from './auth/AdultConfirmationGate';
 import { ForgotPasswordPage } from './auth/ForgotPasswordPage';
 import { LoginPage } from './auth/LoginPage';
@@ -36,6 +41,7 @@ import { UnitDetailView } from './catalog/UnitDetailView';
 import { ConnectionStatusCard } from './components/ConnectionStatusCard';
 import { LoadingState } from './components/LoadingState';
 import { LearnerDashboardView } from './dashboard/LearnerDashboardView';
+import { ReviewCenterView } from './review/ReviewCenterView';
 import {
   useRouter,
   type NavigationAdapter,
@@ -48,6 +54,7 @@ export interface AppShellProps {
   readonly lessonPlayerService?: LessonPlayerService;
   readonly exerciseAttemptService?: ExerciseAttemptService;
   readonly lessonProgressService?: LessonProgressService;
+  readonly smartReviewService?: SmartReviewService;
   readonly navigation: NavigationAdapter;
 }
 
@@ -58,6 +65,7 @@ export function AppShell({
   lessonPlayerService = defaultLessonPlayerService,
   exerciseAttemptService = defaultExerciseAttemptService,
   lessonProgressService = defaultLessonProgressService,
+  smartReviewService = defaultSmartReviewService,
   navigation,
 }: AppShellProps) {
   const { location, route, navigate, replace } = useRouter(navigation);
@@ -296,6 +304,16 @@ export function AppShell({
         );
       }
 
+      if (parsedRoute?.kind === 'review') {
+        return (
+          <ReviewCenterView
+            userId={snapshot.user.id}
+            smartReviewService={smartReviewService}
+            onNavigate={navigate}
+          />
+        );
+      }
+
       return (
         <LearnerDashboardView
           user={snapshot.user}
@@ -366,6 +384,16 @@ export function AppShell({
                 className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
               >
                 {`${es.navigation.unitLinkPrefix} A1-U01`}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(REVIEW_ROUTE)}
+                aria-current={
+                  parsedRoute?.kind === 'review' ? 'page' : undefined
+                }
+                className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+              >
+                {es.navigation.reviewLink}
               </button>
               <button
                 type="button"

@@ -1,0 +1,336 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { describe, expect, it, vi } from 'vitest';
+import { createErrorResult, createSuccessResult } from '../domain/appStatus';
+import { createSmartReviewService } from './smartReviewService';
+import type { BackendClientWrapper } from './supabaseClient';
+
+const USER_ID = '11111111-1111-4111-8111-111111111111';
+const EX01_VERSION_ID = '20000000-0000-4000-8000-000000000101';
+const EX03_VERSION_ID = '20000000-0000-4000-8000-000000000103';
+const LESSON_V1_ID = '10000000-0000-4000-8000-000000000101';
+
+const SAMPLE_MC_PROMPT = {
+  exercise_id: 'A1-U01-L01-EX01',
+  type: 'multiple_choice' as const,
+  mvp_slice_compatible: true,
+  instruction_es: 'Elige el saludo adecuado.',
+  prompt: 'Llegas a una reunión a las 8:00 p. m.',
+  options: [
+    { id: 'a', text: 'Good night.' },
+    { id: 'b', text: 'Good evening.' },
+  ],
+  skill_tags: ['reading'],
+  grammar_tags: [],
+  vocabulary_tags: ['VOC-A1-01-02'],
+  difficulty: 'easy' as const,
+  points: 1,
+  content_version: 1,
+};
+
+const SAMPLE_FITB_PROMPT = {
+  exercise_id: 'A1-U01-L01-EX03',
+  type: 'fill_in_the_blank' as const,
+  mvp_slice_compatible: true,
+  instruction_es: 'Completa el espacio.',
+  prompt: 'Preséntate con tu nombre.',
+  stimulus: 'Hello, ___ Sofia.',
+  input_hint_es: 'Usa I’m o I am.',
+  skill_tags: ['grammar'],
+  grammar_tags: ['GRM-A1-02'],
+  vocabulary_tags: [],
+  difficulty: 'easy' as const,
+  points: 1,
+  content_version: 1,
+};
+
+function createFakeClient(options: {
+  readonly tables?: Record<string, unknown>;
+  readonly rpcResponse?: unknown;
+  readonly rpcError?: unknown;
+}) {
+  const eqCalls: Array<{ table: string; column: string; value: unknown }> = [];
+  const rpcCalls: Array<{ fn: string; params: unknown }> = [];
+
+  const buildChain = (tableName: string) => {
+    const response = options.tables?.[tableName] ?? { data: [], error: null };
+    const chain = {
+      select: vi.fn(() => chain),
+      eq: vi.fn((column: string, value: unknown) => {
+        eqCalls.push({ table: tableName, column, value });
+        return chain;
+      }),
+      in: vi.fn(() => chain),
+      order: vi.fn(() => Promise.resolve(response)),
+      then: (resolve: (val: unknown) => unknown) =>
+        Promise.resolve(response).then(resolve),
+    };
+    return chain;
+  };
+
+  const client = {
+    from: vi.fn((tableName: string) => buildChain(tableName)),
+    rpc: vi.fn((fn: string, params: unknown) => {
+      rpcCalls.push({ fn, params });
+      if (options.rpcError instanceof TypeError) {
+        return Promise.reject(options.rpcError);
+      }
+      return Promise.resolve({
+        data: options.rpcResponse ?? null,
+        error: options.rpcError ?? null,
+      });
+    }),
+  } as unknown as SupabaseClient;
+
+  const wrapper: BackendClientWrapper = {
+    isConfigured: true,
+    getReadiness: () => ({
+      status: 'configured',
+      isConfigured: true,
+      missingVariables: [],
+      hasInvalidUrl: false,
+    }),
+    getClient: () => createSuccessResult(client),
+  };
+
+  return { wrapper, eqCalls, rpcCalls };
+}
+
+describe('smartReviewService (T-09)', () => {
+  it('filtra explícitamente por user_id, separa dueItems vs upcomingItems y descarta borradores', async () => {
+    const pastIso = new Date(Date.now() - 60_000).toISOString();
+    const futureIso = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+    const { wrapper, eqCalls } = createFakeClient({
+      tables: {
+        user_review_schedule: {
+          data: [
+            {
+              review_item_id: 'REV-A1-U01-L01-01',
+              last_result: 'scheduled',
+              consecutive_successes: 0,
+              had_recent_error: false,
+              interval_days: 0,
+              due_at: pastIso,
+              last_reviewed_at: null,
+              last_attempt_id: null,
+              review_count: 0,
+              error_count: 0,
+            },
+            {
+              review_item_id: 'REV-A1-U01-L01-DRAFT',
+              last_result: 'scheduled',
+              consecutive_successes: 0,
+              had_recent_error: false,
+              interval_days: 0,
+              due_at: pastIso,
+              last_reviewed_at: null,
+              last_attempt_id: null,
+              review_count: 0,
+              error_count: 0,
+            },
+            {
+              review_item_id: 'REV-A1-U01-L01-02',
+              last_result: 'correct',
+              consecutive_successes: 1,
+              had_recent_error: false,
+              interval_days: 1,
+              due_at: futureIso,
+              last_reviewed_at: pastIso,
+              last_attempt_id: '33333333-3333-4333-8333-333333333333',
+              review_count: 1,
+              error_count: 0,
+            },
+          ],
+          error: null,
+        },
+        review_items: {
+          data: [
+            {
+              id: 'REV-A1-U01-L01-01',
+              unit_id: 'A1-U01',
+              lesson_id: 'A1-U01-L01',
+              target_type: 'functional_phrase',
+              target_ref: 'VOC-A1-01-02',
+              linked_exercise_id: 'A1-U01-L01-EX01',
+              title_es: 'Saludo nocturno',
+              rationale_es: 'Distinción Good evening vs Good night.',
+              status: 'published',
+            },
+            {
+              id: 'REV-A1-U01-L01-02',
+              unit_id: 'A1-U01',
+              lesson_id: 'A1-U01-L01',
+              target_type: 'grammar_concept',
+              target_ref: 'GRM-A1-02',
+              linked_exercise_id: 'A1-U01-L01-EX03',
+              title_es: 'Sujeto obligatorio',
+              rationale_es: 'Uso obligatorio de I con be.',
+              status: 'published',
+            },
+          ],
+          error: null,
+        },
+        lessons: {
+          data: [
+            {
+              id: 'A1-U01-L01',
+              current_published_version_id: LESSON_V1_ID,
+              status: 'published',
+            },
+          ],
+          error: null,
+        },
+        exercise_versions: {
+          data: [
+            {
+              id: EX01_VERSION_ID,
+              exercise_id: 'A1-U01-L01-EX01',
+              lesson_version_id: LESSON_V1_ID,
+              status: 'published',
+              exercise_type: 'multiple_choice',
+              prompt_payload: SAMPLE_MC_PROMPT,
+            },
+            {
+              id: EX03_VERSION_ID,
+              exercise_id: 'A1-U01-L01-EX03',
+              lesson_version_id: LESSON_V1_ID,
+              status: 'published',
+              exercise_type: 'fill_in_the_blank',
+              prompt_payload: SAMPLE_FITB_PROMPT,
+            },
+          ],
+          error: null,
+        },
+      },
+    });
+
+    const service = createSmartReviewService(wrapper);
+    const result = await service.getReviewQueue(USER_ID);
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.dueItems).toHaveLength(1);
+      expect(result.data.dueItems[0]?.reviewItemId).toBe('REV-A1-U01-L01-01');
+      expect(result.data.upcomingItems).toHaveLength(1);
+      expect(result.data.upcomingItems[0]?.reviewItemId).toBe(
+        'REV-A1-U01-L01-02',
+      );
+    }
+
+    expect(eqCalls).toContainEqual({
+      table: 'user_review_schedule',
+      column: 'user_id',
+      value: USER_ID,
+    });
+  });
+
+  it('envía submit_review_attempt y mapea REVIEW_ITEM_NOT_DUE, P0002, 42501 y red', async () => {
+    const validResponse = {
+      review_item_id: 'REV-A1-U01-L01-01',
+      attempt: {
+        attempt_id: '44444444-4444-4444-8444-444444444444',
+        exercise_version_id: EX01_VERSION_ID,
+        exercise_id: 'A1-U01-L01-EX01',
+        content_version: 1,
+        is_correct: true,
+        outcome: 'correct',
+        score: 1,
+        max_score: 1,
+        normalized_response: 'b',
+        feedback_es: 'Correcto.',
+        explanation_es: 'Good evening se usa al saludar.',
+        example_en: 'Good evening, everyone.',
+        review_tags: {
+          skill_tags: ['reading'],
+          grammar_tags: [],
+          vocabulary_tags: ['VOC-A1-01-02'],
+        },
+        correct_answer_display: 'Good evening.',
+      },
+      schedule: {
+        review_item_id: 'REV-A1-U01-L01-01',
+        last_result: 'correct',
+        consecutive_successes: 1,
+        had_recent_error: false,
+        interval_days: 1,
+        due_at: '2026-12-23T12:00:00Z',
+        last_reviewed_at: '2026-12-22T12:00:00Z',
+        last_attempt_id: '44444444-4444-4444-8444-444444444444',
+        review_count: 1,
+        error_count: 0,
+      },
+    };
+
+    const { wrapper: okWrapper, rpcCalls } = createFakeClient({
+      rpcResponse: validResponse,
+    });
+    const okRes = await createSmartReviewService(okWrapper).submitReviewAttempt(
+      'REV-A1-U01-L01-01',
+      {
+        exerciseVersionId: EX01_VERSION_ID,
+        exerciseType: 'multiple_choice',
+        response: { selected_option_id: 'b' },
+      },
+    );
+    expect(okRes.ok).toBe(true);
+    expect(rpcCalls).toEqual([
+      {
+        fn: 'submit_review_attempt',
+        params: {
+          p_review_item_id: 'REV-A1-U01-L01-01',
+          p_response: { selected_option_id: 'b' },
+        },
+      },
+    ]);
+
+    const { wrapper: notDueWrapper } = createFakeClient({
+      rpcError: { code: 'P0001', hint: 'REVIEW_ITEM_NOT_DUE' },
+    });
+    const notDueRes = await createSmartReviewService(
+      notDueWrapper,
+    ).submitReviewAttempt('REV-A1-U01-L01-01', {
+      exerciseVersionId: EX01_VERSION_ID,
+      exerciseType: 'multiple_choice',
+      response: { selected_option_id: 'b' },
+    });
+    expect(notDueRes).toEqual(createErrorResult('REVIEW_ITEM_NOT_DUE', false));
+
+    const { wrapper: notFoundWrapper } = createFakeClient({
+      rpcError: { code: 'P0002' },
+    });
+    const notFoundRes = await createSmartReviewService(
+      notFoundWrapper,
+    ).submitReviewAttempt('REV-A1-U01-L01-01', {
+      exerciseVersionId: EX01_VERSION_ID,
+      exerciseType: 'multiple_choice',
+      response: { selected_option_id: 'b' },
+    });
+    expect(notFoundRes).toEqual(
+      createErrorResult('REVIEW_ITEM_NOT_AVAILABLE', false),
+    );
+
+    const { wrapper: unauthWrapper } = createFakeClient({
+      rpcError: { code: '42501' },
+    });
+    const unauthRes = await createSmartReviewService(
+      unauthWrapper,
+    ).submitReviewAttempt('REV-A1-U01-L01-01', {
+      exerciseVersionId: EX01_VERSION_ID,
+      exerciseType: 'multiple_choice',
+      response: { selected_option_id: 'b' },
+    });
+    expect(unauthRes).toEqual(createErrorResult('UNAUTHENTICATED', false));
+
+    const { wrapper: netWrapper } = createFakeClient({
+      rpcError: new TypeError('Failed to fetch'),
+    });
+    const netRes = await createSmartReviewService(
+      netWrapper,
+    ).submitReviewAttempt('REV-A1-U01-L01-01', {
+      exerciseVersionId: EX01_VERSION_ID,
+      exerciseType: 'multiple_choice',
+      response: { selected_option_id: 'b' },
+    });
+    expect(netRes).toEqual(createErrorResult('NETWORK_ERROR', true));
+  });
+});
