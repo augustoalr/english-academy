@@ -151,11 +151,28 @@ flowchart LR
 - **Trigger `private.sync_lesson_progress_on_attempt()` (`AFTER INSERT ON public.exercise_attempts`):** `security definer`, `set search_path = ''`, `EXECUTE` revocado a `public`, `anon` y `authenticated`. Crea/actualiza la fila en `'in_progress'` al registrar intentos y protege filas ya `'completed'` contra regresiones de estado o cambios ante futuras versiones (`v2`).
 - **RPC `public.complete_lesson(p_lesson_version_id uuid)`:** `security definer`, `set search_path = ''`, `EXECUTE` concedido únicamente a `authenticated`. Verifica `auth.uid()` (`42501`), cadena publicada completa y puntero vigente (`P0002`), idempotencia con `FOR UPDATE` (`already_completed: true` preservando `completed_at`), y envío real de todos los ejercicios obligatorios publicados (`P0001` con `hint = 'INCOMPLETE_REQUIRED_EXERCISES'` si faltan). Consumido mediante `src/services/lessonProgressService.ts` y validado con `CompleteLessonResponseSchema` (`src/domain/lessonProgress.ts`).
 
-### Tablas planificadas (próximas tareas: `T-09` y `T-10`)
+### Esquema implementado (`T-09`: `supabase/migrations/20261222000100_smart_review_schedule_and_rpc.sql`)
+
+#### 1. Catálogo de ítems de repaso (`public.review_items`)
+- **Integridad referencial:** añade `exercises_lesson_id_id_unique` (`unique (lesson_id, id)`) en `public.exercises` y FK compuesta `(lesson_id, linked_exercise_id) references public.exercises (lesson_id, id) on delete restrict`.
+- **Columnas:** `id text primary key`, `unit_id`, `lesson_id`, `target_type in ('vocabulary_item', 'grammar_concept', 'functional_phrase', 'exercise_template', 'lesson_objective')`, `target_ref`, `linked_exercise_id`, `title_es`, `rationale_es`, `status in ('draft', 'published', 'retired')`, `created_at`, `updated_at`.
+- **Semilla idempotente (`ON CONFLICT (id) DO NOTHING`):** `REV-A1-U01-L01-01` (`A1-U01-L01-EX01`, *Good evening vs. Good night*) y `REV-A1-U01-L01-02` (`A1-U01-L01-EX03`, sujeto obligatorio `I` con `be`).
+- **Privilegios y RLS:** `revoke all` a `public`, `anon`, `authenticated`; `grant select` únicamente a `authenticated`; política `review_items_select_published_or_admin` (publicados cuya lección padre está publicada, o admin).
+
+#### 2. Programación por estudiante (`public.user_review_schedule`)
+- **Columnas y restricciones:** `primary key (user_id, review_item_id)`, `last_result in ('scheduled', 'correct', 'incorrect')`, `consecutive_successes smallint >= 0`, `had_recent_error boolean`, `interval_days smallint in (0, 1, 3, 7, 14, 30)`, `due_at`, `last_reviewed_at`, `last_attempt_id`, `review_count >= 0`, `error_count >= 0 and <= review_count`, más `CHECK` de coherencia (`user_review_schedule_coherence_check`) por estado.
+- **Índices:** `idx_user_review_schedule_user_due (user_id, due_at asc)`, `idx_user_review_schedule_review_item_id`, y parcial `idx_user_review_schedule_last_attempt_id where last_attempt_id is not null`.
+- **Privilegios y RLS:** `revoke all` a `public`, `anon`, `authenticated`; `grant select` únicamente a `authenticated`; política única `user_review_schedule_select_own_or_admin` (cero escritura directa).
+
+#### 3. Planificador determinista, triggers y RPC de evaluación
+- **`private.compute_smart_review_schedule(boolean, smallint, boolean, timestamptz)`:** función `IMMUTABLE` (`EXECUTE` revocado) con paridad 1:1 frente a `computeNextSmartReviewSchedule` en `src/domain/smartReview.ts` (`0 → 1 → 3 → 7 → 14 → 30` días, recaída a `0` tras error, tope `32767`).
+- **Triggers (`SECURITY DEFINER`, `set search_path = ''`, `EXECUTE` revocado):** `private.sync_review_schedule_on_attempt()` (`AFTER INSERT ON exercise_attempts`, programa/recae solo ante `is_correct = false`) y `private.seed_review_schedule_on_lesson_completed()` (`AFTER INSERT OR UPDATE ON lesson_progress`, siembra ítems publicados con `ON CONFLICT DO NOTHING` sin sobrescribir errores previos).
+- **RPC `public.submit_review_attempt(p_review_item_id text, p_response jsonb)`:** `SECURITY DEFINER`, `EXECUTE` solo a `authenticated`. Bloquea únicamente la fila propia en `user_review_schedule` (`FOR UPDATE`), valida la cadena publicada del catálogo en consulta separada, rechaza repasos anticipados (`due_at > now()` → `P0001` / `REVIEW_ITEM_NOT_DUE`), delega la evaluación en `public.submit_exercise_attempt` sin exponer claves ni duplicar contadores, y devuelve el resultado + programación validados por `SubmitReviewAttemptResponseSchema` (`src/services/smartReviewService.ts`).
+
+### Tablas planificadas (próxima tarea: `T-10`)
 
 | Tabla | Clave | Propósito | Quién puede leer/escribir (RLS) |
 |---|---|---|---|
-| `review_items`, `user_review_schedule` | `id` | Ítems y fechas de Smart Review determinista | Dueño lee/actualiza los suyos vía servidor |
 | `audit_logs` | `id` | Registro inmutable de publicaciones y acciones admin | Solo lectura admin; escritura vía servidor |
 
 ## Flujos críticos

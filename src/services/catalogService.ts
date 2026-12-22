@@ -22,7 +22,9 @@ import {
 } from './supabaseClient';
 
 export interface CatalogService {
-  readonly getDashboardSnapshot: () => Promise<CatalogResult<DashboardSnapshot>>;
+  readonly getDashboardSnapshot: (
+    userId?: string,
+  ) => Promise<CatalogResult<DashboardSnapshot>>;
   readonly getUnitDetail: (
     unitId: string,
   ) => Promise<CatalogResult<CatalogUnitDetail>>;
@@ -80,6 +82,14 @@ interface LessonProgressCatalogRow {
   readonly lesson_id: string;
   readonly status: string;
   readonly submitted_exercises_count: number;
+}
+
+interface DueReviewScheduleRow {
+  readonly review_item_id: string;
+}
+
+interface PublishedReviewItemIdRow {
+  readonly id: string;
 }
 
 interface SupabaseLikeError {
@@ -240,6 +250,57 @@ async function fetchLessonProgressForLessons(
   return createSuccessResult(progressByLesson);
 }
 
+async function fetchDueReviewCount(
+  client: SupabaseClient,
+  userId?: string,
+): Promise<CatalogResult<number>> {
+  const nowIso = new Date().toISOString();
+  let query = client
+    .from('user_review_schedule')
+    .select('review_item_id')
+    .lte('due_at', nowIso);
+
+  if (typeof userId === 'string' && userId.length > 0) {
+    query = query.eq('user_id', userId);
+  }
+
+  const { data: scheduleData, error: scheduleError } = await query;
+  if (scheduleError) {
+    return mapCatalogError(scheduleError);
+  }
+
+  const dueRows = (scheduleData ?? []) as DueReviewScheduleRow[];
+  if (dueRows.length === 0) {
+    return createSuccessResult(0);
+  }
+
+  const reviewItemIds = Array.from(
+    new Set(dueRows.map((row) => row.review_item_id)),
+  );
+  const { data: itemsData, error: itemsError } = await client
+    .from('review_items')
+    .select('id')
+    .in('id', reviewItemIds)
+    .eq('status', 'published');
+
+  if (itemsError) {
+    return mapCatalogError(itemsError);
+  }
+
+  const publishedIds = new Set(
+    ((itemsData ?? []) as PublishedReviewItemIdRow[]).map((row) => row.id),
+  );
+
+  let count = 0;
+  for (const row of dueRows) {
+    if (publishedIds.has(row.review_item_id)) {
+      count += 1;
+    }
+  }
+
+  return createSuccessResult(count);
+}
+
 export function createCatalogService(
   clientProvider: BackendClientWrapper = backendClient,
 ): CatalogService {
@@ -255,7 +316,7 @@ export function createCatalogService(
   };
 
   return {
-    async getDashboardSnapshot() {
+    async getDashboardSnapshot(userId) {
       const clientResult = getClientOrError();
       if (!clientResult.ok) {
         return clientResult;
@@ -305,18 +366,24 @@ export function createCatalogService(
         }
 
         const lessonIds = lessonRows.map((lesson) => lesson.id);
-        const [attemptsResult, progressResult] = await Promise.all([
-          fetchAttemptsForLessons(client, lessonIds),
-          fetchLessonProgressForLessons(client, lessonIds),
-        ]);
+        const [attemptsResult, progressResult, dueReviewResult] =
+          await Promise.all([
+            fetchAttemptsForLessons(client, lessonIds),
+            fetchLessonProgressForLessons(client, lessonIds),
+            fetchDueReviewCount(client, userId),
+          ]);
         if (!attemptsResult.ok) {
           return attemptsResult;
         }
         if (!progressResult.ok) {
           return progressResult;
         }
+        if (!dueReviewResult.ok) {
+          return dueReviewResult;
+        }
         const practicedByLesson = attemptsResult.data;
         const progressByLesson = progressResult.data;
+        const dueReviewCount = dueReviewResult.data;
 
         const versionById = new Map<string, LessonVersionMetadataRow>();
         for (const version of versionRows) {
@@ -384,7 +451,7 @@ export function createCatalogService(
           recommendedLesson,
           completedLessonsCount,
           publishedLessonsCount,
-          dueReviewCount: 0,
+          dueReviewCount,
           units,
         });
       } catch (error) {

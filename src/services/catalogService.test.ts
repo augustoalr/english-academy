@@ -71,12 +71,17 @@ const SAMPLE_VERSION = {
 
 function createFakeClient(tableResponses: Record<string, unknown>) {
   const queriedTables: string[] = [];
+  const eqCalls: Array<{ table: string; column: string; value: unknown }> = [];
 
   const buildChain = (tableName: string) => {
     const response = tableResponses[tableName] ?? { data: [], error: null };
     const chain = {
       select: vi.fn(() => chain),
-      eq: vi.fn(() => chain),
+      eq: vi.fn((column: string, value: unknown) => {
+        eqCalls.push({ table: tableName, column, value });
+        return chain;
+      }),
+      lte: vi.fn(() => chain),
       in: vi.fn(() => chain),
       order: vi.fn(() => Promise.resolve(response)),
       maybeSingle: vi.fn(() => Promise.resolve(response)),
@@ -104,7 +109,7 @@ function createFakeClient(tableResponses: Record<string, unknown>) {
     getClient: () => createSuccessResult(client),
   };
 
-  return { wrapper, queriedTables };
+  return { wrapper, queriedTables, eqCalls };
 }
 
 describe('catalogService (T-06)', () => {
@@ -133,9 +138,47 @@ describe('catalogService (T-06)', () => {
     }
 
     expect(queriedTables).toContain('lesson_progress');
+    expect(queriedTables).toContain('user_review_schedule');
     expect(queriedTables).not.toContain('exercise_answer_keys');
-    expect(queriedTables).not.toContain('user_review_schedule');
-    expect(queriedTables).not.toContain('review_items');
+  });
+
+  it('cuenta dueReviewCount real filtrando por user_id y review_items publicados (T-09)', async () => {
+    const { wrapper, queriedTables, eqCalls } = createFakeClient({
+      levels: { data: [SAMPLE_LEVEL], error: null },
+      units: { data: [SAMPLE_UNIT], error: null },
+      lessons: { data: [SAMPLE_LESSON], error: null },
+      lesson_versions: { data: [SAMPLE_VERSION], error: null },
+      exercise_attempts: { data: [], error: null },
+      lesson_progress: { data: [], error: null },
+      user_review_schedule: {
+        data: [
+          { review_item_id: 'REV-A1-U01-L01-01' },
+          { review_item_id: 'REV-A1-U01-L01-DRAFT' },
+        ],
+        error: null,
+      },
+      review_items: {
+        data: [{ id: 'REV-A1-U01-L01-01' }],
+        error: null,
+      },
+    });
+
+    const service = createCatalogService(wrapper);
+    const result = await service.getDashboardSnapshot('user-a-123');
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.dueReviewCount).toBe(1);
+    }
+
+    expect(queriedTables).toContain('user_review_schedule');
+    expect(queriedTables).toContain('review_items');
+    expect(queriedTables).not.toContain('exercise_answer_keys');
+    expect(eqCalls).toContainEqual({
+      table: 'user_review_schedule',
+      column: 'user_id',
+      value: 'user-a-123',
+    });
   });
 
   it('refleja estado completed y completedLessonsCount real desde lesson_progress', async () => {

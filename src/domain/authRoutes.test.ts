@@ -9,6 +9,7 @@ import {
   isPublicAuthRoute,
   parseAppRoute,
   resolveAppRoute,
+  REVIEW_ROUTE,
   sanitizeReturnPath,
 } from './authRoutes';
 
@@ -119,5 +120,19 @@ describe('authRoutes y prevención de open-redirect', () => {
     expect(buildLoginPathWithReturn('/units/A1-U01')).toBe(
       '/login?returnTo=%2Funits%2FA1-U01',
     );
+  });
+
+  it('reconoce la ruta privada /review y conserva returnTo=%2Freview', () => {
+    expect(REVIEW_ROUTE).toBe('/review');
+    expect(isPublicAuthRoute('/review')).toBe(false);
+    expect(parseAppRoute('/review')).toEqual({ kind: 'review' });
+    expect(parseAppRoute('/review/')).toEqual({ kind: 'review' });
+    expect(isKnownAppRoute('/review')).toBe(true);
+    expect(resolveAppRoute('/review')).toBe('/review');
+    expect(sanitizeReturnPath('/review')).toBe('/review');
+    expect(buildLoginPathWithReturn('/review')).toBe(
+      '/login?returnTo=%2Freview',
+    );
+    expect(extractReturnPathFromSearch('?returnTo=%2Freview')).toBe('/review');
   });
 });
