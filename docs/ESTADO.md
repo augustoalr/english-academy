@@ -1,12 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-22 13:04 (+04:00) por Manager
+Última actualización: 2026-12-22 14:55 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- En curso: Ninguna con Coder todavía — borrador de prompt `T-09` (`[DELICADA]`) entregado para revisión del Revisor antes de codificar (R-02, R-20).
-- Bloqueado por el humano: Ninguno (prueba funcional de `T-08` entregada; Cloudflare Pages quedará para `T-11`).
-- Próxima tarea propuesta: `T-09` — Smart Review determinista (1 ítem programado) `[DELICADA]` (pasa al Coder en cuanto el Revisor dé `APTO`).
+- En curso: `T-09` — Smart Review determinista (1 ítem programado) `[DELICADA]` (conversación `"T-09 smart-review"`, rama `t-09-smart-review`, prompt `APTO` por el Revisor en v2).
+- Bloqueado por el humano: Ninguno (prueba funcional de `T-08` opcional; Cloudflare Pages quedará para `T-11`).
+- Próxima tarea propuesta: `T-10` — Flujo mínimo de publicación administrativa (versión inmutable) `[DELICADA]` (al fusionar `T-09`, con Revisor antes y después).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -20,7 +20,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APREND
 | T-06 Dashboard y catálogo `A1-U01` | T-06 dashboard-catalogo | `t-06-dashboard-catalogo` | local | #19 | ✅ Fusionada | 2026-12-15 | `7d7078e` | 1 | 0 | CI verde a la primera; prueba funcional entregada |
 | T-07 Lesson player y 3 ejercicios accesibles | T-07 lesson-player | `t-07-lesson-player` | local | #21 | ✅ Fusionada | 2026-12-17 | `b1a7bf7` | 1 | 0 | CI verde a la primera; prueba funcional entregada |
 | T-08 Persistencia de progreso y cierre lección | T-08 progreso-leccion | `t-08-progreso-leccion` | local | #24 | ✅ Fusionada | 2026-12-22 | `e4155a5` | 1 | 0 | `[DELICADA]` Prompt `APTO` y PR `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (Security Advisor OK) |
-| T-09 Smart Review determinista (1 ítem) | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Borrador de prompt listo para Revisor |
+| T-09 Smart Review determinista (1 ítem) | T-09 smart-review | `t-09-smart-review` | local | — | 🛠️ En curso | 2026-12-22 | | | 2 | `[DELICADA]` Prompt `APTO` del Revisor (v2) en `docs/prompts/T-09.md` |
 | T-10 Publicación admin (versión inmutable) | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Depende de T-04, T-08 |
 | T-11 Preparación Cloudflare Pages y `DEPLOY.md` | — | — | — | — | ⏳ Pendiente | | | | | Depende de T-09, T-10 |
 | T-12 Privacidad/Términos (+18) y `CHANGELOG.md` | — | — | — | — | ⏳ Pendiente | | | | | Depende de T-11 |
@@ -42,5 +42,5 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 - `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador +18 para aprobación de Augusto) → se crea en `T-12` (antes de abrir a usuarios reales).
 
 ## Métricas (actualizar al cerrar cada tarea)
-- Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 4
+- Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 5
 - CI verde al primer intento: 8 / 8 · Lecciones anotadas: 8
