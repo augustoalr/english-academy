@@ -1,0 +1,95 @@
+/// <reference types="node" />
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const CURRENT_DIR = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = resolve(CURRENT_DIR, '..', '..');
+
+const PRIVACY_TERMS_PATH = resolve(
+  REPO_ROOT,
+  'docs',
+  'PRIVACIDAD_Y_TERMINOS.md',
+);
+const CHANGELOG_PATH = resolve(REPO_ROOT, 'CHANGELOG.md');
+const README_PATH = resolve(REPO_ROOT, 'README.md');
+
+describe('Release documentation (T-12: Privacidad/Términos y CHANGELOG v0.1.0)', () => {
+  it('documents the +18 pilot draft privacy policy and terms in docs/PRIVACIDAD_Y_TERMINOS.md', () => {
+    expect(existsSync(PRIVACY_TERMS_PATH)).toBe(true);
+
+    const content = readFileSync(PRIVACY_TERMS_PATH, 'utf8');
+
+    // Aviso explícito de borrador pendiente de aprobación y revisión legal
+    expect(content).toMatch(/BORRADOR DEL PILOTO/i);
+    expect(content).toMatch(/Augusto/i);
+    expect(content).toMatch(/revisión legal/i);
+
+    // Alcance +18 sin fecha de nacimiento
+    expect(content).toMatch(/\+18/);
+    expect(content).toMatch(/menores de 18/i);
+    expect(content).toMatch(/No solicitamos ni almacenamos fecha de nacimiento/i);
+
+    // Datos mínimos recolectados y proveedores reales del piloto
+    expect(content).toMatch(/Correo electrónico/i);
+    expect(content).toMatch(/is_adult_confirmed/);
+    expect(content).toMatch(/exercise_attempts/);
+    expect(content).toMatch(/lesson_progress/);
+    expect(content).toMatch(/user_review_schedule/);
+    expect(content).toMatch(/Cloudflare Pages/i);
+    expect(content).toMatch(/Supabase/i);
+    expect(content).toMatch(/RLS/i);
+
+    // Sin cobros ni certificación CEFR oficial ni IA automática en Apply
+    expect(content).toMatch(/sin cobros/i);
+    expect(content).toMatch(/no constituye una certificación oficial CEFR/i);
+    expect(content).toMatch(/sin calificación automática por inteligencia artificial/i);
+  });
+
+  it('documents Keep a Changelog + SemVer and Vertical Slice v0.1.0 in CHANGELOG.md', () => {
+    expect(existsSync(CHANGELOG_PATH)).toBe(true);
+
+    const content = readFileSync(CHANGELOG_PATH, 'utf8');
+
+    expect(content).toContain('Keep a Changelog');
+    expect(content).toContain('https://keepachangelog.com/es-ES/1.1.0/');
+    expect(content).toContain('https://semver.org/lang/es/');
+    expect(content).toContain('## [Unreleased]');
+    expect(content).toContain('## [0.1.0] - 2026-12-23');
+    expect(content).toContain('### Added');
+    expect(content).toContain('### Security');
+    expect(content).toContain('### Documentation');
+
+    for (const taskId of [
+      'T-01',
+      'T-02',
+      'T-03',
+      'T-04',
+      'T-05',
+      'T-06',
+      'T-07',
+      'T-08',
+      'T-09',
+      'T-10',
+      'T-11',
+      'T-12',
+    ]) {
+      expect(content).toContain(taskId);
+    }
+
+    expect(content).toContain('A1-U01-L01');
+    expect(content).toContain('submit_exercise_attempt');
+    expect(content).toContain('complete_lesson');
+    expect(content).toContain('submit_review_attempt');
+    expect(content).toContain('publish_lesson_version');
+  });
+
+  it('links docs/PRIVACIDAD_Y_TERMINOS.md and CHANGELOG.md from README.md', () => {
+    expect(existsSync(README_PATH)).toBe(true);
+
+    const readme = readFileSync(README_PATH, 'utf8');
+    expect(readme).toContain('docs/PRIVACIDAD_Y_TERMINOS.md');
+    expect(readme).toContain('CHANGELOG.md');
+  });
+});

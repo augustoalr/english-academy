@@ -1,6 +1,8 @@
 export const PRIVATE_HOME_ROUTE = '/' as const;
 export const REVIEW_ROUTE = '/review' as const;
 export const ADMIN_ROUTE = '/admin' as const;
+export const PRIVACY_ROUTE = '/privacy' as const;
+export const TERMS_ROUTE = '/terms' as const;
 
 export const PUBLIC_AUTH_ROUTES = [
   '/login',
@@ -9,7 +11,10 @@ export const PUBLIC_AUTH_ROUTES = [
   '/reset-password',
 ] as const;
 
+export const PUBLIC_LEGAL_ROUTES = [PRIVACY_ROUTE, TERMS_ROUTE] as const;
+
 export type PublicAuthRoute = (typeof PUBLIC_AUTH_ROUTES)[number];
+export type PublicLegalRoute = (typeof PUBLIC_LEGAL_ROUTES)[number];
 export type UnitCatalogRoute = `/units/${string}`;
 export type LessonPlayerRoute = `/lessons/${string}`;
 export type AppRoute =
@@ -17,6 +22,7 @@ export type AppRoute =
   | typeof REVIEW_ROUTE
   | typeof ADMIN_ROUTE
   | PublicAuthRoute
+  | PublicLegalRoute
   | UnitCatalogRoute
   | LessonPlayerRoute;
 
@@ -25,6 +31,7 @@ export type ParsedAppRoute =
   | { readonly kind: 'review' }
   | { readonly kind: 'admin' }
   | { readonly kind: 'public_auth'; readonly route: PublicAuthRoute }
+  | { readonly kind: 'public_legal'; readonly route: PublicLegalRoute }
   | { readonly kind: 'unit'; readonly unitId: string }
   | { readonly kind: 'lesson'; readonly lessonId: string };
 
@@ -55,6 +62,13 @@ export function isPublicAuthRoute(pathname: string): pathname is PublicAuthRoute
   return (PUBLIC_AUTH_ROUTES as readonly string[]).includes(normalized);
 }
 
+export function isPublicLegalRoute(
+  pathname: string,
+): pathname is PublicLegalRoute {
+  const normalized = normalizePathname(pathname);
+  return (PUBLIC_LEGAL_ROUTES as readonly string[]).includes(normalized);
+}
+
 export function isValidRouteParam(value: string): boolean {
   return SAFE_ROUTE_PARAM_PATTERN.test(value);
 }
@@ -83,6 +97,10 @@ export function parseAppRoute(pathname: string): ParsedAppRoute | null {
 
   if (isPublicAuthRoute(normalized)) {
     return { kind: 'public_auth', route: normalized };
+  }
+
+  if (isPublicLegalRoute(normalized)) {
+    return { kind: 'public_legal', route: normalized };
   }
 
   const segments = normalized.split('/').filter((segment) => segment.length > 0);
@@ -118,6 +136,8 @@ export function resolveAppRoute(pathname: string): AppRoute {
     case 'admin':
       return ADMIN_ROUTE;
     case 'public_auth':
+      return parsed.route;
+    case 'public_legal':
       return parsed.route;
     case 'unit':
       return buildUnitPath(parsed.unitId);

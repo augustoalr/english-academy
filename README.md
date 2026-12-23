@@ -25,6 +25,8 @@ Antes de producir las 36 unidades y 180 lecciones, construimos una primera reban
 - [docs/APRENDIZAJE.md](docs/APRENDIZAJE.md) — Cuaderno de lecciones (Modo profesor: SÍ).
 - [docs/PRUEBAS.md](docs/PRUEBAS.md) — Plan de pruebas, guía QA del Vertical Slice, rendimiento y accesibilidad.
 - [docs/DEPLOY.md](docs/DEPLOY.md) — Guía de despliegue en Cloudflare Pages, entornos, migraciones, rollback y límites gratuitos.
+- [docs/PRIVACIDAD_Y_TERMINOS.md](docs/PRIVACIDAD_Y_TERMINOS.md) — Borrador de Privacidad y Términos de Uso del piloto (`+18`, sin cobros ni certificación CEFR oficial).
+- [CHANGELOG.md](CHANGELOG.md) — Registro de cambios del proyecto en formato Keep a Changelog + SemVer (`v0.1.0`).
 - [SECURITY.md](SECURITY.md) — Inventario de secretos (solo nombres) y reglas de seguridad.
 - [docs/spec/INDEX.md](docs/spec/INDEX.md) — Especificación completa original (`00` al `11`).
 
