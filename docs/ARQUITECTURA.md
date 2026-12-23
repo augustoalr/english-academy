@@ -1,6 +1,6 @@
 # ARQUITECTURA — English Academy (Vertical Slice)
 
-Última actualización: 2026-12-22
+Última actualización: 2026-12-23
 Referencia técnica completa: `docs/spec/07_TECHNICAL_ARCHITECTURE_AND_DATA_MODEL.md`.
 
 ## Diagrama
@@ -75,7 +75,7 @@ flowchart LR
 #### 4. Esquema privado (`private`)
 - No expuesto por PostgREST; `USAGE` concedido únicamente a `authenticated` para evaluación de políticas RLS (`revoke all` para `public` y `anon`).
 - `private.is_admin()` (`language sql stable security definer set search_path = ''`, sin parámetros): consulta `public.user_roles` + `public.roles` para `(select auth.uid())` y `code = 'admin'` evitando recursión RLS (`42P17`). `EXECUTE` revocado a `public`/`anon` y concedido solo a `authenticated`.
-- `private.handle_new_user()`, `private.set_updated_at()`, `private.enforce_lesson_version_immutability()`, `private.enforce_exercise_version_immutability()`, `private.enforce_answer_key_immutability()` y `private.normalize_exercise_text(text, jsonb)`: `EXECUTE` revocado a `public`, `anon` y `authenticated`.
+- `private.handle_new_user()`, `private.set_updated_at()`, `private.enforce_lesson_version_immutability()`, `private.enforce_exercise_version_immutability()`, `private.enforce_answer_key_immutability()`, `private.enforce_audit_logs_append_only()` y `private.normalize_exercise_text(text, jsonb)`: `EXECUTE` revocado a `public`, `anon` y `authenticated`.
 
 ### Esquema implementado (`T-04`: `supabase/migrations/20261215000100_curriculum_versioning_and_seed_a1_u01_l01.sql`)
 
@@ -169,11 +169,26 @@ flowchart LR
 - **Triggers (`SECURITY DEFINER`, `set search_path = ''`, `EXECUTE` revocado):** `private.sync_review_schedule_on_attempt()` (`AFTER INSERT ON exercise_attempts`, programa/recae solo ante `is_correct = false`) y `private.seed_review_schedule_on_lesson_completed()` (`AFTER INSERT OR UPDATE ON lesson_progress`, siembra ítems publicados con `ON CONFLICT DO NOTHING` sin sobrescribir errores previos).
 - **RPC `public.submit_review_attempt(p_review_item_id text, p_response jsonb)`:** `SECURITY DEFINER`, `EXECUTE` solo a `authenticated`. Bloquea únicamente la fila propia en `user_review_schedule` (`FOR UPDATE`), valida la cadena publicada del catálogo en consulta separada, rechaza repasos anticipados (`due_at > now()` → `P0001` / `REVIEW_ITEM_NOT_DUE`), delega la evaluación en `public.submit_exercise_attempt` sin exponer claves ni duplicar contadores, y devuelve el resultado + programación validados por `SubmitReviewAttemptResponseSchema` (`src/services/smartReviewService.ts`).
 
-### Tablas planificadas (próxima tarea: `T-10`)
+### Esquema implementado (`T-10`: `supabase/migrations/20261222000200_admin_audit_logs_and_publish_rpc.sql`)
 
-| Tabla | Clave | Propósito | Quién puede leer/escribir (RLS) |
-|---|---|---|---|
-| `audit_logs` | `id` | Registro inmutable de publicaciones y acciones admin | Solo lectura admin; escritura vía servidor |
+#### 1. Registro append-only de auditoría administrativa (`public.audit_logs`)
+- **Columnas y restricciones:**
+  - `id uuid primary key default gen_random_uuid()`
+  - `actor_user_id uuid not null references auth.users(id) on delete restrict`
+  - `action text not null check (action in ('create_lesson_draft', 'publish_lesson_version'))`
+  - `entity_type text not null check (entity_type in ('lesson_version'))`
+  - `entity_id text not null check (char_length(btrim(entity_id)) > 0)`
+  - `lesson_id text not null references public.lessons(id) on delete restrict`
+  - `metadata jsonb not null default '{}'::jsonb` con `CHECK` de objeto JSONB y `CHECK` recursivo `not jsonb_path_exists(...)` con las 10 claves prohibidas de `T-04`.
+  - `created_at timestamptz not null default now()`
+- **Índices:** `idx_audit_logs_created_at (created_at desc)`, `idx_audit_logs_lesson_created_at (lesson_id, created_at desc)` e `idx_audit_logs_actor_user_id (actor_user_id)`.
+- **Inmutabilidad append-only:** trigger `enforce_audit_logs_append_only` (`BEFORE UPDATE OR DELETE` → `private.enforce_audit_logs_append_only()`, `EXECUTE` revocado) que rechaza cualquier modificación o borrado con `P0001`, coherente con `actor_user_id ... on delete restrict`.
+- **Privilegios y RLS:** `revoke all` a `public`, `anon` y `authenticated`; `grant select` únicamente a `authenticated`; política única `audit_logs_select_admin_only` (`using ((select private.is_admin()))`). Cero permisos/políticas de escritura directa y acceso 0 para `anon`.
+
+#### 2. RPCs administrativos de versionado inmutable (`SECURITY DEFINER`, `set search_path = ''`, `EXECUTE` solo a `authenticated`)
+- **`public.create_lesson_draft_from_published(p_lesson_id text, p_title_es text default null, p_summary_es text default null, p_change_note_es text default null)`:** verifica `auth.uid()` (`42501` / `UNAUTHENTICATED`) y `private.is_admin()` (`42501` / `ADMIN_ROLE_REQUIRED`), valida longitudes/vacíos (`22023`), adquiere bloqueo acotado `FOR UPDATE` sobre `public.lessons`, impide borradores duplicados (`P0001` / `DRAFT_ALREADY_EXISTS`), valida ejercicios y `exercise_answer_keys` de la versión fuente (`P0001` / `INCOMPLETE_DRAFT_EXERCISES`), clona la lección actualizando `content_version` en `content_json` (`practice.exercises[]`) y en cada `exercise_versions.prompt_payload`, clona `exercise_answer_keys` íntegramente en servidor sin exponerlas al cliente y registra `create_lesson_draft` en `public.audit_logs`.
+- **`public.publish_lesson_version(p_lesson_version_id uuid, p_reason_es text default null)`:** verifica `auth.uid()` y `private.is_admin()`, bloquea acotadamente `public.lessons` y la fila del borrador en `public.lesson_versions`, valida que esté en `'draft'` (`LESSON_VERSION_NOT_DRAFT`), que todos sus `exercise_versions` pertenezcan a la misma lección en `'draft'` con `exercise_answer_keys` válidas (`INCOMPLETE_DRAFT_EXERCISES`) y que cubra todos los `linked_exercise_id` de `review_items` publicados (`MISSING_REVIEW_LINKED_EXERCISES`). Ejecuta el cambio atómico en orden estricto para los índices únicos parciales (retirar `exercise_versions` publicados de esa lección → retirar `lesson_version` previa → promover borrador y sus ejercicios a `'published'` → actualizar `lessons.current_published_version_id`) preservando intactos `exercise_attempts` y `lesson_progress` históricos, y registra `publish_lesson_version` en `public.audit_logs`.
+- **Cliente y UI (`/admin`):** consumidos detrás del wrapper `src/services/adminPublishingService.ts` con esquemas Zod estrictos (`src/domain/adminPublishing.ts`) y la vista protegida `src/ui/admin/AdminPublishingView.tsx`.
 
 ## Flujos críticos
 1. **Registro y acceso (`+18`):** UI → Wrapper Auth → Supabase Auth → trigger crea `profiles` → RLS aísla datos del usuario.

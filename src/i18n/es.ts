@@ -237,6 +237,7 @@ export const es = {
     dashboardLink: 'Panel',
     unitLinkPrefix: 'Unidad',
     reviewLink: 'Repaso',
+    adminLink: 'Admin',
     signOutButton: 'Cerrar sesión',
     signingOutButton: 'Cerrando sesión…',
   },
@@ -513,6 +514,110 @@ export const es = {
         'La configuración del servicio de repaso no es válida en este entorno.',
       UNEXPECTED_ERROR:
         'Ocurrió un problema inesperado al procesar tu repaso. Inténtalo de nuevo.',
+    },
+  },
+  adminPublishing: {
+    eyebrow: 'Administración académica · Versionado inmutable',
+    title: 'Publicación de versiones',
+    description:
+      'Crea nuevas versiones borrador a partir de la versión publicada y publícalas de forma inmutable sin alterar intentos ni progreso previo de los estudiantes.',
+    loadingTitle: 'Verificando permisos y cargando panel administrativo',
+    loadingDescription:
+      'Estamos consultando las versiones de lecciones y el registro reciente de auditoría.',
+    errorTitle: 'No pudimos cargar el panel de publicación',
+    errorRetryLabel: 'Reintentar',
+    forbiddenBadge: 'Acceso restringido',
+    forbiddenTitle: 'Acceso restringido',
+    forbiddenDescription:
+      'Esta sección está reservada únicamente para cuentas con rol administrativo. Puedes volver a tu panel de estudio.',
+    forbiddenBackButton: 'Volver al panel',
+    emptyLessonsTitle: 'No hay lecciones registradas en el catálogo',
+    emptyLessonsDescription:
+      'Cuando existan lecciones en el catálogo curricular aparecerán aquí para gestionar sus versiones.',
+    lessonsSectionTitle: 'Lecciones y versiones',
+    versionsHeading: 'Historial de versiones',
+    currentPointerBadge: 'Versión vigente',
+    refreshButton: 'Actualizar panel',
+    backToDashboard: 'Volver al panel',
+    versionPrefix: 'v',
+    publishedAtLabel: 'Publicada:',
+    retiredAtLabel: 'Retirada:',
+    createdAtLabel: 'Creada:',
+    versionStatuses: {
+      published: 'Publicada (inmutable)',
+      draft: 'Borrador',
+      retired: 'Retirada',
+    },
+    createDraft: {
+      sectionTitle: 'Crear nueva versión borrador',
+      alreadyHasDraftNotice:
+        'Ya existe un borrador abierto para esta lección. Publícalo antes de crear otra versión.',
+      noPublishedSourceNotice:
+        'Esta lección todavía no tiene una versión publicada base para clonar un borrador.',
+      titleLabel: 'Título en español (opcional)',
+      titlePlaceholder: 'Déjalo vacío para conservar el título vigente',
+      summaryLabel: 'Resumen en español (opcional)',
+      summaryPlaceholder: 'Déjalo vacío para conservar el resumen vigente',
+      changeNoteLabel: 'Nota de cambio (opcional)',
+      changeNotePlaceholder:
+        'Resume brevemente la corrección o mejora editorial',
+      submitButton: 'Crear nueva versión borrador',
+      submittingButton: 'Creando borrador…',
+      successNoticePrefix: 'Borrador creado correctamente:',
+    },
+    publishDraft: {
+      reasonLabel: 'Motivo de publicación (opcional)',
+      reasonPlaceholder:
+        'Ejemplo: Revisión editorial aprobada para piloto A1',
+      openConfirmButton: 'Publicar versión inmutable',
+      confirmTitle: 'Confirmar publicación inmutable',
+      confirmDescription:
+        'Al confirmar, esta versión pasará a estado publicada inmutable, la versión publicada anterior quedará retirada y la operación se registrará en auditoría sin modificar intentos ni progreso previos.',
+      confirmButton: 'Confirmar publicación',
+      confirmingButton: 'Publicando versión…',
+      cancelButton: 'Cancelar',
+      successNoticePrefix: 'Versión publicada de forma inmutable:',
+    },
+    auditLogs: {
+      sectionTitle: 'Registro de auditoría',
+      emptyTitle: 'Sin registros de auditoría todavía',
+      emptyDescription:
+        'Cada borrador creado y cada publicación inmutable aparecerán aquí con su fecha y responsable.',
+      actions: {
+        create_lesson_draft: 'Creación de borrador',
+        publish_lesson_version: 'Publicación inmutable',
+      },
+      lessonLabel: 'Lección:',
+      actorLabel: 'Responsable:',
+      dateLabel: 'Fecha:',
+      versionLabel: 'Versión:',
+      noteLabel: 'Detalle:',
+    },
+    errors: {
+      FORBIDDEN:
+        'No tienes permisos de administrador para realizar esta operación.',
+      UNAUTHENTICATED:
+        'Tu sesión expiró o no está activa. Inicia sesión nuevamente para continuar.',
+      NOT_FOUND:
+        'No encontramos la lección o versión solicitada en la base de datos.',
+      DRAFT_ALREADY_EXISTS:
+        'Ya existe un borrador abierto para esta lección. Actualiza el panel para gestionarlo.',
+      LESSON_VERSION_NOT_DRAFT:
+        'La versión seleccionada ya no está en estado borrador y no puede volver a publicarse.',
+      INCOMPLETE_DRAFT_EXERCISES:
+        'El borrador no tiene ejercicios completos con claves de respuesta válidas para esta lección.',
+      MISSING_REVIEW_LINKED_EXERCISES:
+        'El borrador omite uno o más ejercicios vinculados a ítems publicados de Smart Review.',
+      INVALID_INPUT:
+        'Revisa los campos ingresados: respeta los límites de longitud y evita valores vacíos inválidos.',
+      NETWORK_ERROR:
+        'No pudimos conectar con el servidor en este momento. Verifica tu conexión e inténtalo de nuevo.',
+      BACKEND_NOT_CONFIGURED:
+        'El servicio de administración no está configurado en este entorno.',
+      INVALID_CONFIG:
+        'La configuración de conexión con Supabase no es válida en este entorno.',
+      UNEXPECTED_ERROR:
+        'Ocurrió un problema inesperado al procesar la operación administrativa. Intenta de nuevo.',
     },
   },
   signOutError:

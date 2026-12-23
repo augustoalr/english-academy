@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { BackendReadinessSnapshot } from '../domain/appStatus';
 import type { SignedInSession } from '../domain/auth';
 import {
+  ADMIN_ROUTE,
   buildLoginPathWithReturn,
   buildUnitPath,
   extractReturnPathFromSearch,
@@ -11,6 +12,10 @@ import {
   REVIEW_ROUTE,
 } from '../domain/authRoutes';
 import { es } from '../i18n/es';
+import {
+  adminPublishingService as defaultAdminPublishingService,
+  type AdminPublishingService,
+} from '../services/adminPublishingService';
 import type { AuthService } from '../services/authService';
 import type { CatalogService } from '../services/catalogService';
 import {
@@ -29,6 +34,7 @@ import {
   smartReviewService as defaultSmartReviewService,
   type SmartReviewService,
 } from '../services/smartReviewService';
+import { AdminPublishingView } from './admin/AdminPublishingView';
 import { AdultConfirmationGate } from './auth/AdultConfirmationGate';
 import { ForgotPasswordPage } from './auth/ForgotPasswordPage';
 import { LoginPage } from './auth/LoginPage';
@@ -55,6 +61,7 @@ export interface AppShellProps {
   readonly exerciseAttemptService?: ExerciseAttemptService;
   readonly lessonProgressService?: LessonProgressService;
   readonly smartReviewService?: SmartReviewService;
+  readonly adminPublishingService?: AdminPublishingService;
   readonly navigation: NavigationAdapter;
 }
 
@@ -66,12 +73,14 @@ export function AppShell({
   exerciseAttemptService = defaultExerciseAttemptService,
   lessonProgressService = defaultLessonProgressService,
   smartReviewService = defaultSmartReviewService,
+  adminPublishingService = defaultAdminPublishingService,
   navigation,
 }: AppShellProps) {
   const { location, route, navigate, replace } = useRouter(navigation);
   const [passwordUpdatedNotice, setPasswordUpdatedNotice] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
+  const [adminForUserId, setAdminForUserId] = useState<string | null>(null);
 
   const parsedRoute = parseAppRoute(location.pathname);
 
@@ -84,6 +93,43 @@ export function AppShell({
   });
 
   const { snapshot } = session;
+
+  const authenticatedAdultUserId =
+    readiness.isConfigured &&
+    snapshot.status === 'authenticated' &&
+    snapshot.user !== null &&
+    snapshot.profile !== null &&
+    snapshot.profile.isAdultConfirmed
+      ? snapshot.user.id
+      : null;
+
+  useEffect(() => {
+    if (authenticatedAdultUserId === null) {
+      return;
+    }
+
+    let isMounted = true;
+    void adminPublishingService
+      .checkIsAdmin(authenticatedAdultUserId)
+      .then((result) => {
+        if (!isMounted) {
+          return;
+        }
+        const nextAdminUserId =
+          result.ok && result.data ? authenticatedAdultUserId : null;
+        setAdminForUserId((prev) =>
+          prev === nextAdminUserId ? prev : nextAdminUserId,
+        );
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [adminPublishingService, authenticatedAdultUserId]);
+
+  const isAdmin =
+    authenticatedAdultUserId !== null &&
+    adminForUserId === authenticatedAdultUserId;
 
   useEffect(() => {
     if (!readiness.isConfigured) {
@@ -314,6 +360,16 @@ export function AppShell({
         );
       }
 
+      if (parsedRoute?.kind === 'admin') {
+        return (
+          <AdminPublishingView
+            userId={snapshot.user.id}
+            adminPublishingService={adminPublishingService}
+            onNavigate={navigate}
+          />
+        );
+      }
+
       return (
         <LearnerDashboardView
           user={snapshot.user}
@@ -395,6 +451,18 @@ export function AppShell({
               >
                 {es.navigation.reviewLink}
               </button>
+              {isAdmin ? (
+                <button
+                  type="button"
+                  onClick={() => navigate(ADMIN_ROUTE)}
+                  aria-current={
+                    parsedRoute?.kind === 'admin' ? 'page' : undefined
+                  }
+                  className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+                >
+                  {es.navigation.adminLink}
+                </button>
+              ) : null}
               <button
                 type="button"
                 disabled={isSigningOut}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ADMIN_ROUTE,
   buildLessonPath,
   buildLoginPathWithReturn,
   buildUnitPath,
@@ -134,5 +135,19 @@ describe('authRoutes y prevención de open-redirect', () => {
       '/login?returnTo=%2Freview',
     );
     expect(extractReturnPathFromSearch('?returnTo=%2Freview')).toBe('/review');
+  });
+
+  it('reconoce la ruta privada /admin y conserva returnTo=%2Fadmin', () => {
+    expect(ADMIN_ROUTE).toBe('/admin');
+    expect(isPublicAuthRoute('/admin')).toBe(false);
+    expect(parseAppRoute('/admin')).toEqual({ kind: 'admin' });
+    expect(parseAppRoute('/admin/')).toEqual({ kind: 'admin' });
+    expect(isKnownAppRoute('/admin')).toBe(true);
+    expect(resolveAppRoute('/admin')).toBe('/admin');
+    expect(sanitizeReturnPath('/admin')).toBe('/admin');
+    expect(buildLoginPathWithReturn('/admin')).toBe(
+      '/login?returnTo=%2Fadmin',
+    );
+    expect(extractReturnPathFromSearch('?returnTo=%2Fadmin')).toBe('/admin');
   });
 });
