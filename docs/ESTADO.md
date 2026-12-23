@@ -1,12 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-23 13:21 (+04:00) por Manager
+Última actualización: 2026-12-23 14:25 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- En curso: `T-12` — Borrador de Privacidad y Términos (+18) y `CHANGELOG.md` (`v0.1.0`) (conversación `"T-12 privacidad-changelog"`, rama `t-12-privacidad-changelog`, última tarea del Vertical Slice, no `[DELICADA]`).
-- Bloqueado por el humano: Conectar el repo en Cloudflare Pages siguiendo `docs/DEPLOY.md` cuando Augusto quiera publicar el preview/producción, y aprobar/revisar legalmente el borrador de `docs/PRIVACIDAD_Y_TERMINOS.md` antes de invitar alumnos reales.
-- Próxima tarea propuesta: Cierre de `v0.1.0` (tag SemVer `v0.1.0` tras fusionar `T-12`) y prueba funcional completa del Vertical Slice por Augusto (`docs/PRUEBAS.md`).
+- Completado: **Vertical Slice Piloto A1 (`T-01`–`T-12`) 100 % completado y fusionado en `main`** (`12 / 12` con CI `verify` en verde al primer intento y las 6 migraciones aplicadas en `english-academy-dev`).
+- Bloqueado por el humano: (1) conectar el repo en Cloudflare Pages siguiendo `docs/DEPLOY.md`, (2) revisar/aprobar el borrador `docs/PRIVACIDAD_Y_TERMINOS.md` y ejecutar la prueba funcional completa (`docs/PRUEBAS.md`), y (3) confirmar cuándo crear el tag SemVer `v0.1.0` y decidir la siguiente fase.
+- Próxima tarea propuesta: Esperando prueba funcional y aprobación de Augusto para etiquetar `v0.1.0` y abrir la siguiente fase.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -23,7 +23,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APREND
 | T-09 Smart Review determinista (1 ítem) | T-09 smart-review | `t-09-smart-review` | local | #27 | ✅ Fusionada | 2026-12-22 | `eddd341` | 1 | 2 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (Security Advisor OK) |
 | T-10 Publicación admin (versión inmutable) | T-10 admin-publicacion | `t-10-admin-publicacion` | local | #30 | ✅ Fusionada | 2026-12-23 | `193a4ea` | 1 | 4 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (Security Advisor OK) |
 | T-11 Preparación Cloudflare Pages y `DEPLOY.md` | T-11 deploy-cloudflare | `t-11-deploy-cloudflare` | local | #32 | ✅ Fusionada | 2026-12-23 | `45f1196` | 1 | 0 | CI verde a la primera; `_redirects`, `_headers`, `DEPLOY.md` y guía QA en `PRUEBAS.md` listos |
-| T-12 Privacidad/Términos (+18) y `CHANGELOG.md` | T-12 privacidad-changelog | `t-12-privacidad-changelog` | local | — | 🛠️ En curso | 2026-12-23 | | | | Última tarea del Vertical Slice (`v0.1.0`); prompt en `docs/prompts/T-12.md` (no `[DELICADA]`) |
+| T-12 Privacidad/Términos (+18) y `CHANGELOG.md` | T-12 privacidad-changelog | `t-12-privacidad-changelog` | local | #34 | ✅ Fusionada | 2026-12-23 | `efce52a` | 1 | 0 | CI verde a la primera; `/privacy`, `/terms`, `PRIVACIDAD_Y_TERMINOS.md` (borrador) y `CHANGELOG.md` (`v0.1.0`) listos |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
@@ -31,15 +31,15 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 - [x] Inicializar Git, crear repositorio en GitHub y subir la estructura inicial a `main`.
 - [x] Activar la protección de `main` en GitHub (PR obligatorio + check `verify` obligatorio) y verificarla con un PR de prueba que falle.
 - [x] Confirmar el proyecto de Supabase (`english-academy-dev`, Postgres 17, activo) y variables públicas en `.env.local`.
-- [ ] Crear el proyecto en Cloudflare Pages (cuando lleguemos a `T-11` o desde el inicio para tener previews).
+- [ ] Crear el proyecto en Cloudflare Pages siguiendo `docs/DEPLOY.md` y ejecutar la prueba funcional completa (`docs/PRUEBAS.md`).
+- [ ] Revisar/aprobar `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador +18) y confirmar la creación del tag SemVer `v0.1.0`.
 
 ## Problemas abiertos conocidos
-- Ninguno por ahora (fase de arranque documental completada).
+- Ninguno por ahora (Vertical Slice Piloto A1 `T-01`–`T-12` completado en `main`).
 
 ## Documentos pendientes
-- `CHANGELOG.md` → en curso en `T-12` (al cerrar la `v0.1.0` del Vertical Slice).
-- `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador +18 para aprobación de Augusto) → en curso en `T-12` (antes de abrir a usuarios reales).
+- Ninguno pendiente del Vertical Slice (`docs/DEPLOY.md`, `docs/PRIVACIDAD_Y_TERMINOS.md` y `CHANGELOG.md` creados y fusionados en `main`).
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 6
-- CI verde al primer intento: 11 / 11 · Lecciones anotadas: 11
+- CI verde al primer intento: 12 / 12 · Lecciones anotadas: 12
