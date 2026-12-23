@@ -23,7 +23,8 @@ Antes de producir las 36 unidades y 180 lecciones, construimos una primera reban
 - [docs/ESTADO.md](docs/ESTADO.md) — Pizarra viva de tareas y estado real.
 - [docs/TAREAS.md](docs/TAREAS.md) — Backlog del Vertical Slice (`T-01` a `T-12`).
 - [docs/APRENDIZAJE.md](docs/APRENDIZAJE.md) — Cuaderno de lecciones (Modo profesor: SÍ).
-- [docs/PRUEBAS.md](docs/PRUEBAS.md) — Plan de pruebas, rendimiento y accesibilidad.
+- [docs/PRUEBAS.md](docs/PRUEBAS.md) — Plan de pruebas, guía QA del Vertical Slice, rendimiento y accesibilidad.
+- [docs/DEPLOY.md](docs/DEPLOY.md) — Guía de despliegue en Cloudflare Pages, entornos, migraciones, rollback y límites gratuitos.
 - [SECURITY.md](SECURITY.md) — Inventario de secretos (solo nombres) y reglas de seguridad.
 - [docs/spec/INDEX.md](docs/spec/INDEX.md) — Especificación completa original (`00` al `11`).
 
