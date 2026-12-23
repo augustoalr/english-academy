@@ -35,6 +35,50 @@ Baseline completo de QA: `docs/spec/10_DELIVERY_PLAN_QA_AND_AI_WORKFLOW.md` (§4
 - [ ] Etiquetas accesibles (`aria-label`, `label`) y mensajes de error claros
 - [ ] Respeto a `prefers-reduced-motion` y botones táctiles cómodos en móvil
 
+## Guía de prueba funcional completa del Vertical Slice (`v0.1.0`)
+
+Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare Pages** (Preview o Producción) o en local (`npm run dev`) conectado a `english-academy-dev`. Verificar tanto en **móvil (`360 px` de ancho, sin scroll horizontal)** como en **escritorio (navegación por teclado)**.
+
+### 1. Autenticación (`+18`), recuperación y redirección segura
+- [ ] Abrir `/` sin sesión y comprobar redirección automática a `/login`.
+- [ ] Ir a `/register`: comprobar que exige correo, contraseña (mínimo 8 caracteres), confirmación y casilla obligatoria de mayoría de edad (`+18`), **sin pedir fecha de nacimiento**.
+- [ ] Crear cuenta de estudiante de prueba, confirmar correo si aplica e iniciar sesión.
+- [ ] Cerrar sesión desde el encabezado (`Cerrar sesión`) y comprobar que acceder directo a `/units/A1-U01` redirige a `/login?returnTo=%2Funits%2FA1-U01` y, tras iniciar sesión, devuelve a `/units/A1-U01`.
+- [ ] Probar `/forgot-password` con un correo registrado y verificar recepción del enlace PKCE que abre `/reset-password` y permite guardar una nueva contraseña.
+
+### 2. Dashboard (`/`) y catálogo de unidad (`/units/A1-U01`)
+- [ ] En el Dashboard (`/`), comprobar que prioriza el bloque **Continuar aprendiendo** con acceso directo a `A1-U01-L01`, nivel/unidad actual, contador de **Repasos pendientes** y avance etiquetado como contenido publicado completado (**sin porcentajes ni etiquetas engañosas de dominio CEFR**).
+- [ ] Abrir `/units/A1-U01` (y recargar la página para validar el SPA fallback sin `404`): comprobar que muestra los **4 objetivos comunicativos**, la lección `A1-U01-L01` y el banco de vocabulario desplegable con notas **US** y **UK**.
+- [ ] En vista móvil (`360 px`), comprobar que no hay desbordamiento horizontal ni textos cortados.
+
+### 3. Reproductor de lección (`/lessons/A1-U01-L01`) y 3 tipos de ejercicios
+- [ ] Recorrer las **9 secciones** del ciclo pedagógico (*Comprende → Observa → Practica → Aplica → Reflexiona*) usando los botones de navegación y el índice de secciones.
+- [ ] Abrir **DevTools → Network** antes de responder y resolver los **3 tipos de ejercicios** (`EX01`–`EX06`):
+  - `multiple_choice` (opción múltiple)
+  - `fill_in_the_blank` (completar espacios)
+  - `word_ordering` (ordenar palabras **usando únicamente teclado**: seleccionar fichas, mover izquierda/derecha y quitar sin depender de drag-and-drop).
+- [ ] Confirmar que cada respuesta muestra feedback claro en español (`Correcto`, `Casi — intenta de nuevo` o `Repasa este punto`), explicación y ejemplo en inglés sin depender solo del color.
+- [ ] Verificar en **DevTools → Network** que ninguna respuesta de catálogo ni de evaluación contiene `answer_spec`, `correct_option_id`, `expected_answer`, `accepted_answers`, `expected_token_order` ni llamadas a `exercise_answer_keys`.
+
+### 4. Persistencia de progreso y finalización validada (`T-08`)
+- [ ] Antes de enviar los 6 ejercicios obligatorios, ir a la sección final (`S09`) e intentar pulsar **Finalizar lección**: comprobar que el servidor rechaza la finalización prematura con mensaje claro en español.
+- [ ] Enviar respuestas para los **6 ejercicios obligatorios** y volver a pulsar **Finalizar lección**: comprobar confirmación de **Lección completada**.
+- [ ] Cerrar sesión y volver a iniciar sesión con la misma cuenta: verificar en `/` que aparece **"Contenido publicado completado: 1 de 1 lección"** y que `A1-U01-L01` sigue accesible mediante **Repasar lección**.
+
+### 5. Centro de Repaso / Smart Review determinista (`/review`, `T-09`)
+- [ ] Tras fallar un ejercicio o completar `A1-U01-L01`, comprobar que el Dashboard muestra el contador real de repasos vencidos y abrir `/review`.
+- [ ] Resolver un ítem vencido y confirmar evaluación en servidor con explicación en español.
+- [ ] Al acertar, comprobar que el ítem queda bloqueado contra re-envío inmediato (**Repaso completado**), actualiza su próximo intervalo (**en 1 día**) y pasa a la sección **Próximos repasos programados**.
+- [ ] Volver al Dashboard (`/`) y confirmar que el contador de repasos pendientes refleja el descuento real.
+
+### 6. Publicación administrativa inmutable (`/admin`, `T-10`)
+- [ ] Con una cuenta de rol `learner`, abrir `/admin` y comprobar que muestra **Acceso restringido** sin exponer borradores ni auditoría.
+- [ ] Con una cuenta que tenga rol `admin` en `user_roles`, abrir `/admin`:
+  - Crear un borrador `v2` de `A1-U01-L01` con una nota de cambio.
+  - Abrir el diálogo **Publicar versión inmutable**, confirmar y verificar que `v2` pasa a **Publicada (inmutable)** (`Versión vigente`) y `v1` queda como **Retirada**.
+  - Verificar que aparecen las entradas de creación y publicación en **Registro de auditoría** (`audit_logs`).
+  - Iniciar sesión con la cuenta `learner` anterior y comprobar que sus intentos previos y su progreso completado de `v1` siguen intactos.
+
 ## Registro de pruebas manuales
 
 | Fecha | Tarea | Paso | Esperado | Lo que vi | Resultado |
