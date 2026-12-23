@@ -1,12 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-23 11:32 (+04:00) por Manager
+Última actualización: 2026-12-23 13:21 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- En curso: `T-11` — Despliegue en Cloudflare Pages y creación de `docs/DEPLOY.md` (conversación `"T-11 deploy-cloudflare"`, rama `t-11-deploy-cloudflare`, no `[DELICADA]`).
-- Bloqueado por el humano: Para activar el despliegue real en Cloudflare Pages (al cerrar `T-11`), Augusto deberá conectar el repo en su cuenta de Cloudflare Pages siguiendo `docs/DEPLOY.md`.
-- Próxima tarea propuesta: `T-12` — Borrador de Privacidad y Términos (+18) y `CHANGELOG.md` (`v0.1.0`) (última tarea del Vertical Slice, no `[DELICADA]`).
+- En curso: `T-12` — Borrador de Privacidad y Términos (+18) y `CHANGELOG.md` (`v0.1.0`) (conversación `"T-12 privacidad-changelog"`, rama `t-12-privacidad-changelog`, última tarea del Vertical Slice, no `[DELICADA]`).
+- Bloqueado por el humano: Conectar el repo en Cloudflare Pages siguiendo `docs/DEPLOY.md` cuando Augusto quiera publicar el preview/producción, y aprobar/revisar legalmente el borrador de `docs/PRIVACIDAD_Y_TERMINOS.md` antes de invitar alumnos reales.
+- Próxima tarea propuesta: Cierre de `v0.1.0` (tag SemVer `v0.1.0` tras fusionar `T-12`) y prueba funcional completa del Vertical Slice por Augusto (`docs/PRUEBAS.md`).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -22,8 +22,8 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APREND
 | T-08 Persistencia de progreso y cierre lección | T-08 progreso-leccion | `t-08-progreso-leccion` | local | #24 | ✅ Fusionada | 2026-12-22 | `e4155a5` | 1 | 0 | `[DELICADA]` Prompt `APTO` y PR `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (Security Advisor OK) |
 | T-09 Smart Review determinista (1 ítem) | T-09 smart-review | `t-09-smart-review` | local | #27 | ✅ Fusionada | 2026-12-22 | `eddd341` | 1 | 2 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (Security Advisor OK) |
 | T-10 Publicación admin (versión inmutable) | T-10 admin-publicacion | `t-10-admin-publicacion` | local | #30 | ✅ Fusionada | 2026-12-23 | `193a4ea` | 1 | 4 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (Security Advisor OK) |
-| T-11 Preparación Cloudflare Pages y `DEPLOY.md` | T-11 deploy-cloudflare | `t-11-deploy-cloudflare` | local | — | 🛠️ En curso | 2026-12-23 | | | | Prompt verificado en `docs/prompts/T-11.md` (no `[DELICADA]`) |
-| T-12 Privacidad/Términos (+18) y `CHANGELOG.md` | — | — | — | — | ⏳ Pendiente | | | | | Depende de T-11 |
+| T-11 Preparación Cloudflare Pages y `DEPLOY.md` | T-11 deploy-cloudflare | `t-11-deploy-cloudflare` | local | #32 | ✅ Fusionada | 2026-12-23 | `45f1196` | 1 | 0 | CI verde a la primera; `_redirects`, `_headers`, `DEPLOY.md` y guía QA en `PRUEBAS.md` listos |
+| T-12 Privacidad/Términos (+18) y `CHANGELOG.md` | T-12 privacidad-changelog | `t-12-privacidad-changelog` | local | — | 🛠️ En curso | 2026-12-23 | | | | Última tarea del Vertical Slice (`v0.1.0`); prompt en `docs/prompts/T-12.md` (no `[DELICADA]`) |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
@@ -37,10 +37,9 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 - Ninguno por ahora (fase de arranque documental completada).
 
 ## Documentos pendientes
-- `docs/DEPLOY.md` → se crea en `T-11` (antes del primer deploy a Cloudflare Pages).
-- `CHANGELOG.md` → se crea en `T-12` (al cerrar la v0.1.0 del Vertical Slice).
-- `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador +18 para aprobación de Augusto) → se crea en `T-12` (antes de abrir a usuarios reales).
+- `CHANGELOG.md` → en curso en `T-12` (al cerrar la `v0.1.0` del Vertical Slice).
+- `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador +18 para aprobación de Augusto) → en curso en `T-12` (antes de abrir a usuarios reales).
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 6
-- CI verde al primer intento: 10 / 10 · Lecciones anotadas: 10
+- CI verde al primer intento: 11 / 11 · Lecciones anotadas: 11
