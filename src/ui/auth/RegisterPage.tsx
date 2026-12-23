@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import type { AuthErrorCode, SignedInSession } from '../../domain/auth';
+import { PRIVACY_ROUTE, TERMS_ROUTE } from '../../domain/authRoutes';
 import {
   MAX_DISPLAY_NAME_LENGTH,
   validateRegisterForm,
@@ -246,6 +247,26 @@ export function RegisterPage({
               {es.auth.validation[fieldErrors.isAdultConfirmed]}
             </p>
           ) : null}
+
+          <p className="pt-1 text-ink-secondary ea-caption break-words">
+            {es.legal.registerConsentPrefix}{' '}
+            <AppLink
+              to={PRIVACY_ROUTE}
+              onNavigate={onNavigate}
+              className="font-semibold text-ink-action underline underline-offset-4 hover:text-action-primary-hover"
+            >
+              {es.legal.privacyLinkLabel}
+            </AppLink>{' '}
+            {es.legal.registerConsentConnector}{' '}
+            <AppLink
+              to={TERMS_ROUTE}
+              onNavigate={onNavigate}
+              className="font-semibold text-ink-action underline underline-offset-4 hover:text-action-primary-hover"
+            >
+              {es.legal.termsLinkLabel}
+            </AppLink>{' '}
+            {es.legal.registerConsentSuffix}
+          </p>
         </div>
 
         <button

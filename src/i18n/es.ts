@@ -620,6 +620,111 @@ export const es = {
         'Ocurrió un problema inesperado al procesar la operación administrativa. Intenta de nuevo.',
     },
   },
+  legal: {
+    privacyLinkLabel: 'Política de privacidad',
+    termsLinkLabel: 'Términos de uso',
+    footerNavLabel: 'Documentos legales del piloto',
+    documentNavLabel: 'Navegación de documentos legales',
+    registerConsentPrefix: 'Consulta el borrador de',
+    registerConsentConnector: 'y los',
+    registerConsentSuffix: 'del piloto para adultos (+18).',
+    draftBadge: 'Borrador del piloto v0.1.0 · Solo adultos (+18)',
+    draftNotice:
+      'Este contenido es un borrador operativo del piloto v0.1.0, pendiente de aprobación de Augusto (dueño del producto) y revisión legal profesional antes de abrir registros públicos o cobros.',
+    backToLoginLabel: 'Volver a iniciar sesión',
+    backToDashboardLabel: 'Volver al panel',
+    switchToTermsLabel: 'Ver Términos de uso',
+    switchToPrivacyLabel: 'Ver Política de privacidad',
+    privacy: {
+      eyebrow: 'Privacidad · Piloto v0.1.0 (+18)',
+      title: 'Política de privacidad',
+      description:
+        'Resumen fiel del borrador de privacidad para el piloto gratuito de English Academy dirigido exclusivamente a adultos (+18).',
+      sections: [
+        {
+          id: 'privacy-age',
+          title: '1. Piloto exclusivo para adultos (+18) sin fecha de nacimiento',
+          paragraphs: [
+            'Esta fase piloto de English Academy está destinada únicamente a personas mayores de 18 años. No se permite el registro ni el uso por parte de menores de edad.',
+            'Para minimizar datos personales, solo solicitamos confirmación explícita de mayoría de edad (+18) como indicador booleano. No pedimos ni almacenamos fecha de nacimiento.',
+          ],
+          items: [],
+        },
+        {
+          id: 'privacy-collected',
+          title: '2. Datos mínimos que sí recolectamos',
+          paragraphs: [
+            'Guardamos únicamente la información imprescindible para autenticar tu cuenta y conservar tu aprendizaje:',
+          ],
+          items: [
+            'Correo electrónico y contraseña cifrada (gestionada por Supabase Auth).',
+            'Nombre visible opcional (hasta 100 caracteres), confirmación booleana +18 e idioma preferido (es).',
+            'Intentos de ejercicios, progreso de lecciones y programación de repasos espaciados (Smart Review).',
+            'Registro de auditoría administrativa (solo para acciones de publicación realizadas por cuentas con rol admin).',
+          ],
+        },
+        {
+          id: 'privacy-not-collected',
+          title: '3. Datos que NO recolectamos en el piloto',
+          paragraphs: [
+            'En la versión piloto v0.1.0 no solicitamos ni procesamos:',
+          ],
+          items: [
+            'Fecha de nacimiento ni documentos oficiales de identidad.',
+            'Datos bancarios, tarjetas ni información de pagos o suscripciones.',
+            'Grabaciones de voz, audio del estudiante ni ubicación geográfica precisa.',
+          ],
+        },
+        {
+          id: 'privacy-infra-rights',
+          title: '4. Finalidad, proveedores y derechos durante el piloto',
+          paragraphs: [
+            'Los datos se usan exclusivamente para ofrecer las lecciones, validar respuestas en el servidor y guardar tu avance. La infraestructura del piloto opera sobre Cloudflare Pages (sitio estático) y Supabase (autenticación y base de datos PostgreSQL con aislamiento RLS por usuario).',
+            'Puedes solicitar consulta, corrección o eliminación de tu cuenta y progreso contactando directamente con Augusto (dueño del producto) a través del canal indicado en tu invitación al piloto.',
+          ],
+          items: [],
+        },
+      ],
+    },
+    terms: {
+      eyebrow: 'Términos · Piloto v0.1.0 (+18)',
+      title: 'Términos de uso',
+      description:
+        'Condiciones del piloto técnico v0.1.0 de English Academy para estudiantes adultos (+18), sin cobros activos ni certificación CEFR oficial.',
+      sections: [
+        {
+          id: 'terms-age-free',
+          title: '1. Alcance del piloto gratuito (+18, sin cobros)',
+          paragraphs: [
+            'El acceso al piloto v0.1.0 de English Academy es exclusivo para mayores de 18 años y completamente gratuito.',
+            'No existen pagos, suscripciones activas, renovaciones automáticas ni cargos ocultos en esta fase.',
+          ],
+          items: [],
+        },
+        {
+          id: 'terms-academic',
+          title: '2. Alcance académico honesto (sin certificación CEFR oficial)',
+          paragraphs: [
+            'Los niveles A1–B1 y el avance mostrado reflejan únicamente el contenido publicado que has completado en la plataforma.',
+          ],
+          items: [
+            'Completar lecciones no constituye una certificación oficial CEFR ni sustituye exámenes acreditados.',
+            'Los ejercicios estructurados se evalúan en el servidor con reglas deterministas.',
+            'La sección de aplicación guiada (Apply) es autoevaluada con respuesta modelo y lista de verificación, sin calificación automática por IA.',
+          ],
+        },
+        {
+          id: 'terms-use',
+          title: '3. Uso responsable, contenido y disponibilidad',
+          paragraphs: [
+            'Al participar en el piloto te comprometes a confirmar verazmente tu mayoría de edad (+18), proteger tus credenciales y no intentar eludir controles de seguridad ni extraer claves internas de evaluación.',
+            'El contenido académico pertenece a English Academy y se ofrece solo para estudio personal no comercial. Por tratarse de un piloto técnico, el servicio puede recibir ajustes o mantenimientos temporales.',
+          ],
+          items: [],
+        },
+      ],
+    },
+  },
   signOutError:
     'No pudimos cerrar tu sesión en este momento. Inténtalo de nuevo.',
   footer: {

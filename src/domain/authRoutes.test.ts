@@ -8,10 +8,14 @@ import {
   hasSensitiveAuthParams,
   isKnownAppRoute,
   isPublicAuthRoute,
+  isPublicLegalRoute,
   parseAppRoute,
+  PRIVACY_ROUTE,
+  PUBLIC_LEGAL_ROUTES,
   resolveAppRoute,
   REVIEW_ROUTE,
   sanitizeReturnPath,
+  TERMS_ROUTE,
 } from './authRoutes';
 
 describe('authRoutes y prevención de open-redirect', () => {
@@ -149,5 +153,38 @@ describe('authRoutes y prevención de open-redirect', () => {
       '/login?returnTo=%2Fadmin',
     );
     expect(extractReturnPathFromSearch('?returnTo=%2Fadmin')).toBe('/admin');
+  });
+
+  it('reconoce las rutas legales públicas (/privacy y /terms) sin confundirlas con public_auth', () => {
+    expect(PRIVACY_ROUTE).toBe('/privacy');
+    expect(TERMS_ROUTE).toBe('/terms');
+    expect(PUBLIC_LEGAL_ROUTES).toEqual(['/privacy', '/terms']);
+
+    expect(isPublicLegalRoute('/privacy')).toBe(true);
+    expect(isPublicLegalRoute('/privacy/')).toBe(true);
+    expect(isPublicLegalRoute('/terms')).toBe(true);
+    expect(isPublicLegalRoute('/terms/')).toBe(true);
+    expect(isPublicLegalRoute('/login')).toBe(false);
+    expect(isPublicLegalRoute('/')).toBe(false);
+
+    expect(isPublicAuthRoute('/privacy')).toBe(false);
+    expect(isPublicAuthRoute('/terms')).toBe(false);
+
+    expect(parseAppRoute('/privacy')).toEqual({
+      kind: 'public_legal',
+      route: '/privacy',
+    });
+    expect(parseAppRoute('/terms/')).toEqual({
+      kind: 'public_legal',
+      route: '/terms',
+    });
+
+    expect(isKnownAppRoute('/privacy')).toBe(true);
+    expect(isKnownAppRoute('/terms')).toBe(true);
+    expect(resolveAppRoute('/privacy')).toBe('/privacy');
+    expect(resolveAppRoute('/terms/')).toBe('/terms');
+
+    expect(sanitizeReturnPath('/privacy')).toBe('/privacy');
+    expect(sanitizeReturnPath('/terms')).toBe('/terms');
   });
 });

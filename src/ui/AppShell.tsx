@@ -8,8 +8,10 @@ import {
   extractReturnPathFromSearch,
   isKnownAppRoute,
   parseAppRoute,
+  PRIVACY_ROUTE,
   PRIVATE_HOME_ROUTE,
   REVIEW_ROUTE,
+  TERMS_ROUTE,
 } from '../domain/authRoutes';
 import { es } from '../i18n/es';
 import {
@@ -43,7 +45,9 @@ import { RegisterPage } from './auth/RegisterPage';
 import { ResetPasswordPage } from './auth/ResetPasswordPage';
 import { useAuthSession } from './auth/useAuthSession';
 import { LessonPlayerView } from './lesson/LessonPlayerView';
+import { LegalDocumentView } from './legal/LegalDocumentView';
 import { UnitDetailView } from './catalog/UnitDetailView';
+import { AppLink } from './components/AppLink';
 import { ConnectionStatusCard } from './components/ConnectionStatusCard';
 import { LoadingState } from './components/LoadingState';
 import { LearnerDashboardView } from './dashboard/LearnerDashboardView';
@@ -146,7 +150,11 @@ export function AppShell({
     }
 
     if (snapshot.status === 'recovery') {
-      if (route !== '/reset-password') {
+      const currentParsed = parseAppRoute(location.pathname);
+      if (
+        route !== '/reset-password' &&
+        currentParsed?.kind !== 'public_legal'
+      ) {
         replace('/reset-password');
       }
       return;
@@ -154,7 +162,11 @@ export function AppShell({
 
     if (snapshot.status === 'unauthenticated') {
       const currentParsed = parseAppRoute(location.pathname);
-      if (currentParsed !== null && currentParsed.kind !== 'public_auth') {
+      if (
+        currentParsed !== null &&
+        currentParsed.kind !== 'public_auth' &&
+        currentParsed.kind !== 'public_legal'
+      ) {
         const returnTarget = `${location.pathname}${location.search}`;
         replace(buildLoginPathWithReturn(returnTarget));
       }
@@ -210,6 +222,18 @@ export function AppShell({
   };
 
   const renderMainContent = () => {
+    if (parsedRoute?.kind === 'public_legal') {
+      return (
+        <LegalDocumentView
+          route={parsedRoute.route}
+          isAuthenticated={
+            readiness.isConfigured && snapshot.status === 'authenticated'
+          }
+          onNavigate={navigate}
+        />
+      );
+    }
+
     if (!readiness.isConfigured || snapshot.status === 'unconfigured') {
       return (
         <div className="space-y-6">
@@ -499,13 +523,35 @@ export function AppShell({
       </main>
 
       <footer className="border-t border-border-subtle bg-surface-card">
-        <div className="ea-container space-y-1 py-6">
-          <p className="font-medium text-ink-primary ea-caption break-words">
-            {es.footer.pilotNotice}
-          </p>
-          <p className="text-ink-muted ea-caption break-words">
-            {es.footer.architectureNote}
-          </p>
+        <div className="ea-container flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p className="font-medium text-ink-primary ea-caption break-words">
+              {es.footer.pilotNotice}
+            </p>
+            <p className="text-ink-muted ea-caption break-words">
+              {es.footer.architectureNote}
+            </p>
+          </div>
+
+          <nav
+            aria-label={es.legal.footerNavLabel}
+            className="flex flex-wrap items-center gap-4"
+          >
+            <AppLink
+              to={PRIVACY_ROUTE}
+              onNavigate={navigate}
+              className="ea-touch-target inline-flex items-center font-semibold text-ink-action ea-caption underline underline-offset-4 hover:text-action-primary-hover"
+            >
+              {es.legal.privacyLinkLabel}
+            </AppLink>
+            <AppLink
+              to={TERMS_ROUTE}
+              onNavigate={navigate}
+              className="ea-touch-target inline-flex items-center font-semibold text-ink-action ea-caption underline underline-offset-4 hover:text-action-primary-hover"
+            >
+              {es.legal.termsLinkLabel}
+            </AppLink>
+          </nav>
         </div>
       </footer>
     </div>

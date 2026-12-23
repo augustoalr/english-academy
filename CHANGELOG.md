@@ -1,0 +1,40 @@
+# Changelog
+
+Todos los cambios relevantes de **English Academy** se documentan en este archivo.
+
+El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y este proyecto sigue [Semantic Versioning (SemVer)](https://semver.org/lang/es/).
+
+## [Unreleased]
+
+- Próximas fases tras la validación del piloto `v0.1.0` (ampliación curricular A1–B1, audio/listening y revisión legal previa a apertura pública).
+
+## [0.1.0] - 2026-12-23
+
+Primera versión completa del **Vertical Slice del Piloto A1** (solo adultos `+18`, inglés internacional base estadounidense US con notas británicas UK, sin cobros ni certificación CEFR oficial).
+
+### Added
+- **Base modular y sistema de diseño (`T-01`):** aplicación React + TypeScript estricto + Vite + Tailwind CSS v4 con separación de capas (`src/ui/`, `src/domain/`, `src/services/`, `src/i18n/es.ts`), tokens semánticos WCAG 2.2 AA, estados reutilizables (`loading`, `error`, `empty`) y comando `npm run verify`.
+- **Autenticación completa `+18` (`T-03`):** flujos de registro, inicio de sesión, cierre de sesión y recuperación de contraseña sobre Supabase Auth PKCE, con confirmación explícita de mayoría de edad `+18` (sin solicitar ni guardar fecha de nacimiento) y rutas protegidas.
+- **Catálogo curricular versionado y semilla real (`T-04`):** modelo de `programs`, `levels`, `units`, `lessons`, `lesson_versions`, `exercises` y `exercise_versions` con validación Zod y semilla publicada de la unidad `A1-U01` (*Introductions*) y lección `A1-U01-L01` (*Saludos y presentaciones*).
+- **Motor de corrección en servidor (`T-05`):** normalización conservadora y RPC `submit_exercise_attempt` para 3 tipos de ejercicios de texto (opción múltiple, completar espacios y ordenar palabras) con registro append-only en `exercise_attempts` y explicación inmediata en español.
+- **Dashboard del estudiante y catálogo `A1-U01` (`T-06`):** panel principal mobile-first con acceso directo a *Continuar aprendiendo*, avance de contenido publicado completado, contador de repasos pendientes y vista detallada de unidad con vocabulario US/UK.
+- **Reproductor dinámico de lección (`T-07`):** ciclo pedagógico completo (*Understand → Observe → Practice → Apply → Reflect*) renderizado 100 % desde datos estructurados, con 3 ejercicios accesibles por teclado y autoevaluación guiada sin calificación automática por IA.
+- **Persistencia de progreso y finalización validada (`T-08`):** tabla `lesson_progress`, sincronización automática por trigger y RPC idempotente `complete_lesson` que exige haber enviado todos los ejercicios obligatorios antes de marcar la lección como completada.
+- **Smart Review determinista (`T-09`):** tablas `review_items` y `user_review_schedule`, planificador determinista (`0 → 1 → 3 → 7 → 14 → 30` días), RPC `submit_review_attempt` y pantalla del Centro de Repaso (`/review`).
+- **Publicación administrativa inmutable (`T-10`):** registro `audit_logs` append-only, RPCs `create_lesson_draft_from_published` y `publish_lesson_version` con preservación histórica de intentos/progreso, y panel protegido `/admin`.
+- **Despliegue en Cloudflare Pages (`T-11`):** enrutamiento SPA (`public/_redirects`) y cabeceras HTTP de seguridad y caché (`public/_headers`).
+- **Vistas legales públicas del piloto (`T-12`):** rutas públicas accesibles `/privacy` y `/terms` (disponibles con y sin sesión) con enlaces visibles en el pie de página y en el formulario de registro.
+
+### Security
+- **Perfiles, roles y RLS estricto (`T-02`):** migración inicial de `profiles`, `roles` (`learner`, `editor`, `reviewer`, `admin`) y `user_roles` con aislamiento RLS y suite automatizada de verificación en PGlite (`npm run verify:db`).
+- **Protección anti-open-redirect (`T-03`):** saneamiento estricto de `returnTo` y validación de rutas internas en el cliente.
+- **Aislamiento total de claves de respuesta (`T-04`, `T-05`):** tabla `exercise_answer_keys` con 0 permisos para clientes, restricciones `CHECK` recursivas en JSONB y regla ESLint bloqueando la importación de archivos de currículo fuente desde `src/`.
+- **Inmutabilidad y auditoría administrativa (`T-04`, `T-10`):** triggers de inmutabilidad en versiones publicadas/retiradas y `audit_logs` append-only con verificación de rol `admin` exclusivamente en servidor (`private.is_admin()`).
+- **Cabeceras de seguridad en producción (`T-11`):** `Content-Security-Policy` sin `unsafe-inline`/`unsafe-eval` en `script-src`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` y HSTS.
+
+### Documentation
+- **Guía de despliegue y QA (`T-11`):** creación de `docs/DEPLOY.md` (entornos local/preview/prod, Cloudflare Pages, Supabase Auth, migraciones, rollback y límites gratuitos) y guía QA completa del Vertical Slice en `docs/PRUEBAS.md`.
+- **Borrador legal y registro de cambios (`T-12`):** creación de `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador del piloto `+18`, minimización de datos, sin cobros ni certificación CEFR oficial) y `CHANGELOG.md` (`v0.1.0`).
+
+[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/augustoalr/english-academy/releases/tag/v0.1.0
