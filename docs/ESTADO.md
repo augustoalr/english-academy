@@ -1,12 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-23 09:31 (+04:00) por Manager
+Última actualización: 2026-12-23 11:32 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- En curso: `T-10` — Flujo mínimo de publicación administrativa (versión inmutable) `[DELICADA]` (conversación `"T-10 admin-publicacion"`, rama `t-10-admin-publicacion`, prompt `APTO` por el Revisor en v2).
-- Bloqueado por el humano: Ninguno para `T-10` (Cloudflare Pages se necesitará en `T-11`).
-- Próxima tarea propuesta: `T-11` — Despliegue en Cloudflare Pages y creación de `docs/DEPLOY.md` (al fusionar `T-10`, no `[DELICADA]`).
+- En curso: `T-11` — Despliegue en Cloudflare Pages y creación de `docs/DEPLOY.md` (conversación `"T-11 deploy-cloudflare"`, rama `t-11-deploy-cloudflare`, no `[DELICADA]`).
+- Bloqueado por el humano: Para activar el despliegue real en Cloudflare Pages (al cerrar `T-11`), Augusto deberá conectar el repo en su cuenta de Cloudflare Pages siguiendo `docs/DEPLOY.md`.
+- Próxima tarea propuesta: `T-12` — Borrador de Privacidad y Términos (+18) y `CHANGELOG.md` (`v0.1.0`) (última tarea del Vertical Slice, no `[DELICADA]`).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -21,8 +21,8 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APREND
 | T-07 Lesson player y 3 ejercicios accesibles | T-07 lesson-player | `t-07-lesson-player` | local | #21 | ✅ Fusionada | 2026-12-17 | `b1a7bf7` | 1 | 0 | CI verde a la primera; prueba funcional entregada |
 | T-08 Persistencia de progreso y cierre lección | T-08 progreso-leccion | `t-08-progreso-leccion` | local | #24 | ✅ Fusionada | 2026-12-22 | `e4155a5` | 1 | 0 | `[DELICADA]` Prompt `APTO` y PR `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (Security Advisor OK) |
 | T-09 Smart Review determinista (1 ítem) | T-09 smart-review | `t-09-smart-review` | local | #27 | ✅ Fusionada | 2026-12-22 | `eddd341` | 1 | 2 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (Security Advisor OK) |
-| T-10 Publicación admin (versión inmutable) | T-10 admin-publicacion | `t-10-admin-publicacion` | local | — | 🛠️ En curso | 2026-12-23 | | | 4 | `[DELICADA]` Prompt `APTO` del Revisor (v2) en `docs/prompts/T-10.md` |
-| T-11 Preparación Cloudflare Pages y `DEPLOY.md` | — | — | — | — | ⏳ Pendiente | | | | | Depende de T-09, T-10 |
+| T-10 Publicación admin (versión inmutable) | T-10 admin-publicacion | `t-10-admin-publicacion` | local | #30 | ✅ Fusionada | 2026-12-23 | `193a4ea` | 1 | 4 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (Security Advisor OK) |
+| T-11 Preparación Cloudflare Pages y `DEPLOY.md` | T-11 deploy-cloudflare | `t-11-deploy-cloudflare` | local | — | 🛠️ En curso | 2026-12-23 | | | | Prompt verificado en `docs/prompts/T-11.md` (no `[DELICADA]`) |
 | T-12 Privacidad/Términos (+18) y `CHANGELOG.md` | — | — | — | — | ⏳ Pendiente | | | | | Depende de T-11 |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
@@ -43,4 +43,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 6
-- CI verde al primer intento: 9 / 9 · Lecciones anotadas: 9
+- CI verde al primer intento: 10 / 10 · Lecciones anotadas: 10
