@@ -151,10 +151,56 @@ Alcance de esta fase: **Vertical Slice A1** (piloto solo adultos `+18`, inglés 
 - Historia de usuario: Como dueño del producto quiero contar con el borrador de privacidad/términos para adultos y el registro de cambios `v0.1.0` antes de invitar a los primeros usuarios piloto.
 - Objetivo: Crear `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador para aprobación de Augusto y futura revisión legal, reflejando piloto `+18` sin pagos) y `CHANGELOG.md` con el resumen de `v0.1.0`.
 - Criterios de aceptación:
-  - [ ] `docs/PRIVACIDAD_Y_TERMINOS.md` detalla datos mínimos recolectados (correo, nombre opcional, progreso), exclusión de menores en piloto y ausencia de certificación CEFR oficial o cobros todavía.
-  - [ ] `CHANGELOG.md` creado en formato Keep a Changelog + SemVer documentando el Vertical Slice `v0.1.0`.
-  - [ ] Enlaces visibles en el pie de página/registro de la app apuntando a privacidad y términos.
-  - [ ] CI `verify` en verde.
+  - [x] `docs/PRIVACIDAD_Y_TERMINOS.md` detalla datos mínimos recolectados (correo, nombre opcional, progreso), exclusión de menores en piloto y ausencia de certificación CEFR oficial o cobros todavía.
+  - [x] `CHANGELOG.md` creado en formato Keep a Changelog + SemVer documentando el Vertical Slice `v0.1.0`.
+  - [x] Enlaces visibles en el pie de página/registro de la app apuntando a privacidad y términos.
+  - [x] CI `verify` en verde.
 - Depende de: T-11
 - Marca: —
+- Estado: ✅ (`v0.1.0` etiquetada)
+
+---
+
+# Fase 2 — Unidad `A1-U01` completa + Rediseño visual académico (`v0.2.0`)
+
+Alcance aprobado por Augusto (2026-12-23): elevar la experiencia visual y UX a una plataforma académica moderna, editorial y sobria (`docs/spec/09_DESIGN_SYSTEM_AND_UX.md`), y completar toda la unidad piloto `A1-U01` (`L01`–`L05`, 30 ejercicios, banco de *Smart Review* y evaluación de unidad `A1-U01-ASSESS`) manteniendo `+18`, inglés internacional base US con notas UK, cero APIs de pago y validación 100 % en servidor.
+
+## T-13 — Rediseño visual académico, Landing pública y mejoras de UX (Shell, Dashboard, Unidad y Lección)
+- Historia de usuario: Como estudiante adulto quiero entrar a una academia online con diseño moderno, claro y editorial (tanto al visitar la portada sin cuenta como al estudiar mi unidad y lección) para sentir una experiencia seria y fácil de seguir en móvil y escritorio.
+- Objetivo: Refinar el sistema de diseño (`tokens.css` y `styles.css`), añadir la portada pública académica en `/` para visitantes sin sesión (manteniendo protegidas todas las rutas privadas), incorporar iconografía SVG semántica sin dependencias extra y barras de progreso honestas (`<progress>`), y elevar visualmente `AppShell`, `LearnerDashboardView`, `UnitDetailView`, `LessonPlayerView` y `AuthCardLayout`.
+- Criterios de aceptación:
+  - [ ] Portada pública académica en `/` para visitantes sin sesión con propuesta de valor honesta (`+18`, sin pagos, sin promesas CEFR oficiales) y accesos a `/register` y `/login`; `/units/*`, `/lessons/*`, `/review` y `/admin` siguen redirigiendo a `/login?returnTo=...`.
+  - [ ] Sistema de diseño refinado en `tokens.css` / `styles.css` manteniendo contraste WCAG 2.2 AA, cero colores hardcodeados en TSX, cero dependencias nuevas y soporte `prefers-reduced-motion`.
+  - [ ] Navegación, Dashboard, Vista de Unidad (roadmap de lecciones + tarjetas de vocabulario US/UK) y Lesson Player (barra de progreso de secciones + vista móvil sin scroll horizontal a 360 px) actualizados con jerarquía visual editorial y progreso etiquetado honestamente como contenido completado.
+  - [ ] `npm run verify` y `npm run verify:db` en verde (actualizando pruebas de `/` anónimo y `docs/DEPLOY.md` smoke test #1).
+- Depende de: T-12 (`v0.1.0`)
+- Marca: —
+- Estado: 🛠️
+
+## T-14 — Motor de servidor para 5 nuevos tipos de ejercicio de `A1-U01` `[DELICADA]`
+- Historia de usuario: Como plataforma quiero corregir en el servidor los ejercicios de emparejar (`matching`), transformación de oraciones (`sentence_transformation`), respuesta corta (`short_answer`), comprensión lectora (`reading_comprehension`) y verdadero/falso (`true_false`) para soportar las lecciones `L02`–`L05` sin exponer claves de respuesta.
+- Objetivo: Extender las restricciones de esquema, los esquemas Zod (`curriculumSchema.ts`), las RPCs `submit_exercise_attempt` y `submit_review_attempt` (incluyendo validación estricta de pares en `matching` y retorno de `evidence_span` post-envío), y añadir pruebas PGlite de RLS y paridad.
+- Depende de: T-13
+- Marca: `[DELICADA]`
+- Estado: ⏳
+
+## T-15 — Semilla completa de `A1-U01` (`L02`–`L05` + banco de Smart Review) y desbloqueo secuencial `[DELICADA]`
+- Historia de usuario: Como estudiante A1 quiero recorrer las 5 lecciones completas de la unidad `A1-U01` en orden progresivo con su banco de *Smart Review* para construir fluidez paso a paso.
+- Objetivo: Crear la migración idempotente que siembra `A1-U01-L02` a `A1-U01-L05` (24 ejercicios nuevos, 24 `exercise_answer_keys` aisladas y los `smart_review_seed_items` de cada lección) y aplica desbloqueo secuencial por `prerequisites` en servidor/catálogo sin afectar el progreso previo de `L01`.
+- Depende de: T-14
+- Marca: `[DELICADA]`
+- Estado: ⏳
+
+## T-16 — Nuevas secciones (`reading`, `listening` fallback) y ejercicios accesibles en Lesson Player y Smart Review
+- Historia de usuario: Como estudiante A1 quiero resolver todos los nuevos tipos de ejercicio de `L02`–`L05` y leer las secciones de lectura y escucha guiada desde teclado o móvil con feedback claro.
+- Objetivo: Implementar `MatchingExercise` (100 % accesible por teclado sin drag-and-drop), `TextTransformExercise` (`sentence_transformation`/`short_answer`), `ChoiceReadingExercise` (`reading_comprehension`/`true_false` con `evidence_span` post-envío), las secciones `reading` y `listening` (modo lectura con transcripción y guía de pronunciación), y el estado de lección bloqueada con prerrequisito en `UnitDetailView`.
+- Depende de: T-15
+- Marca: —
+- Estado: ⏳
+
+## T-17 — Evaluación de unidad `A1-U01-ASSESS` (servidor + UI) y cierre `v0.2.0` `[DELICADA]`
+- Historia de usuario: Como estudiante A1 quiero realizar la evaluación final de la unidad `A1-U01` tras completar las 5 lecciones para comprobar mi avance real y recibir retroalimentación detallada.
+- Objetivo: Crear migración de `unit_assessments` y `assessment_attempts` con RLS, semilla de `A1-U01-ASSESS` (10 preguntas con umbral configurable `80 %` y tarea productiva guiada sin calificación automática de IA), vista de evaluación y resultados en UI, y actualizar `CHANGELOG.md` para `v0.2.0`.
+- Depende de: T-16
+- Marca: `[DELICADA]`
 - Estado: ⏳
