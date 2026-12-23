@@ -1,12 +1,13 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-23 14:25 (+04:00) por Manager
+Última actualización: 2026-12-23 16:08 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Completado: **Vertical Slice Piloto A1 (`T-01`–`T-12`) 100 % completado y fusionado en `main`** (`12 / 12` con CI `verify` en verde al primer intento y las 6 migraciones aplicadas en `english-academy-dev`).
-- Bloqueado por el humano: (1) conectar el repo en Cloudflare Pages siguiendo `docs/DEPLOY.md`, (2) revisar/aprobar el borrador `docs/PRIVACIDAD_Y_TERMINOS.md` y ejecutar la prueba funcional completa (`docs/PRUEBAS.md`), y (3) confirmar cuándo crear el tag SemVer `v0.1.0` y decidir la siguiente fase.
-- Próxima tarea propuesta: Esperando prueba funcional y aprobación de Augusto para etiquetar `v0.1.0` y abrir la siguiente fase.
+- Hito cerrado: **Vertical Slice Piloto A1 (`v0.1.0`)** validado en vivo en `https://english-academy-9xa.pages.dev` (`PASÓ` por Augusto) y etiquetado en Git (`v0.1.0`).
+- En curso (Fase 2 — `v0.2.0`): `T-13` — Rediseño visual académico, Landing pública y mejoras de UX (conversación `"T-13 rediseño-visual"`, rama `t-13-rediseno-visual`, no `[DELICADA]`).
+- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir el piloto a usuarios reales externos.
+- Próxima tarea tras `T-13`: `T-14` (`[DELICADA]`) — Motor de servidor para los 5 nuevos tipos de ejercicio de `A1-U01` (requerirá Revisor antes y después).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -25,14 +26,25 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APREND
 | T-11 Preparación Cloudflare Pages y `DEPLOY.md` | T-11 deploy-cloudflare | `t-11-deploy-cloudflare` | local | #32 | ✅ Fusionada | 2026-12-23 | `45f1196` | 1 | 0 | CI verde a la primera; `_redirects`, `_headers`, `DEPLOY.md` y guía QA en `PRUEBAS.md` listos |
 | T-12 Privacidad/Términos (+18) y `CHANGELOG.md` | T-12 privacidad-changelog | `t-12-privacidad-changelog` | local | #34 | ✅ Fusionada | 2026-12-23 | `efce52a` | 1 | 0 | CI verde a la primera; `/privacy`, `/terms`, `PRIVACIDAD_Y_TERMINOS.md` (borrador) y `CHANGELOG.md` (`v0.1.0`) listos |
 
+## Tabla de tareas (Fase 2 — Unidad `A1-U01` completa + Rediseño visual `v0.2.0`)
+
+| Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T-13 Rediseño visual académico y Landing pública | T-13 rediseño-visual | `t-13-rediseno-visual` | local | — | 🛠️ En curso | 2026-12-23 | | | | Prompt en `docs/prompts/T-13.md` (no `[DELICADA]`) |
+| T-14 Motor servidor 5 nuevos tipos de ejercicio | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` (`matching`, `sentence_transformation`, `short_answer`, `reading_comprehension`, `true_false`) |
+| T-15 Semilla completa `A1-U01` (`L02`–`L05`) y desbloqueo | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` 24 ejercicios + 24 claves aisladas + `review_items` |
+| T-16 Nuevas secciones y ejercicios accesibles en UI | — | — | — | — | ⏳ Pendiente | | | | | `reading`, `listening` fallback, `MatchingExercise`, estados bloqueados |
+| T-17 Evaluación de unidad `A1-U01-ASSESS` y cierre `v0.2.0` | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` 10 preguntas en servidor + umbral configurable `80 %` |
+
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
 ## Pendiente del humano
 - [x] Inicializar Git, crear repositorio en GitHub y subir la estructura inicial a `main`.
 - [x] Activar la protección de `main` en GitHub (PR obligatorio + check `verify` obligatorio) y verificarla con un PR de prueba que falle.
 - [x] Confirmar el proyecto de Supabase (`english-academy-dev`, Postgres 17, activo) y variables públicas en `.env.local`.
-- [ ] Crear el proyecto en Cloudflare Pages siguiendo `docs/DEPLOY.md` y ejecutar la prueba funcional completa (`docs/PRUEBAS.md`).
-- [ ] Revisar/aprobar `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador +18) y confirmar la creación del tag SemVer `v0.1.0`.
+- [x] Crear el proyecto en Cloudflare Pages (`https://english-academy-9xa.pages.dev`) y validar la prueba funcional de `v0.1.0` (`PASÓ`).
+- [x] Autorizar y publicar el tag SemVer `v0.1.0` en Git.
+- [ ] Revisar/aprobar `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador +18) antes de abrir a usuarios reales externos.
 
 ## Problemas abiertos conocidos
 - Ninguno por ahora (Vertical Slice Piloto A1 `T-01`–`T-12` completado en `main`).
