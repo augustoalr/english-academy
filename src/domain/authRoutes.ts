@@ -1,5 +1,6 @@
 export const PRIVATE_HOME_ROUTE = '/' as const;
 export const REVIEW_ROUTE = '/review' as const;
+export const ADMIN_ROUTE = '/admin' as const;
 
 export const PUBLIC_AUTH_ROUTES = [
   '/login',
@@ -14,6 +15,7 @@ export type LessonPlayerRoute = `/lessons/${string}`;
 export type AppRoute =
   | typeof PRIVATE_HOME_ROUTE
   | typeof REVIEW_ROUTE
+  | typeof ADMIN_ROUTE
   | PublicAuthRoute
   | UnitCatalogRoute
   | LessonPlayerRoute;
@@ -21,6 +23,7 @@ export type AppRoute =
 export type ParsedAppRoute =
   | { readonly kind: 'home' }
   | { readonly kind: 'review' }
+  | { readonly kind: 'admin' }
   | { readonly kind: 'public_auth'; readonly route: PublicAuthRoute }
   | { readonly kind: 'unit'; readonly unitId: string }
   | { readonly kind: 'lesson'; readonly lessonId: string };
@@ -74,6 +77,10 @@ export function parseAppRoute(pathname: string): ParsedAppRoute | null {
     return { kind: 'review' };
   }
 
+  if (normalized === ADMIN_ROUTE) {
+    return { kind: 'admin' };
+  }
+
   if (isPublicAuthRoute(normalized)) {
     return { kind: 'public_auth', route: normalized };
   }
@@ -108,6 +115,8 @@ export function resolveAppRoute(pathname: string): AppRoute {
       return PRIVATE_HOME_ROUTE;
     case 'review':
       return REVIEW_ROUTE;
+    case 'admin':
+      return ADMIN_ROUTE;
     case 'public_auth':
       return parsed.route;
     case 'unit':

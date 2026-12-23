@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 import type { BackendReadinessSnapshot } from './domain/appStatus';
 import {
+  adminPublishingService as defaultAdminPublishingService,
+  type AdminPublishingService,
+} from './services/adminPublishingService';
+import {
   authService as defaultAuthService,
   type AuthService,
 } from './services/authService';
@@ -38,6 +42,7 @@ export interface AppProps {
   readonly exerciseAttemptService?: ExerciseAttemptService;
   readonly lessonProgressService?: LessonProgressService;
   readonly smartReviewService?: SmartReviewService;
+  readonly adminPublishingService?: AdminPublishingService;
   readonly navigation?: NavigationAdapter;
 }
 
@@ -49,6 +54,7 @@ export function App({
   exerciseAttemptService = defaultExerciseAttemptService,
   lessonProgressService = defaultLessonProgressService,
   smartReviewService = defaultSmartReviewService,
+  adminPublishingService = defaultAdminPublishingService,
   navigation,
 }: AppProps) {
   const resolvedReadiness = readiness ?? authService.getReadiness();
@@ -66,6 +72,7 @@ export function App({
       exerciseAttemptService={exerciseAttemptService}
       lessonProgressService={lessonProgressService}
       smartReviewService={smartReviewService}
+      adminPublishingService={adminPublishingService}
       navigation={resolvedNavigation}
     />
   );
