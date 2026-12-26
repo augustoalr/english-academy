@@ -632,4 +632,547 @@ describe('LessonPlayerView flows', () => {
     );
     expect(adapter.getLocation().pathname).toBe('/');
   });
+
+  it('renders reading, listening (with 0 audio elements), production rubric, and submits all 5 Phase 2 exercise types with post-correct evidence only', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L04');
+
+    const EX_MATCH_UUID = '20000000-0000-4000-8000-000000000401';
+    const EX_TRANS_UUID = '20000000-0000-4000-8000-000000000402';
+    const EX_SHORT_UUID = '20000000-0000-4000-8000-000000000403';
+    const EX_READ_UUID = '20000000-0000-4000-8000-000000000404';
+    const EX_TF_UUID = '20000000-0000-4000-8000-000000000405';
+
+    const exMatchPrompt = {
+      exercise_id: 'A1-U01-L04-EX01',
+      type: 'matching' as const,
+      mvp_slice_compatible: false,
+      instruction_es: 'Empareja cada saludo con su respuesta.',
+      prompt: 'Une las frases:',
+      left_items: [
+        { id: 'L1', text: 'Where are you from?' },
+        { id: 'L2', text: 'Nice to meet you.' },
+      ],
+      right_items: [
+        { id: 'R1', text: 'Nice to meet you, too.' },
+        { id: 'R2', text: "I'm from Colombia." },
+      ],
+      skill_tags: ['vocabulary'],
+      grammar_tags: ['GRM-A1-02'],
+      vocabulary_tags: ['VOC-A1-01'],
+      difficulty: 'medium' as const,
+      points: 2,
+      content_version: 1,
+    };
+
+    const exTransPrompt = {
+      exercise_id: 'A1-U01-L04-EX02',
+      type: 'sentence_transformation' as const,
+      mvp_slice_compatible: false,
+      instruction_es: 'Reescribe en negativa.',
+      prompt: 'Transforma a negativa:',
+      stimulus: 'She is a designer.',
+      input_hint_es: 'Usa forma completa o contracción.',
+      skill_tags: ['grammar'],
+      grammar_tags: ['GRM-A1-02'],
+      vocabulary_tags: ['VOC-A1-01'],
+      difficulty: 'medium' as const,
+      points: 1,
+      content_version: 1,
+    };
+
+    const exShortPrompt = {
+      exercise_id: 'A1-U01-L04-EX03',
+      type: 'short_answer' as const,
+      mvp_slice_compatible: false,
+      instruction_es: 'Escribe la respuesta corta negativa.',
+      prompt: 'Responde que NO:',
+      stimulus: 'Is Maria a doctor? — ___ (No)',
+      input_hint_es: 'Usa she en la respuesta corta.',
+      skill_tags: ['grammar'],
+      grammar_tags: ['GRM-A1-02'],
+      vocabulary_tags: ['VOC-A1-01'],
+      difficulty: 'medium' as const,
+      points: 1,
+      content_version: 1,
+    };
+
+    const exReadPrompt = {
+      exercise_id: 'A1-U01-L04-EX04',
+      type: 'reading_comprehension' as const,
+      mvp_slice_compatible: true,
+      instruction_es: 'Responde según la lectura del foro.',
+      prompt: '¿Cuál es la profesión de Mateo?',
+      options: [
+        { id: 'a', text: 'He is an engineer.' },
+        { id: 'b', text: 'He is an architect.' },
+      ],
+      skill_tags: ['reading'],
+      grammar_tags: ['GRM-A1-02'],
+      vocabulary_tags: ['VOC-A1-01'],
+      difficulty: 'easy' as const,
+      points: 1,
+      content_version: 1,
+    };
+
+    const exTfPrompt = {
+      exercise_id: 'A1-U01-L04-EX05',
+      type: 'true_false' as const,
+      mvp_slice_compatible: false,
+      instruction_es: 'Indica si la afirmación es verdadera o falsa.',
+      prompt: 'Mei is a teacher.',
+      options: [
+        { id: 'true', text: 'True (Verdadero)' },
+        { id: 'false', text: 'False (Falso)' },
+      ],
+      skill_tags: ['reading'],
+      grammar_tags: ['GRM-A1-02'],
+      vocabulary_tags: ['VOC-A1-01'],
+      difficulty: 'easy' as const,
+      points: 1,
+      content_version: 1,
+    };
+
+    const phase2Lesson: LoadedLessonData = {
+      lessonId: 'A1-U01-L04',
+      unitId: 'A1-U01',
+      unitTitleEs: 'Presentaciones y saludos',
+      version: {
+        id: '10000000-0000-4000-8000-000000000104',
+        lesson_id: 'A1-U01-L04',
+        version_number: 1,
+        status: 'published',
+        title_en: 'Reading & Welcome Forum',
+        title_es: 'Lectura y foro de bienvenida',
+        summary_es: 'Comprende presentaciones cortas.',
+        estimated_minutes: 15,
+        content_json: {
+          prerequisites: ['A1-U01-L03'],
+          learning_objectives: ['Extraer datos de perfiles cortos'],
+          success_criteria: ['Identificar profesión y país'],
+          skill_tags: ['reading'],
+          grammar_tags: ['GRM-A1-02'],
+          vocabulary_tags: ['VOC-A1-01'],
+          function_tags: ['FUN-A1-01'],
+          pronunciation_tags: ['PRO-A1-01'],
+          sections: [
+            {
+              section_id: 'sec-read',
+              cycle_stage: 'observe',
+              type: 'reading',
+              title_es: 'Lectura: Foro de bienvenida',
+              reading_metadata: {
+                source_marker: 'original_content',
+                rights_status: 'original_academy_material',
+                target_level: 'A1',
+                level_rationale: 'Oraciones cortas con be.',
+                word_count: 84,
+                new_vocabulary_count: 3,
+                comprehension_objectives: [
+                  'Identificar el país y la profesión de los participantes.',
+                ],
+              },
+              passage_title_en: 'Welcome to Our International Study Group!',
+              passage_en:
+                "Post 1 — Mateo:\nHello, everyone! I'm an architect.\n\nPost 2 — Mei:\nGood evening! I'm not a teacher; I'm a nurse.",
+              glossary_es: [
+                { en: 'everyone', es: 'todos / ustedes' },
+                { en: 'beautiful', es: 'hermosa / bonita' },
+              ],
+            },
+            {
+              section_id: 'sec-listen',
+              cycle_stage: 'observe',
+              type: 'listening',
+              title_es: 'Guion de bienvenida',
+              asset_status: 'deferred_in_vertical_slice',
+              fallback_note_es:
+                'Lee este guion en voz alta siguiendo las marcas de acento.',
+              audio_metadata: {
+                audio_asset_id: null,
+                planned_variety: 'US_international_clear',
+                planned_speech_rate_wpm: 100,
+                speakers: ['Host (female, US)', 'Guest (male, international)'],
+              },
+              transcript_en:
+                "Host: Good morning! I'm Rachel.\nGuest: Hello, Rachel! My name is Bruno.",
+              pronunciation_reading_cue_es:
+                "Destaca las contracciones: I'm RAchel.",
+            },
+            {
+              section_id: 'sec-prac-phase2',
+              cycle_stage: 'practice',
+              type: 'practice',
+              title_es: 'Práctica integrada',
+              exercises: [
+                exMatchPrompt,
+                exTransPrompt,
+                exShortPrompt,
+                exReadPrompt,
+                exTfPrompt,
+              ],
+            },
+            {
+              section_id: 'sec-prod-rubric',
+              cycle_stage: 'apply',
+              type: 'production',
+              title_es: 'Proyecto guiado con rúbrica',
+              grading_mode: 'self_assessed_no_automated_ai_scoring',
+              task_es: 'Preséntate y presenta a un compañero.',
+              required_elements_es: ['Saludo inicial', 'Nombre y país'],
+              model_response_en: "Hello! I'm Elena from Colombia.",
+              model_response_es: '¡Hola! Soy Elena de Colombia.',
+              rubric_self_assessment: [
+                {
+                  criterion_es: 'Sujetos obligatorios',
+                  check_es: 'Todas mis oraciones incluyen sujeto explícito.',
+                },
+                {
+                  criterion_es: 'Concordancia de be',
+                  check_es: 'Usé correctamente am, is y are.',
+                },
+              ],
+            },
+          ],
+        },
+      },
+      exercisesById: {
+        'A1-U01-L04-EX01': {
+          exerciseId: 'A1-U01-L04-EX01',
+          exerciseVersionId: EX_MATCH_UUID,
+          sortOrder: 1,
+          versionNumber: 1,
+          points: 2,
+          prompt: exMatchPrompt,
+        },
+        'A1-U01-L04-EX02': {
+          exerciseId: 'A1-U01-L04-EX02',
+          exerciseVersionId: EX_TRANS_UUID,
+          sortOrder: 2,
+          versionNumber: 1,
+          points: 1,
+          prompt: exTransPrompt,
+        },
+        'A1-U01-L04-EX03': {
+          exerciseId: 'A1-U01-L04-EX03',
+          exerciseVersionId: EX_SHORT_UUID,
+          sortOrder: 3,
+          versionNumber: 1,
+          points: 1,
+          prompt: exShortPrompt,
+        },
+        'A1-U01-L04-EX04': {
+          exerciseId: 'A1-U01-L04-EX04',
+          exerciseVersionId: EX_READ_UUID,
+          sortOrder: 4,
+          versionNumber: 1,
+          points: 1,
+          prompt: exReadPrompt,
+        },
+        'A1-U01-L04-EX05': {
+          exerciseId: 'A1-U01-L04-EX05',
+          exerciseVersionId: EX_TF_UUID,
+          sortOrder: 5,
+          versionNumber: 1,
+          points: 1,
+          prompt: exTfPrompt,
+        },
+      },
+      vocabularyById: {},
+      priorAttemptsByExerciseId: {},
+      lessonProgress: null,
+    };
+
+    const submitAttemptMock = vi
+      .fn<ExerciseAttemptService['submitAttempt']>()
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000401',
+          exercise_version_id: EX_MATCH_UUID,
+          exercise_id: 'A1-U01-L04-EX01',
+          content_version: 1,
+          is_correct: true,
+          outcome: 'correct',
+          score: 2,
+          max_score: 2,
+          normalized_response: 'L1=R2;L2=R1',
+          feedback_es: '¡Emparejamiento correcto!',
+          explanation_es: 'Cada frase coincide con su respuesta natural.',
+          example_en: "Where are you from? I'm from Colombia.",
+          review_tags: {
+            skill_tags: ['vocabulary'],
+            grammar_tags: ['GRM-A1-02'],
+            vocabulary_tags: ['VOC-A1-01'],
+          },
+          correct_answer_display: null,
+          evidence_span_display: null,
+        }),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000402',
+          exercise_version_id: EX_TRANS_UUID,
+          exercise_id: 'A1-U01-L04-EX02',
+          content_version: 1,
+          is_correct: true,
+          outcome: 'correct',
+          score: 1,
+          max_score: 1,
+          normalized_response: "she isn't a designer",
+          feedback_es: '¡Transformación correcta!',
+          explanation_es: 'La forma negativa de is es is not / isn’t.',
+          example_en: "She isn't a designer.",
+          review_tags: {
+            skill_tags: ['grammar'],
+            grammar_tags: ['GRM-A1-02'],
+            vocabulary_tags: ['VOC-A1-01'],
+          },
+          correct_answer_display: "She isn't a designer.",
+          evidence_span_display: null,
+        }),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000403',
+          exercise_version_id: EX_SHORT_UUID,
+          exercise_id: 'A1-U01-L04-EX03',
+          content_version: 1,
+          is_correct: true,
+          outcome: 'correct',
+          score: 1,
+          max_score: 1,
+          normalized_response: "no, she isn't",
+          feedback_es: '¡Respuesta corta correcta!',
+          explanation_es: 'Usamos she para referirnos a Maria.',
+          example_en: "No, she isn't.",
+          review_tags: {
+            skill_tags: ['grammar'],
+            grammar_tags: ['GRM-A1-02'],
+            vocabulary_tags: ['VOC-A1-01'],
+          },
+          correct_answer_display: "No, she isn't.",
+          evidence_span_display: null,
+        }),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000404',
+          exercise_version_id: EX_READ_UUID,
+          exercise_id: 'A1-U01-L04-EX04',
+          content_version: 1,
+          is_correct: true,
+          outcome: 'correct',
+          score: 1,
+          max_score: 1,
+          normalized_response: 'b',
+          feedback_es: '¡Comprensión lectora correcta!',
+          explanation_es: 'Mateo menciona que es arquitecto en el Post 1.',
+          example_en: "I'm an architect.",
+          review_tags: {
+            skill_tags: ['reading'],
+            grammar_tags: ['GRM-A1-02'],
+            vocabulary_tags: ['VOC-A1-01'],
+          },
+          correct_answer_display: 'He is an architect.',
+          evidence_span_display: "I'm an architect.",
+        }),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000405',
+          exercise_version_id: EX_TF_UUID,
+          exercise_id: 'A1-U01-L04-EX05',
+          content_version: 1,
+          is_correct: false,
+          outcome: 'incorrect',
+          score: 0,
+          max_score: 1,
+          normalized_response: 'true',
+          feedback_es: 'Revisa el Post 2 sobre Mei.',
+          explanation_es: 'Mei aclara que no es profesora.',
+          example_en: "I'm not a teacher; I'm a nurse.",
+          review_tags: {
+            skill_tags: ['reading'],
+            grammar_tags: ['GRM-A1-02'],
+            vocabulary_tags: ['VOC-A1-01'],
+          },
+          correct_answer_display: null,
+          evidence_span_display: null,
+        }),
+      );
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () => createSuccessResult(phase2Lesson),
+        }}
+        exerciseAttemptService={{ submitAttempt: submitAttemptMock }}
+        navigation={adapter}
+      />,
+    );
+
+    // 1. Reading section: metadata (target_level, word_count), separated paragraphs, glossary
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Lectura y foro de bienvenida',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Nivel A1')).toBeInTheDocument();
+    expect(screen.getByText('84 palabras')).toBeInTheDocument();
+    expect(
+      screen.getByText('Welcome to Our International Study Group!'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Post 1 — Mateo:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Post 2 — Mei:/i)).toBeInTheDocument();
+    expect(screen.getByText('everyone')).toBeInTheDocument();
+    expect(screen.getByText('todos / ustedes')).toBeInTheDocument();
+
+    // 2. Listening section: deferred badge, metadata, speaker lines, pronunciation cue, 0 <audio>
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.nextSection,
+      }),
+    );
+    expect(
+      screen.getByText(es.catalog.lessonPlayer.listening.audioDeferredBadge),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/100 palabras\/min/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Host \(female, US\)/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Host')).toBeInTheDocument();
+    expect(screen.getByText('Guest')).toBeInTheDocument();
+    expect(
+      screen.getByText("Good morning! I'm Rachel."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        es.catalog.lessonPlayer.listening.pronunciationCueLabel,
+      ),
+    ).toBeInTheDocument();
+    expect(document.querySelectorAll('audio')).toHaveLength(0);
+
+    // 3. Practice section: all 5 new exercise types
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.nextSection,
+      }),
+    );
+
+    const submitButtons = screen.getAllByRole('button', {
+      name: es.catalog.lessonPlayer.practice.submitButton,
+    });
+    expect(submitButtons).toHaveLength(5);
+
+    // 3a. Matching
+    fireEvent.change(screen.getByLabelText('Where are you from?'), {
+      target: { value: 'R2' },
+    });
+    fireEvent.change(screen.getByLabelText('Nice to meet you.'), {
+      target: { value: 'R1' },
+    });
+    fireEvent.click(submitButtons[0]!);
+    expect(
+      await screen.findByText('¡Emparejamiento correcto!'),
+    ).toBeInTheDocument();
+    expect(submitAttemptMock).toHaveBeenNthCalledWith(1, {
+      exerciseVersionId: EX_MATCH_UUID,
+      exerciseType: 'matching',
+      response: { pairs: { L1: 'R2', L2: 'R1' } },
+    });
+
+    // 3b. Sentence transformation
+    fireEvent.change(
+      screen.getByLabelText(
+        es.catalog.lessonPlayer.practice.sentenceTransformationLabel,
+      ),
+      { target: { value: "She isn't a designer." } },
+    );
+    fireEvent.click(submitButtons[1]!);
+    expect(
+      await screen.findByText('¡Transformación correcta!'),
+    ).toBeInTheDocument();
+    expect(submitAttemptMock).toHaveBeenNthCalledWith(2, {
+      exerciseVersionId: EX_TRANS_UUID,
+      exerciseType: 'sentence_transformation',
+      response: { text: "She isn't a designer." },
+    });
+
+    // 3c. Short answer
+    fireEvent.change(
+      screen.getByLabelText(
+        es.catalog.lessonPlayer.practice.shortAnswerLabel,
+      ),
+      { target: { value: "No, she isn't." } },
+    );
+    fireEvent.click(submitButtons[2]!);
+    expect(
+      await screen.findByText('¡Respuesta corta correcta!'),
+    ).toBeInTheDocument();
+    expect(submitAttemptMock).toHaveBeenNthCalledWith(3, {
+      exerciseVersionId: EX_SHORT_UUID,
+      exerciseType: 'short_answer',
+      response: { text: "No, she isn't." },
+    });
+
+    // 3d. Reading comprehension (correct -> shows evidence_span_display)
+    expect(
+      screen.getByText(
+        es.catalog.lessonPlayer.practice.exerciseTypeBadges
+          .reading_comprehension,
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('radio', { name: 'He is an architect.' }),
+    );
+    fireEvent.click(submitButtons[3]!);
+    expect(
+      await screen.findByText('¡Comprensión lectora correcta!'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(es.catalog.lessonPlayer.practice.evidenceSpanLabel),
+    ).toBeInTheDocument();
+    expect(screen.getByText("“I'm an architect.”")).toBeInTheDocument();
+    expect(submitAttemptMock).toHaveBeenNthCalledWith(4, {
+      exerciseVersionId: EX_READ_UUID,
+      exerciseType: 'reading_comprehension',
+      response: { selected_option_id: 'b' },
+    });
+
+    // 3e. True/False (incorrect -> does NOT add another evidence_span_display)
+    expect(
+      screen.getByText(
+        es.catalog.lessonPlayer.practice.exerciseTypeBadges.true_false,
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'True (Verdadero)' }));
+    fireEvent.click(submitButtons[4]!);
+    expect(
+      await screen.findByText('Revisa el Post 2 sobre Mei.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByText(es.catalog.lessonPlayer.practice.evidenceSpanLabel),
+    ).toHaveLength(1);
+    expect(submitAttemptMock).toHaveBeenNthCalledWith(5, {
+      exerciseVersionId: EX_TF_UUID,
+      exerciseType: 'true_false',
+      response: { selected_option_id: 'true' },
+    });
+
+    // 4. Production section with rubric_self_assessment
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.nextSection,
+      }),
+    );
+    expect(
+      screen.getByText(es.catalog.lessonPlayer.production.rubricTitle),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Sujetos obligatorios')).toBeInTheDocument();
+    const rubricCheckboxes = screen.getAllByRole('checkbox');
+    expect(rubricCheckboxes).toHaveLength(2);
+    fireEvent.click(rubricCheckboxes[0]!);
+    expect(rubricCheckboxes[0]).toBeChecked();
+  });
 });

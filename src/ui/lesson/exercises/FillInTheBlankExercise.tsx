@@ -9,11 +9,12 @@ import {
 } from '../../../domain/exerciseAttempt';
 import type { PriorExerciseAttemptSummary } from '../../../domain/lessonPlayer';
 import { es } from '../../../i18n/es';
+import { StatusBadge } from '../../components/StatusBadge';
 import { ExerciseFeedbackPanel } from './ExerciseFeedbackPanel';
 
 type FillInTheBlankPrompt = Extract<
   PublicExercisePrompt,
-  { type: 'fill_in_the_blank' }
+  { type: 'fill_in_the_blank' | 'sentence_transformation' | 'short_answer' }
 >;
 
 export interface FillInTheBlankExerciseProps {
@@ -65,7 +66,7 @@ export function FillInTheBlankExercise({
 
     const result = await onSubmitAttempt({
       exerciseVersionId,
-      exerciseType: 'fill_in_the_blank',
+      exerciseType: prompt.type,
       response: { text: trimmed },
     });
 
@@ -87,9 +88,28 @@ export function FillInTheBlankExercise({
     await submitCurrent();
   };
 
+  const fieldLabel =
+    prompt.type === 'sentence_transformation'
+      ? copy.sentenceTransformationLabel
+      : prompt.type === 'short_answer'
+        ? copy.shortAnswerLabel
+        : copy.fillBlankLabel;
+
+  const subtypeBadgeLabel =
+    prompt.type === 'sentence_transformation'
+      ? copy.exerciseTypeBadges.sentence_transformation
+      : prompt.type === 'short_answer'
+        ? copy.exerciseTypeBadges.short_answer
+        : null;
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="space-y-1">
+      <div className="space-y-1.5">
+        {subtypeBadgeLabel !== null ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge label={subtypeBadgeLabel} variant="neutral" />
+          </div>
+        ) : null}
         <p className="font-semibold text-ink-secondary ea-caption break-words">
           {prompt.instruction_es}
         </p>
@@ -107,7 +127,7 @@ export function FillInTheBlankExercise({
           htmlFor={inputId}
           className="block font-semibold text-ink-primary ea-caption"
         >
-          {copy.fillBlankLabel}
+          {fieldLabel}
         </label>
         <input
           id={inputId}

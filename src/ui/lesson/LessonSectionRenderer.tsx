@@ -17,11 +17,40 @@ import type {
 } from '../../domain/lessonProgress';
 import { es } from '../../i18n/es';
 import { StatusBadge } from '../components/StatusBadge';
-import { FillInTheBlankExercise } from './exercises/FillInTheBlankExercise';
-import { MultipleChoiceExercise } from './exercises/MultipleChoiceExercise';
-import { WordOrderingExercise } from './exercises/WordOrderingExercise';
+import { ExerciseRenderer } from './exercises/ExerciseRenderer';
 
 type LessonSection = PublicLessonContent['sections'][number];
+
+interface ParsedTranscriptLine {
+  readonly speaker: string | null;
+  readonly text: string;
+}
+
+function splitReadingParagraphs(passage: string): readonly string[] {
+  return passage
+    .split(/\r?\n\s*\r?\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter((paragraph) => paragraph.length > 0);
+}
+
+function parseTranscriptLines(
+  transcript: string,
+): readonly ParsedTranscriptLine[] {
+  return transcript
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((line) => {
+      const match = /^([^:]{1,40}):\s+(.+)$/.exec(line);
+      if (!match) {
+        return { speaker: null, text: line };
+      }
+      return {
+        speaker: match[1]!.trim(),
+        text: match[2]!.trim(),
+      };
+    });
+}
 
 export interface LessonSectionRendererProps {
   readonly section: LessonSection;
@@ -277,9 +306,20 @@ export function LessonSectionRenderer({
         </div>
       );
 
-    case 'reading':
+    case 'reading': {
+      const paragraphs = splitReadingParagraphs(section.passage_en);
+
       return (
         <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center rounded-pill border border-border-subtle bg-surface-english px-3 py-1 ea-caption font-semibold text-ink-action">
+              {`${copy.reading.levelPrefix} ${section.reading_metadata.target_level}`}
+            </span>
+            <span className="inline-flex items-center rounded-pill border border-border-subtle bg-surface-subtle px-3 py-1 ea-caption font-medium text-ink-secondary">
+              {`${section.reading_metadata.word_count} ${copy.reading.wordsSuffix}`}
+            </span>
+          </div>
+
           <div className="space-y-1.5 rounded-control border border-border-subtle bg-surface-subtle p-4">
             <p className="font-semibold text-ink-primary ea-caption">
               {copy.reading.objectivesLabel}
@@ -295,40 +335,45 @@ export function LessonSectionRenderer({
             </ul>
           </div>
 
-          <article className="space-y-3 rounded-control border border-border-subtle bg-surface-english p-4">
+          <article className="space-y-4 rounded-card border border-border-subtle bg-surface-english p-5">
             <h3
               lang="en"
               className="font-example font-bold text-ink-primary ea-subheading break-words"
             >
               {section.passage_title_en}
             </h3>
-            <p
-              lang="en"
-              className="whitespace-pre-line font-example text-ink-primary ea-body ea-reading-width break-words"
-            >
-              {section.passage_en}
-            </p>
+            <div className="space-y-4">
+              {paragraphs.map((paragraph, index) => (
+                <p
+                  key={index}
+                  lang="en"
+                  className="whitespace-pre-line ea-english-example text-ink-primary ea-reading-width break-words"
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </div>
           </article>
 
           {section.glossary_es.length > 0 ? (
-            <div className="space-y-2 rounded-control border border-border-subtle bg-surface-card p-4">
+            <div className="space-y-3 rounded-card border border-border-subtle bg-surface-card p-4">
               <p className="font-semibold text-ink-primary ea-caption">
                 {copy.reading.glossaryTitle}
               </p>
-              <dl className="space-y-1.5">
+              <dl className="grid gap-2.5 sm:grid-cols-2">
                 {section.glossary_es.map((entry, index) => (
                   <div
                     key={index}
-                    className="flex flex-wrap gap-2 ea-caption"
+                    className="space-y-1 rounded-control border border-border-subtle bg-surface-page p-3"
                   >
                     <dt
                       lang="en"
-                      className="font-example font-semibold text-ink-primary break-words"
+                      className="font-example font-semibold text-ink-primary ea-body break-words"
                     >
                       {entry.en}
                     </dt>
-                    <dd className="text-ink-secondary break-words">
-                      — {entry.es}
+                    <dd className="m-0 text-ink-secondary ea-caption break-words">
+                      {entry.es}
                     </dd>
                   </div>
                 ))}
@@ -337,43 +382,77 @@ export function LessonSectionRenderer({
           ) : null}
         </div>
       );
+    }
 
-    case 'listening':
+    case 'listening': {
+      const transcriptLines = parseTranscriptLines(section.transcript_en);
+
       return (
         <div className="space-y-4">
           {section.asset_status === 'deferred_in_vertical_slice' ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge
-                label={copy.listening.audioDeferredBadge}
-                variant="neutral"
-              />
+            <div className="space-y-2.5 rounded-control border border-border-subtle bg-surface-subtle p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge
+                  label={copy.listening.audioDeferredBadge}
+                  variant="neutral"
+                />
+                <span className="inline-flex items-center rounded-pill border border-border-subtle bg-surface-card px-3 py-1 ea-caption font-medium text-ink-secondary">
+                  {`${copy.listening.speechRateLabel} ~${section.audio_metadata.planned_speech_rate_wpm} ${copy.listening.speechRateUnit}`}
+                </span>
+              </div>
+              <p className="ea-caption text-ink-secondary break-words">
+                <span className="font-semibold text-ink-primary">
+                  {copy.listening.speakersLabel}{' '}
+                </span>
+                {section.audio_metadata.speakers.join(' · ')}
+              </p>
+              <p className="ea-caption text-ink-secondary break-words">
+                {section.fallback_note_es}
+              </p>
             </div>
-          ) : null}
+          ) : (
+            <p className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-secondary ea-caption break-words">
+              {section.fallback_note_es}
+            </p>
+          )}
 
-          <p className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-secondary ea-caption break-words">
-            {section.fallback_note_es}
-          </p>
-
-          <div className="space-y-2 rounded-control border border-border-subtle bg-surface-english p-4">
+          <div className="space-y-3 rounded-card border border-border-subtle bg-surface-english p-4">
             <p className="font-semibold text-ink-secondary ea-caption">
               {copy.listening.transcriptLabel}
             </p>
-            <p
-              lang="en"
-              className="whitespace-pre-line font-example text-ink-primary ea-body ea-reading-width break-words"
-            >
-              {section.transcript_en}
-            </p>
+            <div className="space-y-2.5">
+              {transcriptLines.map((line, index) => (
+                <div
+                  key={index}
+                  className="space-y-1 rounded-control border border-border-subtle bg-surface-card p-3"
+                >
+                  {line.speaker !== null ? (
+                    <p className="font-semibold text-ink-action ea-caption break-words">
+                      {line.speaker}
+                    </p>
+                  ) : null}
+                  <p
+                    lang="en"
+                    className="ea-english-example text-ink-primary ea-reading-width break-words"
+                  >
+                    {line.text}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <p className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-secondary ea-caption break-words">
-            <span className="font-semibold text-ink-primary">
-              {copy.listening.pronunciationCueLabel}{' '}
-            </span>
-            {section.pronunciation_reading_cue_es}
-          </p>
+          <div className="space-y-1 rounded-control border border-border-subtle border-l-4 border-l-border-accent bg-surface-subtle p-4">
+            <p className="font-semibold text-ink-primary ea-caption">
+              {copy.listening.pronunciationCueLabel}
+            </p>
+            <p className="text-ink-secondary ea-body break-words">
+              {section.pronunciation_reading_cue_es}
+            </p>
+          </div>
         </div>
       );
+    }
 
     case 'practice':
       return (
@@ -403,38 +482,14 @@ export function LessonSectionRenderer({
                 key={exercisePrompt.exercise_id}
                 className="rounded-card border border-border-subtle bg-surface-card p-5 shadow-card"
               >
-                {published.prompt.type === 'multiple_choice' ? (
-                  <MultipleChoiceExercise
-                    exerciseVersionId={published.exerciseVersionId}
-                    prompt={published.prompt}
-                    priorAttempt={priorAttempt}
-                    onSubmitAttempt={(input) =>
-                      onSubmitAttempt(exercisePrompt.exercise_id, input)
-                    }
-                  />
-                ) : null}
-
-                {published.prompt.type === 'fill_in_the_blank' ? (
-                  <FillInTheBlankExercise
-                    exerciseVersionId={published.exerciseVersionId}
-                    prompt={published.prompt}
-                    priorAttempt={priorAttempt}
-                    onSubmitAttempt={(input) =>
-                      onSubmitAttempt(exercisePrompt.exercise_id, input)
-                    }
-                  />
-                ) : null}
-
-                {published.prompt.type === 'word_ordering' ? (
-                  <WordOrderingExercise
-                    exerciseVersionId={published.exerciseVersionId}
-                    prompt={published.prompt}
-                    priorAttempt={priorAttempt}
-                    onSubmitAttempt={(input) =>
-                      onSubmitAttempt(exercisePrompt.exercise_id, input)
-                    }
-                  />
-                ) : null}
+                <ExerciseRenderer
+                  exerciseVersionId={published.exerciseVersionId}
+                  prompt={published.prompt}
+                  priorAttempt={priorAttempt}
+                  onSubmitAttempt={(input) =>
+                    onSubmitAttempt(exercisePrompt.exercise_id, input)
+                  }
+                />
               </div>
             );
           })}

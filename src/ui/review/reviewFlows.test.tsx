@@ -461,4 +461,242 @@ describe('ReviewCenterView y flujo de Smart Review (T-09)', () => {
       expect(navigation.getLocation().pathname).toBe('/review');
     });
   });
+
+  it('renderiza ítems de Smart Review tipo reading_comprehension (con evidencia post-acierto) y matching', async () => {
+    const READING_VERSION_ID = '20000000-0000-4000-8000-000000000401';
+    const MATCHING_VERSION_ID = '20000000-0000-4000-8000-000000000505';
+
+    const readingReviewItem: ReviewQueueItem = {
+      reviewItemId: 'REV-A1-U01-L04-01',
+      unitId: 'A1-U01',
+      lessonId: 'A1-U01-L04',
+      targetType: 'lesson_objective',
+      targetRef: 'A1-U01-OUT-04',
+      linkedExerciseId: 'A1-U01-L04-EX01',
+      exerciseVersionId: READING_VERSION_ID,
+      titleEs: 'Comprensión lectora: datos clave de perfil',
+      rationaleEs: 'Identificar profesión explícita en un texto breve.',
+      prompt: {
+        exercise_id: 'A1-U01-L04-EX01',
+        type: 'reading_comprehension',
+        mvp_slice_compatible: true,
+        instruction_es: 'Responde según la lectura del foro de bienvenida.',
+        prompt: '¿Cuál es la profesión de Mateo según el Post 1?',
+        options: [
+          { id: 'a', text: 'He is an engineer.' },
+          { id: 'b', text: 'He is an architect.' },
+        ],
+        skill_tags: ['reading'],
+        grammar_tags: ['GRM-A1-02'],
+        vocabulary_tags: ['VOC-A1-01'],
+        difficulty: 'easy',
+        points: 1,
+        content_version: 1,
+      },
+      lastResult: 'scheduled',
+      consecutiveSuccesses: 0,
+      hadRecentError: false,
+      intervalDays: 0,
+      dueAt: '2026-12-26T10:00:00Z',
+      lastReviewedAt: null,
+      reviewCount: 0,
+      errorCount: 0,
+    };
+
+    const matchingReviewItem: ReviewQueueItem = {
+      reviewItemId: 'REV-A1-U01-L05-01',
+      unitId: 'A1-U01',
+      lessonId: 'A1-U01-L05',
+      targetType: 'functional_phrase',
+      targetRef: 'FUN-A1-01',
+      linkedExerciseId: 'A1-U01-L05-EX05',
+      exerciseVersionId: MATCHING_VERSION_ID,
+      titleEs: 'Intercambios básicos de presentación',
+      rationaleEs: 'Emparejar preguntas cotidianas con respuestas naturales.',
+      prompt: {
+        exercise_id: 'A1-U01-L05-EX05',
+        type: 'matching',
+        mvp_slice_compatible: false,
+        instruction_es: 'Empareja cada frase con la respuesta más natural.',
+        prompt: 'Conecta pregunta con respuesta:',
+        left_items: [
+          { id: 'L1', text: "What's your name?" },
+          { id: 'L2', text: 'Where are you from?' },
+        ],
+        right_items: [
+          { id: 'R1', text: "I'm from Mexico." },
+          { id: 'R2', text: 'My name is Sara.' },
+        ],
+        skill_tags: ['vocabulary'],
+        grammar_tags: ['GRM-A1-02'],
+        vocabulary_tags: ['VOC-A1-01'],
+        difficulty: 'medium',
+        points: 2,
+        content_version: 1,
+      },
+      lastResult: 'scheduled',
+      consecutiveSuccesses: 0,
+      hadRecentError: false,
+      intervalDays: 0,
+      dueAt: '2026-12-26T10:05:00Z',
+      lastReviewedAt: null,
+      reviewCount: 0,
+      errorCount: 0,
+    };
+
+    const getReviewQueue = vi
+      .fn<SmartReviewService['getReviewQueue']>()
+      .mockResolvedValueOnce(
+        createSuccessResult<ReviewQueueSnapshot>({
+          dueItems: [readingReviewItem, matchingReviewItem],
+          upcomingItems: [],
+        }),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult<ReviewQueueSnapshot>({
+          dueItems: [matchingReviewItem],
+          upcomingItems: [],
+        }),
+      );
+
+    const submitReviewAttempt = vi
+      .fn<SmartReviewService['submitReviewAttempt']>()
+      .mockResolvedValueOnce(
+        createSuccessResult<SubmitReviewAttemptResponse>({
+          review_item_id: 'REV-A1-U01-L04-01',
+          attempt: {
+            attempt_id: '66666666-6666-4666-8666-666666666661',
+            exercise_version_id: READING_VERSION_ID,
+            exercise_id: 'A1-U01-L04-EX01',
+            content_version: 1,
+            is_correct: true,
+            outcome: 'correct',
+            score: 1,
+            max_score: 1,
+            normalized_response: 'b',
+            feedback_es: '¡Correcto! Mateo es arquitecto.',
+            explanation_es: 'El Post 1 indica explícitamente su profesión.',
+            example_en: "I'm an architect.",
+            review_tags: {
+              skill_tags: ['reading'],
+              grammar_tags: ['GRM-A1-02'],
+              vocabulary_tags: ['VOC-A1-01'],
+            },
+            correct_answer_display: 'He is an architect.',
+            evidence_span_display: "I'm an architect, and I'm a new student here.",
+          },
+          schedule: {
+            review_item_id: 'REV-A1-U01-L04-01',
+            last_result: 'correct',
+            consecutive_successes: 1,
+            had_recent_error: false,
+            interval_days: 1,
+            due_at: '2026-12-27T10:00:00Z',
+            last_reviewed_at: '2026-12-26T10:00:00Z',
+            last_attempt_id: '66666666-6666-4666-8666-666666666661',
+            review_count: 1,
+            error_count: 0,
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult<SubmitReviewAttemptResponse>({
+          review_item_id: 'REV-A1-U01-L05-01',
+          attempt: {
+            attempt_id: '66666666-6666-4666-8666-666666666662',
+            exercise_version_id: MATCHING_VERSION_ID,
+            exercise_id: 'A1-U01-L05-EX05',
+            content_version: 1,
+            is_correct: true,
+            outcome: 'correct',
+            score: 2,
+            max_score: 2,
+            normalized_response: 'L1=R2;L2=R1',
+            feedback_es: '¡Todas las parejas son correctas!',
+            explanation_es: 'Respondiste con naturalidad a cada pregunta.',
+            example_en: "What's your name? My name is Sara.",
+            review_tags: {
+              skill_tags: ['vocabulary'],
+              grammar_tags: ['GRM-A1-02'],
+              vocabulary_tags: ['VOC-A1-01'],
+            },
+            correct_answer_display: null,
+            evidence_span_display: null,
+          },
+          schedule: {
+            review_item_id: 'REV-A1-U01-L05-01',
+            last_result: 'correct',
+            consecutive_successes: 1,
+            had_recent_error: false,
+            interval_days: 1,
+            due_at: '2026-12-27T10:05:00Z',
+            last_reviewed_at: '2026-12-26T10:05:00Z',
+            last_attempt_id: '66666666-6666-4666-8666-666666666662',
+            review_count: 1,
+            error_count: 0,
+          },
+        }),
+      );
+
+    render(
+      <ReviewCenterView
+        userId={USER_ID}
+        smartReviewService={{ getReviewQueue, submitReviewAttempt }}
+        onNavigate={vi.fn()}
+      />,
+    );
+
+    expect(
+      await screen.findByText('Comprensión lectora: datos clave de perfil'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('He is an architect.'));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Comprobar respuesta' }),
+    );
+
+    expect(
+      await screen.findByText('Evidencia en el texto:'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("“I'm an architect, and I'm a new student here.”"),
+    ).toBeInTheDocument();
+    expect(submitReviewAttempt).toHaveBeenNthCalledWith(
+      1,
+      'REV-A1-U01-L04-01',
+      {
+        exerciseVersionId: READING_VERSION_ID,
+        exerciseType: 'reading_comprehension',
+        response: { selected_option_id: 'b' },
+      },
+    );
+
+    // Avanzar al ítem de tipo matching
+    fireEvent.click(screen.getByRole('button', { name: 'Siguiente repaso' }));
+    expect(
+      await screen.findByText('Intercambios básicos de presentación'),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("What's your name?"), {
+      target: { value: 'R2' },
+    });
+    fireEvent.change(screen.getByLabelText('Where are you from?'), {
+      target: { value: 'R1' },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Comprobar respuesta' }),
+    );
+
+    expect(
+      await screen.findByText('¡Todas las parejas son correctas!'),
+    ).toBeInTheDocument();
+    expect(submitReviewAttempt).toHaveBeenNthCalledWith(
+      2,
+      'REV-A1-U01-L05-01',
+      {
+        exerciseVersionId: MATCHING_VERSION_ID,
+        exerciseType: 'matching',
+        response: { pairs: { L1: 'R2', L2: 'R1' } },
+      },
+    );
+  });
 });

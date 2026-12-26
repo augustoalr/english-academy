@@ -6,6 +6,7 @@ import {
 } from '../../../domain/lessonPlayer';
 import { es } from '../../../i18n/es';
 import { StatusBadge, type StatusBadgeVariant } from '../../components/StatusBadge';
+import { EvidenceSpanCallout } from './EvidenceSpanCallout';
 
 export interface ExerciseFeedbackPanelProps {
   readonly isSubmitting: boolean;
@@ -123,6 +124,12 @@ export function ExerciseFeedbackPanel({
             </span>
           </p>
         ) : null}
+
+        <EvidenceSpanCallout
+          isCorrect={attemptResponse.is_correct}
+          evidenceSpan={attemptResponse.evidence_span_display}
+          label={copy.evidenceSpanLabel}
+        />
 
         {!attemptResponse.is_correct ? (
           <button

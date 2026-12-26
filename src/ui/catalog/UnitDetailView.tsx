@@ -19,6 +19,7 @@ import {
   CheckCircleIcon,
   ClockIcon,
   CompassIcon,
+  LockIcon,
 } from '../components/Icons';
 import { LoadingState } from '../components/LoadingState';
 import { ProgressBar } from '../components/ProgressBar';
@@ -261,10 +262,13 @@ export function UnitDetailView({
                               {lesson.id}
                             </span>
                             {lesson.isLocked ? (
-                              <StatusBadge
-                                label={es.catalog.unitDetail.lockedBadge}
-                                variant="neutral"
-                              />
+                              <span className="inline-flex items-center gap-1.5 text-ink-muted">
+                                <LockIcon className="h-4 w-4" />
+                                <StatusBadge
+                                  label={es.catalog.unitDetail.lockedBadge}
+                                  variant="neutral"
+                                />
+                              </span>
                             ) : (
                               <StatusBadge
                                 label={es.catalog.lessonStatuses[lesson.status]}
@@ -285,8 +289,13 @@ export function UnitDetailView({
                             {lesson.summaryEs}
                           </p>
                           {lesson.isLocked ? (
-                            <p className="ea-caption font-medium text-ink-muted break-words">
-                              {es.catalog.unitDetail.lockedPrerequisiteHint}
+                            <p className="inline-flex flex-wrap items-center gap-1.5 ea-caption font-medium text-ink-muted break-words">
+                              <LockIcon className="h-3.5 w-3.5" />
+                              <span>
+                                {lesson.prerequisiteLessonIds.length > 0
+                                  ? `${es.catalog.unitDetail.lockedPrerequisitePrefix} ${lesson.prerequisiteLessonIds.join(', ')} ${es.catalog.unitDetail.lockedPrerequisiteSuffix}`
+                                  : es.catalog.unitDetail.lockedPrerequisiteHint}
+                              </span>
                             </p>
                           ) : null}
                           <p className="inline-flex flex-wrap items-center gap-1.5 ea-caption text-ink-muted break-words">
@@ -304,6 +313,9 @@ export function UnitDetailView({
                         onClick={() => onNavigate(buildLessonPath(lesson.id))}
                         className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-4 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                       >
+                        {lesson.isLocked ? (
+                          <LockIcon className="h-4 w-4" />
+                        ) : null}
                         <span>
                           {lesson.isLocked
                             ? es.catalog.unitDetail.lockedBadge
@@ -311,7 +323,9 @@ export function UnitDetailView({
                               ? es.catalog.unitDetail.reviewLessonLabel
                               : es.catalog.unitDetail.openLessonLabel}
                         </span>
-                        <ArrowRightIcon className="h-4 w-4" />
+                        {!lesson.isLocked ? (
+                          <ArrowRightIcon className="h-4 w-4" />
+                        ) : null}
                       </button>
                     </li>
                   );

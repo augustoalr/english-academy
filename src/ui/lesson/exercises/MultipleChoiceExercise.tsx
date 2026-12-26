@@ -7,11 +7,12 @@ import type {
 } from '../../../domain/exerciseAttempt';
 import type { PriorExerciseAttemptSummary } from '../../../domain/lessonPlayer';
 import { es } from '../../../i18n/es';
+import { StatusBadge } from '../../components/StatusBadge';
 import { ExerciseFeedbackPanel } from './ExerciseFeedbackPanel';
 
 type MultipleChoicePrompt = Extract<
   PublicExercisePrompt,
-  { type: 'multiple_choice' }
+  { type: 'multiple_choice' | 'reading_comprehension' | 'true_false' }
 >;
 
 export interface MultipleChoiceExerciseProps {
@@ -52,7 +53,7 @@ export function MultipleChoiceExercise({
 
     const result = await onSubmitAttempt({
       exerciseVersionId,
-      exerciseType: 'multiple_choice',
+      exerciseType: prompt.type,
       response: { selected_option_id: selectedOptionId },
     });
 
@@ -74,9 +75,21 @@ export function MultipleChoiceExercise({
     await submitCurrent();
   };
 
+  const subtypeBadgeLabel =
+    prompt.type === 'reading_comprehension'
+      ? copy.exerciseTypeBadges.reading_comprehension
+      : prompt.type === 'true_false'
+        ? copy.exerciseTypeBadges.true_false
+        : null;
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="space-y-1">
+      <div className="space-y-1.5">
+        {subtypeBadgeLabel !== null ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge label={subtypeBadgeLabel} variant="neutral" />
+          </div>
+        ) : null}
         <p className="font-semibold text-ink-secondary ea-caption break-words">
           {prompt.instruction_es}
         </p>
