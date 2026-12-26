@@ -2,7 +2,10 @@ import {
   createErrorResult,
   createSuccessResult,
 } from '../domain/appStatus';
-import type { UnitVocabularyItem } from '../domain/catalog';
+import {
+  computeIsLessonLocked,
+  type UnitVocabularyItem,
+} from '../domain/catalog';
 import {
   findForbiddenPublicCurriculumKeys,
   PublicExercisePromptSchema,
@@ -30,7 +33,13 @@ import {
 export interface LessonPlayerService {
   readonly getPublishedLesson: (
     lessonId: string,
+    userId?: string,
   ) => Promise<LessonPlayerResult<LoadedLessonData>>;
+}
+
+interface LessonPrerequisiteRow {
+  readonly lesson_id: string;
+  readonly prerequisite_lesson_id: string;
 }
 
 interface LessonRow {
@@ -78,6 +87,7 @@ const ATTEMPT_COLUMNS =
   'exercise_id, exercise_version_id, is_correct, outcome, score, max_score, feedback_es, submitted_at';
 const LESSON_PROGRESS_COLUMNS =
   'lesson_id, lesson_version_id, content_version, status, required_exercises_count, submitted_exercises_count, correct_exercises_count, started_at, last_activity_at, completed_at, completed_lesson_version_id, completed_content_version';
+const LESSON_PREREQUISITE_COLUMNS = 'lesson_id, prerequisite_lesson_id';
 
 function extractErrorInfo(error: unknown): SupabaseLikeError {
   if (typeof error !== 'object' || error === null) {
@@ -121,6 +131,7 @@ export function createLessonPlayerService(
 ): LessonPlayerService {
   const getPublishedLesson = async (
     lessonId: string,
+    userId?: string,
   ): Promise<LessonPlayerResult<LoadedLessonData>> => {
     const trimmedLessonId = lessonId.trim();
     if (!trimmedLessonId) {
@@ -136,6 +147,7 @@ export function createLessonPlayerService(
     }
 
     const client = clientResult.data;
+    const hasUserId = typeof userId === 'string' && userId.length > 0;
 
     try {
       const lessonQuery = await client
@@ -154,7 +166,78 @@ export function createLessonPlayerService(
         return createErrorResult<LessonPlayerErrorCode>('NOT_FOUND', false);
       }
 
+      const prerequisitesQuery = await client
+        .from('lesson_prerequisites')
+        .select(LESSON_PREREQUISITE_COLUMNS)
+        .eq('lesson_id', lesson.id);
+
+      if (prerequisitesQuery.error) {
+        return mapLessonPlayerError(prerequisitesQuery.error);
+      }
+
+      const prerequisiteLessonIds = Array.from(
+        new Set(
+          ((prerequisitesQuery.data ?? []) as LessonPrerequisiteRow[]).map(
+            (row) => row.prerequisite_lesson_id,
+          ),
+        ),
+      );
+      const progressLessonIds = Array.from(
+        new Set([lesson.id, ...prerequisiteLessonIds]),
+      );
+
+      let progressBuilder = client
+        .from('lesson_progress')
+        .select(LESSON_PROGRESS_COLUMNS)
+        .in('lesson_id', progressLessonIds);
+      if (hasUserId) {
+        progressBuilder = progressBuilder.eq('user_id', userId);
+      }
+
+      const progressQuery = await progressBuilder;
+      if (progressQuery.error) {
+        return mapLessonPlayerError(progressQuery.error);
+      }
+
+      const rawProgressRows = Array.isArray(progressQuery.data)
+        ? (progressQuery.data as Array<Record<string, unknown>>)
+        : [];
+
+      const completedLessonIds = new Set<string>();
+      let ownProgressRaw: Record<string, unknown> | null = null;
+      for (const row of rawProgressRows) {
+        const rowLessonId =
+          typeof row.lesson_id === 'string' ? row.lesson_id : null;
+        if (rowLessonId === null) {
+          continue;
+        }
+        if (row.status === 'completed') {
+          completedLessonIds.add(rowLessonId);
+        }
+        if (rowLessonId === lesson.id && ownProgressRaw === null) {
+          ownProgressRaw = row;
+        }
+      }
+
+      if (
+        computeIsLessonLocked(
+          prerequisiteLessonIds,
+          completedLessonIds,
+          lesson.id,
+        )
+      ) {
+        return createErrorResult<LessonPlayerErrorCode>('LESSON_LOCKED', false);
+      }
+
       const versionId = lesson.current_published_version_id;
+
+      let attemptsBuilder = client
+        .from('exercise_attempts')
+        .select(ATTEMPT_COLUMNS)
+        .eq('lesson_version_id', versionId);
+      if (hasUserId) {
+        attemptsBuilder = attemptsBuilder.eq('user_id', userId);
+      }
 
       const [
         versionQuery,
@@ -162,7 +245,6 @@ export function createLessonPlayerService(
         exercisesQuery,
         exerciseVersionsQuery,
         attemptsQuery,
-        progressQuery,
       ] = await Promise.all([
         client
           .from('lesson_versions')
@@ -186,16 +268,7 @@ export function createLessonPlayerService(
           .select(EXERCISE_VERSION_COLUMNS)
           .eq('lesson_version_id', versionId)
           .eq('status', 'published'),
-        client
-          .from('exercise_attempts')
-          .select(ATTEMPT_COLUMNS)
-          .eq('lesson_version_id', versionId)
-          .order('submitted_at', { ascending: true }),
-        client
-          .from('lesson_progress')
-          .select(LESSON_PROGRESS_COLUMNS)
-          .eq('lesson_id', lesson.id)
-          .maybeSingle(),
+        attemptsBuilder.order('submitted_at', { ascending: true }),
       ]);
 
       if (versionQuery.error) return mapLessonPlayerError(versionQuery.error);
@@ -205,7 +278,6 @@ export function createLessonPlayerService(
         return mapLessonPlayerError(exerciseVersionsQuery.error);
       }
       if (attemptsQuery.error) return mapLessonPlayerError(attemptsQuery.error);
-      if (progressQuery.error) return mapLessonPlayerError(progressQuery.error);
 
       if (!versionQuery.data || !unitQuery.data) {
         return createErrorResult<LessonPlayerErrorCode>('NOT_FOUND', false);
@@ -280,16 +352,14 @@ export function createLessonPlayerService(
       );
 
       let lessonProgress: LessonProgressSummary | null = null;
-      if (progressQuery.data !== null && progressQuery.data !== undefined) {
-        if (findForbiddenPublicCurriculumKeys(progressQuery.data).length > 0) {
+      if (ownProgressRaw !== null) {
+        if (findForbiddenPublicCurriculumKeys(ownProgressRaw).length > 0) {
           return createErrorResult<LessonPlayerErrorCode>(
             'UNEXPECTED_ERROR',
             false,
           );
         }
-        const parsedProgress = LessonProgressRowSchema.safeParse(
-          progressQuery.data,
-        );
+        const parsedProgress = LessonProgressRowSchema.safeParse(ownProgressRaw);
         if (!parsedProgress.success) {
           return createErrorResult<LessonPlayerErrorCode>(
             'UNEXPECTED_ERROR',

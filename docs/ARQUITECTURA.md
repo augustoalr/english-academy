@@ -75,7 +75,7 @@ flowchart LR
 #### 4. Esquema privado (`private`)
 - No expuesto por PostgREST; `USAGE` concedido únicamente a `authenticated` para evaluación de políticas RLS (`revoke all` para `public` y `anon`).
 - `private.is_admin()` (`language sql stable security definer set search_path = ''`, sin parámetros): consulta `public.user_roles` + `public.roles` para `(select auth.uid())` y `code = 'admin'` evitando recursión RLS (`42P17`). `EXECUTE` revocado a `public`/`anon` y concedido solo a `authenticated`.
-- `private.handle_new_user()`, `private.set_updated_at()`, `private.enforce_lesson_version_immutability()`, `private.enforce_exercise_version_immutability()`, `private.enforce_answer_key_immutability()`, `private.enforce_audit_logs_append_only()` y `private.normalize_exercise_text(text, jsonb)`: `EXECUTE` revocado a `public`, `anon` y `authenticated`.
+- `private.handle_new_user()`, `private.set_updated_at()`, `private.enforce_lesson_version_immutability()`, `private.enforce_exercise_version_immutability()`, `private.enforce_answer_key_immutability()`, `private.enforce_audit_logs_append_only()`, `private.normalize_exercise_text(text, jsonb)` y `private.is_lesson_unlocked(uuid, text)`: `EXECUTE` revocado a `public`, `anon` y `authenticated`.
 
 ### Esquema implementado (`T-04`: `supabase/migrations/20261215000100_curriculum_versioning_and_seed_a1_u01_l01.sql`)
 
@@ -198,6 +198,33 @@ flowchart LR
 - Amplía `public.exercise_versions.exercise_type` (`exercise_versions_exercise_type_check`) a los 8 tipos evaluables de `A1-U01` (`multiple_choice`, `fill_in_the_blank`, `word_ordering`, `matching`, `sentence_transformation`, `short_answer`, `reading_comprehension`, `true_false`) sin sembrar `L02`–`L05` aún (`T-15`).
 - Añade `evidence_span` a las 3 restricciones `CHECK` recursivas anti-fuga (`lesson_versions.content_json`, `exercise_versions.prompt_payload` y `audit_logs.metadata`) y a `FORBIDDEN_PUBLIC_CURRICULUM_KEYS` (11 claves).
 - Reemplaza `public.submit_exercise_attempt(uuid, jsonb)` conservando `SECURITY DEFINER`, `set search_path = ''`, permisos mínimos (`EXECUTE` solo a `authenticated`) y delegación transparente desde `public.submit_review_attempt(text, jsonb)`, devolviendo 15 claves públicas incluida `evidence_span_display` (solo tras acierto, `null` al fallar).
+
+### Esquema implementado (`T-15`: `supabase/migrations/20261226000200_seed_a1_u01_l02_to_l05_and_prerequisites.sql`)
+
+#### 1. Prerrequisitos entre lecciones (`public.lesson_prerequisites`)
+- **Columnas, restricciones e índice:**
+  - `lesson_id text not null references public.lessons(id) on delete restrict`
+  - `prerequisite_lesson_id text not null references public.lessons(id) on delete restrict`
+  - `created_at timestamptz not null default now()`
+  - `primary key (lesson_id, prerequisite_lesson_id)`
+  - `constraint lesson_prerequisites_no_self_check check (lesson_id <> prerequisite_lesson_id)`
+  - Índice `idx_lesson_prerequisites_prerequisite_lesson_id (prerequisite_lesson_id)` (`lesson_id` queda cubierto por el prefijo de la PK).
+- **Privilegios y RLS:** `revoke all` a `public`, `anon` y `authenticated`; `grant select` únicamente a `authenticated`. RLS activo con política `lesson_prerequisites_select_published_or_admin`: exige `status = 'published'` en `public.lessons` para ambos extremos (`lesson_id` y `prerequisite_lesson_id`), o `(select private.is_admin())`. Cero escritura directa desde clientes y acceso 0 para `anon`.
+
+#### 2. Desbloqueo secuencial en servidor (`private.is_lesson_unlocked`) y refuerzo de RPCs
+- **`private.is_lesson_unlocked(p_user_id uuid, p_lesson_id text) returns boolean`:** `stable`, `security definer`, `set search_path = ''`, `EXECUTE` revocado a `public`, `anon` y `authenticated`.
+  - Devuelve `false` si `p_user_id` o `p_lesson_id` es `null`.
+  - **Invariante de repaso permanente:** devuelve `true` siempre que exista fila en `public.lesson_progress` con `status = 'completed'` para `(p_user_id, p_lesson_id)`.
+  - En caso contrario, devuelve `true` si y solo si no existe ningún prerrequisito de `p_lesson_id` en `public.lesson_prerequisites` que no esté en `status = 'completed'` en `public.lesson_progress` para `p_user_id`.
+- **`public.submit_exercise_attempt(uuid, jsonb)` y `public.complete_lesson(uuid)`:** incorporan la comprobación `private.is_lesson_unlocked(v_user_id, v_lesson_id)` inmediatamente después de validar la cadena publicada (`P0002`) y antes de validar `p_response` (`22023`) o `INCOMPLETE_REQUIRED_EXERCISES`, devolviendo `P0001` con `hint = 'LESSON_LOCKED'` cuando falta un prerrequisito.
+
+#### 3. Semilla completa e idempotente de `A1-U01` (`L01`–`L05`)
+- Siembra de forma 100 % idempotente (`ON CONFLICT DO NOTHING` y `UPDATE public.lessons ... WHERE current_published_version_id IS NULL`) las 4 lecciones restantes de `A1-U01` (`A1-U01-L02`..`L05`) desde `docs/curriculum/pilot_A1_U01.json`, completando la unidad con:
+  - **5 lecciones publicadas (`v1`):** `A1-U01-L01`..`L05` (incluyendo secciones `reading`, `listening` diferido y `production` con `rubric_self_assessment`), con 0 claves privadas prohibidas.
+  - **30 ejercicios publicados (`v1`) y 30 claves aisladas en `public.exercise_answer_keys`** (6 ejercicios por lección cubriendo los 8 tipos evaluables en servidor).
+  - **4 enlaces en `public.lesson_prerequisites`:** `L02 ← L01`, `L03 ← L02`, `L04 ← L03`, `L05 ← L04`.
+  - **9 ítems publicados en `public.review_items`:** 2 de `L01` (`T-09`) más 7 nuevos de `L02`–`L05` (`REV-A1-U01-L02-01/02`, `L03-01/02`, `L04-01`, `L05-01/02`).
+- Los servicios `catalogService` y `lessonPlayerService` consultan `lesson_prerequisites`, filtran `lesson_progress` y `exercise_attempts` por `user_id` cuando se proporciona, calculan `isLocked` respetando el invariante de repaso permanente y muestran el estado no reintentable `LESSON_LOCKED` en `LessonPlayerView`.
 
 ## Flujos críticos
 1. **Registro y acceso (`+18`):** UI → Wrapper Auth → Supabase Auth → trigger crea `profiles` → RLS aísla datos del usuario.

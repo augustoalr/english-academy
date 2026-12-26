@@ -4,7 +4,10 @@ import type {
   ExerciseSubmissionInput,
   SubmitAttemptResponse,
 } from '../../domain/exerciseAttempt';
-import type { LoadedLessonData } from '../../domain/lessonPlayer';
+import type {
+  LessonPlayerErrorCode,
+  LoadedLessonData,
+} from '../../domain/lessonPlayer';
 import {
   mapCompleteLessonResponseToSummary,
   type LessonProgressErrorCode,
@@ -25,6 +28,7 @@ import { LessonSectionRenderer } from './LessonSectionRenderer';
 
 export interface LessonPlayerViewProps {
   readonly lessonId: string;
+  readonly userId?: string;
   readonly lessonPlayerService: LessonPlayerService;
   readonly exerciseAttemptService: ExerciseAttemptService;
   readonly lessonProgressService: LessonProgressService;
@@ -35,19 +39,14 @@ type ViewState =
   | { readonly status: 'loading' }
   | {
       readonly status: 'error';
-      readonly code:
-        | 'UNAUTHENTICATED'
-        | 'NOT_FOUND'
-        | 'NETWORK_ERROR'
-        | 'BACKEND_NOT_CONFIGURED'
-        | 'INVALID_CONFIG'
-        | 'UNEXPECTED_ERROR';
+      readonly code: LessonPlayerErrorCode;
       readonly retryable: boolean;
     }
   | { readonly status: 'ready'; readonly data: LoadedLessonData };
 
 export function LessonPlayerView({
   lessonId,
+  userId,
   lessonPlayerService,
   exerciseAttemptService,
   lessonProgressService,
@@ -67,7 +66,10 @@ export function LessonPlayerView({
   } | null>(null);
 
   const fetchLesson = useCallback(async () => {
-    const result = await lessonPlayerService.getPublishedLesson(lessonId);
+    const result = await lessonPlayerService.getPublishedLesson(
+      lessonId,
+      userId,
+    );
     if (!result.ok) {
       setViewState({
         status: 'error',
@@ -84,7 +86,7 @@ export function LessonPlayerView({
     setLessonProgress(result.data.lessonProgress);
     setCompleteError(null);
     setViewState({ status: 'ready', data: result.data });
-  }, [lessonId, lessonPlayerService]);
+  }, [lessonId, lessonPlayerService, userId]);
 
   const handleRetry = () => {
     setViewState({ status: 'loading' });
@@ -93,30 +95,32 @@ export function LessonPlayerView({
 
   useEffect(() => {
     let isMounted = true;
-    void lessonPlayerService.getPublishedLesson(lessonId).then((result) => {
-      if (!isMounted) return;
-      if (!result.ok) {
-        setViewState({
-          status: 'error',
-          code: result.error.code,
-          retryable: result.error.retryable,
-        });
-        return;
-      }
+    void lessonPlayerService
+      .getPublishedLesson(lessonId, userId)
+      .then((result) => {
+        if (!isMounted) return;
+        if (!result.ok) {
+          setViewState({
+            status: 'error',
+            code: result.error.code,
+            retryable: result.error.retryable,
+          });
+          return;
+        }
 
-      setActiveSectionIndex(0);
-      setAnsweredExerciseIds(
-        new Set(Object.keys(result.data.priorAttemptsByExerciseId)),
-      );
-      setLessonProgress(result.data.lessonProgress);
-      setCompleteError(null);
-      setViewState({ status: 'ready', data: result.data });
-    });
+        setActiveSectionIndex(0);
+        setAnsweredExerciseIds(
+          new Set(Object.keys(result.data.priorAttemptsByExerciseId)),
+        );
+        setLessonProgress(result.data.lessonProgress);
+        setCompleteError(null);
+        setViewState({ status: 'ready', data: result.data });
+      });
 
     return () => {
       isMounted = false;
     };
-  }, [lessonId, lessonPlayerService]);
+  }, [lessonId, lessonPlayerService, userId]);
 
   const handleSubmitAttempt = async (
     exerciseId: string,
@@ -179,21 +183,35 @@ export function LessonPlayerView({
 
   if (viewState.status === 'error') {
     const isNotFound = viewState.code === 'NOT_FOUND';
+    const isLocked = viewState.code === 'LESSON_LOCKED';
+    const errorHeading = isLocked
+      ? es.catalog.lessonLockedTitle
+      : isNotFound
+        ? es.catalog.notFoundTitle
+        : es.catalog.errorTitle;
+    const errorDescription = isNotFound
+      ? es.catalog.notFoundDescription
+      : es.catalog.errors[viewState.code];
+
     return (
       <section
         role="alert"
-        className="space-y-4 rounded-card border border-border-error bg-surface-error p-6 shadow-card"
+        className={`space-y-4 rounded-card border p-6 shadow-card ${
+          isLocked
+            ? 'border-border-warning bg-surface-warning'
+            : 'border-border-error bg-surface-error'
+        }`}
       >
-        <h1 className="font-bold text-ink-error ea-heading">
-          {isNotFound ? es.catalog.notFoundTitle : es.catalog.errorTitle}
+        <h1
+          className={`font-bold ea-heading ${
+            isLocked ? 'text-ink-primary' : 'text-ink-error'
+          }`}
+        >
+          {errorHeading}
         </h1>
-        <p className="text-ink-primary break-words">
-          {isNotFound
-            ? es.catalog.notFoundDescription
-            : es.catalog.errors[viewState.code]}
-        </p>
+        <p className="text-ink-primary break-words">{errorDescription}</p>
         <div className="flex flex-wrap gap-3">
-          {viewState.retryable ? (
+          {viewState.retryable && !isLocked ? (
             <button
               type="button"
               onClick={handleRetry}

@@ -320,6 +320,61 @@ const DialogueSectionSchema = z
   })
   .strict();
 
+export const ReadingGlossaryItemSchema = z
+  .object({
+    en: NonEmptyStringSchema,
+    es: NonEmptyStringSchema,
+  })
+  .strict();
+
+export const ReadingMetadataSchema = z
+  .object({
+    source_marker: NonEmptyStringSchema,
+    rights_status: NonEmptyStringSchema,
+    target_level: CefrLevelIdSchema,
+    level_rationale: NonEmptyStringSchema,
+    word_count: z.number().int().positive(),
+    new_vocabulary_count: z.number().int().nonnegative(),
+    comprehension_objectives: z.array(NonEmptyStringSchema).min(1),
+  })
+  .strict();
+
+export const ReadingSectionSchema = z
+  .object({
+    section_id: NonEmptyStringSchema,
+    cycle_stage: z.literal('observe'),
+    type: z.literal('reading'),
+    title_es: NonEmptyStringSchema,
+    reading_metadata: ReadingMetadataSchema,
+    passage_title_en: NonEmptyStringSchema,
+    passage_en: NonEmptyStringSchema,
+    glossary_es: z.array(ReadingGlossaryItemSchema),
+  })
+  .strict();
+
+export const ListeningAudioMetadataSchema = z
+  .object({
+    audio_asset_id: NonEmptyStringSchema.nullable(),
+    planned_variety: NonEmptyStringSchema,
+    planned_speech_rate_wpm: z.number().int().positive(),
+    speakers: z.array(NonEmptyStringSchema).min(1),
+  })
+  .strict();
+
+export const ListeningSectionSchema = z
+  .object({
+    section_id: NonEmptyStringSchema,
+    cycle_stage: z.literal('observe'),
+    type: z.literal('listening'),
+    title_es: NonEmptyStringSchema,
+    asset_status: z.enum(['deferred_in_vertical_slice', 'ready']),
+    fallback_note_es: NonEmptyStringSchema,
+    audio_metadata: ListeningAudioMetadataSchema,
+    transcript_en: NonEmptyStringSchema,
+    pronunciation_reading_cue_es: NonEmptyStringSchema,
+  })
+  .strict();
+
 const PracticeSectionSchema = z
   .object({
     section_id: NonEmptyStringSchema,
@@ -330,7 +385,14 @@ const PracticeSectionSchema = z
   })
   .strict();
 
-const ProductionSectionSchema = z
+export const RubricSelfAssessmentItemSchema = z
+  .object({
+    criterion_es: NonEmptyStringSchema,
+    check_es: NonEmptyStringSchema,
+  })
+  .strict();
+
+export const ProductionSectionSchema = z
   .object({
     section_id: NonEmptyStringSchema,
     cycle_stage: z.literal('apply'),
@@ -341,9 +403,25 @@ const ProductionSectionSchema = z
     required_elements_es: z.array(NonEmptyStringSchema).min(1),
     model_response_en: NonEmptyStringSchema,
     model_response_es: NonEmptyStringSchema,
-    self_assessment_checklist_es: z.array(NonEmptyStringSchema).min(1),
+    self_assessment_checklist_es: z.array(NonEmptyStringSchema).min(1).optional(),
+    rubric_self_assessment: z
+      .array(RubricSelfAssessmentItemSchema)
+      .min(1)
+      .optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((section, ctx) => {
+    if (
+      section.self_assessment_checklist_es === undefined &&
+      section.rubric_self_assessment === undefined
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        message:
+          'Production section must include self_assessment_checklist_es or rubric_self_assessment.',
+      });
+    }
+  });
 
 const SmartReviewSeedItemSchema = z
   .object({
@@ -374,6 +452,8 @@ export const LessonSectionSchema = z.discriminatedUnion('type', [
   ExplanationSectionSchema,
   ExamplesSectionSchema,
   DialogueSectionSchema,
+  ReadingSectionSchema,
+  ListeningSectionSchema,
   PracticeSectionSchema,
   ProductionSectionSchema,
   LessonReviewSectionSchema,

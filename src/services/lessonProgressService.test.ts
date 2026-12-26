@@ -202,4 +202,46 @@ describe('createLessonProgressService (T-08)', () => {
       createErrorResult('UNEXPECTED_ERROR', false),
     );
   });
+
+  it('distingue P0001+LESSON_LOCKED, P0001+INCOMPLETE_REQUIRED_EXERCISES y otros P0001 (T-15)', async () => {
+    const rpcMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: null,
+        error: {
+          code: 'P0001',
+          hint: 'LESSON_LOCKED',
+          message: 'Lesson prerequisites not completed',
+        },
+      })
+      .mockResolvedValueOnce({
+        data: null,
+        error: {
+          code: 'P0001',
+          hint: 'INCOMPLETE_REQUIRED_EXERCISES',
+          message: 'Required exercises not submitted',
+        },
+      })
+      .mockResolvedValueOnce({
+        data: null,
+        error: {
+          code: 'P0001',
+          message: 'Some other business error',
+        },
+      });
+
+    const service = createLessonProgressService(
+      createMockClientProvider(rpcMock),
+    );
+
+    expect(await service.completeLesson(LESSON_VERSION_UUID)).toEqual(
+      createErrorResult('LESSON_LOCKED', false),
+    );
+    expect(await service.completeLesson(LESSON_VERSION_UUID)).toEqual(
+      createErrorResult('INCOMPLETE_REQUIRED_EXERCISES', false),
+    );
+    expect(await service.completeLesson(LESSON_VERSION_UUID)).toEqual(
+      createErrorResult('UNEXPECTED_ERROR', false),
+    );
+  });
 });
