@@ -49,8 +49,16 @@ import { LegalDocumentView } from './legal/LegalDocumentView';
 import { UnitDetailView } from './catalog/UnitDetailView';
 import { AppLink } from './components/AppLink';
 import { ConnectionStatusCard } from './components/ConnectionStatusCard';
+import {
+  BookOpenIcon,
+  CompassIcon,
+  LayersIcon,
+  LogOutIcon,
+  RefreshIcon,
+} from './components/Icons';
 import { LoadingState } from './components/LoadingState';
 import { LearnerDashboardView } from './dashboard/LearnerDashboardView';
+import { PublicLandingView } from './landing/PublicLandingView';
 import { ReviewCenterView } from './review/ReviewCenterView';
 import {
   useRouter,
@@ -136,16 +144,7 @@ export function AppShell({
     adminForUserId === authenticatedAdultUserId;
 
   useEffect(() => {
-    if (!readiness.isConfigured) {
-      return;
-    }
-
-    if (!isKnownAppRoute(location.pathname)) {
-      if (snapshot.status === 'unauthenticated') {
-        replace('/login');
-      } else {
-        replace(PRIVATE_HOME_ROUTE);
-      }
+    if (!readiness.isConfigured || snapshot.status === 'loading') {
       return;
     }
 
@@ -160,12 +159,22 @@ export function AppShell({
       return;
     }
 
+    if (!isKnownAppRoute(location.pathname)) {
+      if (snapshot.status === 'unauthenticated') {
+        replace('/login');
+      } else {
+        replace(PRIVATE_HOME_ROUTE);
+      }
+      return;
+    }
+
     if (snapshot.status === 'unauthenticated') {
       const currentParsed = parseAppRoute(location.pathname);
       if (
         currentParsed !== null &&
         currentParsed.kind !== 'public_auth' &&
-        currentParsed.kind !== 'public_legal'
+        currentParsed.kind !== 'public_legal' &&
+        currentParsed.kind !== 'home'
       ) {
         const returnTarget = `${location.pathname}${location.search}`;
         replace(buildLoginPathWithReturn(returnTarget));
@@ -316,6 +325,9 @@ export function AppShell({
     }
 
     if (snapshot.status === 'unauthenticated') {
+      if (parsedRoute?.kind === 'home') {
+        return <PublicLandingView onNavigate={navigate} />;
+      }
       return (
         <div className="mx-auto w-full max-w-lg">
           <LoadingState
@@ -416,28 +428,54 @@ export function AppShell({
     );
   };
 
+  const showAuthenticatedNav =
+    readiness.isConfigured &&
+    snapshot.status === 'authenticated' &&
+    snapshot.user !== null &&
+    snapshot.profile !== null &&
+    snapshot.profile.isAdultConfirmed;
+
+  const showPublicNav =
+    readiness.isConfigured &&
+    snapshot.status === 'unauthenticated' &&
+    parsedRoute !== null &&
+    (parsedRoute.kind === 'home' ||
+      parsedRoute.kind === 'public_legal' ||
+      (parsedRoute.kind === 'public_auth' &&
+        parsedRoute.route !== '/reset-password'));
+
+  const getAuthenticatedNavClass = (isActive: boolean): string =>
+    isActive
+      ? 'ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-action-on-dark bg-action-on-dark px-3.5 py-2 ea-caption font-semibold text-ink-on-dark-action transition-colors hover:bg-action-on-dark-hover'
+      : 'ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-border-navy bg-surface-navy-elevated px-3.5 py-2 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-surface-navy-pill';
+
   return (
     <div className="flex min-h-screen flex-col bg-surface-page text-ink-primary">
       <a href="#main-content" className="ea-skip-link">
         {es.brand.skipToContent}
       </a>
 
-      <header className="border-b border-border-subtle bg-surface-navy text-ink-on-dark">
-        <div className="ea-container flex flex-wrap items-center justify-between gap-3 py-4">
-          <div className="min-w-0">
-            <p className="font-bold tracking-tight ea-heading break-words">
-              {es.brand.name}
-            </p>
-            <p className="ea-caption opacity-90 break-words">
-              {es.brand.tagline}
-            </p>
-          </div>
+      <header className="border-b border-border-navy bg-surface-navy text-ink-on-dark shadow-card">
+        <div className="ea-container flex flex-wrap items-center justify-between gap-4 py-4">
+          <AppLink
+            to={PRIVATE_HOME_ROUTE}
+            onNavigate={navigate}
+            className="ea-touch-target inline-flex min-w-0 items-center gap-3 rounded-control text-ink-on-dark no-underline transition-opacity hover:opacity-90"
+          >
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-border-navy bg-surface-navy-elevated text-ink-on-dark">
+              <BookOpenIcon className="h-5 w-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-bold tracking-tight ea-heading break-words">
+                {es.brand.name}
+              </span>
+              <span className="block ea-caption text-ink-on-dark-muted break-words">
+                {es.brand.tagline}
+              </span>
+            </span>
+          </AppLink>
 
-          {readiness.isConfigured &&
-          snapshot.status === 'authenticated' &&
-          snapshot.user !== null &&
-          snapshot.profile !== null &&
-          snapshot.profile.isAdultConfirmed ? (
+          {showAuthenticatedNav ? (
             <nav
               aria-label={es.navigation.ariaLabel}
               className="flex flex-wrap items-center gap-2"
@@ -448,9 +486,12 @@ export function AppShell({
                 aria-current={
                   parsedRoute?.kind === 'home' ? 'page' : undefined
                 }
-                className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+                className={getAuthenticatedNavClass(
+                  parsedRoute?.kind === 'home',
+                )}
               >
-                {es.navigation.dashboardLink}
+                <CompassIcon className="h-4 w-4" />
+                <span>{es.navigation.dashboardLink}</span>
               </button>
               <button
                 type="button"
@@ -461,9 +502,13 @@ export function AppShell({
                     ? 'page'
                     : undefined
                 }
-                className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+                className={getAuthenticatedNavClass(
+                  parsedRoute?.kind === 'unit' &&
+                    parsedRoute.unitId === 'A1-U01',
+                )}
               >
-                {`${es.navigation.unitLinkPrefix} A1-U01`}
+                <BookOpenIcon className="h-4 w-4" />
+                <span>{`${es.navigation.unitLinkPrefix} A1-U01`}</span>
               </button>
               <button
                 type="button"
@@ -471,9 +516,12 @@ export function AppShell({
                 aria-current={
                   parsedRoute?.kind === 'review' ? 'page' : undefined
                 }
-                className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+                className={getAuthenticatedNavClass(
+                  parsedRoute?.kind === 'review',
+                )}
               >
-                {es.navigation.reviewLink}
+                <RefreshIcon className="h-4 w-4" />
+                <span>{es.navigation.reviewLink}</span>
               </button>
               {isAdmin ? (
                 <button
@@ -482,9 +530,12 @@ export function AppShell({
                   aria-current={
                     parsedRoute?.kind === 'admin' ? 'page' : undefined
                   }
-                  className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+                  className={getAuthenticatedNavClass(
+                    parsedRoute?.kind === 'admin',
+                  )}
                 >
-                  {es.navigation.adminLink}
+                  <LayersIcon className="h-4 w-4" />
+                  <span>{es.navigation.adminLink}</span>
                 </button>
               ) : null}
               <button
@@ -495,12 +546,45 @@ export function AppShell({
                   await handleSignOut();
                   setIsSigningOut(false);
                 }}
-                className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-surface-card px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover disabled:cursor-not-allowed disabled:opacity-60"
+                className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-border-navy bg-surface-navy-pill px-3.5 py-2 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-surface-navy-elevated disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isSigningOut
-                  ? es.navigation.signingOutButton
-                  : es.navigation.signOutButton}
+                <LogOutIcon className="h-4 w-4" />
+                <span>
+                  {isSigningOut
+                    ? es.navigation.signingOutButton
+                    : es.navigation.signOutButton}
+                </span>
               </button>
+            </nav>
+          ) : showPublicNav ? (
+            <nav
+              aria-label={es.header.publicNavLabel}
+              className="flex flex-wrap items-center gap-2"
+            >
+              <AppLink
+                to="/login"
+                onNavigate={navigate}
+                ariaCurrent={route === '/login' ? 'page' : undefined}
+                className={
+                  route === '/login'
+                    ? 'ea-touch-target inline-flex items-center justify-center rounded-control border border-action-on-dark bg-action-on-dark px-4 py-2 ea-caption font-semibold text-ink-on-dark-action no-underline transition-colors hover:bg-action-on-dark-hover'
+                    : 'ea-touch-target inline-flex items-center justify-center rounded-control border border-border-navy bg-surface-navy-elevated px-4 py-2 ea-caption font-semibold text-ink-on-dark no-underline transition-colors hover:bg-surface-navy-pill'
+                }
+              >
+                {es.header.loginLink}
+              </AppLink>
+              <AppLink
+                to="/register"
+                onNavigate={navigate}
+                ariaCurrent={route === '/register' ? 'page' : undefined}
+                className={
+                  route === '/register' || route !== '/login'
+                    ? 'ea-touch-target inline-flex items-center justify-center rounded-control border border-action-on-dark bg-action-on-dark px-4 py-2 ea-caption font-semibold text-ink-on-dark-action no-underline transition-colors hover:bg-action-on-dark-hover'
+                    : 'ea-touch-target inline-flex items-center justify-center rounded-control border border-border-navy bg-surface-navy-elevated px-4 py-2 ea-caption font-semibold text-ink-on-dark no-underline transition-colors hover:bg-surface-navy-pill'
+                }
+              >
+                {es.header.registerLink}
+              </AppLink>
             </nav>
           ) : null}
         </div>

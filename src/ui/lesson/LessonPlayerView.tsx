@@ -14,7 +14,13 @@ import { es } from '../../i18n/es';
 import type { ExerciseAttemptService } from '../../services/exerciseAttemptService';
 import type { LessonPlayerService } from '../../services/lessonPlayerService';
 import type { LessonProgressService } from '../../services/lessonProgressService';
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ClockIcon,
+} from '../components/Icons';
 import { LoadingState } from '../components/LoadingState';
+import { ProgressBar } from '../components/ProgressBar';
 import { LessonSectionRenderer } from './LessonSectionRenderer';
 
 export interface LessonPlayerViewProps {
@@ -181,7 +187,7 @@ export function LessonPlayerView({
         <h1 className="font-bold text-ink-error ea-heading">
           {isNotFound ? es.catalog.notFoundTitle : es.catalog.errorTitle}
         </h1>
-        <p className="text-ink-primary ea-body break-words">
+        <p className="text-ink-primary break-words">
           {isNotFound
             ? es.catalog.notFoundDescription
             : es.catalog.errors[viewState.code]}
@@ -191,7 +197,7 @@ export function LessonPlayerView({
             <button
               type="button"
               onClick={handleRetry}
-              className="inline-flex min-h-11 items-center justify-center rounded-control bg-action-primary px-4 py-2 font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
+              className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control bg-action-primary px-4 py-2 font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
             >
               {es.catalog.errorRetryLabel}
             </button>
@@ -199,7 +205,7 @@ export function LessonPlayerView({
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            className="inline-flex min-h-11 items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+            className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
           >
             {es.catalog.errorBackToDashboardLabel}
           </button>
@@ -223,6 +229,7 @@ export function LessonPlayerView({
     lessonProgress?.submittedExercisesCount ?? 0,
   );
   const copy = es.catalog.lessonPlayer;
+  const sectionProgressText = `${copy.sectionProgressPrefix} ${activeSectionIndex + 1} ${copy.sectionProgressOf} ${sections.length}`;
 
   return (
     <div className="space-y-6">
@@ -230,60 +237,86 @@ export function LessonPlayerView({
         <button
           type="button"
           onClick={() => onNavigate(`/units/${data.unitId}`)}
-          className="inline-flex min-h-11 items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+          className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-border-control bg-action-secondary px-4 py-2 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
         >
-          {copy.backToUnitPrefix} {data.unitTitleEs}
+          <ArrowLeftIcon className="h-4 w-4" />
+          <span>
+            {copy.backToUnitPrefix} {data.unitTitleEs}
+          </span>
         </button>
         <button
           type="button"
           onClick={() => onNavigate('/')}
-          className="inline-flex min-h-11 items-center justify-center rounded-control border border-border-subtle bg-surface-subtle px-4 py-2 font-semibold text-ink-secondary transition-colors hover:bg-action-secondary-hover"
+          className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-subtle bg-surface-subtle px-4 py-2 ea-caption font-semibold text-ink-secondary transition-colors hover:bg-action-secondary-hover"
         >
           {copy.backToDashboard}
         </button>
       </div>
 
-      <header className="space-y-2 rounded-card border border-border-subtle bg-surface-card p-6 shadow-card">
+      <header className="space-y-4 rounded-panel border border-border-subtle bg-surface-card p-6 shadow-card sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-semibold text-ink-action ea-caption">
+          <span className="inline-flex items-center rounded-pill border border-border-subtle bg-surface-english px-3 py-1 ea-caption font-semibold text-ink-action">
             {copy.cycleStages[currentSection.cycle_stage]}
           </span>
-          <span className="text-ink-muted ea-caption">
-            {copy.sectionProgressPrefix} {activeSectionIndex + 1}{' '}
-            {copy.sectionProgressOf} {sections.length} ·{' '}
-            {data.version.estimated_minutes} {es.catalog.minutesSuffix} ·{' '}
-            {es.catalog.versionPrefix} {data.version.version_number}
+          <span className="inline-flex flex-wrap items-center gap-1.5 ea-caption text-ink-muted">
+            <ClockIcon className="h-4 w-4" />
+            <span>
+              {data.version.estimated_minutes} {es.catalog.minutesSuffix} ·{' '}
+              {es.catalog.versionPrefix} {data.version.version_number}
+            </span>
           </span>
         </div>
-        <h1 className="font-bold text-ink-primary ea-display-title ea-reading-width break-words">
-          {data.version.title_es}
-        </h1>
-        <p
-          lang="en"
-          className="font-example text-ink-secondary ea-subheading break-words"
-        >
-          {data.version.title_en}
-        </p>
+
+        <div className="space-y-1.5">
+          <h1 className="ea-display-title ea-reading-width font-bold tracking-tight text-ink-primary break-words">
+            {data.version.title_es}
+          </h1>
+          <p
+            lang="en"
+            className="ea-english-example text-ink-secondary break-words"
+          >
+            {data.version.title_en}
+          </p>
+        </div>
+
+        <div className="border-t border-border-subtle pt-4">
+          <ProgressBar
+            id="lesson-section-progress"
+            label={copy.progressBarLabel}
+            valueText={sectionProgressText}
+            value={activeSectionIndex + 1}
+            max={sections.length}
+            variant={
+              activeSectionIndex >= sections.length - 1 ? 'success' : 'primary'
+            }
+          />
+        </div>
       </header>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
         <nav
           aria-label={copy.sectionIndexLabel}
-          className="rounded-card border border-border-subtle bg-surface-card p-4 shadow-card lg:col-span-1"
+          className="rounded-card border border-border-subtle bg-surface-card p-3 shadow-card lg:col-span-1 lg:self-start lg:p-4"
         >
-          <ol className="space-y-1.5">
+          <p className="mb-2.5 px-1 ea-caption font-semibold text-ink-muted break-words">
+            {copy.sectionIndexLabel}
+          </p>
+          <ol className="flex flex-wrap gap-1.5 lg:flex-col lg:gap-1.5">
             {sections.map((sec, index) => {
               const isCurrent = index === activeSectionIndex;
               return (
-                <li key={sec.section_id}>
+                <li
+                  key={sec.section_id}
+                  className="min-w-0 max-w-full lg:w-full"
+                >
                   <button
                     type="button"
                     aria-current={isCurrent ? 'step' : undefined}
                     onClick={() => setActiveSectionIndex(index)}
-                    className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-left ea-caption transition-colors ${
+                    className={`ea-touch-target inline-flex max-w-full cursor-pointer items-center justify-between gap-2 rounded-control border px-3 py-2 text-left ea-caption transition-colors lg:flex lg:w-full ${
                       isCurrent
-                        ? 'bg-action-primary font-semibold text-ink-on-dark'
-                        : 'text-ink-primary hover:bg-surface-subtle'
+                        ? 'border-action-primary bg-action-primary font-semibold text-ink-on-dark'
+                        : 'border-border-subtle bg-surface-subtle text-ink-primary hover:bg-action-secondary-hover lg:border-transparent lg:bg-transparent lg:hover:bg-surface-subtle'
                     }`}
                   >
                     <span className="min-w-0 break-words">
@@ -298,11 +331,11 @@ export function LessonPlayerView({
 
         <section
           aria-labelledby="lesson-section-heading"
-          className="space-y-6 rounded-card border border-border-subtle bg-surface-card p-6 shadow-card lg:col-span-3"
+          className="min-w-0 space-y-6 rounded-card border border-border-subtle bg-surface-card p-6 shadow-card lg:col-span-3"
         >
           <h2
             id="lesson-section-heading"
-            className="font-bold text-ink-primary ea-heading ea-reading-width break-words"
+            className="ea-heading ea-reading-width font-bold text-ink-primary break-words"
           >
             {currentSection.title_es}
           </h2>
@@ -331,16 +364,17 @@ export function LessonPlayerView({
             onNavigate={onNavigate}
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-5">
             <button
               type="button"
               disabled={activeSectionIndex === 0}
               onClick={() =>
                 setActiveSectionIndex((prev) => Math.max(0, prev - 1))
               }
-              className="inline-flex min-h-11 items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover disabled:cursor-not-allowed disabled:opacity-40"
+              className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-border-control bg-action-secondary px-4 py-2.5 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {copy.previousSection}
+              <ArrowLeftIcon className="h-4 w-4" />
+              <span>{copy.previousSection}</span>
             </button>
             <button
               type="button"
@@ -350,9 +384,10 @@ export function LessonPlayerView({
                   Math.min(sections.length - 1, prev + 1),
                 )
               }
-              className="inline-flex min-h-11 items-center justify-center rounded-control bg-action-primary px-4 py-2 font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+              className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-5 py-2.5 font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {copy.nextSection}
+              <span>{copy.nextSection}</span>
+              <ArrowRightIcon className="h-4 w-4" />
             </button>
           </div>
         </section>

@@ -47,10 +47,100 @@ export const es = {
   },
   header: {
     navLabel: 'Navegación principal',
+    publicNavLabel: 'Acceso a la plataforma',
     signOutButton: 'Cerrar sesión',
     signingOutButton: 'Cerrando sesión…',
     loginLink: 'Iniciar sesión',
     registerLink: 'Crear cuenta',
+  },
+  landing: {
+    hero: {
+      badge: 'Inglés A1–B1 · Piloto abierto +18',
+      title:
+        'Aprende inglés con estructura académica, explicaciones claras y práctica verificada.',
+      subtitle:
+        'Curso autoguiado para adultos hispanohablantes (+18). Explicaciones en español neutro, inglés internacional con base estadounidense (US) y notas británicas (UK), con corrección real en servidor.',
+      primaryCta: 'Crear cuenta gratuita',
+      secondaryCta: 'Iniciar sesión',
+      previewLabel: 'Ejemplo del enfoque bilingüe',
+      previewUsTag: 'Base US',
+      previewUkTag: 'Nota UK',
+      previewExampleEn: 'Good evening, nice to meet you.',
+      previewNoteEs:
+        'Explicación en español neutro: usa "Good evening" al llegar por la noche y reserva "Good night" para despedirte.',
+    },
+    pillars: {
+      eyebrow: 'Método académico',
+      title: 'Tres pilares diseñados para estudiar con claridad',
+      items: [
+        {
+          id: 'spanish-explanations',
+          title: 'Explicaciones claras en español',
+          description:
+            'Cada regla, expresión y contraste entre variantes US y UK se explica en español neutro para que entiendas el porqué sin adivinar.',
+        },
+        {
+          id: 'server-practice',
+          title: 'Práctica interactiva validada en servidor',
+          description:
+            'Ejercicios de opción múltiple, completar espacios y ordenar palabras evaluados en el servidor con retroalimentación inmediata y honesta.',
+        },
+        {
+          id: 'smart-review',
+          title: 'Repaso espaciado determinista (Smart Review)',
+          description:
+            'Los puntos que necesitas reforzar vuelven en intervalos claros según tu historial real de respuestas, sin rachas agresivas ni trucos.',
+        },
+      ],
+    },
+    cycle: {
+      eyebrow: 'Estructura de cada clase',
+      title: 'Ciclo pedagógico en cinco pasos claros',
+      steps: [
+        {
+          number: '1',
+          stage: 'Comprende',
+          description:
+            'Revisa los objetivos comunicativos, el vocabulario clave y la explicación esencial en español neutro.',
+        },
+        {
+          number: '2',
+          stage: 'Observa',
+          description:
+            'Analiza ejemplos y diálogos en inglés internacional con traducciones opcionales y notas de uso.',
+        },
+        {
+          number: '3',
+          stage: 'Practica',
+          description:
+            'Responde ejercicios escritos validados en servidor con corrección inmediata y ejemplo en contexto.',
+        },
+        {
+          number: '4',
+          stage: 'Aplica',
+          description:
+            'Redacta tu propia práctica guiada y compárala con una respuesta modelo y lista de verificación.',
+        },
+        {
+          number: '5',
+          stage: 'Reflexiona',
+          description:
+            'Consolida los puntos clave, cierra la lección y activa tus próximos repasos en Smart Review.',
+        },
+      ],
+    },
+    transparency: {
+      badge: 'Transparencia del piloto',
+      title: 'Alcance honesto del piloto gratuito',
+      description:
+        'Antes de crear tu cuenta, te contamos con claridad qué ofrece hoy esta etapa inicial:',
+      items: [
+        'Exclusivo para estudiantes adultos (+18): solo confirmas tu mayoría de edad, sin pedir ni guardar fecha de nacimiento.',
+        'Acceso totalmente gratuito durante el piloto: sin cobros, sin tarjetas ni suscripciones activas.',
+        'Seguimiento real sin exageraciones: mostramos lecciones publicadas completadas, sin promesa de certificación CEFR oficial.',
+      ],
+      legalPrompt: 'Revisa los documentos legales del piloto:',
+    },
   },
   hero: {
     eyebrow: 'Piloto académico A1 · Solo adultos (+18)',
@@ -299,6 +389,7 @@ export const es = {
       reviewsDueNotePluralSuffix: 'puntos listos para repasar ahora.',
       openReviewCenterLabel: 'Abrir Centro de Repaso',
       progressLabel: 'Avance de contenido',
+      progressBarLabel: 'Lecciones publicadas completadas',
       completedLessonsPrefix: 'Contenido publicado completado:',
       completedLessonsOf: 'de',
       lessonSingular: 'lección',
@@ -308,6 +399,9 @@ export const es = {
     },
     unitDetail: {
       backToDashboard: 'Volver al panel',
+      progressBarLabel: 'Avance de contenido de la unidad',
+      completedLessonSingular: 'lección completada',
+      completedLessonPlural: 'lecciones completadas',
       outcomesTitle: 'Objetivos comunicativos',
       lessonsTitle: 'Lecciones de la unidad',
       openLessonLabel: 'Abrir lección',
@@ -335,6 +429,7 @@ export const es = {
       backToUnitPrefix: 'Volver a',
       backToDashboard: 'Volver al panel',
       sectionIndexLabel: 'Índice de la lección',
+      progressBarLabel: 'Avance en la lección',
       sectionProgressPrefix: 'Sección',
       sectionProgressOf: 'de',
       previousSection: 'Anterior',

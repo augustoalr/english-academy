@@ -136,7 +136,7 @@ afterEach(() => {
 });
 
 describe('Flujos de autenticación y rutas protegidas (T-03)', () => {
-  it('muestra estado loading inicial y redirige a /login cuando el usuario es anónimo en /', async () => {
+  it('muestra estado loading inicial y luego la portada pública en / para usuarios anónimos, manteniendo protegidas las rutas privadas', async () => {
     let resolveSession!: (value: AuthResult<CurrentSessionData>) => void;
     const pendingSession = new Promise<AuthResult<CurrentSessionData>>(
       (resolve) => {
@@ -149,7 +149,9 @@ describe('Flujos de autenticación y rutas protegidas (T-03)', () => {
     });
     const nav = createMemoryNavigationAdapter('/');
 
-    render(<App authService={harness.service} navigation={nav} />);
+    const { unmount } = render(
+      <App authService={harness.service} navigation={nav} />,
+    );
 
     expect(screen.getByRole('status')).toHaveTextContent(
       es.auth.sessionLoading.title,
@@ -166,11 +168,35 @@ describe('Flujos de autenticación y rutas protegidas (T-03)', () => {
     });
 
     await waitFor(() => {
-      expect(nav.getLocation().pathname).toBe('/login');
+      expect(nav.getLocation().pathname).toBe('/');
       expect(
-        screen.getByRole('heading', { level: 1, name: es.auth.login.title }),
+        screen.getByRole('heading', { level: 1, name: es.landing.hero.title }),
       ).toBeInTheDocument();
     });
+    unmount();
+
+    const privateRoutes = [
+      '/units/A1-U01',
+      '/lessons/A1-U01-L01',
+      '/review',
+      '/admin',
+    ] as const;
+
+    for (const privateRoute of privateRoutes) {
+      const routeHarness = createMockAuthService();
+      const routeNav = createMemoryNavigationAdapter(privateRoute);
+      const rendered = render(
+        <App authService={routeHarness.service} navigation={routeNav} />,
+      );
+
+      await waitFor(() => {
+        expect(routeNav.getLocation().pathname).toBe('/login');
+        expect(routeNav.getLocation().search).toBe(
+          `?returnTo=${encodeURIComponent(privateRoute)}`,
+        );
+      });
+      rendered.unmount();
+    }
   });
 
   it('permite acceder al área privada A1 con perfil +18 verificado y cerrar sesión', async () => {

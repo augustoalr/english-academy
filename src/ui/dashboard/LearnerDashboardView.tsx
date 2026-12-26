@@ -14,7 +14,17 @@ import { es } from '../../i18n/es';
 import type { CatalogService } from '../../services/catalogService';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
+import {
+  ArrowRightIcon,
+  BookOpenIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  GraduationCapIcon,
+  RefreshIcon,
+  UserIcon,
+} from '../components/Icons';
 import { LoadingState } from '../components/LoadingState';
+import { ProgressBar } from '../components/ProgressBar';
 import { StatusBadge } from '../components/StatusBadge';
 
 export interface LearnerDashboardViewProps {
@@ -28,7 +38,11 @@ export interface LearnerDashboardViewProps {
 
 type DashboardLoadState =
   | { readonly status: 'loading' }
-  | { readonly status: 'error'; readonly code: CatalogErrorCode; readonly retryable: boolean }
+  | {
+      readonly status: 'error';
+      readonly code: CatalogErrorCode;
+      readonly retryable: boolean;
+    }
   | { readonly status: 'ready'; readonly data: DashboardSnapshot };
 
 function getLessonStatusVariant(
@@ -90,6 +104,12 @@ export function LearnerDashboardView({
   }, [applyResult, catalogService, user.id]);
 
   const displayIdentifier = profile.displayName ?? user.email;
+  const readyData =
+    loadState.status === 'ready' && loadState.data.units.length > 0
+      ? loadState.data
+      : null;
+  const recommendedLesson = readyData?.recommendedLesson ?? null;
+  const currentUnit = readyData?.currentUnit ?? null;
 
   return (
     <div className="space-y-6">
@@ -120,19 +140,25 @@ export function LearnerDashboardView({
 
       <section
         aria-labelledby="learner-home-heading"
-        className="space-y-3 rounded-card border border-border-subtle bg-surface-card p-6 shadow-card"
+        className="ea-hero-surface space-y-6 p-6 sm:p-8"
       >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1.5">
-            <p className="ea-caption font-semibold text-ink-action break-words">
-              {es.learnerHome.eyebrow}
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <p className="inline-flex max-w-full items-center gap-2 rounded-pill border border-border-navy bg-surface-navy-pill px-3 py-1 ea-caption font-semibold text-ink-on-dark-muted break-words">
+              <UserIcon className="h-4 w-4 text-ink-on-dark" />
+              <span className="min-w-0 break-words">
+                {es.learnerHome.eyebrow}
+              </span>
             </p>
             <h1
               id="learner-home-heading"
-              className="ea-display-title ea-reading-width font-bold tracking-tight text-ink-primary break-words"
+              className="ea-display-title ea-reading-width font-bold tracking-tight text-ink-on-dark break-words"
             >
               {`${es.learnerHome.greetingPrefix} ${displayIdentifier}`}
             </h1>
+            <p className="ea-caption text-ink-on-dark-muted break-all">
+              {user.email}
+            </p>
           </div>
 
           <StatusBadge
@@ -141,7 +167,74 @@ export function LearnerDashboardView({
           />
         </div>
 
-        <p className="ea-caption text-ink-muted break-all">{user.email}</p>
+        {recommendedLesson && currentUnit ? (
+          <div
+            aria-labelledby="continue-learning-heading"
+            className="space-y-4 rounded-card border border-border-navy bg-surface-navy-elevated p-5 sm:p-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <BookOpenIcon className="h-5 w-5 text-ink-on-dark-muted" />
+                <h2
+                  id="continue-learning-heading"
+                  className="ea-heading font-bold text-ink-on-dark break-words"
+                >
+                  {es.catalog.dashboard.continueSectionTitle}
+                </h2>
+              </div>
+              <StatusBadge
+                label={es.catalog.lessonStatuses[recommendedLesson.status]}
+                variant={getLessonStatusVariant(recommendedLesson.status)}
+              />
+            </div>
+
+            <div className="min-w-0 space-y-1.5">
+              <p className="ea-caption font-semibold text-ink-on-dark-muted break-words">
+                {recommendedLesson.id}
+              </p>
+              <p className="ea-heading font-bold text-ink-on-dark break-words">
+                {recommendedLesson.titleEs}
+              </p>
+              <p
+                lang="en"
+                className="ea-english-example text-ink-on-dark-muted break-words"
+              >
+                {recommendedLesson.titleEn}
+              </p>
+              <p className="ea-reading-width text-ink-on-dark-muted break-words">
+                {recommendedLesson.summaryEs}
+              </p>
+              <p className="inline-flex flex-wrap items-center gap-1.5 pt-1 ea-caption text-ink-on-dark-muted break-words">
+                <ClockIcon className="h-4 w-4" />
+                <span>
+                  {`${recommendedLesson.estimatedMinutes} ${es.catalog.minutesSuffix} · ${es.catalog.versionPrefix} ${recommendedLesson.versionNumber}`}
+                </span>
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigate(buildLessonPath(recommendedLesson.id))}
+                className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-on-dark px-5 py-2.5 font-semibold text-ink-on-dark-action transition-colors hover:bg-action-on-dark-hover"
+              >
+                <span>
+                  {recommendedLesson.status === 'completed'
+                    ? es.catalog.dashboard.reviewLessonActionLabel
+                    : es.catalog.dashboard.continueActionLabel}
+                </span>
+                <ArrowRightIcon className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate(buildUnitPath(currentUnit.id))}
+                className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-navy bg-surface-navy-pill px-4 py-2.5 font-semibold text-ink-on-dark transition-colors hover:bg-surface-navy"
+              >
+                {`${es.catalog.dashboard.viewUnitActionLabel} ${currentUnit.id}`}
+              </button>
+            </div>
+          </div>
+        ) : null}
       </section>
 
       {loadState.status === 'loading' ? (
@@ -169,99 +262,32 @@ export function LearnerDashboardView({
         />
       ) : null}
 
-      {loadState.status === 'ready' && loadState.data.units.length > 0 ? (
+      {readyData ? (
         <div className="space-y-6">
-          {loadState.data.recommendedLesson && loadState.data.currentUnit ? (
-            <section
-              aria-labelledby="continue-learning-heading"
-              className="space-y-4 rounded-card border border-border-subtle bg-surface-card p-6 shadow-card"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2
-                  id="continue-learning-heading"
-                  className="ea-heading font-bold text-ink-primary break-words"
-                >
-                  {es.catalog.dashboard.continueSectionTitle}
-                </h2>
-                <StatusBadge
-                  label={
-                    es.catalog.lessonStatuses[
-                      loadState.data.recommendedLesson.status
-                    ]
-                  }
-                  variant={getLessonStatusVariant(
-                    loadState.data.recommendedLesson.status,
-                  )}
-                />
-              </div>
-
-              <div className="min-w-0 space-y-1.5">
-                <p className="ea-caption font-semibold text-ink-action break-words">
-                  {loadState.data.recommendedLesson.id}
-                </p>
-                <p className="ea-heading font-semibold text-ink-primary break-words">
-                  {loadState.data.recommendedLesson.titleEs}
-                </p>
-                <p
-                  lang="en"
-                  className="ea-caption font-medium text-ink-secondary break-words"
-                >
-                  {loadState.data.recommendedLesson.titleEn}
-                </p>
-                <p className="ea-reading-width text-ink-secondary break-words">
-                  {loadState.data.recommendedLesson.summaryEs}
-                </p>
-                <p className="ea-caption text-ink-muted break-words">
-                  {`${loadState.data.recommendedLesson.estimatedMinutes} ${es.catalog.minutesSuffix} · ${es.catalog.versionPrefix} ${loadState.data.recommendedLesson.versionNumber}`}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate(
-                      buildLessonPath(loadState.data.recommendedLesson!.id),
-                    )
-                  }
-                  className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control bg-action-primary px-4 py-2.5 font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
-                >
-                  {loadState.data.recommendedLesson.status === 'completed'
-                    ? es.catalog.dashboard.reviewLessonActionLabel
-                    : es.catalog.dashboard.continueActionLabel}
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate(buildUnitPath(loadState.data.currentUnit!.id))
-                  }
-                  className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2.5 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
-                >
-                  {`${es.catalog.dashboard.viewUnitActionLabel} ${loadState.data.currentUnit.id}`}
-                </button>
-              </div>
-            </section>
-          ) : null}
-
           <div className="grid gap-4 sm:grid-cols-3">
             <section
               aria-labelledby="current-level-heading"
-              className="min-w-0 space-y-2 rounded-card border border-border-subtle bg-surface-card p-5 shadow-card"
+              className="min-w-0 space-y-3 rounded-card border border-border-subtle bg-surface-card p-5 shadow-card"
             >
-              <h2
-                id="current-level-heading"
-                className="ea-caption font-semibold text-ink-muted break-words"
-              >
-                {es.catalog.dashboard.currentLevelLabel}
-              </h2>
-              {loadState.data.currentLevel ? (
-                <p className="font-bold text-ink-primary break-words">
-                  {loadState.data.currentLevel.titleEs}
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-border-subtle bg-surface-english text-ink-action">
+                  <GraduationCapIcon className="h-5 w-5" />
+                </span>
+                <h2
+                  id="current-level-heading"
+                  className="ea-caption font-semibold text-ink-muted break-words"
+                >
+                  {es.catalog.dashboard.currentLevelLabel}
+                </h2>
+              </div>
+              {readyData.currentLevel ? (
+                <p className="ea-subheading font-bold text-ink-primary break-words">
+                  {readyData.currentLevel.titleEs}
                 </p>
               ) : null}
-              {loadState.data.currentUnit ? (
+              {readyData.currentUnit ? (
                 <p className="ea-caption text-ink-secondary break-words">
-                  {`${es.catalog.dashboard.currentUnitLabel}: ${loadState.data.currentUnit.id} — ${loadState.data.currentUnit.titleEs}`}
+                  {`${es.catalog.dashboard.currentUnitLabel}: ${readyData.currentUnit.id} — ${readyData.currentUnit.titleEs}`}
                 </p>
               ) : null}
               <p className="ea-caption text-ink-muted break-words">
@@ -271,52 +297,85 @@ export function LearnerDashboardView({
 
             <section
               aria-labelledby="reviews-due-heading"
-              className="min-w-0 space-y-2 rounded-card border border-border-subtle bg-surface-card p-5 shadow-card"
+              className="flex min-w-0 flex-col justify-between gap-3 rounded-card border border-border-subtle bg-surface-card p-5 shadow-card"
             >
-              <h2
-                id="reviews-due-heading"
-                className="ea-caption font-semibold text-ink-muted break-words"
-              >
-                {es.catalog.dashboard.reviewsLabel}
-              </h2>
-              <p className="ea-display-title font-bold text-ink-primary">
-                {loadState.data.dueReviewCount}
-              </p>
-              <p className="ea-caption text-ink-secondary break-words">
-                {loadState.data.dueReviewCount === 0
-                  ? es.catalog.dashboard.reviewsEmptyNote
-                  : loadState.data.dueReviewCount === 1
-                    ? es.catalog.dashboard.reviewsDueNoteSingular
-                    : `${es.catalog.dashboard.reviewsDueNotePluralPrefix} ${loadState.data.dueReviewCount} ${es.catalog.dashboard.reviewsDueNotePluralSuffix}`}
-              </p>
-              <div className="pt-1">
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-border-subtle bg-surface-english text-ink-action">
+                    <RefreshIcon className="h-5 w-5" />
+                  </span>
+                  <h2
+                    id="reviews-due-heading"
+                    className="ea-caption font-semibold text-ink-muted break-words"
+                  >
+                    {es.catalog.dashboard.reviewsLabel}
+                  </h2>
+                </div>
+                <p className="ea-display-title font-bold text-ink-primary">
+                  {readyData.dueReviewCount}
+                </p>
+                <p className="ea-caption text-ink-secondary break-words">
+                  {readyData.dueReviewCount === 0
+                    ? es.catalog.dashboard.reviewsEmptyNote
+                    : readyData.dueReviewCount === 1
+                      ? es.catalog.dashboard.reviewsDueNoteSingular
+                      : `${es.catalog.dashboard.reviewsDueNotePluralPrefix} ${readyData.dueReviewCount} ${es.catalog.dashboard.reviewsDueNotePluralSuffix}`}
+                </p>
+              </div>
+              <div>
                 <button
                   type="button"
                   onClick={() => onNavigate(REVIEW_ROUTE)}
-                  className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+                  className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-control border border-border-control bg-action-secondary px-3.5 py-2 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
                 >
-                  {es.catalog.dashboard.openReviewCenterLabel}
+                  <span>{es.catalog.dashboard.openReviewCenterLabel}</span>
+                  <ArrowRightIcon className="h-4 w-4" />
                 </button>
               </div>
             </section>
 
             <section
               aria-labelledby="content-progress-heading"
-              className="min-w-0 space-y-2 rounded-card border border-border-subtle bg-surface-card p-5 shadow-card"
+              className="min-w-0 space-y-3 rounded-card border border-border-subtle bg-surface-card p-5 shadow-card"
             >
-              <h2
-                id="content-progress-heading"
-                className="ea-caption font-semibold text-ink-muted break-words"
-              >
-                {es.catalog.dashboard.progressLabel}
-              </h2>
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-border-subtle bg-surface-success text-ink-success">
+                  <CheckCircleIcon className="h-5 w-5" />
+                </span>
+                <h2
+                  id="content-progress-heading"
+                  className="ea-caption font-semibold text-ink-muted break-words"
+                >
+                  {es.catalog.dashboard.progressLabel}
+                </h2>
+              </div>
+
               <p className="font-bold text-ink-primary break-words">
-                {`${es.catalog.dashboard.completedLessonsPrefix} ${loadState.data.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${loadState.data.publishedLessonsCount} ${
-                  loadState.data.publishedLessonsCount === 1
+                {`${es.catalog.dashboard.completedLessonsPrefix} ${readyData.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${readyData.publishedLessonsCount} ${
+                  readyData.publishedLessonsCount === 1
                     ? es.catalog.dashboard.lessonSingular
                     : es.catalog.dashboard.lessonPlural
                 }`}
               </p>
+
+              <ProgressBar
+                id="dashboard-content-progress"
+                label={es.catalog.dashboard.progressBarLabel}
+                valueText={`${readyData.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${readyData.publishedLessonsCount} ${
+                  readyData.publishedLessonsCount === 1
+                    ? es.catalog.dashboard.lessonSingular
+                    : es.catalog.dashboard.lessonPlural
+                }`}
+                value={readyData.completedLessonsCount}
+                max={readyData.publishedLessonsCount}
+                variant={
+                  readyData.publishedLessonsCount > 0 &&
+                  readyData.completedLessonsCount >=
+                    readyData.publishedLessonsCount
+                    ? 'success'
+                    : 'primary'
+                }
+              />
             </section>
           </div>
 
@@ -324,28 +383,31 @@ export function LearnerDashboardView({
             aria-labelledby="published-units-heading"
             className="space-y-4 rounded-card border border-border-subtle bg-surface-card p-6 shadow-card"
           >
-            <h2
-              id="published-units-heading"
-              className="ea-heading font-bold text-ink-primary break-words"
-            >
-              {es.catalog.dashboard.unitsListTitle}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2
+                id="published-units-heading"
+                className="ea-heading font-bold text-ink-primary break-words"
+              >
+                {es.catalog.dashboard.unitsListTitle}
+              </h2>
+            </div>
+
             <ul className="space-y-3">
-              {loadState.data.units.map((unit) => (
+              {readyData.units.map((unit) => (
                 <li
                   key={unit.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-control border border-border-subtle bg-surface-subtle p-4"
+                  className="ea-card-interactive flex flex-wrap items-center justify-between gap-4 rounded-card border border-border-subtle bg-surface-page p-5"
                 >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <p className="ea-caption font-semibold text-ink-action break-words">
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <span className="inline-flex items-center rounded-pill border border-border-subtle bg-surface-english px-3 py-0.5 ea-caption font-semibold text-ink-action">
                       {`${unit.levelId} · ${unit.id}`}
-                    </p>
-                    <p className="font-semibold text-ink-primary break-words">
+                    </span>
+                    <p className="ea-subheading font-bold text-ink-primary break-words">
                       {unit.titleEs}
                     </p>
                     <p
                       lang="en"
-                      className="ea-caption text-ink-secondary break-words"
+                      className="ea-english-example text-ink-secondary break-words"
                     >
                       {unit.titleEn}
                     </p>
@@ -356,9 +418,10 @@ export function LearnerDashboardView({
                   <button
                     type="button"
                     onClick={() => onNavigate(buildUnitPath(unit.id))}
-                    className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+                    className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-border-control bg-action-secondary px-4 py-2.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
                   >
-                    {es.catalog.dashboard.openUnitLabel}
+                    <span>{es.catalog.dashboard.openUnitLabel}</span>
+                    <ArrowRightIcon className="h-4 w-4" />
                   </button>
                 </li>
               ))}
