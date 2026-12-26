@@ -12,6 +12,10 @@
  * - Warm Amber base (#E7A64B) is 2.11:1 on White -> used for accents/borders;
  *   darkened accessible warning text (#8A530B) achieves 6.32:1 on White and 5.89:1 on Amber Soft (#FDF6EB).
  * - Error text (#B42318) achieves 6.57:1 on White and 6.05:1 on Error Soft (#FEF3F2).
+ * - Deep Navy dark surfaces: White (#FFFFFF) on Navy Elevated (#1F365E) achieves 12.01:1
+ *   and on Navy Pill (#243F6E) achieves 10.45:1; Muted On-Dark (#D6E2F5) achieves 10.78:1
+ *   on Deep Navy (#172B4D), 9.19:1 on Navy Elevated (#1F365E) and 7.99:1 on Navy Pill (#243F6E);
+ *   Deep Navy (#172B4D) on Action On-Dark (#FFFFFF / #EEF4FC) achieves 14.10:1 / 12.80:1.
  */
 
 :root {
@@ -33,12 +37,17 @@
   --surface-warning: #fdf6eb;
   --surface-error: #fef3f2;
   --surface-navy: var(--palette-deep-navy);
+  --surface-navy-elevated: #1f365e;
+  --surface-navy-pill: #243f6e;
+  --surface-navy-border: #324e7e;
 
   /* Validated semantic text colors */
   --ink-primary: var(--palette-deep-navy);
   --ink-secondary: #525e73;
   --ink-muted: var(--palette-neutral-gray);
   --ink-on-dark: var(--palette-white);
+  --ink-on-dark-muted: #d6e2f5;
+  --ink-on-dark-action: var(--palette-deep-navy);
   --ink-action: #295fb3;
   --ink-success: #166b51;
   --ink-warning: #8a530b;
@@ -49,6 +58,8 @@
   --action-primary-hover: #1f4d94;
   --action-secondary-bg: var(--palette-white);
   --action-secondary-hover: #eef2f7;
+  --action-on-dark-bg: var(--palette-white);
+  --action-on-dark-hover: #eef4fc;
 
   /* Borders and accents */
   --border-subtle: #d9e0ea;
@@ -85,8 +96,11 @@
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
   --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
   --radius-pill: 9999px;
   --shadow-card: 0 1px 3px rgba(23, 43, 77, 0.08), 0 1px 2px rgba(23, 43, 77, 0.04);
+  --shadow-card-hover: 0 6px 16px rgba(23, 43, 77, 0.09), 0 2px 4px rgba(23, 43, 77, 0.05);
+  --shadow-elevated: 0 10px 24px rgba(23, 43, 77, 0.12), 0 3px 8px rgba(23, 43, 77, 0.06);
 
   /* Focus ring & motion */
   --focus-ring-color: var(--palette-academic-blue);
@@ -104,11 +118,15 @@
   --color-surface-warning: var(--surface-warning);
   --color-surface-error: var(--surface-error);
   --color-surface-navy: var(--surface-navy);
+  --color-surface-navy-elevated: var(--surface-navy-elevated);
+  --color-surface-navy-pill: var(--surface-navy-pill);
 
   --color-ink-primary: var(--ink-primary);
   --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
   --color-ink-on-dark: var(--ink-on-dark);
+  --color-ink-on-dark-muted: var(--ink-on-dark-muted);
+  --color-ink-on-dark-action: var(--ink-on-dark-action);
   --color-ink-action: var(--ink-action);
   --color-ink-success: var(--ink-success);
   --color-ink-warning: var(--ink-warning);
@@ -118,6 +136,8 @@
   --color-action-primary-hover: var(--action-primary-hover);
   --color-action-secondary: var(--action-secondary-bg);
   --color-action-secondary-hover: var(--action-secondary-hover);
+  --color-action-on-dark: var(--action-on-dark-bg);
+  --color-action-on-dark-hover: var(--action-on-dark-hover);
 
   --color-border-subtle: var(--border-subtle);
   --color-border-control: var(--border-control);
@@ -125,12 +145,16 @@
   --color-border-success: var(--border-success);
   --color-border-warning: var(--border-warning);
   --color-border-error: var(--border-error);
+  --color-border-navy: var(--surface-navy-border);
 
   --font-sans: var(--font-family-sans);
   --font-example: var(--font-family-example);
 
   --radius-control: var(--radius-md);
   --radius-card: var(--radius-lg);
+  --radius-panel: var(--radius-xl);
   --radius-pill: var(--radius-pill);
   --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-elevated: var(--shadow-elevated);
 }

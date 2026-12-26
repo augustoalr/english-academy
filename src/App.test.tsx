@@ -63,7 +63,7 @@ describe('Pantalla base de English Academy', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('cuando el entorno está configurado, protege / redirigiendo usuarios sin sesión a /login', async () => {
+  it('cuando el entorno está configurado, muestra la portada pública en / sin sesión y protege rutas privadas redirigiendo a /login?returnTo=...', async () => {
     const fakeAuthService: AuthService = {
       getReadiness: () => ({
         status: 'configured',
@@ -88,12 +88,27 @@ describe('Pantalla base de English Academy', () => {
       updatePassword: vi.fn(),
     };
 
-    const nav = createMemoryNavigationAdapter('/');
-
-    render(<App authService={fakeAuthService} navigation={nav} />);
+    const publicNav = createMemoryNavigationAdapter('/');
+    const { unmount } = render(
+      <App authService={fakeAuthService} navigation={publicNav} />,
+    );
 
     await waitFor(() => {
-      expect(nav.getLocation().pathname).toBe('/login');
+      expect(publicNav.getLocation().pathname).toBe('/');
+      expect(
+        screen.getByRole('heading', { level: 1, name: es.landing.hero.title }),
+      ).toBeInTheDocument();
+    });
+    unmount();
+
+    const privateNav = createMemoryNavigationAdapter('/units/A1-U01');
+    render(<App authService={fakeAuthService} navigation={privateNav} />);
+
+    await waitFor(() => {
+      expect(privateNav.getLocation().pathname).toBe('/login');
+      expect(privateNav.getLocation().search).toBe(
+        '?returnTo=%2Funits%2FA1-U01',
+      );
       expect(
         screen.getByRole('heading', { level: 1, name: es.auth.login.title }),
       ).toBeInTheDocument();

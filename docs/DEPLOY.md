@@ -142,7 +142,7 @@ La única fuente de verdad del esquema de base de datos es la carpeta `supabase/
 
 Ejecuta estas comprobaciones después de cada despliegue relevante en Preview o Producción:
 
-1. **Redirección sin sesión:** abre `https://<url-deploy>/` en una ventana de incógnito y confirma que redirige automáticamente a `/login`.
+1. **Portada pública y redirección sin sesión:** abre `https://<url-deploy>/` en una ventana de incógnito y confirma que carga la portada pública académica con accesos a `/register` y `/login`; luego abre `https://<url-deploy>/units/A1-U01` (o `/review`) sin sesión y confirma que redirige automáticamente a `/login?returnTo=...`.
 2. **SPA routing (`_redirects`):** con sesión iniciada (o en incógnito), abre o recarga directamente `https://<url-deploy>/units/A1-U01` y `https://<url-deploy>/reset-password`. El navegador debe cargar la aplicación con código HTTP `200` (nunca una página `404` de Cloudflare).
 3. **Cabeceras HTTP (`_headers`):** abre DevTools → pestaña **Network**, recarga `/` y revisa las *Response Headers*:
    - En el documento HTML: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Strict-Transport-Security`, `Content-Security-Policy` y `Cache-Control: no-cache` (en `/index.html`).
