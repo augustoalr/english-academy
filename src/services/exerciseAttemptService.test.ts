@@ -289,4 +289,99 @@ describe('createExerciseAttemptService', () => {
       error: { code: 'UNEXPECTED_ERROR', retryable: false },
     });
   });
+
+  it('envía matching válido aceptando evidence_span_display y rechaza con UNEXPECTED_ERROR si se filtra evidence_span', async () => {
+    const rpcMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: makeValidRpcPayload({
+          exercise_version_id: '20000000-0000-4000-8000-000000000405',
+          exercise_id: 'A1-U01-L04-EX05',
+          score: 2,
+          max_score: 2,
+          normalized_response: 'L1=R3;L2=R4;L3=R1;L4=R2',
+          correct_answer_display: null,
+          evidence_span_display:
+            'Post 1: Mateo = architect; Post 2: Mei = nurse, Leo = designer; Post 3: Lucas = engineer.',
+        }),
+        error: null,
+      })
+      .mockResolvedValueOnce({
+        data: {
+          ...makeValidRpcPayload({
+            exercise_version_id: '20000000-0000-4000-8000-000000000405',
+            exercise_id: 'A1-U01-L04-EX05',
+            correct_answer_display: null,
+          }),
+          evidence_span: 'Fuga directa de evidence_span',
+        },
+        error: null,
+      });
+
+    const service = createExerciseAttemptService(
+      createMockClientProvider(rpcMock),
+    );
+
+    const matchingInput = {
+      exerciseVersionId: '20000000-0000-4000-8000-000000000405',
+      exerciseType: 'matching' as const,
+      response: {
+        pairs: { L1: 'R3', L2: 'R4', L3: 'R1', L4: 'R2' },
+      },
+    };
+
+    const okResult = await service.submitAttempt(matchingInput);
+    expect(okResult.ok).toBe(true);
+    if (okResult.ok) {
+      expect(okResult.data.normalized_response).toBe('L1=R3;L2=R4;L3=R1;L4=R2');
+      expect(okResult.data.correct_answer_display).toBeNull();
+      expect(okResult.data.evidence_span_display).toContain('Mateo = architect');
+    }
+    expect(rpcMock).toHaveBeenNthCalledWith(1, 'submit_exercise_attempt', {
+      p_exercise_version_id: '20000000-0000-4000-8000-000000000405',
+      p_response: { pairs: { L1: 'R3', L2: 'R4', L3: 'R1', L4: 'R2' } },
+    });
+
+    const leakedResult = await service.submitAttempt(matchingInput);
+    expect(leakedResult).toEqual({
+      ok: false,
+      error: { code: 'UNEXPECTED_ERROR', retryable: false },
+    });
+  });
+
+  it('rechaza localmente matching con valores derechos duplicados y mapea P0001 del servidor a UNEXPECTED_ERROR', async () => {
+    const rpcMock = vi.fn().mockResolvedValueOnce({
+      data: null,
+      error: { code: 'P0001', message: 'Invalid matching answer_spec' },
+    });
+
+    const service = createExerciseAttemptService(
+      createMockClientProvider(rpcMock),
+    );
+
+    const duplicateResult = await service.submitAttempt({
+      exerciseVersionId: '20000000-0000-4000-8000-000000000405',
+      exerciseType: 'matching',
+      response: {
+        pairs: { L1: 'R1', L2: 'R1', L3: 'R2', L4: 'R3' },
+      },
+    });
+    expect(duplicateResult).toEqual({
+      ok: false,
+      error: { code: 'INVALID_RESPONSE', retryable: false },
+    });
+    expect(rpcMock).not.toHaveBeenCalled();
+
+    const serverConfigErr = await service.submitAttempt({
+      exerciseVersionId: '20000000-0000-4000-8000-000000000405',
+      exerciseType: 'matching',
+      response: {
+        pairs: { L1: 'R3', L2: 'R4', L3: 'R1', L4: 'R2' },
+      },
+    });
+    expect(serverConfigErr).toEqual({
+      ok: false,
+      error: { code: 'UNEXPECTED_ERROR', retryable: false },
+    });
+  });
 });

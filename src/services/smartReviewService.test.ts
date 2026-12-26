@@ -333,4 +333,83 @@ describe('smartReviewService (T-09)', () => {
     });
     expect(netRes).toEqual(createErrorResult('NETWORK_ERROR', true));
   });
+
+  it('acepta matching con evidence_span_display y rechaza fugas de evidence_span en submitReviewAttempt', async () => {
+    const baseResponse = {
+      review_item_id: 'REV-A1-U01-L04-01',
+      attempt: {
+        attempt_id: '44444444-4444-4444-8444-444444444444',
+        exercise_version_id: EX01_VERSION_ID,
+        exercise_id: 'A1-U01-L04-EX05',
+        content_version: 1,
+        is_correct: true,
+        outcome: 'correct',
+        score: 2,
+        max_score: 2,
+        normalized_response: 'L1=R3;L2=R4;L3=R1;L4=R2',
+        feedback_es: '¡Perfecto!',
+        explanation_es: 'Emparejamiento correcto.',
+        example_en: 'Mateo is an architect.',
+        review_tags: {
+          skill_tags: ['reading'],
+          grammar_tags: [],
+          vocabulary_tags: ['VOC-A1-01'],
+        },
+        correct_answer_display: null,
+        evidence_span_display: 'Post 1: Mateo = architect.',
+      },
+      schedule: {
+        review_item_id: 'REV-A1-U01-L04-01',
+        last_result: 'correct',
+        consecutive_successes: 1,
+        had_recent_error: false,
+        interval_days: 1,
+        due_at: '2026-12-23T12:00:00Z',
+        last_reviewed_at: '2026-12-22T12:00:00Z',
+        last_attempt_id: '44444444-4444-4444-8444-444444444444',
+        review_count: 1,
+        error_count: 0,
+      },
+    };
+
+    const { wrapper: okWrapper, rpcCalls } = createFakeClient({
+      rpcResponse: baseResponse,
+    });
+    const okRes = await createSmartReviewService(okWrapper).submitReviewAttempt(
+      'REV-A1-U01-L04-01',
+      {
+        exerciseVersionId: EX01_VERSION_ID,
+        exerciseType: 'matching',
+        response: { pairs: { L1: 'R3', L2: 'R4', L3: 'R1', L4: 'R2' } },
+      },
+    );
+    expect(okRes.ok).toBe(true);
+    expect(rpcCalls).toEqual([
+      {
+        fn: 'submit_review_attempt',
+        params: {
+          p_review_item_id: 'REV-A1-U01-L04-01',
+          p_response: { pairs: { L1: 'R3', L2: 'R4', L3: 'R1', L4: 'R2' } },
+        },
+      },
+    ]);
+
+    const { wrapper: leakedWrapper } = createFakeClient({
+      rpcResponse: {
+        ...baseResponse,
+        attempt: {
+          ...baseResponse.attempt,
+          evidence_span: 'Fuga privada',
+        },
+      },
+    });
+    const leakedRes = await createSmartReviewService(
+      leakedWrapper,
+    ).submitReviewAttempt('REV-A1-U01-L04-01', {
+      exerciseVersionId: EX01_VERSION_ID,
+      exerciseType: 'matching',
+      response: { pairs: { L1: 'R3', L2: 'R4', L3: 'R1', L4: 'R2' } },
+    });
+    expect(leakedRes).toEqual(createErrorResult('UNEXPECTED_ERROR', false));
+  });
 });

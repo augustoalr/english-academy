@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { trimExerciseWhitespace } from './answerNormalization';
 
 /**
  * Claves estrictamente prohibidas en cualquier payload público de currículo
@@ -15,6 +16,7 @@ export const FORBIDDEN_PUBLIC_CURRICULUM_KEYS = [
   'feedback_by_distractor',
   'common_error_feedback',
   'feedback_correct_es',
+  'evidence_span',
 ] as const;
 
 const FORBIDDEN_PUBLIC_KEY_SET: ReadonlySet<string> = new Set(
@@ -168,11 +170,66 @@ export const PublicWordOrderingPromptSchema = z
   })
   .strict();
 
+export const MatchingItemSchema = z
+  .object({
+    id: NonEmptyStringSchema,
+    text: NonEmptyStringSchema,
+  })
+  .strict();
+
+export const PublicMatchingPromptSchema = z
+  .object({
+    ...BasePublicExercisePromptFields,
+    type: z.literal('matching'),
+    left_items: z.array(MatchingItemSchema).min(2),
+    right_items: z.array(MatchingItemSchema).min(2),
+  })
+  .strict();
+
+export const PublicSentenceTransformationPromptSchema = z
+  .object({
+    ...BasePublicExercisePromptFields,
+    type: z.literal('sentence_transformation'),
+    stimulus: NonEmptyStringSchema,
+    input_hint_es: NonEmptyStringSchema,
+  })
+  .strict();
+
+export const PublicShortAnswerPromptSchema = z
+  .object({
+    ...BasePublicExercisePromptFields,
+    type: z.literal('short_answer'),
+    stimulus: NonEmptyStringSchema,
+    input_hint_es: NonEmptyStringSchema,
+  })
+  .strict();
+
+export const PublicReadingComprehensionPromptSchema = z
+  .object({
+    ...BasePublicExercisePromptFields,
+    type: z.literal('reading_comprehension'),
+    options: z.array(MultipleChoiceOptionSchema).min(2),
+  })
+  .strict();
+
+export const PublicTrueFalsePromptSchema = z
+  .object({
+    ...BasePublicExercisePromptFields,
+    type: z.literal('true_false'),
+    options: z.array(MultipleChoiceOptionSchema).min(2),
+  })
+  .strict();
+
 export const PublicExercisePromptSchema = z
   .discriminatedUnion('type', [
     PublicMultipleChoicePromptSchema,
     PublicFillInTheBlankPromptSchema,
     PublicWordOrderingPromptSchema,
+    PublicMatchingPromptSchema,
+    PublicSentenceTransformationPromptSchema,
+    PublicShortAnswerPromptSchema,
+    PublicReadingComprehensionPromptSchema,
+    PublicTrueFalsePromptSchema,
   ])
   .superRefine(addForbiddenKeySuperRefine);
 
@@ -373,7 +430,50 @@ const BaseServerAnswerKeyFields = {
   explanation_es: NonEmptyStringSchema,
   example_en: NonEmptyStringSchema,
   review_status: NonEmptyStringSchema,
+  evidence_span: NonEmptyStringSchema.optional(),
 } as const;
+
+const MatchingPairIdSchema = z
+  .string()
+  .refine((value) => trimExerciseWhitespace(value).length > 0, {
+    message: 'Los identificadores de expected_pairs no pueden estar vacíos.',
+  });
+
+const ExpectedPairsSchema = z
+  .record(MatchingPairIdSchema, MatchingPairIdSchema)
+  .superRefine((pairs, ctx) => {
+    const entries = Object.entries(pairs);
+    if (entries.length < 1) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'expected_pairs debe incluir al menos un par.',
+      });
+      return;
+    }
+
+    const seenRightIds = new Set<string>();
+    for (const [leftId, rightId] of entries) {
+      if (trimExerciseWhitespace(leftId).length === 0) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Las claves de expected_pairs no pueden estar vacías.',
+        });
+      }
+      if (trimExerciseWhitespace(rightId).length === 0) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Los valores de expected_pairs no pueden estar vacíos.',
+        });
+      }
+      if (seenRightIds.has(rightId)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Valor derecho duplicado en expected_pairs: ${rightId}`,
+        });
+      }
+      seenRightIds.add(rightId);
+    }
+  });
 
 const MultipleChoiceAnswerKeySchema = z
   .object({
@@ -409,10 +509,72 @@ const WordOrderingAnswerKeySchema = z
   })
   .strict();
 
+const MatchingAnswerKeySchema = z
+  .object({
+    exercise_type: z.literal('matching'),
+    expected_pairs: ExpectedPairsSchema,
+    feedback_correct_es: NonEmptyStringSchema,
+    feedback_incorrect_es: NonEmptyStringSchema,
+    explanation_es: NonEmptyStringSchema,
+    example_en: NonEmptyStringSchema,
+    review_status: NonEmptyStringSchema,
+    evidence_span: NonEmptyStringSchema.optional(),
+  })
+  .strict();
+
+const SentenceTransformationAnswerKeySchema = z
+  .object({
+    ...BaseServerAnswerKeyFields,
+    exercise_type: z.literal('sentence_transformation'),
+    normalization_rules: NormalizationRulesSchema,
+    common_error_feedback: z
+      .record(NonEmptyStringSchema, NonEmptyStringSchema)
+      .optional(),
+  })
+  .strict();
+
+const ShortAnswerAnswerKeySchema = z
+  .object({
+    ...BaseServerAnswerKeyFields,
+    exercise_type: z.literal('short_answer'),
+    normalization_rules: NormalizationRulesSchema,
+    common_error_feedback: z
+      .record(NonEmptyStringSchema, NonEmptyStringSchema)
+      .optional(),
+  })
+  .strict();
+
+const ReadingComprehensionAnswerKeySchema = z
+  .object({
+    ...BaseServerAnswerKeyFields,
+    exercise_type: z.literal('reading_comprehension'),
+    correct_option_id: NonEmptyStringSchema,
+    feedback_by_distractor: z
+      .record(NonEmptyStringSchema, NonEmptyStringSchema)
+      .optional(),
+  })
+  .strict();
+
+const TrueFalseAnswerKeySchema = z
+  .object({
+    ...BaseServerAnswerKeyFields,
+    exercise_type: z.literal('true_false'),
+    correct_option_id: NonEmptyStringSchema,
+    feedback_by_distractor: z
+      .record(NonEmptyStringSchema, NonEmptyStringSchema)
+      .optional(),
+  })
+  .strict();
+
 export const ServerAnswerKeySchema = z.discriminatedUnion('exercise_type', [
   MultipleChoiceAnswerKeySchema,
   FillInTheBlankAnswerKeySchema,
   WordOrderingAnswerKeySchema,
+  MatchingAnswerKeySchema,
+  SentenceTransformationAnswerKeySchema,
+  ShortAnswerAnswerKeySchema,
+  ReadingComprehensionAnswerKeySchema,
+  TrueFalseAnswerKeySchema,
 ]);
 
 export type CurriculumStatus = z.infer<typeof CurriculumStatusSchema>;

@@ -322,7 +322,26 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
     `, [parsedLv.id]);
     expect(evRes.rows).toHaveLength(6);
 
-    const typesCount = { multiple_choice: 0, fill_in_the_blank: 0, word_ordering: 0 };
+    const typesCount: Record<
+      | 'multiple_choice'
+      | 'fill_in_the_blank'
+      | 'word_ordering'
+      | 'matching'
+      | 'sentence_transformation'
+      | 'short_answer'
+      | 'reading_comprehension'
+      | 'true_false',
+      number
+    > = {
+      multiple_choice: 0,
+      fill_in_the_blank: 0,
+      word_ordering: 0,
+      matching: 0,
+      sentence_transformation: 0,
+      short_answer: 0,
+      reading_comprehension: 0,
+      true_false: 0,
+    };
     for (const row of evRes.rows) {
       const parsedPrompt = PublicExercisePromptSchema.parse(row.prompt_payload);
       expect(parsedPrompt.type).toBe(row.exercise_type);
@@ -334,6 +353,11 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       multiple_choice: 2,
       fill_in_the_blank: 2,
       word_ordering: 2,
+      matching: 0,
+      sentence_transformation: 0,
+      short_answer: 0,
+      reading_comprehension: 0,
+      true_false: 0,
     });
 
     // 6 claves aisladas en public.exercise_answer_keys
