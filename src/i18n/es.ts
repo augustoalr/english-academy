@@ -412,6 +412,8 @@ export const es = {
       lockedBadge: 'Bloqueada',
       lockedPrerequisiteHint:
         'Completa la lección anterior para desbloquear esta lección.',
+      lockedPrerequisitePrefix: 'Completa primero',
+      lockedPrerequisiteSuffix: 'para desbloquear esta lección.',
       emptyLessonsTitle: 'Esta unidad aún no tiene lecciones publicadas',
       emptyLessonsDescription:
         'Vuelve al panel para revisar otras unidades disponibles.',
@@ -463,11 +465,16 @@ export const es = {
           'Audio diferido en el Vertical Slice: lee el diálogo con calma y observa las expresiones clave.',
       },
       reading: {
+        levelPrefix: 'Nivel',
+        wordsSuffix: 'palabras',
         objectivesLabel: 'Objetivos de comprensión:',
         glossaryTitle: 'Glosario de apoyo',
       },
       listening: {
         audioDeferredBadge: 'Lectura guiada (audio en preparación)',
+        speechRateLabel: 'Ritmo estimado:',
+        speechRateUnit: 'palabras/min',
+        speakersLabel: 'Hablantes:',
         transcriptLabel: 'Transcripción',
         pronunciationCueLabel: 'Guía de lectura en voz alta:',
       },
@@ -483,8 +490,23 @@ export const es = {
         retrySubmitButton: 'Reintentar envío',
         retryExerciseButton: 'Intentar de nuevo',
         multipleChoiceGroupHint: 'Selecciona una opción',
+        exerciseTypeBadges: {
+          reading_comprehension: 'Comprensión lectora',
+          true_false: 'Verdadero / Falso',
+          sentence_transformation: 'Transformación de oración',
+          short_answer: 'Respuesta corta',
+          matching: 'Emparejar',
+        },
         fillBlankLabel: 'Tu respuesta en inglés',
+        sentenceTransformationLabel: 'Tu oración transformada en inglés',
+        shortAnswerLabel: 'Tu respuesta corta en inglés',
         fillBlankEmptyError: 'Escribe una respuesta antes de comprobar.',
+        matchingPairsGroupLabel:
+          'Empareja cada elemento de la izquierda con su pareja correspondiente',
+        matchingPlaceholder: 'Selecciona una pareja…',
+        matchingClearButton: 'Limpiar selecciones',
+        matchingIncompleteError:
+          'Empareja todos los elementos con opciones distintas antes de comprobar.',
         wordOrderingAvailableLabel: 'Fichas disponibles',
         wordOrderingAnswerLabel: 'Tu oración ordenada',
         wordOrderingEmptyAnswer:
@@ -503,6 +525,7 @@ export const es = {
         explanationLabel: 'Explicación:',
         exampleLabel: 'Ejemplo en contexto:',
         correctAnswerLabel: 'Respuesta esperada:',
+        evidenceSpanLabel: 'Evidencia en el texto:',
         submitErrors: {
           UNAUTHENTICATED:
             'Tu sesión expiró. Inicia sesión nuevamente para guardar tu intento.',
@@ -611,6 +634,7 @@ export const es = {
     explanationLabel: 'Explicación:',
     exampleLabel: 'Ejemplo en contexto:',
     correctAnswerLabel: 'Respuesta esperada:',
+    evidenceSpanLabel: 'Evidencia en el texto:',
     backToDashboard: 'Volver al panel',
     errors: {
       UNAUTHENTICATED:

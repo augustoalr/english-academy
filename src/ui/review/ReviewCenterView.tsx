@@ -20,9 +20,8 @@ import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { StatusBadge } from '../components/StatusBadge';
-import { FillInTheBlankExercise } from '../lesson/exercises/FillInTheBlankExercise';
-import { MultipleChoiceExercise } from '../lesson/exercises/MultipleChoiceExercise';
-import { WordOrderingExercise } from '../lesson/exercises/WordOrderingExercise';
+import { EvidenceSpanCallout } from '../lesson/exercises/EvidenceSpanCallout';
+import { ExerciseRenderer } from '../lesson/exercises/ExerciseRenderer';
 
 export interface ReviewCenterViewProps {
   readonly userId: string;
@@ -373,6 +372,12 @@ export function ReviewCenterView({
                   </p>
                 ) : null}
 
+                <EvidenceSpanCallout
+                  isCorrect={completedResult.attempt.is_correct}
+                  evidenceSpan={completedResult.attempt.evidence_span_display}
+                  label={copy.evidenceSpanLabel}
+                />
+
                 <div className="flex flex-wrap gap-3 pt-1">
                   <button
                     type="button"
@@ -389,38 +394,14 @@ export function ReviewCenterView({
               </div>
             ) : (
               <div className="space-y-4 rounded-card border border-border-subtle bg-surface-card p-5">
-                {activeItem.prompt.type === 'multiple_choice' ? (
-                  <MultipleChoiceExercise
-                    key={activeItem.reviewItemId}
-                    exerciseVersionId={activeItem.exerciseVersionId}
-                    prompt={activeItem.prompt}
-                    onSubmitAttempt={(input) =>
-                      handleSubmitReviewAttempt(activeItem.reviewItemId, input)
-                    }
-                  />
-                ) : null}
-
-                {activeItem.prompt.type === 'fill_in_the_blank' ? (
-                  <FillInTheBlankExercise
-                    key={activeItem.reviewItemId}
-                    exerciseVersionId={activeItem.exerciseVersionId}
-                    prompt={activeItem.prompt}
-                    onSubmitAttempt={(input) =>
-                      handleSubmitReviewAttempt(activeItem.reviewItemId, input)
-                    }
-                  />
-                ) : null}
-
-                {activeItem.prompt.type === 'word_ordering' ? (
-                  <WordOrderingExercise
-                    key={activeItem.reviewItemId}
-                    exerciseVersionId={activeItem.exerciseVersionId}
-                    prompt={activeItem.prompt}
-                    onSubmitAttempt={(input) =>
-                      handleSubmitReviewAttempt(activeItem.reviewItemId, input)
-                    }
-                  />
-                ) : null}
+                <ExerciseRenderer
+                  key={activeItem.reviewItemId}
+                  exerciseVersionId={activeItem.exerciseVersionId}
+                  prompt={activeItem.prompt}
+                  onSubmitAttempt={(input) =>
+                    handleSubmitReviewAttempt(activeItem.reviewItemId, input)
+                  }
+                />
 
                 {incorrectKeepDueNotice ? (
                   <p

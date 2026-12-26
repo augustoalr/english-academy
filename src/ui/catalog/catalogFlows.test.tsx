@@ -382,4 +382,58 @@ describe('Flujos de Dashboard y Catálogo A1-U01 (T-06)', () => {
       );
     });
   });
+
+  it('muestra tarjeta de lección bloqueada con prerrequisito explícito y botón deshabilitado en UnitDetailView', async () => {
+    const navigation = createMemoryNavigationAdapter('/units/A1-U01');
+    const lockedLesson: CatalogLessonSummary = {
+      id: 'A1-U01-L02',
+      unitId: 'A1-U01',
+      sortOrder: 2,
+      versionId: 'lv-2',
+      versionNumber: 1,
+      titleEn: 'I am / She is & Professions',
+      titleEs: 'El verbo be y profesiones',
+      summaryEs: 'Describe ocupaciones con a/an y forma negativa.',
+      estimatedMinutes: 15,
+      status: 'not_started',
+      practicedExercisesCount: 0,
+      prerequisiteLessonIds: ['A1-U01-L01'],
+      isLocked: true,
+    };
+
+    const unitWithLockedLesson: CatalogUnitDetail = {
+      ...SAMPLE_UNIT_DETAIL,
+      publishedLessonsCount: 2,
+      lessons: [SAMPLE_LESSON, lockedLesson],
+    };
+
+    const catalogService = createMockCatalogService({
+      getUnitDetail: vi.fn(async () =>
+        createSuccessResult(unitWithLockedLesson),
+      ),
+    });
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthenticatedAuthService()}
+        catalogService={catalogService}
+        navigation={navigation}
+      />,
+    );
+
+    expect(
+      await screen.findByText('El verbo be y profesiones'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Completa primero A1-U01-L01 para desbloquear esta lección.',
+      ),
+    ).toBeInTheDocument();
+
+    const lockedButton = screen.getByRole('button', { name: 'Bloqueada' });
+    expect(lockedButton).toBeDisabled();
+    fireEvent.click(lockedButton);
+    expect(navigation.getLocation().pathname).toBe('/units/A1-U01');
+  });
 });
