@@ -53,6 +53,7 @@ export type FeedbackTone = 'correct' | 'almost' | 'review_point';
 export type LessonPlayerErrorCode =
   | 'UNAUTHENTICATED'
   | 'NOT_FOUND'
+  | 'LESSON_LOCKED'
   | 'NETWORK_ERROR'
   | 'BACKEND_NOT_CONFIGURED'
   | 'INVALID_CONFIG'

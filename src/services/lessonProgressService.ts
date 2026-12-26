@@ -92,8 +92,12 @@ function mapCompleteLessonRpcError(error: unknown): {
     return { code: 'UNAUTHENTICATED', retryable: false };
   }
 
+  if (info.code === 'P0001' && info.hint === 'LESSON_LOCKED') {
+    return { code: 'LESSON_LOCKED', retryable: false };
+  }
+
   if (
-    info.code === 'P0001' ||
+    info.code === 'P0001' &&
     info.hint === 'INCOMPLETE_REQUIRED_EXERCISES'
   ) {
     return { code: 'INCOMPLETE_REQUIRED_EXERCISES', retryable: false };

@@ -575,8 +575,8 @@ describe('T-08 Persistencia de progreso (lesson_progress) y finalización valida
     expect(completedV1.status).toBe('completed');
 
     // Simular publicación futura de v2 (T-10) con solo 1 ejercicio publicado
-    const lessonV2Id = '10000000-0000-4000-8000-000000000202';
-    const ex01V2Id = '20000000-0000-4000-8000-000000000201';
+    const lessonV2Id = '10000000-0000-4000-8000-000000000192';
+    const ex01V2Id = '20000000-0000-4000-8000-000000000191';
 
     await db.query(
       "update public.lesson_versions set status = 'retired' where id = $1",

@@ -72,6 +72,11 @@ const SAMPLE_VERSION = {
 function createFakeClient(tableResponses: Record<string, unknown>) {
   const queriedTables: string[] = [];
   const eqCalls: Array<{ table: string; column: string; value: unknown }> = [];
+  const inCalls: Array<{
+    table: string;
+    column: string;
+    values: readonly unknown[];
+  }> = [];
 
   const buildChain = (tableName: string) => {
     const response = tableResponses[tableName] ?? { data: [], error: null };
@@ -82,7 +87,10 @@ function createFakeClient(tableResponses: Record<string, unknown>) {
         return chain;
       }),
       lte: vi.fn(() => chain),
-      in: vi.fn(() => chain),
+      in: vi.fn((column: string, values: readonly unknown[]) => {
+        inCalls.push({ table: tableName, column, values });
+        return chain;
+      }),
       order: vi.fn(() => Promise.resolve(response)),
       maybeSingle: vi.fn(() => Promise.resolve(response)),
       then: (resolve: (val: unknown) => unknown) =>
@@ -109,7 +117,7 @@ function createFakeClient(tableResponses: Record<string, unknown>) {
     getClient: () => createSuccessResult(client),
   };
 
-  return { wrapper, queriedTables, eqCalls };
+  return { wrapper, queriedTables, eqCalls, inCalls };
 }
 
 describe('catalogService (T-06)', () => {
@@ -342,5 +350,172 @@ describe('catalogService (T-06)', () => {
       networkErrorWrapper,
     ).getDashboardSnapshot();
     expect(networkResult).toEqual(createErrorResult('NETWORK_ERROR', true));
+  });
+
+  it('calcula isLocked, prerequisiteLessonIds, recommendedLesson desbloqueada y filtra por userId (T-15)', async () => {
+    const lessonL02 = {
+      id: 'A1-U01-L02',
+      unit_id: 'A1-U01',
+      sort_order: 2,
+      current_published_version_id: 'lv-2',
+      status: 'published',
+    };
+    const versionL02 = {
+      ...SAMPLE_VERSION,
+      id: 'lv-2',
+      lesson_id: 'A1-U01-L02',
+      title_en: 'Pronouns & Verb Be',
+      title_es: 'Pronombres y verbo be',
+    };
+    const lessonL03 = {
+      id: 'A1-U01-L03',
+      unit_id: 'A1-U01',
+      sort_order: 3,
+      current_published_version_id: 'lv-3',
+      status: 'published',
+    };
+    const versionL03 = {
+      ...SAMPLE_VERSION,
+      id: 'lv-3',
+      lesson_id: 'A1-U01-L03',
+      title_en: 'Questions with Be',
+      title_es: 'Preguntas con be',
+    };
+
+    // Caso 1: L01 completada -> L02 desbloqueada y recomendada; L03 bloqueada; filtrado por userId
+    const {
+      wrapper: unitWrapper,
+      eqCalls: unitEqCalls,
+      inCalls: unitInCalls,
+    } = createFakeClient({
+      units: { data: SAMPLE_UNIT, error: null },
+      levels: { data: SAMPLE_LEVEL, error: null },
+      lessons: { data: [SAMPLE_LESSON, lessonL02, lessonL03], error: null },
+      lesson_versions: {
+        data: [SAMPLE_VERSION, versionL02, versionL03],
+        error: null,
+      },
+      lesson_prerequisites: {
+        data: [
+          { lesson_id: 'A1-U01-L02', prerequisite_lesson_id: 'A1-U01-L01' },
+          { lesson_id: 'A1-U01-L03', prerequisite_lesson_id: 'A1-U01-L02' },
+        ],
+        error: null,
+      },
+      exercise_attempts: { data: [], error: null },
+      lesson_progress: {
+        data: [
+          {
+            lesson_id: 'A1-U01-L01',
+            status: 'completed',
+            submitted_exercises_count: 6,
+          },
+        ],
+        error: null,
+      },
+    });
+
+    const unitRes = await createCatalogService(unitWrapper).getUnitDetail(
+      'A1-U01',
+      'learner-1',
+    );
+    expect(unitRes.ok).toBe(true);
+    if (unitRes.ok) {
+      expect(unitRes.data.lessons.map((l) => [l.id, l.isLocked])).toEqual([
+        ['A1-U01-L01', false],
+        ['A1-U01-L02', false],
+        ['A1-U01-L03', true],
+      ]);
+      expect(unitRes.data.lessons[1]?.prerequisiteLessonIds).toEqual([
+        'A1-U01-L01',
+      ]);
+    }
+    expect(unitEqCalls).toContainEqual({
+      table: 'exercise_attempts',
+      column: 'user_id',
+      value: 'learner-1',
+    });
+    expect(unitEqCalls).toContainEqual({
+      table: 'lesson_progress',
+      column: 'user_id',
+      value: 'learner-1',
+    });
+    expect(unitInCalls).toContainEqual({
+      table: 'lesson_prerequisites',
+      column: 'lesson_id',
+      values: ['A1-U01-L01', 'A1-U01-L02', 'A1-U01-L03'],
+    });
+
+    // Caso 2: Dashboard elige L02 (primera desbloqueada no completada); si todas están completas, elige última completada
+    const { wrapper: dashWrapper } = createFakeClient({
+      levels: { data: [SAMPLE_LEVEL], error: null },
+      units: { data: [SAMPLE_UNIT], error: null },
+      lessons: { data: [SAMPLE_LESSON, lessonL02, lessonL03], error: null },
+      lesson_versions: {
+        data: [SAMPLE_VERSION, versionL02, versionL03],
+        error: null,
+      },
+      lesson_prerequisites: {
+        data: [
+          { lesson_id: 'A1-U01-L02', prerequisite_lesson_id: 'A1-U01-L01' },
+          { lesson_id: 'A1-U01-L03', prerequisite_lesson_id: 'A1-U01-L02' },
+        ],
+        error: null,
+      },
+      exercise_attempts: { data: [], error: null },
+      lesson_progress: {
+        data: [
+          {
+            lesson_id: 'A1-U01-L01',
+            status: 'completed',
+            submitted_exercises_count: 6,
+          },
+        ],
+        error: null,
+      },
+    });
+    const dashRes =
+      await createCatalogService(dashWrapper).getDashboardSnapshot('learner-1');
+    expect(dashRes.ok).toBe(true);
+    if (dashRes.ok) {
+      expect(dashRes.data.recommendedLesson?.id).toBe('A1-U01-L02');
+      expect(dashRes.data.recommendedLesson?.isLocked).toBe(false);
+    }
+
+    // Caso 3: getLessonSummary consulta unión [lesson.id, ...prereqIds] y filtra por userId
+    const {
+      wrapper: summaryWrapper,
+      inCalls: summaryInCalls,
+      eqCalls: summaryEqCalls,
+    } = createFakeClient({
+      lessons: { data: lessonL02, error: null },
+      lesson_versions: { data: versionL02, error: null },
+      lesson_prerequisites: {
+        data: [
+          { lesson_id: 'A1-U01-L02', prerequisite_lesson_id: 'A1-U01-L01' },
+        ],
+        error: null,
+      },
+      exercise_attempts: { data: [], error: null },
+      lesson_progress: { data: [], error: null },
+    });
+    const summaryRes = await createCatalogService(
+      summaryWrapper,
+    ).getLessonSummary('A1-U01-L02', 'admin-1');
+    expect(summaryRes.ok).toBe(true);
+    if (summaryRes.ok) {
+      expect(summaryRes.data.isLocked).toBe(true);
+      expect(summaryRes.data.prerequisiteLessonIds).toEqual(['A1-U01-L01']);
+    }
+    expect(summaryInCalls).toContainEqual({
+      table: 'lesson_progress',
+      column: 'lesson_id',
+      values: ['A1-U01-L02', 'A1-U01-L01'],
+    });
+    expect(summaryEqCalls).toContainEqual({
+      table: 'lesson_progress',
+      column: 'user_id',
+      value: 'admin-1',
+    });
   });
 });

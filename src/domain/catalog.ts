@@ -42,6 +42,8 @@ export interface CatalogLessonSummary {
   readonly estimatedMinutes: number;
   readonly status: CatalogLessonStatus;
   readonly practicedExercisesCount: number;
+  readonly prerequisiteLessonIds: readonly string[];
+  readonly isLocked: boolean;
 }
 
 export interface CatalogUnitSummary {
@@ -87,6 +89,23 @@ export function deriveCatalogLessonStatus(
     return 'not_started';
   }
   return 'in_progress';
+}
+
+/**
+ * Determina si una lección está bloqueada para el estudiante.
+ * Invariante de repaso permanente: una lección ya completada nunca se marca bloqueada.
+ */
+export function computeIsLessonLocked(
+  prerequisiteLessonIds: readonly string[],
+  completedLessonIds: ReadonlySet<string>,
+  lessonId: string,
+): boolean {
+  if (completedLessonIds.has(lessonId)) {
+    return false;
+  }
+  return prerequisiteLessonIds.some(
+    (prerequisiteId) => !completedLessonIds.has(prerequisiteId),
+  );
 }
 
 /**

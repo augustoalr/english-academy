@@ -865,7 +865,7 @@ describe('T-05 Motor de normalización y validación de respuestas en servidor (
 
     // Draft (v2 de A1-U01-L01)
     const draftLvId = '10000000-0000-4000-8000-000000000102';
-    const draftEvId = '20000000-0000-4000-8000-000000000201';
+    const draftEvId = '20000000-0000-4000-8000-000000000191';
     await db.query(
       `
         insert into public.lesson_versions (
@@ -908,12 +908,12 @@ describe('T-05 Motor de normalización y validación de respuestas en servidor (
       'P0002',
     );
 
-    // Desincronizada: lección L02 published pero current_published_version_id = null
-    const desyncLvId = '10000000-0000-4000-8000-000000000301';
-    const desyncEvId = '20000000-0000-4000-8000-000000000301';
+    // Desincronizada: lección L99 published pero current_published_version_id = null
+    const desyncLvId = '10000000-0000-4000-8000-000000009901';
+    const desyncEvId = '20000000-0000-4000-8000-000000009901';
     await db.query(`
       insert into public.lessons (id, unit_id, sort_order, current_published_version_id, status)
-      values ('A1-U01-L02', 'A1-U01', 2, null, 'published')
+      values ('A1-U01-L99', 'A1-U01', 99, null, 'published')
     `);
     await db.query(
       `
@@ -921,14 +921,14 @@ describe('T-05 Motor de normalización y validación de respuestas en servidor (
           id, lesson_id, version_number, status, title_en, title_es, summary_es, estimated_minutes, content_json, published_at
         )
         values (
-          $1, 'A1-U01-L02', 1, 'published', 'Desync', 'Desincronizada', 'Resumen', 15, '{"sections":[]}'::jsonb, now()
+          $1, 'A1-U01-L99', 1, 'published', 'Desync', 'Desincronizada', 'Resumen', 15, '{"sections":[]}'::jsonb, now()
         )
       `,
       [desyncLvId],
     );
     await db.query(`
       insert into public.exercises (id, lesson_id, sort_order)
-      values ('A1-U01-L02-EX01', 'A1-U01-L02', 1)
+      values ('A1-U01-L99-EX01', 'A1-U01-L99', 1)
     `);
     await db.query(
       `
@@ -936,7 +936,7 @@ describe('T-05 Motor de normalización y validación de respuestas en servidor (
           id, exercise_id, lesson_version_id, version_number, status, exercise_type, prompt_payload, points
         )
         values (
-          $1, 'A1-U01-L02-EX01', $2, 1, 'published', 'multiple_choice',
+          $1, 'A1-U01-L99-EX01', $2, 1, 'published', 'multiple_choice',
           '{"options":[{"id":"a","text":"A"},{"id":"b","text":"B"}]}'::jsonb, 1
         )
       `,

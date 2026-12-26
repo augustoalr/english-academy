@@ -113,13 +113,26 @@ function createValidUnitRow() {
 function createMockClientProvider(
   tableResponses: Record<string, { data: unknown; error: unknown }>,
   queriedTables: string[] = [],
+  eqCalls: Array<{ table: string; column: string; value: unknown }> = [],
+  inCalls: Array<{
+    table: string;
+    column: string;
+    values: readonly unknown[];
+  }> = [],
 ): BackendClientWrapper {
   const buildChain = (table: string) => {
     queriedTables.push(table);
     const response = tableResponses[table] ?? { data: null, error: null };
     const chain: Record<string, unknown> = {
       select: () => chain,
-      eq: () => chain,
+      eq: (column: string, value: unknown) => {
+        eqCalls.push({ table, column, value });
+        return chain;
+      },
+      in: (column: string, values: readonly unknown[]) => {
+        inCalls.push({ table, column, values });
+        return chain;
+      },
       order: () => Promise.resolve(response),
       maybeSingle: () => Promise.resolve(response),
       then: (
@@ -204,21 +217,27 @@ describe('lessonPlayerService', () => {
           ],
           error: null,
         },
+        lesson_prerequisites: {
+          data: [],
+          error: null,
+        },
         lesson_progress: {
-          data: {
-            lesson_id: 'A1-U01-L01',
-            lesson_version_id: VERSION_UUID,
-            content_version: 1,
-            status: 'completed',
-            required_exercises_count: 1,
-            submitted_exercises_count: 1,
-            correct_exercises_count: 1,
-            started_at: '2026-12-17T09:50:00.000Z',
-            last_activity_at: '2026-12-17T10:00:00.000Z',
-            completed_at: '2026-12-17T10:00:00.000Z',
-            completed_lesson_version_id: VERSION_UUID,
-            completed_content_version: 1,
-          },
+          data: [
+            {
+              lesson_id: 'A1-U01-L01',
+              lesson_version_id: VERSION_UUID,
+              content_version: 1,
+              status: 'completed',
+              required_exercises_count: 1,
+              submitted_exercises_count: 1,
+              correct_exercises_count: 1,
+              started_at: '2026-12-17T09:50:00.000Z',
+              last_activity_at: '2026-12-17T10:00:00.000Z',
+              completed_at: '2026-12-17T10:00:00.000Z',
+              completed_lesson_version_id: VERSION_UUID,
+              completed_content_version: 1,
+            },
+          ],
           error: null,
         },
       },
@@ -323,5 +342,141 @@ describe('lessonPlayerService', () => {
       expect(result.error.code).toBe('NETWORK_ERROR');
       expect(result.error.retryable).toBe(true);
     }
+  });
+
+  it('returns LESSON_LOCKED (non-retryable) when prerequisite is not completed and filters by userId (T-15)', async () => {
+    const queriedTables: string[] = [];
+    const eqCalls: Array<{ table: string; column: string; value: unknown }> =
+      [];
+    const inCalls: Array<{
+      table: string;
+      column: string;
+      values: readonly unknown[];
+    }> = [];
+
+    const provider = createMockClientProvider(
+      {
+        lessons: {
+          data: {
+            id: 'A1-U01-L02',
+            unit_id: 'A1-U01',
+            sort_order: 2,
+            current_published_version_id: VERSION_UUID,
+            status: 'published',
+          },
+          error: null,
+        },
+        lesson_prerequisites: {
+          data: [
+            { lesson_id: 'A1-U01-L02', prerequisite_lesson_id: 'A1-U01-L01' },
+          ],
+          error: null,
+        },
+        lesson_progress: {
+          data: [],
+          error: null,
+        },
+      },
+      queriedTables,
+      eqCalls,
+      inCalls,
+    );
+
+    const service = createLessonPlayerService(provider);
+    const result = await service.getPublishedLesson('A1-U01-L02', 'user-a');
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe('LESSON_LOCKED');
+      expect(result.error.retryable).toBe(false);
+    }
+    expect(queriedTables).toContain('lesson_prerequisites');
+    expect(queriedTables).not.toContain('lesson_versions');
+    expect(inCalls).toContainEqual({
+      table: 'lesson_progress',
+      column: 'lesson_id',
+      values: ['A1-U01-L02', 'A1-U01-L01'],
+    });
+    expect(eqCalls).toContainEqual({
+      table: 'lesson_progress',
+      column: 'user_id',
+      value: 'user-a',
+    });
+  });
+
+  it('allows opening L02 when L01 is completed and filters attempts and progress by userId (T-15)', async () => {
+    const eqCalls: Array<{ table: string; column: string; value: unknown }> =
+      [];
+    const provider = createMockClientProvider(
+      {
+        lessons: {
+          data: {
+            id: 'A1-U01-L02',
+            unit_id: 'A1-U01',
+            sort_order: 2,
+            current_published_version_id: VERSION_UUID,
+            status: 'published',
+          },
+          error: null,
+        },
+        lesson_prerequisites: {
+          data: [
+            { lesson_id: 'A1-U01-L02', prerequisite_lesson_id: 'A1-U01-L01' },
+          ],
+          error: null,
+        },
+        lesson_progress: {
+          data: [
+            {
+              lesson_id: 'A1-U01-L01',
+              lesson_version_id: VERSION_UUID,
+              content_version: 1,
+              status: 'completed',
+              required_exercises_count: 6,
+              submitted_exercises_count: 6,
+              correct_exercises_count: 6,
+              started_at: '2026-12-17T09:50:00.000Z',
+              last_activity_at: '2026-12-17T10:00:00.000Z',
+              completed_at: '2026-12-17T10:00:00.000Z',
+              completed_lesson_version_id: VERSION_UUID,
+              completed_content_version: 1,
+            },
+          ],
+          error: null,
+        },
+        lesson_versions: {
+          data: { ...createValidLessonVersionRow(), lesson_id: 'A1-U01-L02' },
+          error: null,
+        },
+        units: { data: createValidUnitRow(), error: null },
+        exercises: {
+          data: [{ id: 'EX01', lesson_id: 'A1-U01-L02', sort_order: 1 }],
+          error: null,
+        },
+        exercise_versions: { data: [], error: null },
+        exercise_attempts: { data: [], error: null },
+      },
+      [],
+      eqCalls,
+    );
+
+    const service = createLessonPlayerService(provider);
+    const result = await service.getPublishedLesson('A1-U01-L02', 'admin-99');
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.lessonId).toBe('A1-U01-L02');
+      expect(result.data.lessonProgress).toBeNull();
+    }
+    expect(eqCalls).toContainEqual({
+      table: 'lesson_progress',
+      column: 'user_id',
+      value: 'admin-99',
+    });
+    expect(eqCalls).toContainEqual({
+      table: 'exercise_attempts',
+      column: 'user_id',
+      value: 'admin-99',
+    });
   });
 });

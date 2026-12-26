@@ -228,6 +228,7 @@ export type SubmitAttemptResponse = z.infer<typeof SubmitAttemptResponseSchema>;
 export type AttemptErrorCode =
   | 'UNAUTHENTICATED'
   | 'EXERCISE_NOT_AVAILABLE'
+  | 'LESSON_LOCKED'
   | 'INVALID_RESPONSE'
   | 'NETWORK_ERROR'
   | 'BACKEND_NOT_CONFIGURED'
