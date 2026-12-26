@@ -592,4 +592,44 @@ describe('LessonPlayerView flows', () => {
     );
     expect(screen.getByText('Saludar con naturalidad')).toBeInTheDocument();
   });
+
+  it('shows non-retryable LESSON_LOCKED state with back-to-dashboard action and propagates userId', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L02');
+    const getPublishedLesson = vi
+      .fn<LessonPlayerService['getPublishedLesson']>()
+      .mockResolvedValueOnce(createErrorResult('LESSON_LOCKED', false));
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{ getPublishedLesson }}
+        exerciseAttemptService={{
+          submitAttempt: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', {
+        name: es.catalog.lessonLockedTitle,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(es.catalog.errors.LESSON_LOCKED),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: es.catalog.errorRetryLabel }),
+    ).toBeNull();
+    expect(getPublishedLesson).toHaveBeenCalledWith('A1-U01-L02', 'user-1');
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.errorBackToDashboardLabel,
+      }),
+    );
+    expect(adapter.getLocation().pathname).toBe('/');
+  });
 });

@@ -26,6 +26,7 @@ import { StatusBadge } from '../components/StatusBadge';
 
 export interface UnitDetailViewProps {
   readonly unitId: string;
+  readonly userId?: string;
   readonly catalogService: CatalogService;
   readonly onNavigate: (to: string) => void;
 }
@@ -51,6 +52,7 @@ function getLessonStatusVariant(
 
 export function UnitDetailView({
   unitId,
+  userId,
   catalogService,
   onNavigate,
 }: UnitDetailViewProps) {
@@ -76,13 +78,13 @@ export function UnitDetailView({
 
   const handleRetry = useCallback(async () => {
     setLoadState({ status: 'loading' });
-    const result = await catalogService.getUnitDetail(unitId);
+    const result = await catalogService.getUnitDetail(unitId, userId);
     applyResult(result);
-  }, [applyResult, catalogService, unitId]);
+  }, [applyResult, catalogService, unitId, userId]);
 
   useEffect(() => {
     let active = true;
-    void catalogService.getUnitDetail(unitId).then((result) => {
+    void catalogService.getUnitDetail(unitId, userId).then((result) => {
       if (active) {
         applyResult(result);
       }
@@ -90,7 +92,7 @@ export function UnitDetailView({
     return () => {
       active = false;
     };
-  }, [applyResult, catalogService, unitId]);
+  }, [applyResult, catalogService, unitId, userId]);
 
   return (
     <div className="space-y-6">
@@ -258,10 +260,17 @@ export function UnitDetailView({
                             <span className="ea-caption font-semibold text-ink-action">
                               {lesson.id}
                             </span>
-                            <StatusBadge
-                              label={es.catalog.lessonStatuses[lesson.status]}
-                              variant={getLessonStatusVariant(lesson.status)}
-                            />
+                            {lesson.isLocked ? (
+                              <StatusBadge
+                                label={es.catalog.unitDetail.lockedBadge}
+                                variant="neutral"
+                              />
+                            ) : (
+                              <StatusBadge
+                                label={es.catalog.lessonStatuses[lesson.status]}
+                                variant={getLessonStatusVariant(lesson.status)}
+                              />
+                            )}
                           </div>
                           <p className="ea-subheading font-bold text-ink-primary break-words">
                             {lesson.titleEs}
@@ -275,6 +284,11 @@ export function UnitDetailView({
                           <p className="ea-caption text-ink-secondary break-words">
                             {lesson.summaryEs}
                           </p>
+                          {lesson.isLocked ? (
+                            <p className="ea-caption font-medium text-ink-muted break-words">
+                              {es.catalog.unitDetail.lockedPrerequisiteHint}
+                            </p>
+                          ) : null}
                           <p className="inline-flex flex-wrap items-center gap-1.5 ea-caption text-ink-muted break-words">
                             <ClockIcon className="h-4 w-4" />
                             <span>
@@ -286,13 +300,16 @@ export function UnitDetailView({
 
                       <button
                         type="button"
+                        disabled={lesson.isLocked}
                         onClick={() => onNavigate(buildLessonPath(lesson.id))}
-                        className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-4 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
+                        className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-4 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <span>
-                          {lesson.status === 'completed'
-                            ? es.catalog.unitDetail.reviewLessonLabel
-                            : es.catalog.unitDetail.openLessonLabel}
+                          {lesson.isLocked
+                            ? es.catalog.unitDetail.lockedBadge
+                            : lesson.status === 'completed'
+                              ? es.catalog.unitDetail.reviewLessonLabel
+                              : es.catalog.unitDetail.openLessonLabel}
                         </span>
                         <ArrowRightIcon className="h-4 w-4" />
                       </button>

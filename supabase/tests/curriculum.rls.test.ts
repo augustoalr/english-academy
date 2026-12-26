@@ -371,7 +371,7 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       join public.exercise_versions as ev on ev.id = ak.exercise_version_id
       order by ev.exercise_id
     `);
-    expect(akRes.rows).toHaveLength(6);
+    expect(akRes.rows).toHaveLength(30);
     for (const row of akRes.rows) {
       const parsedKey = ServerAnswerKeySchema.parse(row.answer_spec);
       expect(parsedKey.exercise_type).toBe(row.exercise_type);
@@ -393,7 +393,7 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
     const countAfterReseed = await db.query<{ count: string }>(
       'select count(*)::text as count from public.exercise_answer_keys',
     );
-    expect(countAfterReseed.rows[0]?.count).toBe('6');
+    expect(countAfterReseed.rows[0]?.count).toBe('30');
   });
 
   it('3. estudiante (learner) lee solo contenido publicado sin claves ni borradores, no ve EX07 de v2 draft ni versiones publicadas de lección draft, y recibe 42501 en escrituras y answer_keys', async () => {
@@ -431,20 +431,20 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       [v2DraftId],
     );
 
-    // (b) Lección padre en draft (A1-U01-L02) con una lesson_version marcada published y un ejercicio published
+    // (b) Lección padre en draft (A1-U01-L99) con una lesson_version marcada published y un ejercicio published
     await db.query(`
       insert into public.lessons (id, unit_id, sort_order, status)
-      values ('A1-U01-L02', 'A1-U01', 2, 'draft')
+      values ('A1-U01-L99', 'A1-U01', 99, 'draft')
     `);
 
-    const hiddenPublishedLvId = '10000000-0000-4000-8000-000000000201';
+    const hiddenPublishedLvId = '10000000-0000-4000-8000-000000009901';
     await db.query(
       `
         insert into public.lesson_versions (
           id, lesson_id, version_number, status, title_en, title_es, summary_es, estimated_minutes, content_json, published_at
         )
         values (
-          $1, 'A1-U01-L02', 1, 'published', 'Hidden Draft Parent', 'Oculta', 'No debe verse', 15, '{"sections": []}'::jsonb, now()
+          $1, 'A1-U01-L99', 1, 'published', 'Hidden Draft Parent', 'Oculta', 'No debe verse', 15, '{"sections": []}'::jsonb, now()
         )
       `,
       [hiddenPublishedLvId],
@@ -452,7 +452,7 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
 
     await db.query(`
       insert into public.exercises (id, lesson_id, sort_order)
-      values ('A1-U01-L02-EX01', 'A1-U01-L02', 1)
+      values ('A1-U01-L99-EX01', 'A1-U01-L99', 1)
     `);
 
     await db.query(
@@ -461,7 +461,7 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
           exercise_id, lesson_version_id, version_number, status, exercise_type, prompt_payload, points
         )
         values (
-          'A1-U01-L02-EX01', $1, 1, 'published', 'multiple_choice', '{"prompt": "No debe verse"}'::jsonb, 1
+          'A1-U01-L99-EX01', $1, 1, 'published', 'multiple_choice', '{"prompt": "No debe verse"}'::jsonb, 1
         )
       `,
       [hiddenPublishedLvId],
@@ -504,7 +504,13 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
     });
 
     expect(learnerView.unitIds).toEqual(['A1-U01']);
-    expect(learnerView.lessonIds).toEqual(['A1-U01-L01']);
+    expect(learnerView.lessonIds).toEqual([
+      'A1-U01-L01',
+      'A1-U01-L02',
+      'A1-U01-L03',
+      'A1-U01-L04',
+      'A1-U01-L05',
+    ]);
     expect(
       learnerView.lessonVersions.map((lv) => ({
         lesson_id: lv.lesson_id,
@@ -513,22 +519,19 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       })),
     ).toEqual([
       { lesson_id: 'A1-U01-L01', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U01-L02', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U01-L03', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U01-L04', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U01-L05', version_number: 1, status: 'published' },
     ]);
-    expect(
-      findForbiddenPublicCurriculumKeys(
-        learnerView.lessonVersions[0]?.content_json,
-      ),
-    ).toEqual([]);
+    for (const lv of learnerView.lessonVersions) {
+      expect(findForbiddenPublicCurriculumKeys(lv.content_json)).toEqual([]);
+    }
 
-    expect(learnerView.exerciseIds).toEqual([
-      'A1-U01-L01-EX01',
-      'A1-U01-L01-EX02',
-      'A1-U01-L01-EX03',
-      'A1-U01-L01-EX04',
-      'A1-U01-L01-EX05',
-      'A1-U01-L01-EX06',
-    ]);
-    expect(learnerView.exerciseVersions).toHaveLength(6);
+    expect(learnerView.exerciseIds).toHaveLength(30);
+    expect(learnerView.exerciseIds).not.toContain('A1-U01-L01-EX07');
+    expect(learnerView.exerciseIds).not.toContain('A1-U01-L99-EX01');
+    expect(learnerView.exerciseVersions).toHaveLength(30);
     for (const ev of learnerView.exerciseVersions) {
       expect(ev.status).toBe('published');
       expect(findForbiddenPublicCurriculumKeys(ev.prompt_payload)).toEqual([]);
@@ -689,7 +692,7 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
     );
     await db.query(`
       insert into public.lessons (id, unit_id, sort_order, status)
-      values ('A1-U01-L02', 'A1-U01', 2, 'draft')
+      values ('A1-U01-L99', 'A1-U01', 99, 'draft')
     `);
 
     const adminView = await asAuthenticated(db, ADMIN_USER_ID, async (tx) => {
@@ -722,14 +725,22 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
 
     expect(adminView.lessons).toEqual([
       { id: 'A1-U01-L01', status: 'published' },
-      { id: 'A1-U01-L02', status: 'draft' },
+      { id: 'A1-U01-L02', status: 'published' },
+      { id: 'A1-U01-L03', status: 'published' },
+      { id: 'A1-U01-L04', status: 'published' },
+      { id: 'A1-U01-L05', status: 'published' },
+      { id: 'A1-U01-L99', status: 'draft' },
     ]);
     expect(adminView.lessonVersions).toEqual([
       { lesson_id: 'A1-U01-L01', version_number: 1, status: 'published' },
       { lesson_id: 'A1-U01-L01', version_number: 2, status: 'draft' },
+      { lesson_id: 'A1-U01-L02', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U01-L03', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U01-L04', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U01-L05', version_number: 1, status: 'published' },
     ]);
     expect(adminView.exerciseIds).toContain('A1-U01-L01-EX07');
-    expect(adminView.exerciseVersions).toHaveLength(7);
+    expect(adminView.exerciseVersions).toHaveLength(31);
 
     // Admin vía cliente NO puede leer exercise_answer_keys (42501)
     await expectPgErrorCode(
@@ -745,7 +756,7 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       () =>
         asAuthenticated(db, ADMIN_USER_ID, (tx) =>
           tx.query(
-            `update public.lessons set status = 'published' where id = 'A1-U01-L02'`,
+            `update public.lessons set status = 'published' where id = 'A1-U01-L99'`,
           ),
         ),
       '42501',
@@ -877,7 +888,7 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
 
     // (e) Permite crear v2 draft, editarlo, retirar v1 (published -> retired) y promover v2
     const lvV2Id = '10000000-0000-4000-8000-000000000102';
-    const evV2Id = '20000000-0000-4000-8000-000000000201';
+    const evV2Id = '20000000-0000-4000-8000-000000000191';
     await db.query(
       `
         insert into public.lesson_versions (
@@ -965,16 +976,16 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
     // (f) FK compuesta rechaza apuntar lessons.current_published_version_id a una versión de otra lección
     await db.query(`
       insert into public.lessons (id, unit_id, sort_order, status)
-      values ('A1-U01-L02', 'A1-U01', 2, 'draft')
+      values ('A1-U01-L99', 'A1-U01', 99, 'draft')
     `);
-    const otherLessonLvId = '10000000-0000-4000-8000-000000000201';
+    const otherLessonLvId = '10000000-0000-4000-8000-000000009901';
     await db.query(
       `
         insert into public.lesson_versions (
           id, lesson_id, version_number, status, title_en, title_es, summary_es, estimated_minutes, content_json
         )
         values (
-          $1, 'A1-U01-L02', 1, 'draft', 'L02', 'L02', 'Resumen', 15, '{}'::jsonb
+          $1, 'A1-U01-L99', 1, 'draft', 'L99', 'L99', 'Resumen', 15, '{}'::jsonb
         )
       `,
       [otherLessonLvId],

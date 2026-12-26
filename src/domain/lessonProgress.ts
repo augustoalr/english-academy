@@ -135,6 +135,7 @@ export interface LessonProgressSummary {
 export type LessonProgressErrorCode =
   | 'UNAUTHENTICATED'
   | 'LESSON_NOT_AVAILABLE'
+  | 'LESSON_LOCKED'
   | 'INCOMPLETE_REQUIRED_EXERCISES'
   | 'NETWORK_ERROR'
   | 'BACKEND_NOT_CONFIGURED'

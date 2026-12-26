@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   FORBIDDEN_PUBLIC_CURRICULUM_KEYS,
+  LessonSectionSchema,
+  ListeningSectionSchema,
+  ProductionSectionSchema,
   PublicExercisePromptSchema,
   PublicLessonVersionSchema,
   PublicUnitSchema,
+  ReadingSectionSchema,
   ServerAnswerKeySchema,
   findForbiddenPublicCurriculumKeys,
 } from './curriculumSchema';
@@ -743,5 +747,104 @@ describe('curriculumSchema (dominio puro)', () => {
         expected_pairs: { L1: '\u00A0\t' },
       }).success,
     ).toBe(false);
+  });
+
+  it('valida ReadingSectionSchema, ListeningSectionSchema y ProductionSectionSchema con rubric_self_assessment (T-15)', () => {
+    const readingSection = {
+      section_id: 'A1-U01-L04-S03',
+      cycle_stage: 'observe' as const,
+      type: 'reading' as const,
+      title_es: 'Lectura: Foro de bienvenida',
+      reading_metadata: {
+        source_marker: 'original_content',
+        rights_status: 'original_academy_material',
+        target_level: 'A1' as const,
+        level_rationale: 'Oraciones cortas con be en presente.',
+        word_count: 84,
+        new_vocabulary_count: 0,
+        comprehension_objectives: ['Identificar país y profesión.'],
+      },
+      passage_title_en: 'Welcome to Our Study Group!',
+      passage_en: "Hello, everyone! My name is Mateo. I'm an architect.",
+      glossary_es: [{ en: 'everyone', es: 'todos' }],
+    };
+
+    const listeningSection = {
+      section_id: 'A1-U01-L04-S04',
+      cycle_stage: 'observe' as const,
+      type: 'listening' as const,
+      title_es: 'Guion de bienvenida',
+      asset_status: 'deferred_in_vertical_slice' as const,
+      fallback_note_es: 'Lee este guion en voz alta.',
+      audio_metadata: {
+        audio_asset_id: null,
+        planned_variety: 'US_international_clear',
+        planned_speech_rate_wpm: 100,
+        speakers: ['Host (female, US)'],
+      },
+      transcript_en: "Host: Good morning! I'm Rachel.",
+      pronunciation_reading_cue_es: "Destaca las contracciones: I'm RAchel.",
+    };
+
+    const rubricProductionSection = {
+      section_id: 'A1-U01-L05-S06',
+      cycle_stage: 'apply' as const,
+      type: 'production' as const,
+      title_es: 'Proyecto final de unidad',
+      grading_mode: 'self_assessed_no_automated_ai_scoring' as const,
+      task_es: 'Presenta a un amigo o colega.',
+      required_elements_es: ['Saludo adecuado.'],
+      model_response_en: 'Good morning! This is my colleague, David.',
+      model_response_es: '¡Buenos días! Este es mi colega, David.',
+      rubric_self_assessment: [
+        {
+          criterion_es: 'Sujetos obligatorios',
+          check_es: 'Todas mis oraciones incluyen sujeto.',
+        },
+      ],
+    };
+
+    expect(ReadingSectionSchema.safeParse(readingSection).success).toBe(true);
+    expect(LessonSectionSchema.safeParse(readingSection).success).toBe(true);
+    expect(
+      ReadingSectionSchema.safeParse({
+        ...readingSection,
+        reading_metadata: {
+          ...readingSection.reading_metadata,
+          new_vocabulary_count: -1,
+        },
+      }).success,
+    ).toBe(false);
+
+    expect(ListeningSectionSchema.safeParse(listeningSection).success).toBe(
+      true,
+    );
+    expect(LessonSectionSchema.safeParse(listeningSection).success).toBe(true);
+    expect(
+      ListeningSectionSchema.safeParse({
+        ...listeningSection,
+        audio_metadata: {
+          ...listeningSection.audio_metadata,
+          audio_asset_id: 'audio-a1-u01-l04-01',
+        },
+      }).success,
+    ).toBe(true);
+
+    expect(
+      ProductionSectionSchema.safeParse(rubricProductionSection).success,
+    ).toBe(true);
+    expect(LessonSectionSchema.safeParse(rubricProductionSection).success).toBe(
+      true,
+    );
+
+    const { rubric_self_assessment: _omittedRubric, ...productionWithoutBoth } =
+      rubricProductionSection;
+    void _omittedRubric;
+    expect(
+      ProductionSectionSchema.safeParse(productionWithoutBoth).success,
+    ).toBe(false);
+    expect(LessonSectionSchema.safeParse(productionWithoutBoth).success).toBe(
+      false,
+    );
   });
 });

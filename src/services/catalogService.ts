@@ -4,6 +4,7 @@ import {
   createSuccessResult,
 } from '../domain/appStatus';
 import {
+  computeIsLessonLocked,
   deriveCatalogLessonStatus,
   hasForbiddenCurriculumKeys,
   type CatalogErrorCode,
@@ -27,9 +28,11 @@ export interface CatalogService {
   ) => Promise<CatalogResult<DashboardSnapshot>>;
   readonly getUnitDetail: (
     unitId: string,
+    userId?: string,
   ) => Promise<CatalogResult<CatalogUnitDetail>>;
   readonly getLessonSummary: (
     lessonId: string,
+    userId?: string,
   ) => Promise<CatalogResult<CatalogLessonSummary>>;
 }
 
@@ -84,6 +87,11 @@ interface LessonProgressCatalogRow {
   readonly submitted_exercises_count: number;
 }
 
+interface LessonPrerequisiteRow {
+  readonly lesson_id: string;
+  readonly prerequisite_lesson_id: string;
+}
+
 interface DueReviewScheduleRow {
   readonly review_item_id: string;
 }
@@ -110,6 +118,8 @@ const LESSON_VERSION_METADATA_COLUMNS =
 const ATTEMPT_SELECT_COLUMNS = 'lesson_id, exercise_id';
 const LESSON_PROGRESS_SELECT_COLUMNS =
   'lesson_id, status, submitted_exercises_count';
+const LESSON_PREREQUISITE_SELECT_COLUMNS =
+  'lesson_id, prerequisite_lesson_id';
 
 function extractErrorInfo(error: unknown): SupabaseLikeError {
   if (typeof error !== 'object' || error === null) {
@@ -169,6 +179,8 @@ function buildLessonSummary(
   lesson: LessonRow,
   version: LessonVersionMetadataRow,
   practicedExercisesCount: number,
+  prerequisiteLessonIds: readonly string[],
+  completedLessonIds: ReadonlySet<string>,
   progressRow?: LessonProgressCatalogRow,
 ): CatalogLessonSummary {
   const isCompleted = progressRow?.status === 'completed';
@@ -191,6 +203,12 @@ function buildLessonSummary(
     estimatedMinutes: version.estimated_minutes,
     status: deriveCatalogLessonStatus(effectivePracticedCount, isCompleted),
     practicedExercisesCount: effectivePracticedCount,
+    prerequisiteLessonIds,
+    isLocked: computeIsLessonLocked(
+      prerequisiteLessonIds,
+      completedLessonIds,
+      lesson.id,
+    ),
   };
 }
 
@@ -203,18 +221,79 @@ function mapLevelRow(row: LevelRow): CatalogLevelSummary {
   };
 }
 
+function collectProgressQueryLessonIds(
+  lessonIds: readonly string[],
+  prerequisitesByLesson: ReadonlyMap<string, readonly string[]>,
+): string[] {
+  const union = new Set<string>(lessonIds);
+  for (const prereqs of prerequisitesByLesson.values()) {
+    for (const prereqId of prereqs) {
+      union.add(prereqId);
+    }
+  }
+  return Array.from(union);
+}
+
+function collectCompletedLessonIds(
+  progressByLesson: ReadonlyMap<string, LessonProgressCatalogRow>,
+): ReadonlySet<string> {
+  const completed = new Set<string>();
+  for (const [lessonId, row] of progressByLesson.entries()) {
+    if (row.status === 'completed') {
+      completed.add(lessonId);
+    }
+  }
+  return completed;
+}
+
+async function fetchPrerequisitesForLessons(
+  client: SupabaseClient,
+  lessonIds: readonly string[],
+): Promise<CatalogResult<ReadonlyMap<string, readonly string[]>>> {
+  if (lessonIds.length === 0) {
+    return createSuccessResult(new Map<string, readonly string[]>());
+  }
+
+  const { data, error } = await client
+    .from('lesson_prerequisites')
+    .select(LESSON_PREREQUISITE_SELECT_COLUMNS)
+    .in('lesson_id', [...lessonIds]);
+
+  if (error) {
+    return mapCatalogError(error);
+  }
+
+  const grouped = new Map<string, string[]>();
+  for (const row of (data ?? []) as LessonPrerequisiteRow[]) {
+    const existing = grouped.get(row.lesson_id) ?? [];
+    if (!existing.includes(row.prerequisite_lesson_id)) {
+      existing.push(row.prerequisite_lesson_id);
+    }
+    grouped.set(row.lesson_id, existing);
+  }
+
+  return createSuccessResult(grouped);
+}
+
 async function fetchAttemptsForLessons(
   client: SupabaseClient,
   lessonIds: readonly string[],
+  userId?: string,
 ): Promise<CatalogResult<ReadonlyMap<string, number>>> {
   if (lessonIds.length === 0) {
     return createSuccessResult(new Map<string, number>());
   }
 
-  const { data, error } = await client
+  let query = client
     .from('exercise_attempts')
     .select(ATTEMPT_SELECT_COLUMNS)
     .in('lesson_id', [...lessonIds]);
+
+  if (typeof userId === 'string' && userId.length > 0) {
+    query = query.eq('user_id', userId);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     return mapCatalogError(error);
@@ -228,15 +307,22 @@ async function fetchAttemptsForLessons(
 async function fetchLessonProgressForLessons(
   client: SupabaseClient,
   lessonIds: readonly string[],
+  userId?: string,
 ): Promise<CatalogResult<ReadonlyMap<string, LessonProgressCatalogRow>>> {
   if (lessonIds.length === 0) {
     return createSuccessResult(new Map<string, LessonProgressCatalogRow>());
   }
 
-  const { data, error } = await client
+  let query = client
     .from('lesson_progress')
     .select(LESSON_PROGRESS_SELECT_COLUMNS)
     .in('lesson_id', [...lessonIds]);
+
+  if (typeof userId === 'string' && userId.length > 0) {
+    query = query.eq('user_id', userId);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     return mapCatalogError(error);
@@ -366,23 +452,39 @@ export function createCatalogService(
         }
 
         const lessonIds = lessonRows.map((lesson) => lesson.id);
-        const [attemptsResult, progressResult, dueReviewResult] =
+        const [prerequisitesResult, attemptsResult, dueReviewResult] =
           await Promise.all([
-            fetchAttemptsForLessons(client, lessonIds),
-            fetchLessonProgressForLessons(client, lessonIds),
+            fetchPrerequisitesForLessons(client, lessonIds),
+            fetchAttemptsForLessons(client, lessonIds, userId),
             fetchDueReviewCount(client, userId),
           ]);
+        if (!prerequisitesResult.ok) {
+          return prerequisitesResult;
+        }
         if (!attemptsResult.ok) {
           return attemptsResult;
-        }
-        if (!progressResult.ok) {
-          return progressResult;
         }
         if (!dueReviewResult.ok) {
           return dueReviewResult;
         }
+
+        const prerequisitesByLesson = prerequisitesResult.data;
+        const progressLessonIds = collectProgressQueryLessonIds(
+          lessonIds,
+          prerequisitesByLesson,
+        );
+        const progressResult = await fetchLessonProgressForLessons(
+          client,
+          progressLessonIds,
+          userId,
+        );
+        if (!progressResult.ok) {
+          return progressResult;
+        }
+
         const practicedByLesson = attemptsResult.data;
         const progressByLesson = progressResult.data;
+        const completedLessonIds = collectCompletedLessonIds(progressByLesson);
         const dueReviewCount = dueReviewResult.data;
 
         const versionById = new Map<string, LessonVersionMetadataRow>();
@@ -403,6 +505,8 @@ export function createCatalogService(
             lesson,
             version,
             practicedByLesson.get(lesson.id) ?? 0,
+            prerequisitesByLesson.get(lesson.id) ?? [],
+            completedLessonIds,
             progressByLesson.get(lesson.id),
           );
           const list = lessonsByUnit.get(lesson.unit_id) ?? [];
@@ -432,8 +536,18 @@ export function createCatalogService(
         const currentUnitLessons = currentUnit
           ? (lessonsByUnit.get(currentUnit.id) ?? [])
           : [];
+        const completedInCurrentUnit = currentUnitLessons.filter(
+          (lesson) => lesson.status === 'completed',
+        );
+        const lastCompletedInCurrentUnit =
+          completedInCurrentUnit.length > 0
+            ? completedInCurrentUnit[completedInCurrentUnit.length - 1]!
+            : null;
         const recommendedLesson =
-          currentUnitLessons.find((lesson) => lesson.status !== 'completed') ??
+          currentUnitLessons.find(
+            (lesson) => !lesson.isLocked && lesson.status !== 'completed',
+          ) ??
+          lastCompletedInCurrentUnit ??
           currentUnitLessons[0] ??
           null;
         const publishedLessonsCount = units.reduce(
@@ -459,7 +573,7 @@ export function createCatalogService(
       }
     },
 
-    async getUnitDetail(unitId) {
+    async getUnitDetail(unitId, userId) {
       const clientResult = getClientOrError();
       if (!clientResult.ok) {
         return clientResult;
@@ -542,18 +656,32 @@ export function createCatalogService(
         }
 
         const lessonIds = lessonRows.map((lesson) => lesson.id);
-        const [attemptsResult, progressResult] = await Promise.all([
-          fetchAttemptsForLessons(client, lessonIds),
-          fetchLessonProgressForLessons(client, lessonIds),
+        const [prerequisitesResult, attemptsResult] = await Promise.all([
+          fetchPrerequisitesForLessons(client, lessonIds),
+          fetchAttemptsForLessons(client, lessonIds, userId),
         ]);
+        if (!prerequisitesResult.ok) {
+          return prerequisitesResult;
+        }
         if (!attemptsResult.ok) {
           return attemptsResult;
         }
+        const prerequisitesByLesson = prerequisitesResult.data;
+        const progressLessonIds = collectProgressQueryLessonIds(
+          lessonIds,
+          prerequisitesByLesson,
+        );
+        const progressResult = await fetchLessonProgressForLessons(
+          client,
+          progressLessonIds,
+          userId,
+        );
         if (!progressResult.ok) {
           return progressResult;
         }
         const practicedByLesson = attemptsResult.data;
         const progressByLesson = progressResult.data;
+        const completedLessonIds = collectCompletedLessonIds(progressByLesson);
 
         const versionById = new Map<string, LessonVersionMetadataRow>();
         for (const version of versionRows) {
@@ -574,6 +702,8 @@ export function createCatalogService(
               lesson,
               version,
               practicedByLesson.get(lesson.id) ?? 0,
+              prerequisitesByLesson.get(lesson.id) ?? [],
+              completedLessonIds,
               progressByLesson.get(lesson.id),
             ),
           );
@@ -602,7 +732,7 @@ export function createCatalogService(
       }
     },
 
-    async getLessonSummary(lessonId) {
+    async getLessonSummary(lessonId, userId) {
       const clientResult = getClientOrError();
       if (!clientResult.ok) {
         return clientResult;
@@ -626,19 +756,32 @@ export function createCatalogService(
           return createErrorResult<CatalogErrorCode>('NOT_FOUND', false);
         }
 
-        const [versionRes, attemptsResult, progressResult] = await Promise.all([
-          client
-            .from('lesson_versions')
-            .select(LESSON_VERSION_METADATA_COLUMNS)
-            .eq('id', lesson.current_published_version_id)
-            .eq('status', 'published')
-            .maybeSingle(),
-          fetchAttemptsForLessons(client, [lesson.id]),
-          fetchLessonProgressForLessons(client, [lesson.id]),
-        ]);
+        const [versionRes, prerequisitesResult, attemptsResult] =
+          await Promise.all([
+            client
+              .from('lesson_versions')
+              .select(LESSON_VERSION_METADATA_COLUMNS)
+              .eq('id', lesson.current_published_version_id)
+              .eq('status', 'published')
+              .maybeSingle(),
+            fetchPrerequisitesForLessons(client, [lesson.id]),
+            fetchAttemptsForLessons(client, [lesson.id], userId),
+          ]);
 
         if (versionRes.error) return mapCatalogError(versionRes.error);
+        if (!prerequisitesResult.ok) return prerequisitesResult;
         if (!attemptsResult.ok) return attemptsResult;
+
+        const prerequisitesByLesson = prerequisitesResult.data;
+        const progressLessonIds = collectProgressQueryLessonIds(
+          [lesson.id],
+          prerequisitesByLesson,
+        );
+        const progressResult = await fetchLessonProgressForLessons(
+          client,
+          progressLessonIds,
+          userId,
+        );
         if (!progressResult.ok) return progressResult;
 
         const version = versionRes.data as LessonVersionMetadataRow | null;
@@ -650,11 +793,17 @@ export function createCatalogService(
           return createErrorResult<CatalogErrorCode>('UNEXPECTED_ERROR', false);
         }
 
+        const completedLessonIds = collectCompletedLessonIds(
+          progressResult.data,
+        );
+
         return createSuccessResult(
           buildLessonSummary(
             lesson,
             version,
             attemptsResult.data.get(lesson.id) ?? 0,
+            prerequisitesByLesson.get(lesson.id) ?? [],
+            completedLessonIds,
             progressResult.data.get(lesson.id),
           ),
         );

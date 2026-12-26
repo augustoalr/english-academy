@@ -806,6 +806,13 @@ describe('T-09 Smart Review determinista (review_items, user_review_schedule y s
     expect(itemsForLearner.rows.map((r) => r.id)).toEqual([
       REV_ITEM_01_ID,
       REV_ITEM_02_ID,
+      'REV-A1-U01-L02-01',
+      'REV-A1-U01-L02-02',
+      'REV-A1-U01-L03-01',
+      'REV-A1-U01-L03-02',
+      'REV-A1-U01-L04-01',
+      'REV-A1-U01-L05-01',
+      'REV-A1-U01-L05-02',
     ]);
 
     const itemsForAdmin = await asAuthenticated(db, ADMIN_USER_ID, (tx) =>
@@ -817,6 +824,13 @@ describe('T-09 Smart Review determinista (review_items, user_review_schedule y s
       REV_ITEM_01_ID,
       REV_ITEM_02_ID,
       'REV-A1-U01-L01-DRAFT',
+      'REV-A1-U01-L02-01',
+      'REV-A1-U01-L02-02',
+      'REV-A1-U01-L03-01',
+      'REV-A1-U01-L03-02',
+      'REV-A1-U01-L04-01',
+      'REV-A1-U01-L05-01',
+      'REV-A1-U01-L05-02',
     ]);
 
     // A completa la lección -> A tiene 2 ítems; B tiene 0 ítems y no puede ver ni enviar los de A

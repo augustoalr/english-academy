@@ -203,6 +203,8 @@ const SAMPLE_DASHBOARD: DashboardSnapshot = {
     estimatedMinutes: 15,
     status: 'completed',
     practicedExercisesCount: 6,
+    prerequisiteLessonIds: [],
+    isLocked: false,
   },
   completedLessonsCount: 1,
   publishedLessonsCount: 1,

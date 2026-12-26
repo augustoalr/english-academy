@@ -38,6 +38,8 @@ const SAMPLE_LESSON: CatalogLessonSummary = {
   estimatedMinutes: 15,
   status: 'not_started',
   practicedExercisesCount: 0,
+  prerequisiteLessonIds: [],
+  isLocked: false,
 };
 
 const SAMPLE_DASHBOARD: DashboardSnapshot = {
@@ -243,6 +245,7 @@ describe('Flujos de Dashboard y Catálogo A1-U01 (T-06)', () => {
     await waitFor(() => {
       expect(navigation.getLocation().pathname).toBe('/lessons/A1-U01-L01');
     });
+    expect(catalogService.getUnitDetail).toHaveBeenCalledWith('A1-U01', 'u-1');
   });
 
   it('muestra estado de error con Reintentar funcional y estado NOT_FOUND en unidad inexistente', async () => {

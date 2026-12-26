@@ -367,6 +367,7 @@ export function AppShell({
           <UnitDetailView
             key={parsedRoute.unitId}
             unitId={parsedRoute.unitId}
+            userId={snapshot.user.id}
             catalogService={catalogService}
             onNavigate={navigate}
           />
@@ -378,6 +379,7 @@ export function AppShell({
           <LessonPlayerView
             key={parsedRoute.lessonId}
             lessonId={parsedRoute.lessonId}
+            userId={snapshot.user.id}
             lessonPlayerService={lessonPlayerService}
             exerciseAttemptService={exerciseAttemptService}
             lessonProgressService={lessonProgressService}

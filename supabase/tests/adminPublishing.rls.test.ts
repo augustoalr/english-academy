@@ -526,13 +526,13 @@ describe('T-10 Publicación administrativa inmutable (audit_logs y RPCs admin)',
       );
     }
 
-    // 0 mutaciones en lesson_versions y 0 filas en audit_logs
+    // 0 mutaciones en lesson_versions (siguen las 5 sembradas de A1-U01) y 0 filas en audit_logs
     const counts = await db.query<{ lv_count: number; log_count: number }>(`
       select
         (select count(*)::int from public.lesson_versions) as lv_count,
         (select count(*)::int from public.audit_logs) as log_count
     `);
-    expect(counts.rows[0]).toEqual({ lv_count: 1, log_count: 0 });
+    expect(counts.rows[0]).toEqual({ lv_count: 5, log_count: 0 });
 
     // Aunque exista un registro en audit_logs creado por admin, roles no-admin ven 0 filas
     await createDraftAsAdmin(db, ADMIN_ID, { lessonId: LESSON_ID });
@@ -760,10 +760,10 @@ describe('T-10 Publicación administrativa inmutable (audit_logs y RPCs admin)',
     // Vector B: borrador con ejercicio perteneciente a OTRA lección -> INCOMPLETE_DRAFT_EXERCISES
     await db.exec(`
       insert into public.lessons (id, unit_id, sort_order, status)
-      values ('A1-U01-L02', 'A1-U01', 2, 'draft')
+      values ('A1-U01-L99', 'A1-U01', 99, 'draft')
       on conflict (id) do nothing;
       insert into public.exercises (id, lesson_id, sort_order)
-      values ('A1-U01-L02-EX01', 'A1-U01-L02', 1)
+      values ('A1-U01-L99-EX01', 'A1-U01-L99', 1)
       on conflict (id) do nothing;
     `);
     const foreignEvRes = await db.query<{ id: string }>(
@@ -772,12 +772,12 @@ describe('T-10 Publicación administrativa inmutable (audit_logs y RPCs admin)',
           exercise_id, lesson_version_id, version_number, status, exercise_type, prompt_payload, points
         )
         values (
-          'A1-U01-L02-EX01',
+          'A1-U01-L99-EX01',
           $1,
           1,
           'draft',
           'multiple_choice',
-          '{"exercise_id":"A1-U01-L02-EX01","type":"multiple_choice","options":[{"id":"a","text":"Hi"},{"id":"b","text":"Bye"}]}'::jsonb,
+          '{"exercise_id":"A1-U01-L99-EX01","type":"multiple_choice","options":[{"id":"a","text":"Hi"},{"id":"b","text":"Bye"}]}'::jsonb,
           1
         )
         returning id

@@ -277,6 +277,104 @@ export function LessonSectionRenderer({
         </div>
       );
 
+    case 'reading':
+      return (
+        <div className="space-y-4">
+          <div className="space-y-1.5 rounded-control border border-border-subtle bg-surface-subtle p-4">
+            <p className="font-semibold text-ink-primary ea-caption">
+              {copy.reading.objectivesLabel}
+            </p>
+            <ul className="list-disc space-y-1 pl-5 text-ink-secondary ea-caption">
+              {section.reading_metadata.comprehension_objectives.map(
+                (objective, index) => (
+                  <li key={index} className="break-words">
+                    {objective}
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+
+          <article className="space-y-3 rounded-control border border-border-subtle bg-surface-english p-4">
+            <h3
+              lang="en"
+              className="font-example font-bold text-ink-primary ea-subheading break-words"
+            >
+              {section.passage_title_en}
+            </h3>
+            <p
+              lang="en"
+              className="whitespace-pre-line font-example text-ink-primary ea-body ea-reading-width break-words"
+            >
+              {section.passage_en}
+            </p>
+          </article>
+
+          {section.glossary_es.length > 0 ? (
+            <div className="space-y-2 rounded-control border border-border-subtle bg-surface-card p-4">
+              <p className="font-semibold text-ink-primary ea-caption">
+                {copy.reading.glossaryTitle}
+              </p>
+              <dl className="space-y-1.5">
+                {section.glossary_es.map((entry, index) => (
+                  <div
+                    key={index}
+                    className="flex flex-wrap gap-2 ea-caption"
+                  >
+                    <dt
+                      lang="en"
+                      className="font-example font-semibold text-ink-primary break-words"
+                    >
+                      {entry.en}
+                    </dt>
+                    <dd className="text-ink-secondary break-words">
+                      — {entry.es}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ) : null}
+        </div>
+      );
+
+    case 'listening':
+      return (
+        <div className="space-y-4">
+          {section.asset_status === 'deferred_in_vertical_slice' ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge
+                label={copy.listening.audioDeferredBadge}
+                variant="neutral"
+              />
+            </div>
+          ) : null}
+
+          <p className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-secondary ea-caption break-words">
+            {section.fallback_note_es}
+          </p>
+
+          <div className="space-y-2 rounded-control border border-border-subtle bg-surface-english p-4">
+            <p className="font-semibold text-ink-secondary ea-caption">
+              {copy.listening.transcriptLabel}
+            </p>
+            <p
+              lang="en"
+              className="whitespace-pre-line font-example text-ink-primary ea-body ea-reading-width break-words"
+            >
+              {section.transcript_en}
+            </p>
+          </div>
+
+          <p className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-secondary ea-caption break-words">
+            <span className="font-semibold text-ink-primary">
+              {copy.listening.pronunciationCueLabel}{' '}
+            </span>
+            {section.pronunciation_reading_cue_es}
+          </p>
+        </div>
+      );
+
     case 'practice':
       return (
         <div className="space-y-5">
@@ -412,41 +510,89 @@ export function LessonSectionRenderer({
               </p>
             </div>
           ) : null}
-          <div className="space-y-2">
-            <p className="font-semibold text-ink-primary ea-caption">
-              {copy.production.checklistTitle}
-            </p>
-            <ul className="space-y-2">
-              {section.self_assessment_checklist_es.map((item, index) => {
-                const isChecked = checkedChecklistItems.has(index);
-                return (
-                  <li key={index}>
-                    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border-subtle bg-surface-card p-3">
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => {
-                          setCheckedChecklistItems((prev) => {
-                            const next = new Set(prev);
-                            if (next.has(index)) {
-                              next.delete(index);
-                            } else {
-                              next.add(index);
-                            }
-                            return next;
-                          });
-                        }}
-                        className="h-4 w-4 shrink-0"
-                      />
-                      <span className="text-ink-primary ea-caption break-words">
-                        {item}
-                      </span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          {section.self_assessment_checklist_es &&
+          section.self_assessment_checklist_es.length > 0 ? (
+            <div className="space-y-2">
+              <p className="font-semibold text-ink-primary ea-caption">
+                {copy.production.checklistTitle}
+              </p>
+              <ul className="space-y-2">
+                {section.self_assessment_checklist_es.map((item, index) => {
+                  const isChecked = checkedChecklistItems.has(index);
+                  return (
+                    <li key={index}>
+                      <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border-subtle bg-surface-card p-3">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => {
+                            setCheckedChecklistItems((prev) => {
+                              const next = new Set(prev);
+                              if (next.has(index)) {
+                                next.delete(index);
+                              } else {
+                                next.add(index);
+                              }
+                              return next;
+                            });
+                          }}
+                          className="h-4 w-4 shrink-0"
+                        />
+                        <span className="text-ink-primary ea-caption break-words">
+                          {item}
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
+          {section.rubric_self_assessment &&
+          section.rubric_self_assessment.length > 0 ? (
+            <div className="space-y-2">
+              <p className="font-semibold text-ink-primary ea-caption">
+                {copy.production.rubricTitle}
+              </p>
+              <ul className="space-y-2">
+                {section.rubric_self_assessment.map((rubricItem, index) => {
+                  const itemKey =
+                    (section.self_assessment_checklist_es?.length ?? 0) + index;
+                  const isChecked = checkedChecklistItems.has(itemKey);
+                  return (
+                    <li key={index}>
+                      <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-control border border-border-subtle bg-surface-card p-3">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => {
+                            setCheckedChecklistItems((prev) => {
+                              const next = new Set(prev);
+                              if (next.has(itemKey)) {
+                                next.delete(itemKey);
+                              } else {
+                                next.add(itemKey);
+                              }
+                              return next;
+                            });
+                          }}
+                          className="mt-1 h-4 w-4 shrink-0"
+                        />
+                        <span className="min-w-0 space-y-0.5 ea-caption">
+                          <span className="block font-semibold text-ink-primary break-words">
+                            {rubricItem.criterion_es}
+                          </span>
+                          <span className="block text-ink-secondary break-words">
+                            {rubricItem.check_es}
+                          </span>
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
         </div>
       );
 

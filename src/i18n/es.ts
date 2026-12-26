@@ -349,6 +349,8 @@ export const es = {
         'Tu sesión expiró o no tienes permiso para ver este contenido. Inicia sesión nuevamente.',
       NOT_FOUND:
         'No encontramos este contenido o todavía no está publicado.',
+      LESSON_LOCKED:
+        'Esta lección todavía está bloqueada. Completa la lección anterior para desbloquearla.',
       NETWORK_ERROR:
         'No pudimos conectar con el servidor. Verifica tu conexión e inténtalo de nuevo.',
       BACKEND_NOT_CONFIGURED:
@@ -364,6 +366,7 @@ export const es = {
     notFoundTitle: 'Contenido no encontrado',
     notFoundDescription:
       'La unidad o lección que buscas no existe o todavía no está publicada.',
+    lessonLockedTitle: 'Lección bloqueada',
     backToDashboardLabel: 'Volver al panel',
     lessonStatuses: {
       not_started: 'Sin iniciar',
@@ -406,6 +409,9 @@ export const es = {
       lessonsTitle: 'Lecciones de la unidad',
       openLessonLabel: 'Abrir lección',
       reviewLessonLabel: 'Repasar lección',
+      lockedBadge: 'Bloqueada',
+      lockedPrerequisiteHint:
+        'Completa la lección anterior para desbloquear esta lección.',
       emptyLessonsTitle: 'Esta unidad aún no tiene lecciones publicadas',
       emptyLessonsDescription:
         'Vuelve al panel para revisar otras unidades disponibles.',
@@ -456,6 +462,15 @@ export const es = {
         audioDeferredNotice:
           'Audio diferido en el Vertical Slice: lee el diálogo con calma y observa las expresiones clave.',
       },
+      reading: {
+        objectivesLabel: 'Objetivos de comprensión:',
+        glossaryTitle: 'Glosario de apoyo',
+      },
+      listening: {
+        audioDeferredBadge: 'Lectura guiada (audio en preparación)',
+        transcriptLabel: 'Transcripción',
+        pronunciationCueLabel: 'Guía de lectura en voz alta:',
+      },
       practice: {
         progressPrefix: 'Ejercicios respondidos:',
         progressOf: 'de',
@@ -493,6 +508,8 @@ export const es = {
             'Tu sesión expiró. Inicia sesión nuevamente para guardar tu intento.',
           EXERCISE_NOT_AVAILABLE:
             'Este ejercicio ya no está disponible en la versión publicada actual.',
+          LESSON_LOCKED:
+            'Esta lección está bloqueada. Completa primero la lección anterior para responder sus ejercicios.',
           INVALID_RESPONSE:
             'Revisa el formato de tu respuesta antes de enviarla.',
           NETWORK_ERROR:
@@ -516,6 +533,7 @@ export const es = {
         hideModelButton: 'Ocultar respuesta modelo',
         modelTitle: 'Respuesta modelo',
         checklistTitle: 'Lista de autoevaluación',
+        rubricTitle: 'Rúbrica de autoevaluación',
       },
       review: {
         summaryTitle: 'Puntos clave de la lección',
@@ -541,6 +559,8 @@ export const es = {
             'Tu sesión expiró. Inicia sesión nuevamente para registrar la finalización de esta lección.',
           LESSON_NOT_AVAILABLE:
             'Esta versión de la lección ya no está disponible para finalizar.',
+          LESSON_LOCKED:
+            'Esta lección está bloqueada. Completa primero la lección anterior.',
           INCOMPLETE_REQUIRED_EXERCISES:
             'Aún faltan ejercicios obligatorios por enviar antes de finalizar la lección.',
           NETWORK_ERROR:

@@ -384,4 +384,43 @@ describe('createExerciseAttemptService', () => {
       error: { code: 'UNEXPECTED_ERROR', retryable: false },
     });
   });
+
+  it('mapea P0001 + hint LESSON_LOCKED a LESSON_LOCKED (no reintentable) sin alterar otros P0001 (T-15)', async () => {
+    const rpcMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: null,
+        error: {
+          code: 'P0001',
+          hint: 'LESSON_LOCKED',
+          message: 'Lesson prerequisites not completed',
+        },
+      })
+      .mockResolvedValueOnce({
+        data: null,
+        error: {
+          code: 'P0001',
+          hint: 'OTHER_INTERNAL_ERROR',
+          message: 'Internal config error',
+        },
+      });
+
+    const service = createExerciseAttemptService(
+      createMockClientProvider(rpcMock),
+    );
+    const input = {
+      exerciseVersionId: '20000000-0000-4000-8000-000000000201',
+      exerciseType: 'multiple_choice' as const,
+      response: { selected_option_id: 'a' },
+    };
+
+    expect(await service.submitAttempt(input)).toEqual({
+      ok: false,
+      error: { code: 'LESSON_LOCKED', retryable: false },
+    });
+    expect(await service.submitAttempt(input)).toEqual({
+      ok: false,
+      error: { code: 'UNEXPECTED_ERROR', retryable: false },
+    });
+  });
 });

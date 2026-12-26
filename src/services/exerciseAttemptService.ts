@@ -19,6 +19,7 @@ import {
 
 interface RpcLikeError {
   readonly code?: string;
+  readonly hint?: string;
   readonly status?: number;
   readonly name?: string;
   readonly message?: string;
@@ -40,6 +41,7 @@ function extractRpcErrorInfo(error: unknown): RpcLikeError {
   const record = error as Record<string, unknown>;
   return {
     code: typeof record.code === 'string' ? record.code : undefined,
+    hint: typeof record.hint === 'string' ? record.hint : undefined,
     status: typeof record.status === 'number' ? record.status : undefined,
     name: typeof record.name === 'string' ? record.name : undefined,
     message: typeof record.message === 'string' ? record.message : undefined,
@@ -89,6 +91,10 @@ function mapRpcError(error: unknown): {
     info.status === 403
   ) {
     return { code: 'UNAUTHENTICATED', retryable: false };
+  }
+
+  if (info.code === 'P0001' && info.hint === 'LESSON_LOCKED') {
+    return { code: 'LESSON_LOCKED', retryable: false };
   }
 
   if (info.code === 'P0002') {
