@@ -1,11 +1,11 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-26 10:15 (+04:00) por Manager
+Última actualización: 2026-12-26 11:16 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
 - Recién fusionada: `T-13` (PR #37, `1579197`) — Rediseño visual académico, portada pública `/` y mejoras de UX (CI `verify` y preview Cloudflare Pages en verde a la primera).
-- En curso (Fase 2 — `v0.2.0`): `T-14` (`[DELICADA]`) — Motor de servidor para los 5 nuevos tipos de ejercicio de `A1-U01` (`matching`, `sentence_transformation`, `short_answer`, `reading_comprehension`, `true_false`), en validación previa con el Revisor antes de abrir la conversación del Coder.
+- En curso (Fase 2 — `v0.2.0`): `T-14` (`[DELICADA]`) — Motor de servidor para los 5 nuevos tipos de ejercicio de `A1-U01` (conversación `"T-14 motor-ejercicios"`, rama `t-14-motor-ejercicios-fase2`, prompt validado `APTO` por Revisor y guardado en `docs/prompts/T-14.md`).
 - Pendiente del humano: Prueba funcional rápida de `T-13` en `https://english-academy-9xa.pages.dev` y revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de invitar usuarios reales externos.
 - Próxima tarea tras `T-14`: `T-15` (`[DELICADA]`) — Semilla completa de `A1-U01` (`L02`–`L05` + banco de *Smart Review*) y desbloqueo secuencial.
 
@@ -31,7 +31,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APREND
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
 | T-13 Rediseño visual académico y Landing pública | T-13 rediseño-visual | `t-13-rediseno-visual` | local | #37 | ✅ Fusionada | 2026-12-23 | `1579197` | 1 | 0 | CI verde a la primera; portada pública `/`, tokens editoriales, `Icons`, `ProgressBar` y vistas elevadas |
-| T-14 Motor servidor 5 nuevos tipos de ejercicio | — | `t-14-motor-ejercicios-fase2` | local | — | 🔍 En revisión (prompt) | 2026-12-26 | | | | `[DELICADA]` Borrador de prompt listo para Revisor (antes del Coder) |
+| T-14 Motor servidor 5 nuevos tipos de ejercicio | T-14 motor-ejercicios | `t-14-motor-ejercicios-fase2` | local | — | 🛠️ En curso | 2026-12-26 | | | 2 | `[DELICADA]` Prompt `APTO` tras 2 bloqueantes del Revisor; guardado en `docs/prompts/T-14.md` |
 | T-15 Semilla completa `A1-U01` (`L02`–`L05`) y desbloqueo | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` 24 ejercicios + 24 claves aisladas + `review_items` |
 | T-16 Nuevas secciones y ejercicios accesibles en UI | — | — | — | — | ⏳ Pendiente | | | | | `reading`, `listening` fallback, `MatchingExercise`, estados bloqueados |
 | T-17 Evaluación de unidad `A1-U01-ASSESS` y cierre `v0.2.0` | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` 10 preguntas en servidor + umbral configurable `80 %` |
@@ -53,5 +53,5 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 - Ninguno pendiente del Vertical Slice (`docs/DEPLOY.md`, `docs/PRIVACIDAD_Y_TERMINOS.md` y `CHANGELOG.md` creados y fusionados en `main`).
 
 ## Métricas (actualizar al cerrar cada tarea)
-- Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 6
+- Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 7
 - CI verde al primer intento: 13 / 13 · Lecciones anotadas: 13
