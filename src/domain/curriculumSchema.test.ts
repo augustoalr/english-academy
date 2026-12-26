@@ -63,6 +63,118 @@ function buildValidWordOrderingPrompt() {
   };
 }
 
+function buildValidMatchingPrompt() {
+  return {
+    exercise_id: 'A1-U01-L02-EX04',
+    type: 'matching' as const,
+    mvp_slice_compatible: false,
+    instruction_es:
+      'Une cada sujeto de la izquierda con el complemento que concuerda correctamente.',
+    prompt: 'Empareja sujeto + verbo be + ocupación:',
+    left_items: [
+      { id: 'L1', text: 'I' },
+      { id: 'L2', text: 'She' },
+      { id: 'L3', text: 'We' },
+      { id: 'L4', text: 'It' },
+    ],
+    right_items: [
+      { id: 'R1', text: "'s an engineer." },
+      { id: 'R2', text: "'m a student." },
+      { id: 'R3', text: "'s a small country." },
+      { id: 'R4', text: "'re teachers." },
+    ],
+    skill_tags: ['grammar'],
+    grammar_tags: ['GRM-A1-01', 'GRM-A1-02', 'GRM-A1-04'],
+    vocabulary_tags: ['VOC-A1-01'],
+    difficulty: 'medium' as const,
+    points: 2,
+    content_version: 1,
+  };
+}
+
+function buildValidSentenceTransformationPrompt() {
+  return {
+    exercise_id: 'A1-U01-L02-EX06',
+    type: 'sentence_transformation' as const,
+    mvp_slice_compatible: false,
+    instruction_es:
+      'Reescribe la oración en forma NEGATIVA manteniendo el mismo sujeto y profesión.',
+    prompt: 'Transforma a negativa:',
+    stimulus: 'She is a designer.',
+    input_hint_es:
+      'Escribe la oración completa en negativo (con o sin contracción).',
+    skill_tags: ['grammar', 'writing'],
+    grammar_tags: ['GRM-A1-02'],
+    vocabulary_tags: ['VOC-A1-01'],
+    difficulty: 'medium' as const,
+    points: 1,
+    content_version: 1,
+  };
+}
+
+function buildValidShortAnswerPrompt() {
+  return {
+    exercise_id: 'A1-U01-L03-EX04',
+    type: 'short_answer' as const,
+    mvp_slice_compatible: false,
+    instruction_es:
+      'Escribe la respuesta corta NEGATIVA correcta para la pregunta.',
+    prompt: 'Responde que NO (respuesta corta completa con pronombre y be):',
+    stimulus: 'Is Maria a doctor? — ___ (No)',
+    input_hint_es:
+      "Ejemplo de formato: 'No, he isn't.' (usa 'she' para Maria).",
+    skill_tags: ['grammar', 'writing'],
+    grammar_tags: ['GRM-A1-01', 'GRM-A1-02'],
+    vocabulary_tags: ['VOC-A1-01'],
+    difficulty: 'medium' as const,
+    points: 1,
+    content_version: 1,
+  };
+}
+
+function buildValidReadingComprehensionPrompt() {
+  return {
+    exercise_id: 'A1-U01-L04-EX01',
+    type: 'reading_comprehension' as const,
+    mvp_slice_compatible: true,
+    instruction_es: 'Responde según la lectura del foro de bienvenida.',
+    prompt: '¿Cuál es la profesión de Mateo según el Post 1?',
+    options: [
+      { id: 'a', text: 'He is an engineer.' },
+      { id: 'b', text: 'He is an architect.' },
+      { id: 'c', text: 'He is a teacher.' },
+      { id: 'd', text: 'He is a designer.' },
+    ],
+    skill_tags: ['reading'],
+    grammar_tags: ['GRM-A1-02', 'GRM-A1-04'],
+    vocabulary_tags: ['VOC-A1-01'],
+    difficulty: 'easy' as const,
+    points: 1,
+    content_version: 1,
+  };
+}
+
+function buildValidTrueFalsePrompt() {
+  return {
+    exercise_id: 'A1-U01-L04-EX03',
+    type: 'true_false' as const,
+    mvp_slice_compatible: false,
+    instruction_es:
+      'Indica si la afirmación es Verdadera (True) o Falsa (False) según el foro.',
+    prompt: 'Mei is a teacher.',
+    options: [
+      { id: 'true', text: 'True (Verdadero)' },
+      { id: 'false', text: 'False (Falso)' },
+    ],
+    skill_tags: ['reading'],
+    grammar_tags: ['GRM-A1-02'],
+    vocabulary_tags: ['VOC-A1-01'],
+    difficulty: 'easy' as const,
+    points: 1,
+    content_version: 1,
+  };
+}
+
 function buildValidPublicUnit() {
   return {
     id: 'A1-U01',
@@ -231,7 +343,7 @@ function buildValidPublicLessonVersion() {
 }
 
 describe('curriculumSchema (dominio puro)', () => {
-  it('acepta payloads públicos limpios para unidad, lección completa (9 secciones) y los 3 tipos de ejercicio', () => {
+  it('acepta payloads públicos limpios para unidad, lección completa (9 secciones) y los 8 tipos de ejercicio', () => {
     expect(PublicUnitSchema.safeParse(buildValidPublicUnit()).success).toBe(
       true,
     );
@@ -251,10 +363,31 @@ describe('curriculumSchema (dominio puro)', () => {
       PublicExercisePromptSchema.safeParse(buildValidWordOrderingPrompt())
         .success,
     ).toBe(true);
+    expect(
+      PublicExercisePromptSchema.safeParse(buildValidMatchingPrompt()).success,
+    ).toBe(true);
+    expect(
+      PublicExercisePromptSchema.safeParse(
+        buildValidSentenceTransformationPrompt(),
+      ).success,
+    ).toBe(true);
+    expect(
+      PublicExercisePromptSchema.safeParse(buildValidShortAnswerPrompt())
+        .success,
+    ).toBe(true);
+    expect(
+      PublicExercisePromptSchema.safeParse(
+        buildValidReadingComprehensionPrompt(),
+      ).success,
+    ).toBe(true);
+    expect(
+      PublicExercisePromptSchema.safeParse(buildValidTrueFalsePrompt()).success,
+    ).toBe(true);
   });
 
-  it('detecta recursivamente cualquiera de las 10 claves prohibidas en raíz o anidadas', () => {
-    expect(FORBIDDEN_PUBLIC_CURRICULUM_KEYS).toHaveLength(10);
+  it('detecta recursivamente cualquiera de las 11 claves prohibidas (incluida evidence_span) en raíz o anidadas', () => {
+    expect(FORBIDDEN_PUBLIC_CURRICULUM_KEYS).toHaveLength(11);
+    expect(FORBIDDEN_PUBLIC_CURRICULUM_KEYS).toContain('evidence_span');
 
     for (const forbiddenKey of FORBIDDEN_PUBLIC_CURRICULUM_KEYS) {
       expect(
@@ -269,7 +402,7 @@ describe('curriculumSchema (dominio puro)', () => {
     }
   });
 
-  it('rechaza cada una de las 10 claves prohibidas en raíz y anidadas en PublicUnitSchema, PublicExercisePromptSchema y PublicLessonVersionSchema', () => {
+  it('rechaza cada una de las 11 claves prohibidas en raíz y anidadas en PublicUnitSchema, PublicExercisePromptSchema y PublicLessonVersionSchema', () => {
     for (const forbiddenKey of FORBIDDEN_PUBLIC_CURRICULUM_KEYS) {
       // 1. Raíz de unidad y anidado en vocabulary_bank
       const unitRootLeak = {
@@ -442,6 +575,172 @@ describe('curriculumSchema (dominio puro)', () => {
       ServerAnswerKeySchema.safeParse({
         ...fillInTheBlankKey,
         unexpected_field: true,
+      }).success,
+    ).toBe(false);
+  });
+
+  it('valida ServerAnswerKeySchema para los 5 nuevos tipos de Fase 2 y fill_in_the_blank con evidence_span', () => {
+    const fillWithEvidenceKey = {
+      exercise_type: 'fill_in_the_blank' as const,
+      expected_answer: 'doctor',
+      accepted_answers: ['doctor'],
+      evidence_span:
+        'Guion de bienvenida: "Bruno: I\'m a doctor, and I\'m a student in Level A1."',
+      normalization_rules: {
+        unicode_nfc: true,
+        trim_whitespace: true,
+        collapse_internal_whitespace: true,
+        case_insensitive: true,
+        normalize_typographic_apostrophe: false,
+        strip_terminal_punctuation: false,
+      },
+      feedback_correct_es: '¡Exacto! Bruno dice "I\'m a doctor".',
+      feedback_incorrect_es: "Revisa el guion: su profesión es 'doctor'.",
+      common_error_feedback: {
+        'a doctor': "El artículo 'a' ya está escrito; escribe solo 'doctor'.",
+      },
+      explanation_es: 'Presta atención al artículo antes del espacio.',
+      example_en: 'Bruno is a doctor from Brazil.',
+      review_status: 'verified_independently_draft',
+    };
+
+    const matchingKey = {
+      exercise_type: 'matching' as const,
+      expected_pairs: { L1: 'R2', L2: 'R1', L3: 'R4', L4: 'R3' },
+      feedback_correct_es: '¡Excelente! Concordaste cada pronombre.',
+      feedback_incorrect_es: 'Verifica cada pareja sujeto + verbo be.',
+      explanation_es: "I + 'm, he/she/it + 's, we/you/they + 're.",
+      example_en: "I'm a student. She's an engineer.",
+      review_status: 'verified_independently_draft',
+    };
+
+    const matchingWithEvidenceKey = {
+      ...matchingKey,
+      evidence_span:
+        'Post 1: Mateo = architect; Post 2: Mei = nurse, Leo = designer; Post 3: Lucas = engineer.',
+    };
+
+    const sentenceTransformationKey = {
+      exercise_type: 'sentence_transformation' as const,
+      expected_answer: "She isn't a designer.",
+      accepted_answers: [
+        "She isn't a designer.",
+        'She is not a designer.',
+        "She's not a designer.",
+      ],
+      normalization_rules: {
+        unicode_nfc: true,
+        trim_whitespace: true,
+        collapse_internal_whitespace: true,
+        case_insensitive: true,
+        normalize_typographic_apostrophe: true,
+        strip_terminal_punctuation: true,
+      },
+      feedback_correct_es: '¡Perfecto! Todas las formas negativas son válidas.',
+      feedback_incorrect_es: "Agrega 'not' después de 'is'.",
+      common_error_feedback: {
+        'she no is a designer': "En inglés nunca usamos 'no is'.",
+      },
+      explanation_es: "El verbo 'be' se niega directamente con 'not'.",
+      example_en: "She isn't a designer; she's an architect.",
+      review_status: 'verified_independently_draft',
+    };
+
+    const shortAnswerKey = {
+      exercise_type: 'short_answer' as const,
+      expected_answer: "No, she isn't.",
+      accepted_answers: [
+        "No, she isn't.",
+        'No, she is not.',
+        "No, she's not.",
+      ],
+      normalization_rules: {
+        unicode_nfc: true,
+        trim_whitespace: true,
+        collapse_internal_whitespace: true,
+        case_insensitive: true,
+        normalize_typographic_apostrophe: true,
+        strip_terminal_punctuation: true,
+      },
+      feedback_correct_es: "¡Correcto! Usaste 'she' para Maria.",
+      feedback_incorrect_es: "Sustituye 'Maria' por 'she'.",
+      common_error_feedback: {
+        "no, maria isn't": 'Usa el pronombre en lugar del nombre propio.',
+      },
+      explanation_es: 'Las respuestas cortas siempre llevan pronombre sujeto.',
+      example_en: "Is Maria a doctor? — No, she isn't.",
+      review_status: 'verified_independently_draft',
+    };
+
+    const readingComprehensionKey = {
+      exercise_type: 'reading_comprehension' as const,
+      correct_option_id: 'b',
+      expected_answer: 'He is an architect.',
+      accepted_answers: ['b'],
+      evidence_span:
+        'Post 1 — Mateo: "I\'m an architect, and I\'m a new student here."',
+      feedback_correct_es: '¡Exacto! Mateo es arquitecto.',
+      feedback_incorrect_es: 'Vuelve a revisar el Post 1 (Mateo).',
+      feedback_by_distractor: {
+        a: 'Lucas es ingeniero, no Mateo.',
+      },
+      explanation_es: "Localiza las palabras tras 'I'm a/an'.",
+      example_en: 'Mateo is an architect from Colombia.',
+      review_status: 'verified_independently_draft',
+    };
+
+    const trueFalseKey = {
+      exercise_type: 'true_false' as const,
+      correct_option_id: 'false',
+      expected_answer: 'False',
+      accepted_answers: ['false'],
+      evidence_span: 'Post 2 — Mei: "I\'m not a teacher; I\'m a nurse."',
+      feedback_correct_es: '¡Bien detectado! Es Falso.',
+      feedback_incorrect_es: 'Fíjate en la negación del Post 2.',
+      explanation_es: 'Presta atención a las negaciones en lectura.',
+      example_en: "Mei isn't a teacher; she's a nurse.",
+      review_status: 'verified_independently_draft',
+    };
+
+    expect(ServerAnswerKeySchema.safeParse(fillWithEvidenceKey).success).toBe(
+      true,
+    );
+    expect(ServerAnswerKeySchema.safeParse(matchingKey).success).toBe(true);
+    expect(
+      ServerAnswerKeySchema.safeParse(matchingWithEvidenceKey).success,
+    ).toBe(true);
+    expect(
+      ServerAnswerKeySchema.safeParse(sentenceTransformationKey).success,
+    ).toBe(true);
+    expect(ServerAnswerKeySchema.safeParse(shortAnswerKey).success).toBe(true);
+    expect(
+      ServerAnswerKeySchema.safeParse(readingComprehensionKey).success,
+    ).toBe(true);
+    expect(ServerAnswerKeySchema.safeParse(trueFalseKey).success).toBe(true);
+
+    // Matching rechaza expected_pairs vacío, valores derechos duplicados o claves/valores solo espacios
+    expect(
+      ServerAnswerKeySchema.safeParse({
+        ...matchingKey,
+        expected_pairs: {},
+      }).success,
+    ).toBe(false);
+    expect(
+      ServerAnswerKeySchema.safeParse({
+        ...matchingKey,
+        expected_pairs: { L1: 'R1', L2: 'R1' },
+      }).success,
+    ).toBe(false);
+    expect(
+      ServerAnswerKeySchema.safeParse({
+        ...matchingKey,
+        expected_pairs: { '   ': 'R1' },
+      }).success,
+    ).toBe(false);
+    expect(
+      ServerAnswerKeySchema.safeParse({
+        ...matchingKey,
+        expected_pairs: { L1: '\u00A0\t' },
       }).success,
     ).toBe(false);
   });
