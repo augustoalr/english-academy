@@ -1,13 +1,13 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-23 16:08 (+04:00) por Manager
+Última actualización: 2026-12-26 10:15 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Hito cerrado: **Vertical Slice Piloto A1 (`v0.1.0`)** validado en vivo en `https://english-academy-9xa.pages.dev` (`PASÓ` por Augusto) y etiquetado en Git (`v0.1.0`).
-- En curso (Fase 2 — `v0.2.0`): `T-13` — Rediseño visual académico, Landing pública y mejoras de UX (conversación `"T-13 rediseño-visual"`, rama `t-13-rediseno-visual`, no `[DELICADA]`).
-- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir el piloto a usuarios reales externos.
-- Próxima tarea tras `T-13`: `T-14` (`[DELICADA]`) — Motor de servidor para los 5 nuevos tipos de ejercicio de `A1-U01` (requerirá Revisor antes y después).
+- Recién fusionada: `T-13` (PR #37, `1579197`) — Rediseño visual académico, portada pública `/` y mejoras de UX (CI `verify` y preview Cloudflare Pages en verde a la primera).
+- En curso (Fase 2 — `v0.2.0`): `T-14` (`[DELICADA]`) — Motor de servidor para los 5 nuevos tipos de ejercicio de `A1-U01` (`matching`, `sentence_transformation`, `short_answer`, `reading_comprehension`, `true_false`), en validación previa con el Revisor antes de abrir la conversación del Coder.
+- Pendiente del humano: Prueba funcional rápida de `T-13` en `https://english-academy-9xa.pages.dev` y revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de invitar usuarios reales externos.
+- Próxima tarea tras `T-14`: `T-15` (`[DELICADA]`) — Semilla completa de `A1-U01` (`L02`–`L05` + banco de *Smart Review*) y desbloqueo secuencial.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -30,8 +30,8 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APREND
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-13 Rediseño visual académico y Landing pública | T-13 rediseño-visual | `t-13-rediseno-visual` | local | — | 🛠️ En curso | 2026-12-23 | | | | Prompt en `docs/prompts/T-13.md` (no `[DELICADA]`) |
-| T-14 Motor servidor 5 nuevos tipos de ejercicio | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` (`matching`, `sentence_transformation`, `short_answer`, `reading_comprehension`, `true_false`) |
+| T-13 Rediseño visual académico y Landing pública | T-13 rediseño-visual | `t-13-rediseno-visual` | local | #37 | ✅ Fusionada | 2026-12-23 | `1579197` | 1 | 0 | CI verde a la primera; portada pública `/`, tokens editoriales, `Icons`, `ProgressBar` y vistas elevadas |
+| T-14 Motor servidor 5 nuevos tipos de ejercicio | — | `t-14-motor-ejercicios-fase2` | local | — | 🔍 En revisión (prompt) | 2026-12-26 | | | | `[DELICADA]` Borrador de prompt listo para Revisor (antes del Coder) |
 | T-15 Semilla completa `A1-U01` (`L02`–`L05`) y desbloqueo | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` 24 ejercicios + 24 claves aisladas + `review_items` |
 | T-16 Nuevas secciones y ejercicios accesibles en UI | — | — | — | — | ⏳ Pendiente | | | | | `reading`, `listening` fallback, `MatchingExercise`, estados bloqueados |
 | T-17 Evaluación de unidad `A1-U01-ASSESS` y cierre `v0.2.0` | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` 10 preguntas en servidor + umbral configurable `80 %` |
@@ -54,4 +54,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 6
-- CI verde al primer intento: 12 / 12 · Lecciones anotadas: 12
+- CI verde al primer intento: 13 / 13 · Lecciones anotadas: 13
