@@ -17,6 +17,7 @@ import {
   REVIEW_ROUTE,
   sanitizeReturnPath,
   TERMS_ROUTE,
+  VOCABULARY_ROUTE,
 } from './authRoutes';
 
 describe('authRoutes y prevención de open-redirect', () => {
@@ -157,6 +158,24 @@ describe('authRoutes y prevención de open-redirect', () => {
       '/login?returnTo=%2Freview',
     );
     expect(extractReturnPathFromSearch('?returnTo=%2Freview')).toBe('/review');
+  });
+
+  it('reconoce la ruta privada /vocabulary y conserva returnTo=%2Fvocabulary', () => {
+    expect(VOCABULARY_ROUTE).toBe('/vocabulary');
+    expect(isPublicAuthRoute('/vocabulary')).toBe(false);
+    expect(isPublicLegalRoute('/vocabulary')).toBe(false);
+    expect(parseAppRoute('/vocabulary')).toEqual({ kind: 'vocabulary' });
+    expect(parseAppRoute('/vocabulary/')).toEqual({ kind: 'vocabulary' });
+    expect(isKnownAppRoute('/vocabulary')).toBe(true);
+    expect(resolveAppRoute('/vocabulary')).toBe('/vocabulary');
+    expect(resolveAppRoute('/vocabulary/')).toBe('/vocabulary');
+    expect(sanitizeReturnPath('/vocabulary')).toBe('/vocabulary');
+    expect(buildLoginPathWithReturn('/vocabulary')).toBe(
+      '/login?returnTo=%2Fvocabulary',
+    );
+    expect(extractReturnPathFromSearch('?returnTo=%2Fvocabulary')).toBe(
+      '/vocabulary',
+    );
   });
 
   it('reconoce la ruta privada /admin y conserva returnTo=%2Fadmin', () => {

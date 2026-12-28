@@ -12,6 +12,7 @@ import {
   PRIVATE_HOME_ROUTE,
   REVIEW_ROUTE,
   TERMS_ROUTE,
+  VOCABULARY_ROUTE,
 } from '../domain/authRoutes';
 import { es } from '../i18n/es';
 import {
@@ -40,6 +41,10 @@ import {
   unitAssessmentService as defaultUnitAssessmentService,
   type UnitAssessmentService,
 } from '../services/unitAssessmentService';
+import {
+  vocabularyService as defaultVocabularyService,
+  type VocabularyService,
+} from '../services/vocabularyService';
 import { AdminPublishingView } from './admin/AdminPublishingView';
 import { UnitAssessmentView } from './assessment/UnitAssessmentView';
 import { AdultConfirmationGate } from './auth/AdultConfirmationGate';
@@ -60,6 +65,7 @@ import {
   LayersIcon,
   LogOutIcon,
   RefreshIcon,
+  SearchIcon,
 } from './components/Icons';
 import { LoadingState } from './components/LoadingState';
 import { LearnerDashboardView } from './dashboard/LearnerDashboardView';
@@ -69,6 +75,7 @@ import {
   useRouter,
   type NavigationAdapter,
 } from './router/historyRouter';
+import { VocabularyBankView } from './vocabulary/VocabularyBankView';
 
 export interface AppShellProps {
   readonly readiness: BackendReadinessSnapshot;
@@ -80,6 +87,7 @@ export interface AppShellProps {
   readonly smartReviewService?: SmartReviewService;
   readonly adminPublishingService?: AdminPublishingService;
   readonly unitAssessmentService?: UnitAssessmentService;
+  readonly vocabularyService?: VocabularyService;
   readonly navigation: NavigationAdapter;
 }
 
@@ -93,6 +101,7 @@ export function AppShell({
   smartReviewService = defaultSmartReviewService,
   adminPublishingService = defaultAdminPublishingService,
   unitAssessmentService = defaultUnitAssessmentService,
+  vocabularyService = defaultVocabularyService,
   navigation,
 }: AppShellProps) {
   const { location, route, navigate, replace } = useRouter(navigation);
@@ -417,6 +426,15 @@ export function AppShell({
         );
       }
 
+      if (parsedRoute?.kind === 'vocabulary') {
+        return (
+          <VocabularyBankView
+            vocabularyService={vocabularyService}
+            onNavigate={navigate}
+          />
+        );
+      }
+
       if (parsedRoute?.kind === 'admin') {
         return (
           <AdminPublishingView
@@ -530,6 +548,19 @@ export function AppShell({
               >
                 <BookOpenIcon className="h-4 w-4" />
                 <span>{`${es.navigation.unitLinkPrefix} ${activeNavUnitId}`}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(VOCABULARY_ROUTE)}
+                aria-current={
+                  parsedRoute?.kind === 'vocabulary' ? 'page' : undefined
+                }
+                className={getAuthenticatedNavClass(
+                  parsedRoute?.kind === 'vocabulary',
+                )}
+              >
+                <SearchIcon className="h-4 w-4" />
+                <span>{es.navigation.vocabularyLink}</span>
               </button>
               <button
                 type="button"

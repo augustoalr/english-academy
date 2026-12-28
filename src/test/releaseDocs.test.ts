@@ -102,6 +102,26 @@ describe('Release documentation (T-12: Privacidad/Términos y CHANGELOG v0.1.0)'
     );
   });
 
+  it('documents Phase 3 release v0.3.0 (T-18..T-20, A2-U01, B1-U01 and /vocabulary) in CHANGELOG.md', () => {
+    const content = readFileSync(CHANGELOG_PATH, 'utf8');
+
+    expect(content).toContain('## [0.3.0] - 2026-12-28');
+    for (const taskId of ['T-18', 'T-19', 'T-20']) {
+      expect(content).toContain(taskId);
+    }
+
+    expect(content).toContain('A2-U01');
+    expect(content).toContain('B1-U01');
+    expect(content).toContain('/vocabulary');
+    expect(content).toContain('rubric_self_assessment');
+    expect(content).toContain(
+      '[0.3.0]: https://github.com/augustoalr/english-academy/compare/v0.2.0...v0.3.0',
+    );
+    expect(content).toContain(
+      '[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.3.0...HEAD',
+    );
+  });
+
   it('links docs/PRIVACIDAD_Y_TERMINOS.md and CHANGELOG.md from README.md', () => {
     expect(existsSync(README_PATH)).toBe(true);
 

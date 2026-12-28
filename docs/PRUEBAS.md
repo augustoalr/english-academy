@@ -97,6 +97,24 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
 - [ ] Pulsar **Volver a intentar evaluación** y enviar un segundo intento con `>= 8/10` (`80 %`–`100 %`, probando `"it’s"` en `Q04` y `"'re not"` en `Q05`): confirmar estado **Superada**, evidencia textual en `Q09`/`Q10` acertados e **Historial de intentos** conservando ambos intentos (`#1` y `#2`).
 - [ ] En la tarjeta **Tarea productiva guiada** (`A1-U01-ASSESS-PROD`), comprobar el aviso visible de autoevaluación sin calificación automática de IA, los 4 criterios interactivos de rúbrica y el botón **Mostrar respuesta modelo / Ocultar respuesta modelo**.
 
+## Guía de prueba funcional de Fase 3 (`v0.3.0`: Multi-nivel `A1`/`A2`/`B1`, resultados recientes y `/vocabulary`)
+
+### 1. Selector multi-nivel y unidades `A2-U01` / `B1-U01` (`T-18`, `T-19`)
+- [ ] En el Dashboard (`/`), comprobar que el selector de nivel muestra `A1 — Principiante`, `A2 — Elemental` y `B1 — Intermedio` con `aria-pressed` navegable por teclado.
+- [ ] Alternar entre `A1`, `A2` y `B1`: verificar que el bloque **Continuar aprendiendo**, la tarjeta **Nivel actual**, el avance del nivel y el listado **Unidades publicadas** se actualizan mostrando `A1-U01`, `A2-U01` (*Experiencias pasadas*) y `B1-U01` (*Experiencias de vida*) junto al **Total global publicado** (sin promesas de certificación CEFR).
+- [ ] Abrir `/units/A2-U01` y `/units/B1-U01`: confirmar que `A2-U01-L01` y `B1-U01-L01` están desbloqueadas de entrada, mientras `L02`–`L05` de cada unidad requieren completar su lección anterior, y que las secciones de producción de `L05` muestran los criterios de rúbrica de autoevaluación correctamente.
+
+### 2. Resultados recientes de evaluaciones en el Dashboard (`T-19`)
+- [ ] Con una cuenta sin evaluaciones enviadas, verificar que la sección **Resultados recientes de evaluaciones** muestra su estado vacío claro y el aviso honesto sobre el umbral sugerido del `80 %`.
+- [ ] Tras enviar al menos una evaluación (`A1-U01-ASSESS`, `A2-U01-ASSESS` o `B1-U01-ASSESS`), volver a `/` y comprobar que aparece el intento reciente con unidad, nivel, puntaje, estado (**Superada** o **En progreso**) y botón directo para abrir la evaluación (`/units/:unitId/assessment`).
+
+### 3. Banco de vocabulario buscable (`/vocabulary`, `T-20`)
+- [ ] Sin sesión activa, navegar directamente a `/vocabulary` y confirmar redirección a `/login?returnTo=%2Fvocabulary`; al iniciar sesión, verificar regreso automático a `/vocabulary`.
+- [ ] Con sesión activa, abrir **Vocabulario** desde la barra de navegación superior y comprobar `aria-current="page"`, cabecera editorial (inglés internacional base US con notas UK), contador `Mostrando X de Y términos` y ausencia total de `<audio>` o scroll horizontal en móvil (`360 px`).
+- [ ] Probar búsqueda insensible a tildes y mayúsculas sobre términos en inglés, variantes UK (`uk_form`), significados en español y ejemplos; combinar con filtros de nivel (`Todos`, `A1`, `A2`, `B1`) y prioridad (`Todas`, `Alta`, `Media`, `Baja`).
+- [ ] Forzar una combinación sin coincidencias, comprobar el estado vacío con botón **Limpiar filtros** y confirmar que al pulsar **Abrir unidad** en una tarjeta navega correctamente a `/units/:unitId`.
+- [ ] Verificar en **DevTools → Network** que `/vocabulary` consulta únicamente `levels` y `units` publicados sin claves privadas ni llamadas a `exercise_answer_keys` o `assessment_answer_keys`.
+
 ## Registro de pruebas manuales
 
 | Fecha | Tarea | Paso | Esperado | Lo que vi | Resultado |

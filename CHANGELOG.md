@@ -6,7 +6,22 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
-- Próximas fases tras la validación de `v0.2.0` (ampliación curricular A1–B1, audio/listening y revisión legal previa a apertura pública).
+- Próximas fases tras la validación de `v0.3.0` (ampliación de nuevas unidades A1–B1, audio/listening y revisión legal previa a apertura pública).
+
+## [0.3.0] - 2026-12-28
+
+Cierre de la **Fase 3 — Niveles piloto `A2-U01` y `B1-U01` + Dashboard multi-nivel y banco de vocabulario** (activación completa de `A2-U01` y `B1-U01` con 10 lecciones, 60 ejercicios, 18 ítems de *Smart Review* y evaluaciones `A2-U01-ASSESS` / `B1-U01-ASSESS`, selector multi-nivel en el Dashboard, resultados recientes de evaluaciones y buscador de vocabulario US/UK en `/vocabulary`, manteniendo `+18`, sin cobros ni certificación CEFR oficial).
+
+### Added
+- **Semilla completa de `A2-U01` y `B1-U01` + soporte dual `rubric_self_assessment` (`T-18`):** migraciones idempotentes (`20261228000100_seed_a2_u01_full.sql` y `20261228000200_seed_b1_u01_full.sql`) que publican los niveles `A2` y `B1`, unidades `A2-U01` y `B1-U01`, 10 lecciones (`L01`–`L05` por unidad con `L01` abierta de entrada y desbloqueo secuencial intra-unidad), 60 ejercicios con 60 claves aisladas en `exercise_answer_keys`, 18 ítems publicados de *Smart Review* y las evaluaciones `A2-U01-ASSESS` y `B1-U01-ASSESS` (20 ítems + 20 claves aisladas en `assessment_answer_keys`); `ProductionSectionSchema` y `LessonSectionRenderer` soportan `rubric_self_assessment` tanto en formato estructurado como `string[]`.
+- **Dashboard multi-nivel `A1`/`A2`/`B1` y resultados recientes de evaluaciones (`T-19`):** ampliación de `catalogService` y `LearnerDashboardView` con selector accesible de nivel publicado (`LevelSelectorBar`), avance honesto por nivel y global, recomendación de siguiente lección adaptada al nivel activo y tarjeta de **Resultados recientes de evaluaciones** (`RecentAssessmentsCard`) consultando `assessment_attempts` filtrado por `user_id` y unidades publicadas.
+- **Banco de vocabulario buscable por nivel US/UK (`/vocabulary`, `T-20`):** ruta protegida `/vocabulary` (`returnTo=%2Fvocabulary`) accesible desde la barra de navegación autenticada, dominio puro `vocabularyBank.ts` con búsqueda insensible a tildes/mayúsculas, servicio de solo lectura `vocabularyService.ts` sobre `levels` y `units` publicados con validación `PublicUnitSchema` y vista accesible `VocabularyBankView` con filtros por nivel (`Todos`, `A1`, `A2`, `B1`), prioridad (`Todas`, `Alta`, `Media`, `Baja`), variantes US/UK, pronunciación orientativa, ejemplos bilingües y acceso directo a la unidad de origen.
+
+### Security
+- **Aislamiento preservado en multi-nivel y vocabulario (`T-18`, `T-19`, `T-20`):** las 80 nuevas claves de `A2-U01` y `B1-U01` permanecen aisladas en `exercise_answer_keys` y `assessment_answer_keys` con 0 `GRANT` para clientes; `catalogService` filtra explícitamente datos personales por `user_id` y `status = 'published'`; `vocabularyService` verifica `hasForbiddenCurriculumKeys` y `PublicUnitSchema` sin consultar tablas de claves de respuestas.
+
+### Documentation
+- **Cierre documental de Fase 3 (`T-18`–`T-20`):** actualización de `CHANGELOG.md` (`v0.3.0`), `docs/ARQUITECTURA.md` (ruta `/vocabulary` y flujo de lectura del banco publicado), `docs/PRUEBAS.md` (guía QA de Fase 3 para multi-nivel, evaluaciones recientes y `/vocabulary`) y `src/test/releaseDocs.test.ts`.
 
 ## [0.2.0] - 2026-12-26
 
@@ -54,6 +69,7 @@ Primera versión completa del **Vertical Slice del Piloto A1** (solo adultos `+1
 - **Guía de despliegue y QA (`T-11`):** creación de `docs/DEPLOY.md` (entornos local/preview/prod, Cloudflare Pages, Supabase Auth, migraciones, rollback y límites gratuitos) y guía QA completa del Vertical Slice en `docs/PRUEBAS.md`.
 - **Borrador legal y registro de cambios (`T-12`):** creación de `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador del piloto `+18`, minimización de datos, sin cobros ni certificación CEFR oficial) y `CHANGELOG.md` (`v0.1.0`).
 
-[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/augustoalr/english-academy/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/augustoalr/english-academy/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/augustoalr/english-academy/releases/tag/v0.1.0

@@ -327,6 +327,7 @@ export const es = {
     ariaLabel: 'Navegación principal',
     dashboardLink: 'Panel',
     unitLinkPrefix: 'Unidad',
+    vocabularyLink: 'Vocabulario',
     reviewLink: 'Repaso',
     adminLink: 'Admin',
     signOutButton: 'Cerrar sesión',
@@ -998,6 +999,78 @@ export const es = {
         'La configuración del servicio de evaluación no es válida en este entorno.',
       UNEXPECTED_ERROR:
         'Ocurrió un problema inesperado al procesar la evaluación. Inténtalo de nuevo.',
+    },
+  },
+  vocabulary: {
+    backToDashboard: 'Volver al panel',
+    eyebrow: 'Referencia del curso · Inglés internacional (US / UK)',
+    title: 'Banco de vocabulario',
+    description:
+      'Consulta y filtra los términos publicados del curso. Mostramos inglés internacional con base estadounidense (US), variantes británicas (UK) cuando aplican, pronunciación orientativa y ejemplos en contexto.',
+    loadingTitle: 'Cargando banco de vocabulario',
+    loadingDescription:
+      'Estamos consultando los niveles y unidades publicados para preparar el glosario del curso.',
+    errorTitle: 'No pudimos cargar el banco de vocabulario',
+    errorRetryLabel: 'Reintentar',
+    emptyBankTitle: 'Aún no hay vocabulario publicado',
+    emptyBankDescription:
+      'Cuando se publiquen unidades con vocabulario del curso, todos los términos aparecerán aquí para consulta rápida.',
+    noMatchesTitle: 'No encontramos términos con esos filtros',
+    noMatchesDescription:
+      'Prueba con otra palabra en inglés o español, o limpia los filtros activos para ver todo el banco.',
+    clearFiltersLabel: 'Limpiar filtros',
+    searchLabel: 'Buscar por palabra en inglés, variante UK, significado o ejemplo',
+    searchPlaceholder: 'Ejemplo: apartment, flat, ayer, logro…',
+    levelFilterLabel: 'Filtrar por nivel',
+    levelAllLabel: 'Todos',
+    priorityFilterLabel: 'Filtrar por prioridad de repaso',
+    priorityAllLabel: 'Todas',
+    priorityLabels: {
+      high: 'Alta',
+      medium: 'Media',
+      low: 'Baja',
+    },
+    priorityBadgePrefix: 'Prioridad:',
+    resultsCountPrefix: 'Mostrando',
+    resultsCountOf: 'de',
+    resultsCountSingular: 'término',
+    resultsCountPlural: 'términos',
+    usLabel: 'US:',
+    ukLabel: 'UK:',
+    pronunciationLabel: 'Pronunciación orientativa:',
+    exampleLabel: 'Ejemplo:',
+    originLessonPrefix: 'Lección',
+    openUnitLabel: 'Abrir unidad',
+    partsOfSpeech: {
+      adjective: 'Adjetivo',
+      adverb: 'Adverbio',
+      adverb_conjunction: 'Adverbio / conjunción',
+      adverbial_phrase: 'Frase adverbial',
+      collocation: 'Colocación',
+      functional_phrase: 'Expresión funcional',
+      interjection: 'Interjección',
+      noun: 'Sustantivo',
+      noun_phrase: 'Frase nominal',
+      phrase: 'Expresión',
+      preposition: 'Preposición',
+      preposition_conjunction: 'Preposición / conjunción',
+      prepositional_phrase: 'Frase preposicional',
+      verb: 'Verbo',
+      'verb / phrase': 'Verbo / expresión',
+      verb_irregular: 'Verbo irregular',
+      verb_phrase: 'Frase verbal',
+    } as Readonly<Record<string, string>>,
+    errors: {
+      UNAUTHENTICATED:
+        'Tu sesión expiró o no tienes permiso para consultar el banco de vocabulario. Inicia sesión nuevamente.',
+      NETWORK_ERROR:
+        'No pudimos conectar con el servidor en este momento. Verifica tu conexión e inténtalo de nuevo.',
+      BACKEND_NOT_CONFIGURED:
+        'El servicio de vocabulario aún no está configurado en este entorno.',
+      INVALID_CONFIG:
+        'La configuración del servicio de vocabulario no es válida en este entorno.',
+      UNEXPECTED_ERROR:
+        'Ocurrió un problema inesperado al cargar el banco de vocabulario. Inténtalo de nuevo.',
     },
   },
   footer: {

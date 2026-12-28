@@ -32,6 +32,10 @@ import {
   unitAssessmentService as defaultUnitAssessmentService,
   type UnitAssessmentService,
 } from './services/unitAssessmentService';
+import {
+  vocabularyService as defaultVocabularyService,
+  type VocabularyService,
+} from './services/vocabularyService';
 import { AppShell } from './ui/AppShell';
 import {
   createBrowserNavigationAdapter,
@@ -48,6 +52,7 @@ export interface AppProps {
   readonly smartReviewService?: SmartReviewService;
   readonly adminPublishingService?: AdminPublishingService;
   readonly unitAssessmentService?: UnitAssessmentService;
+  readonly vocabularyService?: VocabularyService;
   readonly navigation?: NavigationAdapter;
 }
 
@@ -61,6 +66,7 @@ export function App({
   smartReviewService = defaultSmartReviewService,
   adminPublishingService = defaultAdminPublishingService,
   unitAssessmentService = defaultUnitAssessmentService,
+  vocabularyService = defaultVocabularyService,
   navigation,
 }: AppProps) {
   const resolvedReadiness = readiness ?? authService.getReadiness();
@@ -80,6 +86,7 @@ export function App({
       smartReviewService={smartReviewService}
       adminPublishingService={adminPublishingService}
       unitAssessmentService={unitAssessmentService}
+      vocabularyService={vocabularyService}
       navigation={resolvedNavigation}
     />
   );
