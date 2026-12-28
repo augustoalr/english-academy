@@ -1,15 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-28 13:32 (+04:00) por Manager
+Última actualización: 2026-12-28 13:50 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Recién fusionada: `T-19` (PR #54, `0992342`) — Dashboard y catálogo multi-nivel (`A1`/`A2`/`B1`) con orden determinista, selector accesible de nivel (`LevelSelectorBar`), resultados recientes de evaluaciones (`RecentAssessmentsCard`) filtrados por `user_id` y enlace dinámico de unidad en `AppShell` (CI `verify` verde a la 1.ª ronda: `19 / 19`).
-- En curso (**Fase 3 `v0.3.0` — modo automático con subagentes**):
-  1. Aplicación en Supabase (`english-academy-dev`) de las dos migraciones de `T-18` (`A2-U01` y `B1-U01`) ahora que `T-19` ya está en `main`.
-  2. `T-20` — Banco de vocabulario buscable por nivel (`/vocabulary`) y cierre documental `v0.3.0` (`docs/prompts/T-20.md`, rama `t-20-vocabulario-cierre-v030`, no `[DELICADA]`).
-- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
-- Próximo hito tras `T-20`: entrega a Augusto de la prueba funcional de **Fase 3 (`v0.3.0`)** en `https://english-academy-9xa.pages.dev` para autorizar el tag SemVer `v0.3.0`.
+- Recién fusionada (**Fase 3 `v0.3.0` 100 % completada en código y desplegada en vivo**): `T-20` (PR #56, `40353f8`) — Banco de vocabulario buscable y filtrable por nivel US/UK (`/vocabulary`) y cierre documental `v0.3.0` (`CHANGELOG.md`, `ARQUITECTURA.md`, `PRUEBAS.md`, `releaseDocs.test.ts`). Toda la Fase 3 (`T-18`, `T-19`, `T-20`) se ejecutó de punta a punta en modo automático con subagentes limpios, logrando **`20 / 20`** CI verdes al primer intento y semillas **`A2-U01` + `B1-U01`** aplicadas y verificadas en `english-academy-dev` (3 niveles, 15 lecciones, 90 ejercicios, 27 ítems de repaso, 3 evaluaciones, 0 alertas nuevas).
+- Pendiente del humano: (1) Validar prueba funcional de **Fase 3 (`v0.3.0`)** en `https://english-academy-9xa.pages.dev` (`PASÓ` / `FALLÓ` / `NO PUDE PROBAR`), (2) autorizar el etiquetado SemVer `v0.3.0` y elegir el siguiente paso de producto (`Fase 4`), y (3) revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
+- Próximo hito: etiquetar `v0.3.0` tras el `PASÓ` de Augusto y arrancar la siguiente fase en automático.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -42,9 +39,9 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-18 Semilla completa `A2-U01` y `B1-U01` + `rubric_self_assessment` | Subagente Coder T-18 | `t-18-semilla-a2-b1-u01` | local | #52 | ✅ Fusionada | 2026-12-28 | `c0af622` | 1 | 0 | `[DELICADA]` Prompt `APTO` y PR `APROBADO` a la 1.ª ronda (subagentes limpios); 15 lecciones, 90 ejercicios, 27 `review_items`, 3 evaluaciones; aplicar en dev junto a `T-19` |
+| T-18 Semilla completa `A2-U01` y `B1-U01` + `rubric_self_assessment` | Subagente Coder T-18 | `t-18-semilla-a2-b1-u01` | local | #52 | ✅ Fusionada | 2026-12-28 | `c0af622` | 1 | 0 | `[DELICADA]` Prompt `APTO` y PR `APROBADO` a la 1.ª ronda (subagentes limpios); aplicada y verificada en `english-academy-dev` (3 niveles, 15 lecciones, 90 ejercicios, 27 `review_items`, 3 evaluaciones, Security Advisor OK) |
 | T-19 Dashboard y catálogo multi-nivel (`A1`/`A2`/`B1`) + resultados | Subagente Coder T-19 | `t-19-dashboard-multinivel` | local | #54 | ✅ Fusionada | 2026-12-28 | `0992342` | 1 | 0 | CI verde a la primera; selector `A1`/`A2`/`B1`, orden determinista, `RecentAssessmentsCard` y nav dinámico |
-| T-20 Banco de vocabulario buscable (`/vocabulary`) y cierre `v0.3.0` | Subagente Coder T-20 | `t-20-vocabulario-cierre-v030` | local | — | 🛠️ En curso | 2026-12-28 | | | | Prompt en `docs/prompts/T-20.md` (no `[DELICADA]`); en ejecución automática |
+| T-20 Banco de vocabulario buscable (`/vocabulary`) y cierre `v0.3.0` | Subagente Coder T-20 | `t-20-vocabulario-cierre-v030` | local | #56 | ✅ Fusionada | 2026-12-28 | `40353f8` | 1 | 0 | CI verde a la primera; ruta `/vocabulary` (47 términos US/UK buscables), `CHANGELOG.md` `v0.3.0` y guía QA Fase 3 |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
@@ -64,4 +61,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 9
-- CI verde al primer intento: 19 / 19 · Lecciones anotadas: 19
+- CI verde al primer intento: 20 / 20 · Lecciones anotadas: 20
