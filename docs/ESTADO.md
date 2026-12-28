@@ -48,7 +48,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-21 Reportes de contenido (`content_reports`, RLS, RPC y `/admin`) | Subagente Revisor/Coder T-21 | `t-21-reportes-contenido` | local | — | 🔍 En revisión | 2026-12-28 | | | | `[DELICADA]` Borrador en validación por subagente Revisor limpio |
+| T-21 Reportes de contenido (`content_reports`, RLS, RPC y `/admin`) | Subagente Coder T-21 | `t-21-reportes-contenido` | local | — | 🛠️ En curso | 2026-12-28 | | | | `[DELICADA]` Prompt `APTO` en `docs/prompts/T-21.md`; en ejecución automática por subagente Coder |
 | T-22 Perfil editable del estudiante (`/profile`) | — | — | — | — | ⏳ Pendiente | | | | | Edición de `display_name` sobre `public.profiles` (0 cambios BD) |
 | T-23 Filtros por nivel en Smart Review y cierre `v0.4.0` | — | — | — | — | ⏳ Pendiente | | | | | Filtro `A1`/`A2`/`B1` en `/review` + `CHANGELOG.md` `v0.4.0` |
 
@@ -69,5 +69,5 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 - Ninguno pendiente del Vertical Slice (`docs/DEPLOY.md`, `docs/PRIVACIDAD_Y_TERMINOS.md` y `CHANGELOG.md` creados y fusionados en `main`).
 
 ## Métricas (actualizar al cerrar cada tarea)
-- Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 9
+- Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 10
 - CI verde al primer intento: 20 / 20 · Lecciones anotadas: 20
