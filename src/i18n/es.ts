@@ -1,5 +1,9 @@
 import type { AuthErrorCode } from '../domain/auth';
 import type { AuthFieldErrorCode } from '../domain/authValidation';
+import type {
+  DisplayNameValidationErrorCode,
+  ProfileErrorCode,
+} from '../domain/profile';
 
 const authServiceErrors: Readonly<Record<AuthErrorCode, string>> = {
   INVALID_CREDENTIALS:
@@ -37,6 +41,31 @@ const authValidationErrors: Readonly<Record<AuthFieldErrorCode, string>> = {
     'El nombre visible no puede superar los 100 caracteres.',
   ADULT_CONFIRMATION_REQUIRED:
     'Debes confirmar que eres mayor de 18 años para continuar.',
+};
+
+const profileValidationErrors: Readonly<
+  Record<DisplayNameValidationErrorCode, string>
+> = {
+  TOO_LONG: 'El nombre visible no puede superar los 100 caracteres.',
+  INVALID_CHARACTERS:
+    'El nombre visible no puede contener caracteres de control ni saltos de línea.',
+};
+
+const profileServiceErrors: Readonly<Record<ProfileErrorCode, string>> = {
+  INVALID_DISPLAY_NAME:
+    'Revisa el nombre visible ingresado. Debe tener hasta 100 caracteres y sin caracteres de control.',
+  UNAUTHENTICATED:
+    'Tu sesión expiró o no tienes permiso para actualizar tu perfil. Inicia sesión nuevamente.',
+  PROFILE_NOT_FOUND:
+    'No encontramos tu registro de perfil. Recarga la página o vuelve a iniciar sesión.',
+  NETWORK_ERROR:
+    'No pudimos conectar con el servidor en este momento. Verifica tu conexión e inténtalo de nuevo.',
+  BACKEND_NOT_CONFIGURED:
+    'El servicio de perfil no está configurado en este entorno.',
+  INVALID_CONFIG:
+    'La configuración del servicio de perfil no es válida en este entorno.',
+  UNEXPECTED_ERROR:
+    'Ocurrió un problema inesperado al guardar tu perfil. Inténtalo nuevamente en unos segundos.',
 };
 
 export const es = {
@@ -329,6 +358,7 @@ export const es = {
     unitLinkPrefix: 'Unidad',
     vocabularyLink: 'Vocabulario',
     reviewLink: 'Repaso',
+    profileLink: 'Perfil',
     adminLink: 'Admin',
     signOutButton: 'Cerrar sesión',
     signingOutButton: 'Cerrando sesión…',
@@ -1175,6 +1205,50 @@ export const es = {
       UNEXPECTED_ERROR:
         'Ocurrió un problema inesperado al procesar el reporte. Inténtalo de nuevo.',
     },
+  },
+  profile: {
+    backToDashboard: 'Volver al panel',
+    eyebrow: 'Cuenta de estudiante · Piloto +18',
+    title: 'Mi perfil',
+    description:
+      'Consulta los datos de tu cuenta y actualiza cómo prefieres que te saludemos en el panel de estudio.',
+    summary: {
+      sectionTitle: 'Resumen de cuenta',
+      emailLabel: 'Correo electrónico',
+      emailHint:
+        'Solo lectura. Se usa para iniciar sesión y recuperar tu acceso.',
+      displayNameLabel: 'Nombre visible actual',
+      displayNameFallback:
+        'Sin nombre personalizado (se muestra tu correo electrónico en el saludo)',
+      adultStatusLabel: 'Acceso para adultos (+18)',
+      adultStatusConfirmedBadge: 'Confirmado (+18)',
+      adultStatusNote:
+        'Este piloto es exclusivo para personas mayores de 18 años. No solicitamos ni almacenamos tu fecha de nacimiento.',
+      localeLabel: 'Idioma de explicaciones',
+      localeValue: 'Español neutro',
+      legalLinksLabel: 'Documentos legales',
+    },
+    editForm: {
+      sectionTitle: 'Editar nombre visible',
+      sectionDescription:
+        'Es opcional y se muestra únicamente en tu saludo personal del panel.',
+      displayNameLabel: 'Nombre visible',
+      displayNamePlaceholder: 'Ejemplo: Ana García',
+      displayNameHint:
+        'Si dejas este campo vacío y guardas, volveremos a mostrar tu correo electrónico en el saludo.',
+      counterSuffix: 'caracteres',
+      saveButton: 'Guardar cambios',
+      savingButton: 'Guardando…',
+      clearButton: 'Quitar nombre visible',
+      clearingButton: 'Quitando nombre…',
+      retryButton: 'Reintentar',
+      savedMessage:
+        'Guardamos tu nombre visible. Ya se refleja en tu saludo del panel.',
+      clearedMessage:
+        'Quitamos tu nombre visible. Volveremos a mostrar tu correo electrónico en el saludo.',
+    },
+    validation: profileValidationErrors,
+    errors: profileServiceErrors,
   },
   footer: {
     pilotNotice:

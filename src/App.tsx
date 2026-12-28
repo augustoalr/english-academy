@@ -29,6 +29,10 @@ import {
   type LessonProgressService,
 } from './services/lessonProgressService';
 import {
+  profileService as defaultProfileService,
+  type ProfileService,
+} from './services/profileService';
+import {
   smartReviewService as defaultSmartReviewService,
   type SmartReviewService,
 } from './services/smartReviewService';
@@ -58,6 +62,7 @@ export interface AppProps {
   readonly unitAssessmentService?: UnitAssessmentService;
   readonly vocabularyService?: VocabularyService;
   readonly contentReportService?: ContentReportService;
+  readonly profileService?: ProfileService;
   readonly navigation?: NavigationAdapter;
 }
 
@@ -73,6 +78,7 @@ export function App({
   unitAssessmentService = defaultUnitAssessmentService,
   vocabularyService = defaultVocabularyService,
   contentReportService = defaultContentReportService,
+  profileService = defaultProfileService,
   navigation,
 }: AppProps) {
   const resolvedReadiness = readiness ?? authService.getReadiness();
@@ -94,6 +100,7 @@ export function App({
       unitAssessmentService={unitAssessmentService}
       vocabularyService={vocabularyService}
       contentReportService={contentReportService}
+      profileService={profileService}
       navigation={resolvedNavigation}
     />
   );

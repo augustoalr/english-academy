@@ -10,6 +10,7 @@ import {
   parseAppRoute,
   PRIVACY_ROUTE,
   PRIVATE_HOME_ROUTE,
+  PROFILE_ROUTE,
   REVIEW_ROUTE,
   TERMS_ROUTE,
   VOCABULARY_ROUTE,
@@ -37,6 +38,10 @@ import {
   lessonProgressService as defaultLessonProgressService,
   type LessonProgressService,
 } from '../services/lessonProgressService';
+import {
+  profileService as defaultProfileService,
+  type ProfileService,
+} from '../services/profileService';
 import {
   smartReviewService as defaultSmartReviewService,
   type SmartReviewService,
@@ -70,10 +75,12 @@ import {
   LogOutIcon,
   RefreshIcon,
   SearchIcon,
+  UserIcon,
 } from './components/Icons';
 import { LoadingState } from './components/LoadingState';
 import { LearnerDashboardView } from './dashboard/LearnerDashboardView';
 import { PublicLandingView } from './landing/PublicLandingView';
+import { ProfileView } from './profile/ProfileView';
 import { ReviewCenterView } from './review/ReviewCenterView';
 import {
   useRouter,
@@ -93,6 +100,7 @@ export interface AppShellProps {
   readonly unitAssessmentService?: UnitAssessmentService;
   readonly vocabularyService?: VocabularyService;
   readonly contentReportService?: ContentReportService;
+  readonly profileService?: ProfileService;
   readonly navigation: NavigationAdapter;
 }
 
@@ -108,6 +116,7 @@ export function AppShell({
   unitAssessmentService = defaultUnitAssessmentService,
   vocabularyService = defaultVocabularyService,
   contentReportService = defaultContentReportService,
+  profileService = defaultProfileService,
   navigation,
 }: AppShellProps) {
   const { location, route, navigate, replace } = useRouter(navigation);
@@ -443,6 +452,19 @@ export function AppShell({
         );
       }
 
+      if (parsedRoute?.kind === 'profile') {
+        return (
+          <ProfileView
+            key={snapshot.user.id}
+            user={snapshot.user}
+            profile={snapshot.profile}
+            profileService={profileService}
+            onProfileUpdated={session.handleProfileUpdated}
+            onNavigate={navigate}
+          />
+        );
+      }
+
       if (parsedRoute?.kind === 'admin') {
         return (
           <AdminPublishingView
@@ -583,6 +605,19 @@ export function AppShell({
               >
                 <RefreshIcon className="h-4 w-4" />
                 <span>{es.navigation.reviewLink}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(PROFILE_ROUTE)}
+                aria-current={
+                  parsedRoute?.kind === 'profile' ? 'page' : undefined
+                }
+                className={getAuthenticatedNavClass(
+                  parsedRoute?.kind === 'profile',
+                )}
+              >
+                <UserIcon className="h-4 w-4" />
+                <span>{es.navigation.profileLink}</span>
               </button>
               {isAdmin ? (
                 <button

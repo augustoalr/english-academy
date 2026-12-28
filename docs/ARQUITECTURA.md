@@ -29,9 +29,9 @@ flowchart LR
 
 | Pieza | Qué hace | Dónde estará |
 |---|---|---|
-| Interfaz web (`src/ui`) | Pantallas de Auth, Dashboard multi-nivel (`A1`/`A2`/`B1`), Catálogo, Lesson Player, 8 tipos de ejercicios, Evaluación de unidad, Banco de vocabulario (`/vocabulary`), Repaso y Admin | `src/ui/` (desde `T-01`) |
-| Dominio puro (`src/domain`) | Esquemas Zod, normalización de respuestas, reglas deterministas de Smart Review, evaluación de unidad y filtrado puro del banco de vocabulario (`vocabularyBank.ts`) | `src/domain/` (desde `T-01`) |
-| Servicios (`src/services`) | Wrappers de Supabase Auth, catálogo multi-nivel, banco de vocabulario publicado (`vocabularyService.ts`), intentos, progreso, evaluación, repaso y publicación | `src/services/` (desde `T-01`) |
+| Interfaz web (`src/ui`) | Pantallas de Auth, Dashboard multi-nivel (`A1`/`A2`/`B1`), Catálogo, Lesson Player, 8 tipos de ejercicios, Evaluación de unidad, Banco de vocabulario (`/vocabulary`), Perfil del estudiante (`/profile`), Repaso y Admin | `src/ui/` (desde `T-01`) |
+| Dominio puro (`src/domain`) | Esquemas Zod, normalización de respuestas, reglas deterministas de Smart Review, evaluación de unidad, filtrado del banco de vocabulario (`vocabularyBank.ts`) y normalización de perfil (`profile.ts`) | `src/domain/` (desde `T-01`) |
+| Servicios (`src/services`) | Wrappers de Supabase Auth, perfil editable (`profileService.ts`), catálogo multi-nivel, banco de vocabulario publicado (`vocabularyService.ts`), intentos, progreso, evaluación, repaso y publicación | `src/services/` (desde `T-01`) |
 | Migraciones y RPC (`supabase/`) | Tablas, índices, políticas RLS y funciones de servidor | `supabase/migrations/` (desde `T-02`) |
 
 ## Modelo de datos del Vertical Slice
@@ -276,6 +276,7 @@ flowchart LR
 4. **Publicación admin inmutable:** Admin solicita publicar borrador → RPC `publish_lesson_version` verifica rol `admin` → marca versión publicada inmutable → registra `audit_logs`.
 5. **Consulta del banco de vocabulario (`/vocabulary`, `T-20`):** ruta privada protegida (`returnTo=%2Fvocabulary`) → `VocabularyBankView` consume `vocabularyService.getPublishedVocabularyBank()` → consulta únicamente `public.levels` y `public.units` con `status = 'published'`, valida ausencia de las 11 claves prohibidas (`hasForbiddenCurriculumKeys`) y esquema `PublicUnitSchema`, aplana/ordena de forma determinista por `(levelSortOrder, unitSortOrder, lemma)` sin consultar jamás `exercise_answer_keys` ni `assessment_answer_keys`, y delega el filtrado por búsqueda (normalización NFD sin acentos), nivel (`A1`/`A2`/`B1`) y prioridad en `src/domain/vocabularyBank.ts`.
 6. **Reportes de errores de contenido y triaje (`/lessons/:lessonId`, `/units/:unitId/assessment`, `/admin`, `T-21`):** el estudiante abre `<ContentReportPanel>` (sin fetch al montar, fuera de `<form>` de ejercicios/evaluación) → `contentReportService.submitContentReport` invoca `public.submit_content_report` (anti-spam atómico de 20 pendientes y derivación de FKs en servidor) → en `/admin`, `AdminPublishingView` carga `listReportsForAdmin()` y permite a rol `admin` filtrar y actualizar reportes vía `public.resolve_content_report`.
+7. **Perfil editable del estudiante (`/profile`, `T-22`):** ruta privada protegida (`returnTo=%2Fprofile`) sin cambios de BD ni fetch al montar → `ProfileView` muestra correo, confirmación `+18` (sin fecha de nacimiento) e idioma en solo lectura y valida el nombre visible con `normalizeDisplayNameInput` (`src/domain/profile.ts`: recorte ASCII/NBSP, máx. 100 chars, sin caracteres de control, vacío → `null`) → `profileService.updateDisplayName` (`src/services/profileService.ts`) actualiza exclusivamente `display_name` en `public.profiles` bajo la política RLS existente `profiles_update_own` → `useAuthSession.handleProfileUpdated` sincroniza el estado en memoria para reflejar el saludo actualizado al instante en `/`.
 
 ## Decisiones registradas
 - Ver `docs/adr/0001-stack-y-decisiones-piloto.md`.
