@@ -1,13 +1,13 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-28 12:18 (+04:00) por Manager
+Última actualización: 2026-12-28 12:30 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Recién fusionada (**Fase 2 `v0.2.0` 100 % completada en código**): `T-17` (`[DELICADA]`, PR #48, `d79f1d2`) — Evaluación de unidad `A1-U01-ASSESS` (10 ítems objetivos + lectura + tarea productiva guiada sin IA, calificación atómica en servidor `submit_unit_assessment`, RLS y semilla idempotente) y documentación `v0.2.0` (`CHANGELOG.md`, `ARQUITECTURA.md`, `PRUEBAS.md`, `PRIVACIDAD_Y_TERMINOS.md`). Revisor `APROBADO` a la 1.ª ronda, CI `verify` verde (`17 / 17`) y migración aplicada en `english-academy-dev`.
-- Modo operativo activo (2026-12-28): **automatización con subagentes internos (`invoke_subagent`)** manteniendo aislamiento estricto de roles (Revisor limpio + Coder limpio por tarea, `R-02`, `R-07`, `R-15`).
-- Pendiente del humano: (1) Validar prueba funcional de Fase 2 / `T-17` en `https://english-academy-9xa.pages.dev` (`PASÓ` / `FALLÓ` / `NO PUDE PROBAR`), (2) autorizar el etiquetado SemVer `v0.2.0` y elegir la siguiente fase de producto (`Fase 3`), y (3) revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
-- Próximo hito: etiquetar `v0.2.0` y arrancar Fase 3 en modo subagentes automático tras el OK de producto de Augusto.
+- Recién liberada: **Fase 2 (`v0.2.0`)** validada por Augusto (`PASÓ`) y etiquetada como `v0.2.0` (`package.json` en `0.2.0`).
+- En curso (**Fase 3 `v0.3.0` — Opción 1 aprobada por Augusto, modo automático con subagentes**): `T-18` (`[DELICADA]`) — Semilla completa de `A2-U01` y `B1-U01` (10 lecciones, 60 ejercicios, 18 ítems Smart Review, 2 evaluaciones de unidad y 80 claves aisladas).
+- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
+- Próximas tareas en automático tras `T-18`: `T-19` (Dashboard multi-nivel `A1`/`A2`/`B1` + resultados recientes de evaluaciones) y `T-20` (Banco de vocabulario `/vocabulary` + cierre `v0.3.0`).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -34,7 +34,15 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 | T-14 Motor servidor 5 nuevos tipos de ejercicio | T-14 motor-ejercicios | `t-14-motor-ejercicios-fase2` | local | #40 | ✅ Fusionada | 2026-12-26 | `1bbe8a9` | 1 | 2 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (Security Advisor OK) |
 | T-15 Semilla completa `A1-U01` (`L02`–`L05`) y desbloqueo | T-15 semilla-a1-u01 | `t-15-semilla-a1-u01-desbloqueo` | local | #43 | ✅ Fusionada | 2026-12-26 | `061092b` | 1 | 4 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (5 lecciones, 30 ejercicios, 9 `review_items`, Security Advisor OK) |
 | T-16 Nuevas secciones y ejercicios accesibles en UI | T-16 ui-ejercicios-fase2 | `t-16-ui-ejercicios-fase2` | local | #45 | ✅ Fusionada | 2026-12-26 | `b5afebc` | 1 | 0 | CI verde a la primera; 8 tipos en `ExerciseRenderer`, `MatchingExercise` accesible, evidencia post-acierto, `reading`/`listening` y bloqueo visual |
-| T-17 Evaluación de unidad `A1-U01-ASSESS` y cierre `v0.2.0` | T-17 evaluacion-unidad | `t-17-evaluacion-unidad-v020` | local | #48 | ✅ Fusionada | 2026-12-28 | `d79f1d2` | 1 | 4 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; migración aplicada en `english-academy-dev` (10 ítems, 10 claves aisladas, Security Advisor OK); cierra Fase 2 (`v0.2.0`) |
+| T-17 Evaluación de unidad `A1-U01-ASSESS` y cierre `v0.2.0` | T-17 evaluacion-unidad | `t-17-evaluacion-unidad-v020` | local | #48 | ✅ Fusionada | 2026-12-28 | `d79f1d2` | 1 | 4 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; migración aplicada en `english-academy-dev` (10 ítems, 10 claves aisladas, Security Advisor OK); `v0.2.0` validada (`PASÓ`) y etiquetada |
+
+## Tabla de tareas (Fase 3 — Niveles piloto `A2-U01` y `B1-U01` + Dashboard multi-nivel `v0.3.0`)
+
+| Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T-18 Semilla completa `A2-U01` y `B1-U01` + `rubric_self_assessment` | Subagente Revisor/Coder T-18 | `t-18-semilla-a2-b1-u01` | local | — | 🔍 En revisión | 2026-12-28 | | | | `[DELICADA]` Modo automático con subagentes limpios; borrador en validación por Revisor |
+| T-19 Dashboard y catálogo multi-nivel (`A1`/`A2`/`B1`) + resultados | — | — | — | — | ⏳ Pendiente | | | | | Selector de nivel, avance por nivel y evaluaciones recientes (`docs/spec/06` §7) |
+| T-20 Banco de vocabulario buscable (`/vocabulary`) y cierre `v0.3.0` | — | — | — | — | ⏳ Pendiente | | | | | Filtro por nivel US/UK + `CHANGELOG.md` `v0.3.0` |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 

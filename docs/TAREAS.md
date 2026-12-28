@@ -203,4 +203,46 @@ Alcance aprobado por Augusto (2026-12-23): elevar la experiencia visual y UX a u
 - Objetivo: Crear migración de `unit_assessments` y `assessment_attempts` con RLS, semilla de `A1-U01-ASSESS` (10 preguntas con umbral configurable `80 %` y tarea productiva guiada sin calificación automática de IA), vista de evaluación y resultados en UI, y actualizar `CHANGELOG.md` para `v0.2.0`.
 - Depende de: T-16
 - Marca: `[DELICADA]`
+- Estado: ✅ (`v0.2.0` etiquetada)
+
+---
+
+# Fase 3 — Niveles piloto `A2-U01` y `B1-U01` + Dashboard multi-nivel (`v0.3.0`)
+
+Alcance aprobado por Augusto (2026-12-28, Opción 1, ejecutada en modo automático con subagentes internos): activar las dos unidades piloto restantes del paquete curricular (`pilot_A2_U01.json` y `pilot_B1_U01.json`) con sus 10 lecciones, 60 ejercicios, 18 ítems de *Smart Review* y 2 evaluaciones de unidad (`A2-U01-ASSESS` y `B1-U01-ASSESS`), elevar el Dashboard y Catálogo a multi-nivel (`A1` / `A2` / `B1`) con resultados recientes de evaluaciones (`docs/spec/06` §7), e incorporar un banco de vocabulario buscable/filtrable por nivel antes de cerrar `v0.3.0`.
+
+## T-18 — Semilla completa de `A2-U01` y `B1-U01` (lecciones, ejercicios, Smart Review y evaluaciones) `[DELICADA]`
+- Historia de usuario: Como estudiante adulto de nivel intermedio quiero acceder a las unidades piloto `A2-U01` y `B1-U01` completas (5 lecciones, 30 ejercicios, banco de repaso y evaluación de unidad en cada nivel) con la misma seguridad RLS y calificación en servidor que `A1-U01`.
+- Objetivo: Crear la migración idempotente que siembra niveles `A2` y `B1`, unidades `A2-U01` y `B1-U01`, 10 lecciones (`A2-U01-L01..L05`, `B1-U01-L01..L05`), 60 ejercicios + 60 claves aisladas, 8 prerrequisitos intra-unidad (manteniendo `L01` de cada nivel desbloqueada de entrada según `docs/spec/06` §2), 18 ítems de *Smart Review* y las 2 evaluaciones `A2-U01-ASSESS` y `B1-U01-ASSESS` (20 ítems + 20 claves aisladas), actualizando `ProductionSectionSchema` y `LessonSectionRenderer.tsx` para soportar `rubric_self_assessment` en formato `string[]` usado en `A2-U01-L05` y `B1-U01-L05`.
+- Criterios de aceptación:
+  - [ ] Migración 100 % idempotente (`DO $$ IF NOT EXISTS` / `ON CONFLICT DO NOTHING`) siembra `A2` y `B1` completos con 0 claves privadas en payloads públicos y 80 claves aisladas en `exercise_answer_keys` / `assessment_answer_keys`.
+  - [ ] `A1-U01-L01`, `A2-U01-L01` y `B1-U01-L01` quedan desbloqueadas de entrada; `L02`–`L05` de cada unidad requieren la lección anterior en `lesson_prerequisites`, y cada evaluación (`A2-U01-ASSESS`, `B1-U01-ASSESS`) exige completar sus 5 lecciones.
+  - [ ] `ProductionSectionSchema` (`curriculumSchema.ts`) y `LessonSectionRenderer.tsx` soportan `rubric_self_assessment` tanto en formato `{ criterion_es, check_es }[]` como `string[]`.
+  - [ ] Nueva suite PGlite `supabase/tests/multiLevelA2B1Seed.rls.test.ts` + actualización limpia de suites de BD existentes; `npm run verify` y `npm run verify:db` en verde y veredicto `APROBADO` del Revisor.
+- Depende de: T-17 (`v0.2.0`)
+- Marca: `[DELICADA]`
+- Estado: ⏳
+
+## T-19 — Dashboard y catálogo multi-nivel (`A1`/`A2`/`B1`) + resultados recientes de evaluaciones
+- Historia de usuario: Como estudiante adulto quiero cambiar entre los niveles publicados (`A1`, `A2`, `B1`) desde el Dashboard, ver mi avance por nivel/unidad y consultar mis resultados recientes de evaluaciones de unidad sin confundir contenido completado con dominio CEFR.
+- Objetivo: Extender `catalogService.ts` y `src/domain/catalog.ts` para devolver todos los niveles publicados (`levels[]`), sus unidades agrupadas por nivel, la recomendación de siguiente lección por nivel seleccionado y los resultados recientes de `assessment_attempts` del usuario (filtrados por `user_id`), y actualizar `LearnerDashboardView.tsx` y `AppShell.tsx` con navegación/selector multi-nivel accesible y tarjeta de evaluaciones recientes (`docs/spec/06` §7).
+- Criterios de aceptación:
+  - [ ] Dashboard muestra selector accesible de nivel (`A1`, `A2`, `B1`), avance honesto por nivel/unidad, botón "Continuar aprendiendo" adaptado al nivel activo y sección de **Resultados recientes de evaluaciones** (puntaje, fecha, umbral `80 %` sin promesas CEFR y enlace directo a repetir o ver unidad).
+  - [ ] Barra superior de `AppShell.tsx` permite navegar limpiamente al Dashboard, Unidades/Catálogo y Centro de Repaso sin quedarse fija solo en `A1-U01`.
+  - [ ] `catalogService.ts` filtra `assessment_attempts`, `lesson_progress`, `exercise_attempts` y `user_review_schedule` explícitamente por `user_id` y `status = 'published'` (seguro para cuentas `admin`).
+  - [ ] Todos los textos en `src/i18n/es.ts`, 0 hex/inline styles, estados `loading`/`error`/`empty` cubiertos y tests unitarios + flujo en `npm run verify` en verde.
+- Depende de: T-18
+- Marca: —
+- Estado: ⏳
+
+## T-20 — Banco de vocabulario buscable por nivel (US/UK) y cierre `v0.3.0`
+- Historia de usuario: Como estudiante adulto quiero buscar y filtrar el vocabulario de `A1`, `A2` y `B1` (con formas US/UK, pronunciación orientativa y ejemplos en contexto) en una vista dedicada para repasar rápidamente términos de cualquier unidad publicada.
+- Objetivo: Crear la ruta protegida `/vocabulary` (`VocabularyBankView.tsx` + servicio de lectura del catálogo publicado) con búsqueda en tiempo real en cliente y filtros por nivel (`Todos`, `A1`, `A2`, `B1`) y prioridad de repaso, además de actualizar `CHANGELOG.md` (`v0.3.0`), `docs/ARQUITECTURA.md`, `docs/PRUEBAS.md` y `src/test/releaseDocs.test.ts`.
+- Criterios de aceptación:
+  - [ ] Ruta privada `/vocabulary` protegida con `returnTo` en `authRoutes.ts` y accesible desde la navegación autenticada en `AppShell.tsx`.
+  - [ ] Vista accesible de banco de vocabulario con búsqueda por palabra en inglés o significado en español, filtro por nivel (`A1`/`A2`/`B1`) y visualización clara de `us_form`, `uk_form` (cuando exista), `pronunciation_hint` y `example_en`/`example_translation_es`.
+  - [ ] `CHANGELOG.md` actualizado con sección `## [0.3.0]` (`T-18`–`T-20`) preservando `v0.1.0` y `v0.2.0`, más tests en `releaseDocs.test.ts` y guía QA en `docs/PRUEBAS.md`.
+  - [ ] `npm run verify` y `npm run verify:db` en verde.
+- Depende de: T-19
+- Marca: —
 - Estado: ⏳
