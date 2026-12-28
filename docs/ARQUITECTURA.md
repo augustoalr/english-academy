@@ -1,6 +1,6 @@
 # ARQUITECTURA — English Academy (Vertical Slice)
 
-Última actualización: 2026-12-26
+Última actualización: 2026-12-28
 Referencia técnica completa: `docs/spec/07_TECHNICAL_ARCHITECTURE_AND_DATA_MODEL.md`.
 
 ## Diagrama
@@ -75,7 +75,7 @@ flowchart LR
 #### 4. Esquema privado (`private`)
 - No expuesto por PostgREST; `USAGE` concedido únicamente a `authenticated` para evaluación de políticas RLS (`revoke all` para `public` y `anon`).
 - `private.is_admin()` (`language sql stable security definer set search_path = ''`, sin parámetros): consulta `public.user_roles` + `public.roles` para `(select auth.uid())` y `code = 'admin'` evitando recursión RLS (`42P17`). `EXECUTE` revocado a `public`/`anon` y concedido solo a `authenticated`.
-- `private.handle_new_user()`, `private.set_updated_at()`, `private.enforce_lesson_version_immutability()`, `private.enforce_exercise_version_immutability()`, `private.enforce_answer_key_immutability()`, `private.enforce_audit_logs_append_only()`, `private.normalize_exercise_text(text, jsonb)` y `private.is_lesson_unlocked(uuid, text)`: `EXECUTE` revocado a `public`, `anon` y `authenticated`.
+- `private.handle_new_user()`, `private.set_updated_at()`, `private.enforce_lesson_version_immutability()`, `private.enforce_exercise_version_immutability()`, `private.enforce_answer_key_immutability()`, `private.enforce_audit_logs_append_only()`, `private.normalize_exercise_text(text, jsonb)`, `private.is_lesson_unlocked(uuid, text)`, `private.enforce_assessment_version_immutability()`, `private.enforce_assessment_item_immutability()`, `private.enforce_assessment_answer_key_immutability()` y `private.is_unit_assessment_unlocked(uuid, text)`: `EXECUTE` revocado a `public`, `anon` y `authenticated`.
 
 ### Esquema implementado (`T-04`: `supabase/migrations/20261215000100_curriculum_versioning_and_seed_a1_u01_l01.sql`)
 
@@ -225,6 +225,22 @@ flowchart LR
   - **4 enlaces en `public.lesson_prerequisites`:** `L02 ← L01`, `L03 ← L02`, `L04 ← L03`, `L05 ← L04`.
   - **9 ítems publicados en `public.review_items`:** 2 de `L01` (`T-09`) más 7 nuevos de `L02`–`L05` (`REV-A1-U01-L02-01/02`, `L03-01/02`, `L04-01`, `L05-01/02`).
 - Los servicios `catalogService` y `lessonPlayerService` consultan `lesson_prerequisites`, filtran `lesson_progress` y `exercise_attempts` por `user_id` cuando se proporciona, calculan `isLocked` respetando el invariante de repaso permanente y muestran el estado no reintentable `LESSON_LOCKED` en `LessonPlayerView`.
+
+### Esquema implementado (`T-17`: `supabase/migrations/20261226000300_unit_assessments_and_seed_a1_u01_assess.sql`)
+
+#### 1. Evaluación de unidad versionada e inmutable (`public.unit_assessments`, `public.assessment_versions`, `public.assessment_items`, `public.assessment_answer_keys`)
+- `public.unit_assessments`: `id text primary key`, `unit_id text unique references public.units(id) on delete restrict`, `current_published_version_id uuid null`, `status in ('draft', 'published', 'retired')`, `unique (id, unit_id)` y FK compuesta `(id, current_published_version_id) references public.assessment_versions (assessment_id, id) on delete restrict`.
+- `public.assessment_versions`: `id uuid`, `assessment_id`, `version_number > 0`, `status`, `title_en`, `title_es`, `pass_threshold_percent (1..100, default 80)`, `estimated_minutes > 0`, `blueprint_json`, `reading_stimulus_json`, `guided_productive_task_json` (exige `scored_automatically = false`), `published_at`, `published_by`, `retired_at`, índice único parcial `idx_assessment_versions_one_published` y `CHECK` recursivo de 11 claves prohibidas en los 3 campos JSONB.
+- `public.assessment_items`: `id uuid`, `assessment_version_id`, `item_id`, `sort_order > 0`, `exercise_type` (los 8 tipos evaluables), `outcome_ref`, `points > 0`, `prompt_payload jsonb` con `CHECK` recursivo de 11 claves prohibidas y `CHECK` de coherencia (`prompt_payload ->> 'type' = exercise_type and prompt_payload ->> 'exercise_id' = item_id`).
+- `public.assessment_answer_keys`: `assessment_item_id uuid primary key references public.assessment_items(id) on delete restrict`, `answer_spec jsonb not null`. **0 `GRANT` y 0 políticas RLS para `anon` y `authenticated`** (bloqueado con `42501` incluso para `admin`).
+- **Triggers de inmutabilidad (`enforce_*` en `private`, `set search_path = ''`, `EXECUTE` revocado):** `enforce_assessment_version_immutability` (`BEFORE UPDATE OR DELETE`, solo permite `published → retired` sin alterar contenido asignando `retired_at`), `enforce_assessment_item_immutability` y `enforce_assessment_answer_key_immutability` (`BEFORE INSERT OR UPDATE OR DELETE`, impidiendo mutaciones y reasignación de FK hacia versiones `published`/`retired`).
+- **RLS publicado:** `unit_assessments`, `assessment_versions` y `assessment_items` exigen toda la cadena padre (`units → levels → programs`) en `'published'` para estudiantes, o `private.is_admin()`.
+
+#### 2. Historial de intentos, desbloqueo y RPC atómica (`public.assessment_attempts`, `private.is_unit_assessment_unlocked`, `public.submit_unit_assessment`)
+- `public.assessment_attempts`: `id uuid`, `user_id` (`on delete cascade`), `unit_id`, `assessment_id`, `assessment_version_id`, `content_version`, `attempt_number > 0`, `earned_points`, `max_points`, `score_percent (0..100)`, `pass_threshold_percent (1..100)`, `passed` (`CHECK`: `passed = (score_percent >= pass_threshold_percent)`), `raw_responses`, `item_results` (array JSONB con `CHECK` recursivo de 11 claves prohibidas), `submitted_at`, FKs compuestas `(assessment_id, unit_id)` y `(assessment_id, assessment_version_id)`, `unique (user_id, assessment_id, attempt_number)`. `SELECT` solo para dueño o admin; 0 permisos de escritura directa.
+- `private.is_unit_assessment_unlocked(uuid, text)`: devuelve `true` si el estudiante ya tiene un intento aprobado (`passed = true`, invariante de repetición) o si la unidad tiene al menos 1 lección publicada y todas sus lecciones publicadas están en `'completed'`.
+- `public.submit_unit_assessment(p_assessment_version_id uuid, p_responses jsonb)`: `SECURITY DEFINER`, `set search_path = ''`, `EXECUTE` solo a `authenticated`. Verifica identidad (`42501`/`UNAUTHENTICATED`), cadena publicada vigente (`P0002`), desbloqueo (`P0001`/`ASSESSMENT_LOCKED`), integridad de ítems/claves (`P0001`), conjunto exacto de respuestas sin coerción (`22023`), serializa `attempt_number` con `pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(...))`, inserta en `assessment_attempts` y devuelve 13 claves por ítem suprimiendo `correct_answer_display` y `evidence_span_display` (`null`) cuando `is_correct = false`.
+- **Semilla idempotente (`A1-U01-ASSESS`, `v1`, `published`):** 10 ítems objetivos (`Q01`–`Q10`), lectura *Conference Name Badges & Bio* (36 palabras), 10 claves aisladas y tarea productiva guiada autoevaluada `A1-U01-ASSESS-PROD`. Consumida mediante `src/services/unitAssessmentService.ts`, validada con `src/domain/unitAssessment.ts` y presentada en `/units/:unitId/assessment` (`src/ui/assessment/UnitAssessmentView.tsx`).
 
 ## Flujos críticos
 1. **Registro y acceso (`+18`):** UI → Wrapper Auth → Supabase Auth → trigger crea `profiles` → RLS aísla datos del usuario.

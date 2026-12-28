@@ -36,6 +36,7 @@ describe('Release documentation (T-12: Privacidad/Términos y CHANGELOG v0.1.0)'
     expect(content).toMatch(/is_adult_confirmed/);
     expect(content).toMatch(/exercise_attempts/);
     expect(content).toMatch(/lesson_progress/);
+    expect(content).toMatch(/assessment_attempts/);
     expect(content).toMatch(/user_review_schedule/);
     expect(content).toMatch(/Cloudflare Pages/i);
     expect(content).toMatch(/Supabase/i);
@@ -83,6 +84,22 @@ describe('Release documentation (T-12: Privacidad/Términos y CHANGELOG v0.1.0)'
     expect(content).toContain('complete_lesson');
     expect(content).toContain('submit_review_attempt');
     expect(content).toContain('publish_lesson_version');
+  });
+
+  it('documents Phase 2 release v0.2.0 (T-13..T-17 and A1-U01-ASSESS) in CHANGELOG.md', () => {
+    const content = readFileSync(CHANGELOG_PATH, 'utf8');
+
+    expect(content).toContain('## [0.2.0] - 2026-12-26');
+    for (const taskId of ['T-13', 'T-14', 'T-15', 'T-16', 'T-17']) {
+      expect(content).toContain(taskId);
+    }
+
+    expect(content).toContain('A1-U01-ASSESS');
+    expect(content).toContain('submit_unit_assessment');
+    expect(content).toContain('assessment_attempts');
+    expect(content).toContain(
+      '[0.2.0]: https://github.com/augustoalr/english-academy/compare/v0.1.0...v0.2.0',
+    );
   });
 
   it('links docs/PRIVACIDAD_Y_TERMINOS.md and CHANGELOG.md from README.md', () => {

@@ -423,6 +423,19 @@ export const es = {
       vocabularyUsLabel: 'US:',
       vocabularyUkLabel: 'UK:',
       vocabularyExampleLabel: 'Ejemplo:',
+      assessmentCard: {
+        title: 'Evaluación de unidad',
+        description:
+          'Comprueba tu avance en los objetivos de esta unidad con ítems objetivos corregidos en el servidor y una tarea productiva autoevaluada.',
+        lockedBadge: 'Evaluación bloqueada',
+        unlockedBadge: 'Disponible',
+        lockedButtonLabel: 'Evaluación bloqueada',
+        openButtonLabel: 'Abrir evaluación de unidad',
+        lockedProgressPrefix:
+          'Completa todas las lecciones publicadas de la unidad para desbloquearla:',
+        unlockedNote:
+          'Has completado todas las lecciones publicadas de esta unidad. Ya puedes realizar la evaluación y repetirla cuantas veces necesites.',
+      },
     },
     lessonBridge: {
       eyebrow: 'Vista previa de lección',
@@ -866,6 +879,106 @@ export const es = {
   },
   signOutError:
     'No pudimos cerrar tu sesión en este momento. Inténtalo de nuevo.',
+  unitAssessment: {
+    backToUnitPrefix: 'Volver a',
+    backToDashboard: 'Volver al panel',
+    loadingTitle: 'Cargando evaluación de unidad',
+    loadingDescription:
+      'Estamos consultando los ítems publicados, tu avance en la unidad y tu historial de intentos.',
+    notFoundTitle: 'Evaluación no encontrada',
+    notFoundDescription:
+      'Esta unidad todavía no tiene una evaluación publicada disponible.',
+    errorTitle: 'No pudimos cargar la evaluación',
+    errorRetryLabel: 'Reintentar',
+    lockedBadge: 'Evaluación bloqueada',
+    lockedTitle: 'Completa primero todas las lecciones de la unidad',
+    lockedDescription:
+      'Para acceder a la evaluación final de esta unidad necesitas completar todas sus lecciones publicadas.',
+    lockedProgressPrefix: 'Lecciones publicadas completadas:',
+    lockedProgressOf: 'de',
+    lockedActionLabel: 'Volver a las lecciones de la unidad',
+    headerEyebrow: 'Evaluación de unidad · Validación en servidor',
+    estimatedMinutesPrefix: 'Duración estimada:',
+    minutesSuffix: 'min',
+    thresholdPrefix: 'Umbral sugerido:',
+    noTimeLimitLabel: 'Sin límite de tiempo estricto',
+    retryPolicyLabel: 'Política de repetición:',
+    thresholdNoteLabel: 'Nota académica:',
+    readingStimulusBadge: 'Lectura de referencia',
+    readingWordCountSuffix: 'palabras',
+    readingReferenceHint:
+      'Lee con atención este texto antes de responder las preguntas de comprensión lectora y verdadero/falso.',
+    questionsSectionTitle: 'Preguntas objetivas',
+    questionNumberPrefix: 'Pregunta',
+    questionOf: 'de',
+    pointsSingular: 'punto',
+    pointsPlural: 'puntos',
+    answeredProgressLabel: 'Preguntas respondidas',
+    missingQuestionsPrefix:
+      'Responde todas las preguntas antes de enviar. Preguntas pendientes:',
+    submitButton: 'Enviar evaluación',
+    submittingButton: 'Evaluando en servidor…',
+    submitErrorTitle: 'No pudimos enviar tu evaluación',
+    retrySubmitButton: 'Reintentar envío',
+    viewLatestResultsButton: 'Ver último resultado guardado',
+    results: {
+      sectionTitle: 'Resultado de la evaluación',
+      passedBadge: 'Superada',
+      notPassedBadge: 'Sigue practicando',
+      scoreLabel: 'Puntuación obtenida',
+      pointsSeparator: '/',
+      attemptNumberPrefix: 'Intento #',
+      contentVersionPrefix: 'Versión',
+      thresholdSummaryPrefix: 'Umbral sugerido:',
+      passedMessage:
+        'Alcanzaste el umbral configurado para esta unidad. Revisa el desglose detallado o vuelve a intentarla cuando quieras practicar.',
+      notPassedMessage:
+        'Aún no alcanzas el umbral sugerido. Revisa las explicaciones en español, repasa las lecciones que necesites y vuelve a intentarlo.',
+      retakeButton: 'Volver a intentar evaluación',
+      breakdownTitle: 'Desglose por pregunta',
+      itemCorrectBadge: 'Correcta',
+      itemIncorrectBadge: 'Incorrecta',
+      yourResponseLabel: 'Tu respuesta normalizada:',
+      feedbackLabel: 'Retroalimentación:',
+      explanationLabel: 'Explicación:',
+      exampleLabel: 'Ejemplo en contexto:',
+      correctAnswerLabel: 'Respuesta esperada:',
+      evidenceSpanLabel: 'Evidencia en el texto:',
+      historyTitle: 'Historial de intentos',
+      historyEmpty: 'Aún no tienes intentos previos registrados.',
+      bestScoreLabel: 'Mejor puntaje:',
+    },
+    productiveTask: {
+      badge: 'Autoevaluación guiada · Sin calificación automática',
+      title: 'Tarea productiva guiada',
+      draftLabel: 'Tu borrador personal en inglés (opcional)',
+      draftPlaceholder:
+        'Escribe aquí tu presentación en inglés para practicar…',
+      rubricTitle: 'Rúbrica de autoevaluación',
+      showModelButton: 'Mostrar respuesta modelo',
+      hideModelButton: 'Ocultar respuesta modelo',
+      modelAnswerTitle: 'Respuesta modelo en inglés',
+      limitationsLabel: 'Alcance y limitaciones:',
+    },
+    errors: {
+      UNAUTHENTICATED:
+        'Tu sesión expiró o no tienes permiso para acceder a esta evaluación. Inicia sesión nuevamente.',
+      NOT_FOUND:
+        'No encontramos una evaluación publicada disponible para esta unidad.',
+      ASSESSMENT_LOCKED:
+        'Esta evaluación todavía está bloqueada. Completa todas las lecciones publicadas de la unidad primero.',
+      INVALID_RESPONSES:
+        'Revisa que todas las preguntas tengan una respuesta válida y completa antes de enviar.',
+      NETWORK_ERROR:
+        'No pudimos conectar con el servidor en este momento. Verifica tu conexión e inténtalo de nuevo.',
+      BACKEND_NOT_CONFIGURED:
+        'El servicio de evaluación no está configurado en este entorno.',
+      INVALID_CONFIG:
+        'La configuración del servicio de evaluación no es válida en este entorno.',
+      UNEXPECTED_ERROR:
+        'Ocurrió un problema inesperado al procesar la evaluación. Inténtalo de nuevo.',
+    },
+  },
   footer: {
     pilotNotice:
       'English Academy — Piloto A1 para adultos (+18). Sin cobros activos ni certificación CEFR oficial en esta fase.',

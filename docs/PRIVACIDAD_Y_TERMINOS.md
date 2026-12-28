@@ -29,6 +29,7 @@ English Academy recolecta exclusivamente los datos mínimos necesarios para aute
 3. **Datos de aprendizaje y progreso:**
    - Intentos de ejercicios enviados (`public.exercise_attempts`): respuesta enviada, resultado y retroalimentación asociada.
    - Progreso y finalización de lecciones (`public.lesson_progress`).
+   - Intentos de evaluaciones de unidad (`public.assessment_attempts`): respuestas enviadas, puntaje calculado en servidor, estado de aprobación e historial por versión.
    - Programación de repasos espaciados (`public.user_review_schedule`, Smart Review determinista).
 4. **Registro de auditoría administrativa (`public.audit_logs`):**
    - Únicamente para cuentas con rol administrativo cuando crean borradores o publican versiones inmutables de lecciones (identificador del responsable, acción, versión y fecha).

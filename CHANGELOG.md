@@ -6,7 +6,25 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
-- Próximas fases tras la validación del piloto `v0.1.0` (ampliación curricular A1–B1, audio/listening y revisión legal previa a apertura pública).
+- Próximas fases tras la validación de `v0.2.0` (ampliación curricular A1–B1, audio/listening y revisión legal previa a apertura pública).
+
+## [0.2.0] - 2026-12-26
+
+Cierre de la **Fase 2 — Unidad `A1-U01` completa + Rediseño visual académico** (5 lecciones `L01`–`L05`, 8 tipos de ejercicios validados en servidor, desbloqueo secuencial, banco de *Smart Review* completo y evaluación de unidad `A1-U01-ASSESS` con umbral configurable del `80 %`, sin cobros ni certificación CEFR oficial).
+
+### Added
+- **Rediseño visual académico y portada pública (`T-13`):** portada pública honesta en `/` para visitantes sin sesión, iconografía SVG semántica, barras `<progress>` de contenido completado y refinamiento tipográfico/editorial mobile-first sobre `tokens.css` y `styles.css`.
+- **Motor de servidor para 8 tipos de ejercicios (`T-14`):** ampliación de `exercise_versions` y `submit_exercise_attempt` (con delegación en `submit_review_attempt`) para `matching` (1-a-1 sin coerción), `sentence_transformation`, `short_answer`, `reading_comprehension` y `true_false`, devolviendo `evidence_span_display` únicamente tras acierto.
+- **Unidad `A1-U01` completa y desbloqueo secuencial (`T-15`):** semilla idempotente de `A1-U01-L02` a `A1-U01-L05` (30 ejercicios totales, 30 claves aisladas y 9 ítems publicados de *Smart Review*), tabla `lesson_prerequisites` y función `private.is_lesson_unlocked` con invariante de repaso permanente.
+- **Ejercicios accesibles y secciones `reading`/`listening` en UI (`T-16`):** componentes accesibles por teclado `MatchingExercise` (sin drag-and-drop), `TextTransformExercise`, `ChoiceReadingExercise` con `EvidenceSpanCallout` post-acierto, tarjetas de lectura y escucha guiada (modo lectura con transcripción) y estado bloqueado en catálogo/Lesson Player.
+- **Evaluación de unidad `A1-U01-ASSESS` (`T-17`):** tablas versionadas e inmutables `unit_assessments`, `assessment_versions`, `assessment_items`, `assessment_answer_keys` y `assessment_attempts`, RPC atómica `submit_unit_assessment`, desbloqueo `private.is_unit_assessment_unlocked` con invariante de repetición, ruta protegida `/units/:unitId/assessment`, desglose de resultados con historial de intentos y tarea productiva guiada autoevaluada (`A1-U01-ASSESS-PROD`, `scored_automatically: false`).
+
+### Security
+- **Ampliación anti-fuga a 11 claves privadas (`T-14`, `T-17`):** incorporación de `evidence_span` en las restricciones `CHECK` recursivas JSONB (incluidas todas las columnas JSONB públicas de evaluación e `item_results`) y en `FORBIDDEN_PUBLIC_CURRICULUM_KEYS`.
+- **Aislamiento de `assessment_answer_keys` y control en servidor (`T-17`):** 0 `GRANT` y 0 políticas RLS sobre claves de evaluación (bloqueo `42501` incluso para `admin`), verificación de prerrequisitos `ASSESSMENT_LOCKED` antes de validar respuestas, `pg_advisory_xact_lock` para `attempt_number`, inmutabilidad `BEFORE INSERT/UPDATE/DELETE` y supresión estricta de `correct_answer_display`/`evidence_span_display` en ítems fallados.
+
+### Documentation
+- **Actualización técnica y QA de Fase 2 (`T-13`–`T-17`):** actualización de `docs/ARQUITECTURA.md`, `docs/PRUEBAS.md` (recorrido completo de `A1-U01` y `A1-U01-ASSESS`), `docs/PRIVACIDAD_Y_TERMINOS.md` (inclusión de `assessment_attempts`) y `CHANGELOG.md` (`v0.2.0`).
 
 ## [0.1.0] - 2026-12-23
 
@@ -36,5 +54,6 @@ Primera versión completa del **Vertical Slice del Piloto A1** (solo adultos `+1
 - **Guía de despliegue y QA (`T-11`):** creación de `docs/DEPLOY.md` (entornos local/preview/prod, Cloudflare Pages, Supabase Auth, migraciones, rollback y límites gratuitos) y guía QA completa del Vertical Slice en `docs/PRUEBAS.md`.
 - **Borrador legal y registro de cambios (`T-12`):** creación de `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador del piloto `+18`, minimización de datos, sin cobros ni certificación CEFR oficial) y `CHANGELOG.md` (`v0.1.0`).
 
-[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/augustoalr/english-academy/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/augustoalr/english-academy/releases/tag/v0.1.0

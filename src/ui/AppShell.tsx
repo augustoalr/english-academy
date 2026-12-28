@@ -36,7 +36,12 @@ import {
   smartReviewService as defaultSmartReviewService,
   type SmartReviewService,
 } from '../services/smartReviewService';
+import {
+  unitAssessmentService as defaultUnitAssessmentService,
+  type UnitAssessmentService,
+} from '../services/unitAssessmentService';
 import { AdminPublishingView } from './admin/AdminPublishingView';
+import { UnitAssessmentView } from './assessment/UnitAssessmentView';
 import { AdultConfirmationGate } from './auth/AdultConfirmationGate';
 import { ForgotPasswordPage } from './auth/ForgotPasswordPage';
 import { LoginPage } from './auth/LoginPage';
@@ -74,6 +79,7 @@ export interface AppShellProps {
   readonly lessonProgressService?: LessonProgressService;
   readonly smartReviewService?: SmartReviewService;
   readonly adminPublishingService?: AdminPublishingService;
+  readonly unitAssessmentService?: UnitAssessmentService;
   readonly navigation: NavigationAdapter;
 }
 
@@ -86,6 +92,7 @@ export function AppShell({
   lessonProgressService = defaultLessonProgressService,
   smartReviewService = defaultSmartReviewService,
   adminPublishingService = defaultAdminPublishingService,
+  unitAssessmentService = defaultUnitAssessmentService,
   navigation,
 }: AppShellProps) {
   const { location, route, navigate, replace } = useRouter(navigation);
@@ -374,6 +381,18 @@ export function AppShell({
         );
       }
 
+      if (parsedRoute?.kind === 'unit_assessment') {
+        return (
+          <UnitAssessmentView
+            key={parsedRoute.unitId}
+            unitId={parsedRoute.unitId}
+            userId={snapshot.user.id}
+            unitAssessmentService={unitAssessmentService}
+            onNavigate={navigate}
+          />
+        );
+      }
+
       if (parsedRoute?.kind === 'lesson') {
         return (
           <LessonPlayerView
@@ -499,13 +518,15 @@ export function AppShell({
                 type="button"
                 onClick={() => navigate(buildUnitPath('A1-U01'))}
                 aria-current={
-                  parsedRoute?.kind === 'unit' &&
+                  (parsedRoute?.kind === 'unit' ||
+                    parsedRoute?.kind === 'unit_assessment') &&
                   parsedRoute.unitId === 'A1-U01'
                     ? 'page'
                     : undefined
                 }
                 className={getAuthenticatedNavClass(
-                  parsedRoute?.kind === 'unit' &&
+                  (parsedRoute?.kind === 'unit' ||
+                    parsedRoute?.kind === 'unit_assessment') &&
                     parsedRoute.unitId === 'A1-U01',
                 )}
               >

@@ -79,6 +79,24 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
   - Verificar que aparecen las entradas de creación y publicación en **Registro de auditoría** (`audit_logs`).
   - Iniciar sesión con la cuenta `learner` anterior y comprobar que sus intentos previos y su progreso completado de `v1` siguen intactos.
 
+## Guía de prueba funcional de Fase 2 (`v0.2.0`: Unidad `A1-U01` completa y evaluación `A1-U01-ASSESS`)
+
+### 1. Portada pública y catálogo `A1-U01` (`T-13`, `T-15`)
+- [ ] Abrir `/` sin sesión y comprobar la portada pública académica (`+18`, sin cobros, sin promesas CEFR oficiales) con accesos a `/register` y `/login`; confirmar que `/units/A1-U01`, `/units/A1-U01/assessment`, `/lessons/A1-U01-L02`, `/review` y `/admin` redirigen a `/login?returnTo=...`.
+- [ ] Tras iniciar sesión con una cuenta nueva, abrir `/units/A1-U01` y comprobar las **5 lecciones** (`L01` desbloqueada; `L02`–`L05` bloqueadas con su prerrequisito) y la tarjeta **Evaluación de unidad** en estado **Evaluación bloqueada** (`0 de 5`).
+
+### 2. Progresión secuencial `L01`–`L05` y 8 tipos de ejercicio (`T-14`, `T-15`, `T-16`)
+- [ ] Completar `L01` → comprobar desbloqueo inmediato de `L02` (y progresivamente hasta `L05`).
+- [ ] Probar en teclado y móvil (`360 px`) los tipos de Fase 2: `matching` (`<select>` sin drag-and-drop), `sentence_transformation`, `short_answer`, `reading_comprehension` y `true_false` (verificando que la evidencia del texto solo aparece tras acertar), además de las secciones `reading` y `listening` (modo lectura guiada sin `<audio>`).
+
+### 3. Evaluación de unidad `A1-U01-ASSESS` (`/units/A1-U01/assessment`, `T-17`)
+- [ ] Antes de completar `L05`, navegar directamente a `/units/A1-U01/assessment` y confirmar pantalla **Evaluación bloqueada** (sin permitir envío).
+- [ ] Al completar las **5 lecciones** (`L01`–`L05`), volver a `/units/A1-U01`, comprobar que aparece **Abrir evaluación de unidad** habilitado y abrir `/units/A1-U01/assessment` (la pestaña **Unidad A1-U01** permanece activa).
+- [ ] Intentar enviar con preguntas sin responder: comprobar aviso accesible (`role="alert"`) indicando los ítems pendientes.
+- [ ] Enviar un primer intento fallando 3 preguntas (`7/10 = 70 %`): confirmar estado **Sigue practicando**, que los ítems fallados muestran explicación en español **sin revelar `correct_answer_display` ni `evidence_span_display`** y que en **DevTools → Network** no viajan claves privadas.
+- [ ] Pulsar **Volver a intentar evaluación** y enviar un segundo intento con `>= 8/10` (`80 %`–`100 %`, probando `"it’s"` en `Q04` y `"'re not"` en `Q05`): confirmar estado **Superada**, evidencia textual en `Q09`/`Q10` acertados e **Historial de intentos** conservando ambos intentos (`#1` y `#2`).
+- [ ] En la tarjeta **Tarea productiva guiada** (`A1-U01-ASSESS-PROD`), comprobar el aviso visible de autoevaluación sin calificación automática de IA, los 4 criterios interactivos de rúbrica y el botón **Mostrar respuesta modelo / Ocultar respuesta modelo**.
+
 ## Registro de pruebas manuales
 
 | Fecha | Tarea | Paso | Esperado | Lo que vi | Resultado |
