@@ -12,6 +12,7 @@ import {
   type ExerciseSubmissionInput,
 } from '../domain/exerciseAttempt';
 import {
+  deriveReviewItemLevelId,
   SmartReviewItemIdSchema,
   SmartReviewScheduleSchema,
   SmartReviewTargetTypeSchema,
@@ -363,9 +364,11 @@ export function createSmartReviewService(
           return createErrorResult('UNEXPECTED_ERROR', false);
         }
 
+        const derivedLevelId = deriveReviewItemLevelId(reviewItem.unit_id);
         const queueItem: ReviewQueueItem = {
           reviewItemId: reviewItem.id,
           unitId: reviewItem.unit_id,
+          ...(derivedLevelId !== null ? { levelId: derivedLevelId } : {}),
           lessonId: reviewItem.lesson_id,
           targetType: parsedTargetType.data,
           targetRef: reviewItem.target_ref,

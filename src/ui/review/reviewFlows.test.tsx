@@ -699,4 +699,272 @@ describe('ReviewCenterView y flujo de Smart Review (T-09)', () => {
       },
     );
   });
+
+  it('muestra insignias de nivel/unidad, conteos por nivel y filtra cola multi-nivel preservando orden determinista (T-23)', async () => {
+    const a2DueFirst: ReviewQueueItem = {
+      ...DUE_ITEM_1,
+      reviewItemId: 'REV-A2-U01-L01-01',
+      unitId: 'A2-U01',
+      levelId: 'A2',
+      lessonId: 'A2-U01-L01',
+      linkedExerciseId: 'A2-U01-L01-EX01',
+      exerciseVersionId: '20000000-0000-4000-8000-000000000201',
+      titleEs: 'Pasado simple: verbos regulares',
+      rationaleEs: 'Terminaciones -ed en pasado simple.',
+      dueAt: '2026-12-28T09:00:00Z',
+    };
+
+    const a2DueSecond: ReviewQueueItem = {
+      ...DUE_ITEM_2,
+      reviewItemId: 'REV-A2-U01-L02-01',
+      unitId: 'A2-U01',
+      levelId: 'A2',
+      lessonId: 'A2-U01-L02',
+      linkedExerciseId: 'A2-U01-L02-EX01',
+      exerciseVersionId: '20000000-0000-4000-8000-000000000202',
+      titleEs: 'Pasado simple: preguntas con did',
+      rationaleEs: 'Uso de did + verbo en forma base.',
+      dueAt: '2026-12-28T09:30:00Z',
+    };
+
+    const a1Upcoming: ReviewQueueItem = {
+      ...DUE_ITEM_2,
+      reviewItemId: 'REV-A1-U01-L02-01',
+      unitId: 'A1-U01',
+      levelId: 'A1',
+      lessonId: 'A1-U01-L02',
+      titleEs: 'Nacionalidades en A1',
+      lastResult: 'correct',
+      consecutiveSuccesses: 1,
+      intervalDays: 3,
+      dueAt: '2026-12-31T10:00:00Z',
+    };
+
+    const a2Upcoming: ReviewQueueItem = {
+      ...DUE_ITEM_2,
+      reviewItemId: 'REV-A2-U01-L03-01',
+      unitId: 'A2-U01',
+      levelId: 'A2',
+      lessonId: 'A2-U01-L03',
+      titleEs: 'Expresiones de tiempo pasado',
+      lastResult: 'correct',
+      consecutiveSuccesses: 2,
+      intervalDays: 7,
+      dueAt: '2027-01-03T10:00:00Z',
+    };
+
+    const b1Upcoming: ReviewQueueItem = {
+      ...DUE_ITEM_2,
+      reviewItemId: 'REV-B1-U01-L01-01',
+      unitId: 'B1-U01',
+      levelId: 'B1',
+      lessonId: 'B1-U01-L01',
+      titleEs: 'Present perfect para experiencias',
+      lastResult: 'correct',
+      consecutiveSuccesses: 1,
+      intervalDays: 1,
+      dueAt: '2026-12-29T10:00:00Z',
+    };
+
+    const getReviewQueue = vi
+      .fn<SmartReviewService['getReviewQueue']>()
+      .mockResolvedValue(
+        createSuccessResult<ReviewQueueSnapshot>({
+          dueItems: [DUE_ITEM_1, a2DueFirst, a2DueSecond],
+          upcomingItems: [a1Upcoming, a2Upcoming, b1Upcoming],
+        }),
+      );
+
+    render(
+      <ReviewCenterView
+        userId={USER_ID}
+        smartReviewService={{
+          getReviewQueue,
+          submitReviewAttempt: vi.fn(),
+        }}
+        onNavigate={vi.fn()}
+      />,
+    );
+
+    expect(
+      await screen.findByText('Saludo nocturno: Good evening vs. Good night'),
+    ).toBeInTheDocument();
+
+    // Verifica barra accesible y conteos de pendientes por nivel
+    const allButton = screen.getByRole('button', { name: /Todos\s+3/i });
+    const a1Button = screen.getByRole('button', { name: /A1\s+1/i });
+    const a2Button = screen.getByRole('button', { name: /A2\s+2/i });
+    const b1Button = screen.getByRole('button', { name: /B1\s+0/i });
+
+    expect(allButton).toHaveAttribute('aria-pressed', 'true');
+    expect(a1Button).toHaveAttribute('aria-pressed', 'false');
+    expect(a2Button).toHaveAttribute('aria-pressed', 'false');
+    expect(b1Button).toHaveAttribute('aria-pressed', 'false');
+
+    // Insignia de nivel y unidad visibles en ítem activo y próximos
+    expect(
+      screen.getByText('A1-U01 · A1-U01-L01 · REV-A1-U01-L01-01'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('A2-U01 · A2-U01-L03 · REV-A2-U01-L03-01'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('B1-U01 · B1-U01-L01 · REV-B1-U01-L01-01'),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Nivel A1').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Nivel A2')).toBeInTheDocument();
+    expect(screen.getByText('Nivel B1')).toBeInTheDocument();
+
+    // Filtrar por A2: muestra primer vencido de A2 y próximos de A2, oculta A1/B1
+    fireEvent.click(a2Button);
+    expect(a2Button).toHaveAttribute('aria-pressed', 'true');
+    expect(allButton).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText('Pendientes ahora: 2')).toBeInTheDocument();
+    expect(screen.getByText('Total global pendientes: 3')).toBeInTheDocument();
+    expect(
+      screen.getByText('Pasado simple: verbos regulares'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('Pasado simple: preguntas con did'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Saludo nocturno: Good evening vs. Good night'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Expresiones de tiempo pasado'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Nacionalidades en A1')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Present perfect para experiencias'),
+    ).not.toBeInTheDocument();
+
+    // Filtrar por B1 (0 vencidos, 1 próximo): aviso con botón Ver todos los niveles + próximo B1 visible
+    fireEvent.click(b1Button);
+    expect(b1Button).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Pendientes ahora: 0')).toBeInTheDocument();
+    expect(
+      screen.getByText(/No tienes repasos vencidos ahora en el nivel B1/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Present perfect para experiencias'),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ver todos los niveles' }),
+    );
+    expect(allButton).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByText('Saludo nocturno: Good evening vs. Good night'),
+    ).toBeInTheDocument();
+  });
+
+  it('muestra estado vacío cuando un nivel no tiene ítems y Ver todos los niveles restaura la cola (T-23)', async () => {
+    const a2Due: ReviewQueueItem = {
+      ...DUE_ITEM_2,
+      reviewItemId: 'REV-A2-U01-L01-01',
+      unitId: 'A2-U01',
+      levelId: 'A2',
+      lessonId: 'A2-U01-L01',
+      titleEs: 'Pasado simple en A2',
+      dueAt: '2026-12-28T09:00:00Z',
+    };
+
+    const getReviewQueue = vi
+      .fn<SmartReviewService['getReviewQueue']>()
+      .mockResolvedValue(
+        createSuccessResult<ReviewQueueSnapshot>({
+          dueItems: [DUE_ITEM_1, a2Due],
+          upcomingItems: [],
+        }),
+      );
+
+    render(
+      <ReviewCenterView
+        userId={USER_ID}
+        smartReviewService={{
+          getReviewQueue,
+          submitReviewAttempt: vi.fn(),
+        }}
+        onNavigate={vi.fn()}
+      />,
+    );
+
+    await screen.findByText('Saludo nocturno: Good evening vs. Good night');
+
+    const b1Button = screen.getByRole('button', { name: /B1\s+0/i });
+    fireEvent.click(b1Button);
+
+    expect(
+      screen.getByText('Sin repasos programados en el nivel B1'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Pendientes ahora: 0')).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ver todos los niveles' }),
+    );
+
+    expect(
+      screen.getByText('Saludo nocturno: Good evening vs. Good night'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Pendientes ahora: 2')).toBeInTheDocument();
+  });
+
+  it('limpia el resultado completado de A1 al cambiar de filtro a A2 y muestra el ejercicio activo de A2 (T-23)', async () => {
+    const a2Due: ReviewQueueItem = {
+      ...DUE_ITEM_2,
+      reviewItemId: 'REV-A2-U01-L01-01',
+      unitId: 'A2-U01',
+      levelId: 'A2',
+      lessonId: 'A2-U01-L01',
+      linkedExerciseId: 'A2-U01-L01-EX03',
+      exerciseVersionId: '20000000-0000-4000-8000-000000000203',
+      titleEs: 'Completar verbos en pasado simple A2',
+      dueAt: '2026-12-28T09:00:00Z',
+    };
+
+    const getReviewQueue = vi
+      .fn<SmartReviewService['getReviewQueue']>()
+      .mockResolvedValue(
+        createSuccessResult<ReviewQueueSnapshot>({
+          dueItems: [DUE_ITEM_1, a2Due],
+          upcomingItems: [],
+        }),
+      );
+    const submitReviewAttempt = vi
+      .fn<SmartReviewService['submitReviewAttempt']>()
+      .mockResolvedValue(createSuccessResult(CORRECT_REVIEW_RESPONSE));
+
+    render(
+      <ReviewCenterView
+        userId={USER_ID}
+        smartReviewService={{ getReviewQueue, submitReviewAttempt }}
+        onNavigate={vi.fn()}
+      />,
+    );
+
+    await screen.findByText('Saludo nocturno: Good evening vs. Good night');
+
+    // Filtrar a A1 y completar el ítem de A1
+    fireEvent.click(screen.getByRole('button', { name: /A1\s+1/i }));
+    fireEvent.click(screen.getByLabelText('Good evening.'));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Comprobar respuesta' }),
+    );
+
+    expect(
+      await screen.findByText('Próximo repaso programado en 1 día'),
+    ).toBeInTheDocument();
+
+    // Cambiar de filtro a A2: limpia el panel completado de A1 y muestra el ejercicio de A2
+    fireEvent.click(screen.getByRole('button', { name: /A2\s+1/i }));
+
+    expect(
+      screen.queryByText('Próximo repaso programado en 1 día'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Completar verbos en pasado simple A2'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Comprobar respuesta' }),
+    ).toBeInTheDocument();
+  });
 });

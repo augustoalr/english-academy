@@ -6,7 +6,22 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
-- Próximas fases tras la validación de `v0.3.0` (ampliación de nuevas unidades A1–B1, audio/listening y revisión legal previa a apertura pública).
+- Próximas fases tras la validación de `v0.4.0` (ampliación de nuevas unidades A1–B1, audio/listening y revisión legal previa a apertura pública).
+
+## [0.4.0] - 2026-12-28
+
+Cierre de la **Fase 4 — Calidad del piloto y experiencia del estudiante** (reportes de errores de contenido con triaje en `/admin`, perfil editable del estudiante en `/profile` y filtros multi-nivel `A1`/`A2`/`B1` en el Centro de Repaso `/review`, manteniendo piloto `+18` sin fecha de nacimiento, sin cobros ni certificación CEFR oficial).
+
+### Added
+- **Reportes de errores de contenido y triaje administrativo (`T-21`):** migración `20261228000300_content_reports_rls_and_rpcs.sql` con tabla `public.content_reports`, RPCs `public.submit_content_report` y `public.resolve_content_report`, panel accesible `<ContentReportPanel>` integrado en `LessonPlayerView` y `UnitAssessmentView`, y sección de triaje administrativo en `/admin` (`<AdminContentReportsSection>`).
+- **Perfil editable del estudiante (`/profile`, `T-22`):** ruta protegida `/profile` (`returnTo=%2Fprofile`) accesible desde la barra de navegación autenticada, dominio puro `src/domain/profile.ts`, servicio `src/services/profileService.ts` reutilizando la política RLS existente `profiles_update_own` (sin migración nueva) y vista `ProfileView` para consultar datos de cuenta (`+18`, sin fecha de nacimiento) y actualizar el nombre visible con sincronización inmediata en sesión.
+- **Filtros por nivel en el Centro de Repaso (`/review`, `T-23`):** funciones puras `deriveReviewItemLevelId`, `resolveReviewItemLevelId`, `filterReviewItemsByLevel` y `countReviewItemsByLevel` en `src/domain/smartReview.ts`, población automática de `levelId` en `smartReviewService.ts` sin añadir consultas nuevas a Supabase, barra accesible `ReviewLevelFilterBar` (`Todos`, `A1`, `A2`, `B1` con `aria-pressed` y contadores por nivel), insignias de nivel y unidad en ítems vencidos y próximos, limpieza de estado transitorio al cambiar de filtro y estados vacíos claros con botón **Ver todos los niveles**.
+
+### Security
+- **RLS, derivación en servidor y anti-spam en reportes (`T-21`, `T-22`, `T-23`):** `public.content_reports` expone únicamente `SELECT` bajo RLS (`reporter_user_id = auth.uid()` o `private.is_admin()`) con 0 escritura directa para clientes; `submit_content_report` deriva FKs en servidor, exige contenido publicado vigente y aplica límite atómico anti-spam de 20 reportes pendientes mediante `pg_advisory_xact_lock`; `resolve_content_report` restringe el triaje a rol `admin`; `profileService` actualiza únicamente `display_name` del propio usuario y el filtrado de `/review` mantiene el aislamiento sin exponer claves privadas.
+
+### Documentation
+- **Cierre documental de Fase 4 (`T-21`–`T-23`):** actualización de `CHANGELOG.md` (`v0.4.0`), `docs/PRIVACIDAD_Y_TERMINOS.md` (inclusión de `public.content_reports` en §2.1 manteniendo intactas las advertencias de borrador `+18`), `docs/ARQUITECTURA.md` (filtrado puro por nivel en Smart Review), `docs/PRUEBAS.md` (guía QA de Fase 4 para reportes, `/profile` y filtros en `/review`) y `src/test/releaseDocs.test.ts`.
 
 ## [0.3.0] - 2026-12-28
 
@@ -69,7 +84,8 @@ Primera versión completa del **Vertical Slice del Piloto A1** (solo adultos `+1
 - **Guía de despliegue y QA (`T-11`):** creación de `docs/DEPLOY.md` (entornos local/preview/prod, Cloudflare Pages, Supabase Auth, migraciones, rollback y límites gratuitos) y guía QA completa del Vertical Slice en `docs/PRUEBAS.md`.
 - **Borrador legal y registro de cambios (`T-12`):** creación de `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador del piloto `+18`, minimización de datos, sin cobros ni certificación CEFR oficial) y `CHANGELOG.md` (`v0.1.0`).
 
-[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/augustoalr/english-academy/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/augustoalr/english-academy/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/augustoalr/english-academy/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/augustoalr/english-academy/releases/tag/v0.1.0

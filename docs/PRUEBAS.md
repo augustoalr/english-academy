@@ -115,6 +115,26 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
 - [ ] Forzar una combinación sin coincidencias, comprobar el estado vacío con botón **Limpiar filtros** y confirmar que al pulsar **Abrir unidad** en una tarjeta navega correctamente a `/units/:unitId`.
 - [ ] Verificar en **DevTools → Network** que `/vocabulary` consulta únicamente `levels` y `units` publicados sin claves privadas ni llamadas a `exercise_answer_keys` o `assessment_answer_keys`.
 
+## Guía de prueba funcional de Fase 4 (`v0.4.0`: Reportes de contenido, Perfil `/profile` y filtros por nivel en `/review`)
+
+### 1. Reportes de errores de contenido y triaje administrativo (`T-21`)
+- [ ] En una lección publicada (`/lessons/A1-U01-L01`) y en una evaluación de unidad (`/units/A1-U01/assessment`), abrir el panel **Reportar un error** (navegable con teclado) y comprobar que no interfiere con el envío de ejercicios ni evaluaciones.
+- [ ] Intentar enviar con menos de 10 caracteres útiles y verificar el aviso de validación en español; luego enviar un reporte válido eligiendo categoría y descripción (`10..1000` caracteres) y comprobar confirmación visible.
+- [ ] Con una cuenta de rol `admin`, abrir `/admin`, localizar la sección **Reportes de contenido**, filtrar por estado (`Todos`, `Abiertos`, `En revisión`, `Resueltos`, `Descartados`), añadir una nota breve de resolución y cambiar el estado (`En revisión` → `Resuelto` o `Descartado`), verificando persistencia tras recargar.
+- [ ] Con una cuenta `learner`, comprobar que `/admin` sigue mostrando **Acceso restringido** sin exponer reportes de otros estudiantes.
+
+### 2. Perfil editable del estudiante (`/profile`, `T-22`)
+- [ ] Sin sesión activa, navegar a `/profile` y confirmar redirección segura a `/login?returnTo=%2Fprofile`; tras iniciar sesión, verificar regreso automático a `/profile`.
+- [ ] Con sesión activa, abrir **Perfil** desde la navegación principal (`aria-current="page"`), comprobar el correo electrónico en solo lectura, el estado **Confirmado (+18)** (sin fecha de nacimiento) y el idioma **Español neutro**.
+- [ ] Editar el **Nombre visible** (por ejemplo `"Ana García"`), pulsar **Guardar cambios** y volver al Panel (`/`): comprobar que el saludo personal se actualiza al instante sin recargar la página y persiste al recargar.
+- [ ] Volver a `/profile`, pulsar **Quitar nombre visible** y confirmar que el saludo en `/` vuelve a mostrar el correo electrónico como respaldo.
+
+### 3. Filtros por nivel en el Centro de Repaso (`/review`, `T-23`)
+- [ ] Con una cuenta que tenga ítems de repaso en más de un nivel (por ejemplo `A1`, `A2` y/o `B1`), abrir `/review` y comprobar que cada ítem vencido y próximo muestra su insignia de nivel (`Nivel A1`/`A2`/`B1`) y unidad (`A1-U01`, `A2-U01`, `B1-U01`).
+- [ ] Probar la barra de filtros (`Todos`, `A1`, `A2`, `B1`) solo con teclado y en móvil (`360 px`, sin scroll horizontal): verificar `aria-pressed="true"` en el botón activo, contadores de pendientes por nivel y actualización del encabezado (`Pendientes ahora: X` y `Total global pendientes: Y` cuando difiere).
+- [ ] Seleccionar un nivel sin ítems programados y comprobar el estado vacío con el botón **Ver todos los niveles** que restaura la vista global; si un nivel solo tiene próximos repasos (0 vencidos), verificar el aviso en la sección de vencidos manteniendo visibles los próximos repasos de ese nivel.
+- [ ] Resolver correctamente un ítem vencido en `A1` y, antes de recargar la cola, cambiar el filtro a `A2`: comprobar que el aviso de resultado completado de `A1` se limpia y se muestra inmediatamente el ejercicio activo de `A2`.
+
 ## Registro de pruebas manuales
 
 | Fecha | Tarea | Paso | Esperado | Lo que vi | Resultado |

@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   computeNextSmartReviewSchedule,
+  countReviewItemsByLevel,
+  deriveReviewItemLevelId,
+  filterReviewItemsByLevel,
   MAX_CONSECUTIVE_SUCCESSES,
+  resolveReviewItemLevelId,
+  SMART_REVIEW_LEVEL_FILTERS,
   SmartReviewScheduleSchema,
   SubmitReviewAttemptResponseSchema,
+  type ReviewQueueItem,
 } from './smartReview';
 
 const BASE_NOW = new Date('2026-12-22T12:00:00.000Z');
@@ -165,5 +171,143 @@ describe('smartReview domain (T-09)', () => {
       },
     });
     expect(forbiddenPayload.success).toBe(false);
+  });
+});
+
+function buildReviewQueueItem(
+  overrides: Partial<ReviewQueueItem> &
+    Pick<ReviewQueueItem, 'reviewItemId' | 'unitId' | 'dueAt'>,
+): ReviewQueueItem {
+  return {
+    lessonId: `${overrides.unitId}-L01`,
+    targetType: 'functional_phrase',
+    targetRef: 'VOC-REF',
+    linkedExerciseId: `${overrides.unitId}-L01-EX01`,
+    exerciseVersionId: '20000000-0000-4000-8000-000000000101',
+    titleEs: `Ítem ${overrides.reviewItemId}`,
+    rationaleEs: 'Motivo de repaso.',
+    prompt: {
+      exercise_id: `${overrides.unitId}-L01-EX01`,
+      type: 'multiple_choice',
+      mvp_slice_compatible: true,
+      instruction_es: 'Elige una opción.',
+      prompt: 'Pregunta de prueba.',
+      options: [
+        { id: 'a', text: 'Option A' },
+        { id: 'b', text: 'Option B' },
+      ],
+      skill_tags: ['reading'],
+      grammar_tags: [],
+      vocabulary_tags: [],
+      difficulty: 'easy',
+      points: 1,
+      content_version: 1,
+    },
+    lastResult: 'scheduled',
+    consecutiveSuccesses: 0,
+    hadRecentError: false,
+    intervalDays: 0,
+    lastReviewedAt: null,
+    reviewCount: 0,
+    errorCount: 0,
+    ...overrides,
+  };
+}
+
+describe('smartReview level filtering domain (T-23)', () => {
+  it('expone SMART_REVIEW_LEVEL_FILTERS en orden ALL, A1, A2, B1', () => {
+    expect(SMART_REVIEW_LEVEL_FILTERS).toEqual(['ALL', 'A1', 'A2', 'B1']);
+  });
+
+  it('deriva el nivel CEFR desde unitId con deriveReviewItemLevelId y devuelve null para valores inválidos', () => {
+    expect(deriveReviewItemLevelId('A1-U01')).toBe('A1');
+    expect(deriveReviewItemLevelId('A2-U01')).toBe('A2');
+    expect(deriveReviewItemLevelId('B1-U01')).toBe('B1');
+    expect(deriveReviewItemLevelId('  a2-u02  ')).toBe('A2');
+    expect(deriveReviewItemLevelId('C2-U01')).toBeNull();
+    expect(deriveReviewItemLevelId('')).toBeNull();
+    expect(deriveReviewItemLevelId('   ')).toBeNull();
+    expect(deriveReviewItemLevelId('U01')).toBeNull();
+  });
+
+  it('resuelve levelId explícito o hace fallback a unitId con resolveReviewItemLevelId', () => {
+    expect(
+      resolveReviewItemLevelId({ unitId: 'A1-U01', levelId: 'B1' }),
+    ).toBe('B1');
+    expect(resolveReviewItemLevelId({ unitId: 'A2-U01' })).toBe('A2');
+    expect(resolveReviewItemLevelId({ unitId: 'C2-U01' })).toBeNull();
+  });
+
+  it('filtra ítems por nivel preservando el orden determinista original y cuenta exactamente por nivel', () => {
+    const a1First = buildReviewQueueItem({
+      reviewItemId: 'REV-A1-01',
+      unitId: 'A1-U01',
+      levelId: 'A1',
+      dueAt: '2026-12-28T08:00:00Z',
+    });
+    const a2First = buildReviewQueueItem({
+      reviewItemId: 'REV-A2-01',
+      unitId: 'A2-U01',
+      dueAt: '2026-12-28T09:00:00Z',
+    });
+    const a1Second = buildReviewQueueItem({
+      reviewItemId: 'REV-A1-02',
+      unitId: 'A1-U01',
+      dueAt: '2026-12-28T10:00:00Z',
+    });
+    const b1First = buildReviewQueueItem({
+      reviewItemId: 'REV-B1-01',
+      unitId: 'B1-U01',
+      levelId: 'B1',
+      dueAt: '2026-12-28T11:00:00Z',
+    });
+    const a2Second = buildReviewQueueItem({
+      reviewItemId: 'REV-A2-02',
+      unitId: 'A2-U02',
+      levelId: 'A2',
+      dueAt: '2026-12-28T12:00:00Z',
+    });
+
+    const items = [a1First, a2First, a1Second, b1First, a2Second];
+
+    expect(filterReviewItemsByLevel(items, 'ALL')).toBe(items);
+    expect(
+      filterReviewItemsByLevel(items, 'A1').map((i) => i.reviewItemId),
+    ).toEqual(['REV-A1-01', 'REV-A1-02']);
+    expect(
+      filterReviewItemsByLevel(items, 'A2').map((i) => i.reviewItemId),
+    ).toEqual(['REV-A2-01', 'REV-A2-02']);
+    expect(
+      filterReviewItemsByLevel(items, 'B1').map((i) => i.reviewItemId),
+    ).toEqual(['REV-B1-01']);
+
+    expect(countReviewItemsByLevel(items)).toEqual({
+      ALL: 5,
+      A1: 2,
+      A2: 2,
+      B1: 1,
+    });
+
+    expect(countReviewItemsByLevel([])).toEqual({
+      ALL: 0,
+      A1: 0,
+      A2: 0,
+      B1: 0,
+    });
+
+    const withInvalid = [
+      a1First,
+      buildReviewQueueItem({
+        reviewItemId: 'REV-INVALID',
+        unitId: 'C2-U01',
+        dueAt: '2026-12-28T13:00:00Z',
+      }),
+    ];
+    expect(countReviewItemsByLevel(withInvalid)).toEqual({
+      ALL: 2,
+      A1: 1,
+      A2: 0,
+      B1: 0,
+    });
   });
 });

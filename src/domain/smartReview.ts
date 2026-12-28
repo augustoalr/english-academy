@@ -1,10 +1,21 @@
 import { z } from 'zod';
 import type { ServiceResult } from './appStatus';
+import type { CefrLevelId } from './catalog';
 import {
+  CefrLevelIdSchema,
   findForbiddenPublicCurriculumKeys,
   type PublicExercisePrompt,
 } from './curriculumSchema';
 import { SubmitAttemptResponseSchema } from './exerciseAttempt';
+
+export type SmartReviewLevelFilter = 'ALL' | CefrLevelId;
+
+export const SMART_REVIEW_LEVEL_FILTERS: readonly SmartReviewLevelFilter[] = [
+  'ALL',
+  'A1',
+  'A2',
+  'B1',
+] as const;
 
 export const SMART_REVIEW_INTERVAL_DAYS = [0, 1, 3, 7, 14, 30] as const;
 export type SmartReviewIntervalDays =
@@ -241,6 +252,7 @@ export function computeNextSmartReviewSchedule(
 export interface ReviewQueueItem {
   readonly reviewItemId: string;
   readonly unitId: string;
+  readonly levelId?: CefrLevelId;
   readonly lessonId: string;
   readonly targetType: SmartReviewTargetType;
   readonly targetRef: string;
@@ -257,6 +269,50 @@ export interface ReviewQueueItem {
   readonly lastReviewedAt: string | null;
   readonly reviewCount: number;
   readonly errorCount: number;
+}
+
+export function deriveReviewItemLevelId(unitId: string): CefrLevelId | null {
+  const prefix = unitId.trim().split('-')[0]?.toUpperCase();
+  const parsed = CefrLevelIdSchema.safeParse(prefix);
+  return parsed.success ? parsed.data : null;
+}
+
+export function resolveReviewItemLevelId(
+  item: Pick<ReviewQueueItem, 'unitId' | 'levelId'>,
+): CefrLevelId | null {
+  return item.levelId ?? deriveReviewItemLevelId(item.unitId);
+}
+
+export function filterReviewItemsByLevel(
+  items: readonly ReviewQueueItem[],
+  levelFilter: SmartReviewLevelFilter,
+): readonly ReviewQueueItem[] {
+  if (levelFilter === 'ALL') {
+    return items;
+  }
+  return items.filter(
+    (item) => resolveReviewItemLevelId(item) === levelFilter,
+  );
+}
+
+export function countReviewItemsByLevel(
+  items: readonly ReviewQueueItem[],
+): Readonly<Record<SmartReviewLevelFilter, number>> {
+  const counts: Record<SmartReviewLevelFilter, number> = {
+    ALL: items.length,
+    A1: 0,
+    A2: 0,
+    B1: 0,
+  };
+
+  for (const item of items) {
+    const levelId = resolveReviewItemLevelId(item);
+    if (levelId !== null) {
+      counts[levelId] += 1;
+    }
+  }
+
+  return counts;
 }
 
 export interface ReviewQueueSnapshot {
