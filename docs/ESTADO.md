@@ -1,13 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-28 16:00 (+04:00) por Manager
+Última actualización: 2026-12-28 16:20 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Recién fusionada (`T-21`, `#60`, `d9bb42b`, `[DELICADA]`): Reportes de errores de contenido (`public.content_reports`, RLS, `submit_content_report`, `resolve_content_report`, `<ContentReportPanel>` y triaje en `/admin`) con `APROBADO` del Revisor a la 1.ª ronda y CI verde a la primera.
-- En curso (**Fase 4 `v0.4.0` — modo automático con subagentes**): `T-22` — Perfil editable del estudiante (`/profile`, actualización de `display_name` sobre `public.profiles` sin cambios en BD). Prompt guardado en `docs/prompts/T-22.md`.
-- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
-- Próxima tarea en automático tras `T-22`: `T-23` (Filtros por nivel en Centro de Repaso + cierre `v0.4.0`).
+- Recién fusionada (`T-22`, `#62`, `3db8a0b`): Perfil editable del estudiante (`/profile`) con `profileService.ts`, validación NBSP/100 chars, actualización inmediata en `useAuthSession` y 0 cambios en BD (CI verde a la primera).
+- En curso (**última tarea de Fase 4 `v0.4.0` — modo automático con subagentes**): `T-23` — Filtros por nivel (`Todos`/`A1`/`A2`/`B1`) en Centro de Repaso (`/review`) + cierre documental `v0.4.0` (`CHANGELOG.md`, `docs/PRIVACIDAD_Y_TERMINOS.md`, `docs/ARQUITECTURA.md`, `docs/PRUEBAS.md`, `releaseDocs.test.ts`). Prompt guardado en `docs/prompts/T-23.md`.
+- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos; al cerrar `T-23` se entregará la prueba funcional de `v0.4.0`.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -48,9 +47,9 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-21 Reportes de contenido (`content_reports`, RLS, RPC y `/admin`) | Subagente Coder T-21 | `t-21-reportes-contenido` | local | #60 | ✅ Fusionada | 2026-12-28 | `d9bb42b` | 1 | 3 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda (subagentes limpios); `content_reports`, anti-spam 20 con `pg_advisory_xact_lock`, `<ContentReportPanel>` y triaje en `/admin` |
-| T-22 Perfil editable del estudiante (`/profile`) | Subagente Coder T-22 | `t-22-perfil-estudiante` | local | — | 🛠️ En curso | 2026-12-28 | | | | Prompt guardado en `docs/prompts/T-22.md`; edición de `display_name` sobre `public.profiles` (0 cambios BD) |
-| T-23 Filtros por nivel en Smart Review y cierre `v0.4.0` | — | — | — | — | ⏳ Pendiente | | | | | Filtro `A1`/`A2`/`B1` en `/review` + `CHANGELOG.md` `v0.4.0` |
+| T-21 Reportes de contenido (`content_reports`, RLS, RPC y `/admin`) | Subagente Coder T-21 | `t-21-reportes-contenido` | local | #60 | ✅ Fusionada | 2026-12-28 | `d9bb42b` | 1 | 3 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (`DEPLOY OK`, 0 alertas nuevas) |
+| T-22 Perfil editable del estudiante (`/profile`) | Subagente Coder T-22 | `t-22-perfil-estudiante` | local | #62 | ✅ Fusionada | 2026-12-28 | `3db8a0b` | 1 | 0 | CI verde a la primera; `/profile`, `profileService.ts`, actualización inmediata en sesión y 0 cambios BD |
+| T-23 Filtros por nivel en Smart Review y cierre `v0.4.0` | Subagente Coder T-23 | `t-23-filtros-repaso-v040` | local | — | 🛠️ En curso | 2026-12-28 | | | | Prompt guardado en `docs/prompts/T-23.md`; filtro `A1`/`A2`/`B1` en `/review` + cierre documental `v0.4.0` |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
@@ -70,4 +69,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 11
-- CI verde al primer intento: 21 / 21 · Lecciones anotadas: 21
+- CI verde al primer intento: 22 / 22 · Lecciones anotadas: 22
