@@ -12,6 +12,7 @@ import {
   isPublicLegalRoute,
   parseAppRoute,
   PRIVACY_ROUTE,
+  PROFILE_ROUTE,
   PUBLIC_LEGAL_ROUTES,
   resolveAppRoute,
   REVIEW_ROUTE,
@@ -175,6 +176,24 @@ describe('authRoutes y prevención de open-redirect', () => {
     );
     expect(extractReturnPathFromSearch('?returnTo=%2Fvocabulary')).toBe(
       '/vocabulary',
+    );
+  });
+
+  it('reconoce la ruta privada /profile y conserva returnTo=%2Fprofile', () => {
+    expect(PROFILE_ROUTE).toBe('/profile');
+    expect(isPublicAuthRoute('/profile')).toBe(false);
+    expect(isPublicLegalRoute('/profile')).toBe(false);
+    expect(parseAppRoute('/profile')).toEqual({ kind: 'profile' });
+    expect(parseAppRoute('/profile/')).toEqual({ kind: 'profile' });
+    expect(isKnownAppRoute('/profile')).toBe(true);
+    expect(resolveAppRoute('/profile')).toBe('/profile');
+    expect(resolveAppRoute('/profile/')).toBe('/profile');
+    expect(sanitizeReturnPath('/profile')).toBe('/profile');
+    expect(buildLoginPathWithReturn('/profile')).toBe(
+      '/login?returnTo=%2Fprofile',
+    );
+    expect(extractReturnPathFromSearch('?returnTo=%2Fprofile')).toBe(
+      '/profile',
     );
   });
 

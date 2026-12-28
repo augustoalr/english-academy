@@ -28,6 +28,7 @@ export interface AuthSessionController {
   readonly handleSignedIn: (session: SignedInSession) => void;
   readonly handleProfileLoadFailed: () => void;
   readonly handleAdultConfirmed: (profile: UserProfile) => void;
+  readonly handleProfileUpdated: (profile: UserProfile) => void;
   readonly completePasswordRecovery: (
     onReplaceUrl: () => void,
   ) => Promise<void>;
@@ -347,6 +348,21 @@ export function useAuthSession({
     }));
   }, []);
 
+  const handleProfileUpdated = useCallback((profile: UserProfile) => {
+    setSnapshot((previous) => {
+      if (previous.status !== 'authenticated' || previous.user === null) {
+        return previous;
+      }
+      return {
+        ...previous,
+        status: 'authenticated',
+        user: previous.user,
+        profile,
+        errorCode: null,
+      };
+    });
+  }, []);
+
   const completePasswordRecovery = useCallback(
     async (onReplaceUrl: () => void) => {
       recoveryActiveRef.current = false;
@@ -390,6 +406,7 @@ export function useAuthSession({
     handleSignedIn,
     handleProfileLoadFailed,
     handleAdultConfirmed,
+    handleProfileUpdated,
     completePasswordRecovery,
     signOut,
   };
