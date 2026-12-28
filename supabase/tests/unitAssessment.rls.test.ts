@@ -256,7 +256,7 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
       current_published_version_id: string | null;
       status: string;
     }>(
-      'select id, unit_id, current_published_version_id, status from public.unit_assessments',
+      `select id, unit_id, current_published_version_id, status from public.unit_assessments where id = 'A1-U01-ASSESS'`,
     );
     expect(uaRes.rows).toEqual([
       {
@@ -279,6 +279,7 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
       select id, status, pass_threshold_percent, estimated_minutes,
              blueprint_json, reading_stimulus_json, guided_productive_task_json
       from public.assessment_versions
+      where assessment_id = 'A1-U01-ASSESS'
     `);
     expect(avRes.rows).toHaveLength(1);
     const v1 = avRes.rows[0]!;
@@ -310,8 +311,9 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
     }>(`
       select id, item_id, sort_order, exercise_type, outcome_ref, points, prompt_payload
       from public.assessment_items
+      where assessment_version_id = $1::uuid
       order by sort_order asc
-    `);
+    `, [ASSESS_VERSION_V1_ID]);
     expect(itemsRes.rows).toHaveLength(10);
     for (const row of itemsRes.rows) {
       expect(findForbiddenPublicCurriculumKeys(row.prompt_payload)).toEqual([]);
@@ -330,8 +332,9 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
       select aak.assessment_item_id, ai.exercise_type, aak.answer_spec
       from public.assessment_answer_keys as aak
       join public.assessment_items as ai on ai.id = aak.assessment_item_id
+      where ai.assessment_version_id = $1::uuid
       order by ai.sort_order asc
-    `);
+    `, [ASSESS_VERSION_V1_ID]);
     expect(keysRes.rows).toHaveLength(10);
     for (const row of keysRes.rows) {
       const parsed = ServerAnswerKeySchema.parse(row.answer_spec);
@@ -357,7 +360,7 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
         (select count(*)::int from public.assessment_items) as ai,
         (select count(*)::int from public.assessment_answer_keys) as aak
     `);
-    expect(countsRes.rows[0]).toEqual({ ua: 1, av: 1, ai: 10, aak: 10 });
+    expect(countsRes.rows[0]).toEqual({ ua: 3, av: 3, ai: 30, aak: 30 });
   });
 
   it('2. activa RLS en las 5 tablas, revoca privilegios a anon/authenticated en answer_keys y funciones privadas, y bloquea SELECT directo a answer_keys incluso para admin', async () => {
@@ -474,26 +477,34 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
       [draftItemId],
     );
 
-    // Crear unidad bajo nivel en draft para verificar bloqueo por cadena padre
+    // Crear unidad bajo nivel en draft (B2) para verificar bloqueo por cadena padre
     await db.query(
-      `insert into public.levels (id, program_id, sort_order, title_en, title_es, status) values ('A2', 'english-academy-a1-b1', 2, 'A2', 'A2', 'draft')`,
+      `insert into public.levels (id, program_id, sort_order, title_en, title_es, status) values ('B2', 'english-academy-a1-b1', 4, 'B2', 'B2', 'draft')`,
     );
     await db.query(
       `insert into public.units (id, level_id, sort_order, title_en, title_es, summary_es, learning_outcomes, vocabulary_bank, status)
-       values ('A2-U01', 'A2', 1, 'Unit A2', 'Unidad A2', 'Resumen', '[]'::jsonb, '[]'::jsonb, 'published')`,
+       values ('B2-U01', 'B2', 1, 'Unit B2', 'Unidad B2', 'Resumen', '[]'::jsonb, '[]'::jsonb, 'published')`,
     );
     await db.query(
-      `insert into public.unit_assessments (id, unit_id, status) values ('A2-U01-ASSESS', 'A2-U01', 'published')`,
+      `insert into public.unit_assessments (id, unit_id, status) values ('B2-U01-ASSESS', 'B2-U01', 'published')`,
     );
 
-    // Learner ve solo v1 publicada de A1-U01-ASSESS (no v2 draft ni A2-U01-ASSESS bajo nivel draft)
+    // Learner ve solo evaluaciones publicadas con cadena padre publicada (no v2 draft ni B2-U01-ASSESS bajo nivel draft)
     const learnerAssess = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
-      tx.query<{ id: string }>('select id from public.unit_assessments'),
+      tx.query<{ id: string }>(
+        'select id from public.unit_assessments order by id',
+      ),
     );
-    expect(learnerAssess.rows.map((r) => r.id)).toEqual(['A1-U01-ASSESS']);
+    expect(learnerAssess.rows.map((r) => r.id)).toEqual([
+      'A1-U01-ASSESS',
+      'A2-U01-ASSESS',
+      'B1-U01-ASSESS',
+    ]);
 
     const learnerVersions = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
-      tx.query<{ id: string }>('select id from public.assessment_versions'),
+      tx.query<{ id: string }>(
+        `select id from public.assessment_versions where assessment_id = 'A1-U01-ASSESS' order by version_number`,
+      ),
     );
     expect(learnerVersions.rows.map((r) => r.id)).toEqual([
       ASSESS_VERSION_V1_ID,
@@ -502,12 +513,12 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
     const learnerItems = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
       tx.query<{ id: string }>('select id from public.assessment_items'),
     );
-    expect(learnerItems.rows).toHaveLength(10);
+    expect(learnerItems.rows).toHaveLength(30);
 
-    // Admin sí ve los borradores
+    // Admin sí ve los borradores (orden determinista por assessment_id y version_number)
     const adminVersions = await asAuthenticated(db, ADMIN_USER_ID, (tx) =>
       tx.query<{ id: string }>(
-        'select id from public.assessment_versions order by version_number',
+        `select id from public.assessment_versions where assessment_id = 'A1-U01-ASSESS' order by assessment_id, version_number`,
       ),
     );
     expect(adminVersions.rows.map((r) => r.id)).toEqual([

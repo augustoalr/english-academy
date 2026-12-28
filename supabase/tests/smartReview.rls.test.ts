@@ -803,7 +803,15 @@ describe('T-09 Smart Review determinista (review_items, user_review_schedule y s
         'select id from public.review_items order by id',
       ),
     );
-    expect(itemsForLearner.rows.map((r) => r.id)).toEqual([
+    expect(itemsForLearner.rows).toHaveLength(27);
+    expect(itemsForLearner.rows.map((r) => r.id)).not.toContain(
+      'REV-A1-U01-L01-DRAFT',
+    );
+    expect(
+      itemsForLearner.rows
+        .map((r) => r.id)
+        .filter((id) => id.startsWith('REV-A1-U01-')),
+    ).toEqual([
       REV_ITEM_01_ID,
       REV_ITEM_02_ID,
       'REV-A1-U01-L02-01',
@@ -820,7 +828,12 @@ describe('T-09 Smart Review determinista (review_items, user_review_schedule y s
         'select id from public.review_items order by id',
       ),
     );
-    expect(itemsForAdmin.rows.map((r) => r.id)).toEqual([
+    expect(itemsForAdmin.rows).toHaveLength(28);
+    expect(
+      itemsForAdmin.rows
+        .map((r) => r.id)
+        .filter((id) => id.startsWith('REV-A1-U01-')),
+    ).toEqual([
       REV_ITEM_01_ID,
       REV_ITEM_02_ID,
       'REV-A1-U01-L01-DRAFT',

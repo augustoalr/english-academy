@@ -1175,4 +1175,80 @@ describe('LessonPlayerView flows', () => {
     fireEvent.click(rubricCheckboxes[0]!);
     expect(rubricCheckboxes[0]).toBeChecked();
   });
+
+  it('renders interactive string[] rubric_self_assessment items used in A2-U01-L05 and B1-U01-L05', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A2-U01-L05');
+    const baseLesson = createSampleLoadedLesson();
+    const lessonWithStringRubric: LoadedLessonData = {
+      ...baseLesson,
+      lessonId: 'A2-U01-L05',
+      unitId: 'A2-U01',
+      unitTitleEs: 'Experiencias pasadas',
+      version: {
+        ...baseLesson.version,
+        lesson_id: 'A2-U01-L05',
+        title_en: 'Telling a Short Past Story & Unit Consolidation',
+        title_es: 'Contar una anécdota breve y consolidación de la unidad',
+        content_json: {
+          ...baseLesson.version.content_json,
+          sections: [
+            {
+              section_id: 'A2-U01-L05-S06',
+              cycle_stage: 'apply',
+              type: 'production',
+              title_es: 'Proyecto de unidad: Mi experiencia pasada memorable',
+              grading_mode: 'self_assessed_no_automated_ai_scoring',
+              task_es: 'Redacta un relato breve de 65 a 80 palabras en pasado.',
+              required_elements_es: ['Dónde estuviste y cómo fue el lugar.'],
+              model_response_en: 'Last month I visited a mountain town.',
+              model_response_es: 'El mes pasado visité un pueblo de montaña.',
+              rubric_self_assessment: [
+                "¿Usé correctamente was/were y there was/were sin añadir 'did'?",
+                '¿Devolví el verbo a forma base en mis negativas con didn’t?',
+              ],
+            },
+          ],
+        },
+      },
+      exercisesById: {},
+    };
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () =>
+            createSuccessResult(lessonWithStringRubric),
+        }}
+        exerciseAttemptService={{
+          submitAttempt: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByText(es.catalog.lessonPlayer.production.rubricTitle),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "¿Usé correctamente was/were y there was/were sin añadir 'did'?",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        '¿Devolví el verbo a forma base en mis negativas con didn’t?',
+      ),
+    ).toBeInTheDocument();
+
+    const checkboxes = screen.getAllByRole('checkbox');
+    expect(checkboxes).toHaveLength(2);
+    expect(checkboxes[0]).not.toBeChecked();
+    fireEvent.click(checkboxes[0]!);
+    expect(checkboxes[0]).toBeChecked();
+    fireEvent.click(checkboxes[1]!);
+    expect(checkboxes[1]).toBeChecked();
+  });
 });
