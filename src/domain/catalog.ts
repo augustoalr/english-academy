@@ -64,6 +64,30 @@ export interface CatalogUnitDetail extends CatalogUnitSummary {
   readonly lessons: readonly CatalogLessonSummary[];
 }
 
+export interface CatalogLevelDashboardOverview {
+  readonly level: CatalogLevelSummary;
+  readonly units: readonly CatalogUnitSummary[];
+  readonly publishedLessonsCount: number;
+  readonly completedLessonsCount: number;
+  readonly recommendedUnit: CatalogUnitSummary | null;
+  readonly recommendedLesson: CatalogLessonSummary | null;
+}
+
+export interface DashboardRecentAssessment {
+  readonly attemptId: string;
+  readonly assessmentId: string;
+  readonly unitId: string;
+  readonly unitTitleEs: string;
+  readonly levelId: CefrLevelId;
+  readonly attemptNumber: number;
+  readonly earnedPoints: number;
+  readonly maxPoints: number;
+  readonly scorePercent: number;
+  readonly passThresholdPercent: number;
+  readonly passed: boolean;
+  readonly submittedAt: string;
+}
+
 export interface DashboardSnapshot {
   readonly currentLevel: CatalogLevelSummary | null;
   readonly currentUnit: CatalogUnitSummary | null;
@@ -72,6 +96,33 @@ export interface DashboardSnapshot {
   readonly publishedLessonsCount: number;
   readonly dueReviewCount: number;
   readonly units: readonly CatalogUnitSummary[];
+  readonly levels?: readonly CatalogLevelDashboardOverview[];
+  readonly recentAssessments?: readonly DashboardRecentAssessment[];
+}
+
+/**
+ * Resuelve el listado de niveles del Dashboard manteniendo compatibilidad
+ * con fixtures o snapshots previos que no incluyen el campo `levels`.
+ */
+export function resolveDashboardLevels(
+  snapshot: DashboardSnapshot,
+): readonly CatalogLevelDashboardOverview[] {
+  if (Array.isArray(snapshot.levels)) {
+    return snapshot.levels;
+  }
+  if (!snapshot.currentLevel) {
+    return [];
+  }
+  return [
+    {
+      level: snapshot.currentLevel,
+      units: snapshot.units,
+      publishedLessonsCount: snapshot.publishedLessonsCount,
+      completedLessonsCount: snapshot.completedLessonsCount,
+      recommendedUnit: snapshot.currentUnit,
+      recommendedLesson: snapshot.recommendedLesson,
+    },
+  ];
 }
 
 /**

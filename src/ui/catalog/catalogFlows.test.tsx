@@ -1,4 +1,11 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../App';
 import {
@@ -435,5 +442,305 @@ describe('Flujos de Dashboard y Catálogo A1-U01 (T-06)', () => {
     expect(lockedButton).toBeDisabled();
     fireEvent.click(lockedButton);
     expect(navigation.getLocation().pathname).toBe('/units/A1-U01');
+  });
+
+  it('permite cambiar entre niveles A1, A2 y B1 en el Dashboard actualizando Continuar aprendiendo, progreso y unidades (T-19)', async () => {
+    const a2Lesson: CatalogLessonSummary = {
+      ...SAMPLE_LESSON,
+      id: 'A2-U01-L01',
+      unitId: 'A2-U01',
+      titleEn: 'Weekend Routines in the Past',
+      titleEs: 'Rutinas de fin de semana en pasado',
+      summaryEs: 'Habla de actividades pasadas con verbos regulares.',
+      status: 'in_progress',
+      practicedExercisesCount: 2,
+    };
+    const b1Lesson: CatalogLessonSummary = {
+      ...SAMPLE_LESSON,
+      id: 'B1-U01-L01',
+      unitId: 'B1-U01',
+      titleEn: 'Sharing Work Experience',
+      titleEs: 'Compartir experiencia laboral',
+      summaryEs: 'Contrasta presente perfecto y pasado simple.',
+      status: 'not_started',
+      practicedExercisesCount: 0,
+    };
+
+    const a1Unit = {
+      id: 'A1-U01',
+      levelId: 'A1' as const,
+      sortOrder: 1,
+      titleEn: 'Introductions',
+      titleEs: 'Presentaciones y saludos',
+      summaryEs: 'Saludos básicos y presentaciones.',
+      publishedLessonsCount: 5,
+      completedLessonsCount: 2,
+    };
+    const a2Unit = {
+      id: 'A2-U01',
+      levelId: 'A2' as const,
+      sortOrder: 1,
+      titleEn: 'Daily Routines & Past Events',
+      titleEs: 'Rutinas y eventos pasados',
+      summaryEs: 'Describe rutinas y experiencias recientes.',
+      publishedLessonsCount: 5,
+      completedLessonsCount: 1,
+    };
+    const b1Unit = {
+      id: 'B1-U01',
+      levelId: 'B1' as const,
+      sortOrder: 1,
+      titleEn: 'Workplace Decisions',
+      titleEs: 'Decisiones en el trabajo',
+      summaryEs: 'Argumenta propuestas y acuerdos laborales.',
+      publishedLessonsCount: 5,
+      completedLessonsCount: 0,
+    };
+
+    const multiLevelDashboard: DashboardSnapshot = {
+      currentLevel: {
+        id: 'A1',
+        sortOrder: 1,
+        titleEn: 'A1 — Beginner',
+        titleEs: 'A1 — Principiante',
+      },
+      currentUnit: a1Unit,
+      recommendedLesson: SAMPLE_LESSON,
+      completedLessonsCount: 3,
+      publishedLessonsCount: 15,
+      dueReviewCount: 2,
+      units: [a1Unit, a2Unit, b1Unit],
+      levels: [
+        {
+          level: {
+            id: 'A1',
+            sortOrder: 1,
+            titleEn: 'A1 — Beginner',
+            titleEs: 'A1 — Principiante',
+          },
+          units: [a1Unit],
+          publishedLessonsCount: 5,
+          completedLessonsCount: 2,
+          recommendedUnit: a1Unit,
+          recommendedLesson: SAMPLE_LESSON,
+        },
+        {
+          level: {
+            id: 'A2',
+            sortOrder: 2,
+            titleEn: 'A2 — Elementary',
+            titleEs: 'A2 — Elemental',
+          },
+          units: [a2Unit],
+          publishedLessonsCount: 5,
+          completedLessonsCount: 1,
+          recommendedUnit: a2Unit,
+          recommendedLesson: a2Lesson,
+        },
+        {
+          level: {
+            id: 'B1',
+            sortOrder: 3,
+            titleEn: 'B1 — Intermediate',
+            titleEs: 'B1 — Intermedio',
+          },
+          units: [b1Unit],
+          publishedLessonsCount: 5,
+          completedLessonsCount: 0,
+          recommendedUnit: b1Unit,
+          recommendedLesson: b1Lesson,
+        },
+      ],
+      recentAssessments: [],
+    };
+
+    const navigation = createMemoryNavigationAdapter('/');
+    const catalogService = createMockCatalogService({
+      getDashboardSnapshot: vi.fn(async () =>
+        createSuccessResult(multiLevelDashboard),
+      ),
+    });
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthenticatedAuthService()}
+        catalogService={catalogService}
+        navigation={navigation}
+      />,
+    );
+
+    const a1Btn = await screen.findByRole('button', {
+      name: /A1 — Principiante/i,
+    });
+    const a2Btn = screen.getByRole('button', { name: /A2 — Elemental/i });
+    const b1Btn = screen.getByRole('button', { name: /B1 — Intermedio/i });
+
+    expect(a1Btn).toHaveAttribute('aria-pressed', 'true');
+    expect(a2Btn).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText('A1-U01-L01')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /ver unidad a1-u01/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/contenido publicado completado: 2 de 5 lecciones/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/total global publicado: 3 de 15 lecciones/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/dominio cefr/i)).toBeNull();
+
+    // Estado vacío de resultados recientes de evaluaciones
+    expect(
+      screen.getByRole('heading', {
+        name: /resultados recientes de evaluaciones/i,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/aún no tienes evaluaciones de unidad enviadas/i),
+    ).toBeInTheDocument();
+
+    // Cambio a A2
+    fireEvent.click(a2Btn);
+
+    expect(a2Btn).toHaveAttribute('aria-pressed', 'true');
+    expect(a1Btn).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText('A2-U01-L01')).toBeInTheDocument();
+    expect(
+      screen.getByText('Rutinas de fin de semana en pasado'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /ver unidad a2-u01/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/contenido publicado completado: 1 de 5 lecciones/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Rutinas y eventos pasados')).toBeInTheDocument();
+    expect(screen.queryByText('Presentaciones y saludos')).toBeNull();
+
+    // Cambio a B1
+    fireEvent.click(b1Btn);
+
+    expect(b1Btn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('B1-U01-L01')).toBeInTheDocument();
+    expect(
+      screen.getByText('Compartir experiencia laboral'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /ver unidad b1-u01/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/contenido publicado completado: 0 de 5 lecciones/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Decisiones en el trabajo')).toBeInTheDocument();
+  });
+
+  it('muestra resultados recientes de evaluaciones (superadas y en progreso) y navega a /units/A2-U01/assessment con AppShell dinámico (T-19)', async () => {
+    const dashboardWithAssessments: DashboardSnapshot = {
+      ...SAMPLE_DASHBOARD,
+      recentAssessments: [
+        {
+          attemptId: 'att-a2-1',
+          assessmentId: 'A2-U01-ASSESS',
+          unitId: 'A2-U01',
+          unitTitleEs: 'Rutinas y eventos pasados',
+          levelId: 'A2',
+          attemptNumber: 1,
+          earnedPoints: 6,
+          maxPoints: 10,
+          scorePercent: 60,
+          passThresholdPercent: 80,
+          passed: false,
+          submittedAt: '2026-12-28T11:30:00Z',
+        },
+        {
+          attemptId: 'att-a1-2',
+          assessmentId: 'A1-U01-ASSESS',
+          unitId: 'A1-U01',
+          unitTitleEs: 'Presentaciones y saludos',
+          levelId: 'A1',
+          attemptNumber: 2,
+          earnedPoints: 9,
+          maxPoints: 10,
+          scorePercent: 90,
+          passThresholdPercent: 80,
+          passed: true,
+          submittedAt: '2026-12-27T09:15:00Z',
+        },
+      ],
+    };
+
+    const navigation = createMemoryNavigationAdapter('/');
+    const catalogService = createMockCatalogService({
+      getDashboardSnapshot: vi.fn(async () =>
+        createSuccessResult(dashboardWithAssessments),
+      ),
+      getUnitDetail: vi.fn(async (unitId: string) =>
+        createSuccessResult<CatalogUnitDetail>({
+          ...SAMPLE_UNIT_DETAIL,
+          id: unitId,
+          levelId: unitId.startsWith('B1')
+            ? 'B1'
+            : unitId.startsWith('A2')
+              ? 'A2'
+              : 'A1',
+        }),
+      ),
+    });
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthenticatedAuthService()}
+        catalogService={catalogService}
+        navigation={navigation}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', {
+        name: /resultados recientes de evaluaciones/i,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('En progreso')).toBeInTheDocument();
+    expect(screen.getByText('Superada')).toBeInTheDocument();
+    expect(screen.getByText('6 / 10 (60 %)')).toBeInTheDocument();
+    expect(screen.getByText('9 / 10 (90 %)')).toBeInTheDocument();
+    expect(screen.getByText('Intento #1')).toBeInTheDocument();
+    expect(screen.getByText('Intento #2')).toBeInTheDocument();
+
+    // En `/` el botón de unidad en AppShell mantiene acceso rápido a Unidad A1-U01 sin estado activo
+    const mainNav = screen.getByRole('navigation', {
+      name: /navegación principal/i,
+    });
+    const defaultUnitNav = within(mainNav).getByRole('button', {
+      name: /^unidad a1-u01$/i,
+    });
+    expect(defaultUnitNav).not.toHaveAttribute('aria-current', 'page');
+
+    // Navegar a la evaluación de A2-U01 desde la tarjeta de resultados recientes
+    fireEvent.click(
+      screen.getByRole('button', { name: /ver evaluación a2-u01/i }),
+    );
+
+    await waitFor(() => {
+      expect(navigation.getLocation().pathname).toBe('/units/A2-U01/assessment');
+    });
+
+    // AppShell actualiza dinámicamente la pestaña de unidad a Unidad A2-U01 en estado activo
+    const a2UnitNav = within(mainNav).getByRole('button', {
+      name: /^unidad a2-u01$/i,
+    });
+    expect(a2UnitNav).toHaveAttribute('aria-current', 'page');
+
+    // Al navegar a /units/B1-U01 refleja Unidad B1-U01 en estado activo
+    navigation.push('/units/B1-U01');
+
+    await waitFor(() => {
+      const b1UnitNav = within(mainNav).getByRole('button', {
+        name: /^unidad b1-u01$/i,
+      });
+      expect(b1UnitNav).toHaveAttribute('aria-current', 'page');
+    });
   });
 });

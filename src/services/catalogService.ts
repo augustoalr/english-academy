@@ -9,11 +9,13 @@ import {
   hasForbiddenCurriculumKeys,
   type CatalogErrorCode,
   type CatalogLessonSummary,
+  type CatalogLevelDashboardOverview,
   type CatalogLevelSummary,
   type CatalogResult,
   type CatalogUnitDetail,
   type CatalogUnitSummary,
   type CefrLevelId,
+  type DashboardRecentAssessment,
   type DashboardSnapshot,
 } from '../domain/catalog';
 import { PublicUnitSchema } from '../domain/curriculumSchema';
@@ -100,6 +102,19 @@ interface PublishedReviewItemIdRow {
   readonly id: string;
 }
 
+interface AssessmentAttemptCatalogRow {
+  readonly id: string;
+  readonly assessment_id: string;
+  readonly unit_id: string;
+  readonly attempt_number: number;
+  readonly earned_points: number;
+  readonly max_points: number;
+  readonly score_percent: number;
+  readonly pass_threshold_percent: number;
+  readonly passed: boolean;
+  readonly submitted_at: string;
+}
+
 interface SupabaseLikeError {
   readonly code?: string;
   readonly status?: number;
@@ -120,6 +135,9 @@ const LESSON_PROGRESS_SELECT_COLUMNS =
   'lesson_id, status, submitted_exercises_count';
 const LESSON_PREREQUISITE_SELECT_COLUMNS =
   'lesson_id, prerequisite_lesson_id';
+const ASSESSMENT_ATTEMPT_SELECT_COLUMNS =
+  'id, assessment_id, unit_id, attempt_number, earned_points, max_points, score_percent, pass_threshold_percent, passed, submitted_at';
+const MAX_RECENT_ASSESSMENTS = 5;
 
 function extractErrorInfo(error: unknown): SupabaseLikeError {
   if (typeof error !== 'object' || error === null) {
@@ -387,6 +405,71 @@ async function fetchDueReviewCount(
   return createSuccessResult(count);
 }
 
+async function fetchRecentAssessmentAttempts(
+  client: SupabaseClient,
+  userId?: string,
+): Promise<CatalogResult<readonly AssessmentAttemptCatalogRow[]>> {
+  if (typeof userId !== 'string' || userId.length === 0) {
+    return createSuccessResult([]);
+  }
+
+  const { data, error } = await client
+    .from('assessment_attempts')
+    .select(ASSESSMENT_ATTEMPT_SELECT_COLUMNS)
+    .eq('user_id', userId)
+    .order('submitted_at', { ascending: false });
+
+  if (error) {
+    return mapCatalogError(error);
+  }
+
+  const rows = (data ?? []) as AssessmentAttemptCatalogRow[];
+  if (hasForbiddenCurriculumKeys(rows)) {
+    return createErrorResult<CatalogErrorCode>('UNEXPECTED_ERROR', false);
+  }
+
+  return createSuccessResult(rows);
+}
+
+function selectRecommendedForUnits(
+  targetUnits: readonly CatalogUnitSummary[],
+  lessonsByUnit: ReadonlyMap<string, readonly CatalogLessonSummary[]>,
+): {
+  readonly recommendedUnit: CatalogUnitSummary | null;
+  readonly recommendedLesson: CatalogLessonSummary | null;
+} {
+  const unitById = new Map<string, CatalogUnitSummary>();
+  const orderedLessons: CatalogLessonSummary[] = [];
+
+  for (const unit of targetUnits) {
+    unitById.set(unit.id, unit);
+    const unitLessons = lessonsByUnit.get(unit.id) ?? [];
+    orderedLessons.push(...unitLessons);
+  }
+
+  const firstUnlockedIncomplete =
+    orderedLessons.find(
+      (lesson) => !lesson.isLocked && lesson.status !== 'completed',
+    ) ?? null;
+  const completedLessons = orderedLessons.filter(
+    (lesson) => lesson.status === 'completed',
+  );
+  const lastCompleted =
+    completedLessons.length > 0
+      ? completedLessons[completedLessons.length - 1]!
+      : null;
+  const recommendedLesson =
+    firstUnlockedIncomplete ?? lastCompleted ?? orderedLessons[0] ?? null;
+  const recommendedUnit = recommendedLesson
+    ? (unitById.get(recommendedLesson.unitId) ?? targetUnits[0] ?? null)
+    : (targetUnits[0] ?? null);
+
+  return {
+    recommendedUnit,
+    recommendedLesson,
+  };
+}
+
 export function createCatalogService(
   clientProvider: BackendClientWrapper = backendClient,
 ): CatalogService {
@@ -452,12 +535,17 @@ export function createCatalogService(
         }
 
         const lessonIds = lessonRows.map((lesson) => lesson.id);
-        const [prerequisitesResult, attemptsResult, dueReviewResult] =
-          await Promise.all([
-            fetchPrerequisitesForLessons(client, lessonIds),
-            fetchAttemptsForLessons(client, lessonIds, userId),
-            fetchDueReviewCount(client, userId),
-          ]);
+        const [
+          prerequisitesResult,
+          attemptsResult,
+          dueReviewResult,
+          assessmentAttemptsResult,
+        ] = await Promise.all([
+          fetchPrerequisitesForLessons(client, lessonIds),
+          fetchAttemptsForLessons(client, lessonIds, userId),
+          fetchDueReviewCount(client, userId),
+          fetchRecentAssessmentAttempts(client, userId),
+        ]);
         if (!prerequisitesResult.ok) {
           return prerequisitesResult;
         }
@@ -466,6 +554,9 @@ export function createCatalogService(
         }
         if (!dueReviewResult.ok) {
           return dueReviewResult;
+        }
+        if (!assessmentAttemptsResult.ok) {
+          return assessmentAttemptsResult;
         }
 
         const prerequisitesByLesson = prerequisitesResult.data;
@@ -486,6 +577,7 @@ export function createCatalogService(
         const progressByLesson = progressResult.data;
         const completedLessonIds = collectCompletedLessonIds(progressByLesson);
         const dueReviewCount = dueReviewResult.data;
+        const assessmentAttemptRows = assessmentAttemptsResult.data;
 
         const versionById = new Map<string, LessonVersionMetadataRow>();
         for (const version of versionRows) {
@@ -514,42 +606,86 @@ export function createCatalogService(
           lessonsByUnit.set(lesson.unit_id, list);
         }
 
-        const units: CatalogUnitSummary[] = unitRows.map((unit) => {
-          const unitLessons = lessonsByUnit.get(unit.id) ?? [];
-          const unitCompletedCount = unitLessons.filter(
-            (lesson) => lesson.status === 'completed',
-          ).length;
-          return {
-            id: unit.id,
-            levelId: unit.level_id,
-            sortOrder: unit.sort_order,
-            titleEn: unit.title_en,
-            titleEs: unit.title_es,
-            summaryEs: unit.summary_es,
-            publishedLessonsCount: unitLessons.length,
-            completedLessonsCount: unitCompletedCount,
-          };
-        });
+        for (const unitLessons of lessonsByUnit.values()) {
+          unitLessons.sort(
+            (a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id),
+          );
+        }
 
-        const currentLevel = levelRows[0] ? mapLevelRow(levelRows[0]) : null;
-        const currentUnit = units[0] ?? null;
-        const currentUnitLessons = currentUnit
-          ? (lessonsByUnit.get(currentUnit.id) ?? [])
-          : [];
-        const completedInCurrentUnit = currentUnitLessons.filter(
-          (lesson) => lesson.status === 'completed',
+        const sortedLevelRows = [...levelRows].sort(
+          (a, b) => a.sort_order - b.sort_order || a.id.localeCompare(b.id),
         );
-        const lastCompletedInCurrentUnit =
-          completedInCurrentUnit.length > 0
-            ? completedInCurrentUnit[completedInCurrentUnit.length - 1]!
-            : null;
+        const levelSortOrderById = new Map<CefrLevelId, number>();
+        for (const levelRow of sortedLevelRows) {
+          levelSortOrderById.set(levelRow.id, levelRow.sort_order);
+        }
+
+        const units: CatalogUnitSummary[] = unitRows
+          .map((unit) => {
+            const unitLessons = lessonsByUnit.get(unit.id) ?? [];
+            const unitCompletedCount = unitLessons.filter(
+              (lesson) => lesson.status === 'completed',
+            ).length;
+            return {
+              id: unit.id,
+              levelId: unit.level_id,
+              sortOrder: unit.sort_order,
+              titleEn: unit.title_en,
+              titleEs: unit.title_es,
+              summaryEs: unit.summary_es,
+              publishedLessonsCount: unitLessons.length,
+              completedLessonsCount: unitCompletedCount,
+            };
+          })
+          .sort((a, b) => {
+            const levelOrderA =
+              levelSortOrderById.get(a.levelId) ?? Number.MAX_SAFE_INTEGER;
+            const levelOrderB =
+              levelSortOrderById.get(b.levelId) ?? Number.MAX_SAFE_INTEGER;
+            return (
+              levelOrderA - levelOrderB ||
+              a.sortOrder - b.sortOrder ||
+              a.id.localeCompare(b.id)
+            );
+          });
+
+        const levels: CatalogLevelDashboardOverview[] = sortedLevelRows.map(
+          (levelRow) => {
+            const level = mapLevelRow(levelRow);
+            const levelUnits = units.filter((unit) => unit.levelId === level.id);
+            const levelPublishedLessonsCount = levelUnits.reduce(
+              (total, unit) => total + unit.publishedLessonsCount,
+              0,
+            );
+            const levelCompletedLessonsCount = levelUnits.reduce(
+              (total, unit) => total + unit.completedLessonsCount,
+              0,
+            );
+            const { recommendedUnit, recommendedLesson } =
+              selectRecommendedForUnits(levelUnits, lessonsByUnit);
+            return {
+              level,
+              units: levelUnits,
+              publishedLessonsCount: levelPublishedLessonsCount,
+              completedLessonsCount: levelCompletedLessonsCount,
+              recommendedUnit,
+              recommendedLesson,
+            };
+          },
+        );
+
+        const primaryLevelOverview = levels[0] ?? null;
+        const fallbackRecommended = selectRecommendedForUnits(
+          units,
+          lessonsByUnit,
+        );
+        const currentLevel = primaryLevelOverview?.level ?? null;
+        const currentUnit =
+          primaryLevelOverview?.recommendedUnit ??
+          fallbackRecommended.recommendedUnit;
         const recommendedLesson =
-          currentUnitLessons.find(
-            (lesson) => !lesson.isLocked && lesson.status !== 'completed',
-          ) ??
-          lastCompletedInCurrentUnit ??
-          currentUnitLessons[0] ??
-          null;
+          primaryLevelOverview?.recommendedLesson ??
+          fallbackRecommended.recommendedLesson;
         const publishedLessonsCount = units.reduce(
           (total, unit) => total + unit.publishedLessonsCount,
           0,
@@ -559,6 +695,46 @@ export function createCatalogService(
           0,
         );
 
+        const publishedUnitById = new Map<string, CatalogUnitSummary>();
+        for (const unit of units) {
+          publishedUnitById.set(unit.id, unit);
+        }
+
+        const recentAssessments: DashboardRecentAssessment[] = [
+          ...assessmentAttemptRows,
+        ]
+          .sort((a, b) => {
+            const timeA = Date.parse(a.submitted_at);
+            const timeB = Date.parse(b.submitted_at);
+            if (
+              !Number.isNaN(timeA) &&
+              !Number.isNaN(timeB) &&
+              timeB !== timeA
+            ) {
+              return timeB - timeA;
+            }
+            return b.attempt_number - a.attempt_number;
+          })
+          .filter((row) => publishedUnitById.has(row.unit_id))
+          .slice(0, MAX_RECENT_ASSESSMENTS)
+          .map((row) => {
+            const unit = publishedUnitById.get(row.unit_id)!;
+            return {
+              attemptId: row.id,
+              assessmentId: row.assessment_id,
+              unitId: row.unit_id,
+              unitTitleEs: unit.titleEs,
+              levelId: unit.levelId,
+              attemptNumber: row.attempt_number,
+              earnedPoints: row.earned_points,
+              maxPoints: row.max_points,
+              scorePercent: row.score_percent,
+              passThresholdPercent: row.pass_threshold_percent,
+              passed: row.passed,
+              submittedAt: row.submitted_at,
+            };
+          });
+
         return createSuccessResult<DashboardSnapshot>({
           currentLevel,
           currentUnit,
@@ -567,6 +743,8 @@ export function createCatalogService(
           publishedLessonsCount,
           dueReviewCount,
           units,
+          levels,
+          recentAssessments,
         });
       } catch (error) {
         return mapCatalogError(error);
