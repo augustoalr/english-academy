@@ -40,7 +40,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-18 Semilla completa `A2-U01` y `B1-U01` + `rubric_self_assessment` | Subagente Revisor/Coder T-18 | `t-18-semilla-a2-b1-u01` | local | — | 🔍 En revisión | 2026-12-28 | | | | `[DELICADA]` Modo automático con subagentes limpios; borrador en validación por Revisor |
+| T-18 Semilla completa `A2-U01` y `B1-U01` + `rubric_self_assessment` | Subagente Coder T-18 | `t-18-semilla-a2-b1-u01` | local | — | 🛠️ En curso | 2026-12-28 | | | | `[DELICADA]` Prompt `APTO` a la 1.ª ronda en `docs/prompts/T-18.md`; en ejecución automática por subagente Coder |
 | T-19 Dashboard y catálogo multi-nivel (`A1`/`A2`/`B1`) + resultados | — | — | — | — | ⏳ Pendiente | | | | | Selector de nivel, avance por nivel y evaluaciones recientes (`docs/spec/06` §7) |
 | T-20 Banco de vocabulario buscable (`/vocabulary`) y cierre `v0.3.0` | — | — | — | — | ⏳ Pendiente | | | | | Filtro por nivel US/UK + `CHANGELOG.md` `v0.3.0` |
 
