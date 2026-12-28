@@ -22,6 +22,10 @@ import {
 import type { AuthService } from '../services/authService';
 import type { CatalogService } from '../services/catalogService';
 import {
+  contentReportService as defaultContentReportService,
+  type ContentReportService,
+} from '../services/contentReportService';
+import {
   exerciseAttemptService as defaultExerciseAttemptService,
   type ExerciseAttemptService,
 } from '../services/exerciseAttemptService';
@@ -88,6 +92,7 @@ export interface AppShellProps {
   readonly adminPublishingService?: AdminPublishingService;
   readonly unitAssessmentService?: UnitAssessmentService;
   readonly vocabularyService?: VocabularyService;
+  readonly contentReportService?: ContentReportService;
   readonly navigation: NavigationAdapter;
 }
 
@@ -102,6 +107,7 @@ export function AppShell({
   adminPublishingService = defaultAdminPublishingService,
   unitAssessmentService = defaultUnitAssessmentService,
   vocabularyService = defaultVocabularyService,
+  contentReportService = defaultContentReportService,
   navigation,
 }: AppShellProps) {
   const { location, route, navigate, replace } = useRouter(navigation);
@@ -397,6 +403,7 @@ export function AppShell({
             unitId={parsedRoute.unitId}
             userId={snapshot.user.id}
             unitAssessmentService={unitAssessmentService}
+            contentReportService={contentReportService}
             onNavigate={navigate}
           />
         );
@@ -411,6 +418,7 @@ export function AppShell({
             lessonPlayerService={lessonPlayerService}
             exerciseAttemptService={exerciseAttemptService}
             lessonProgressService={lessonProgressService}
+            contentReportService={contentReportService}
             onNavigate={navigate}
           />
         );
@@ -440,6 +448,7 @@ export function AppShell({
           <AdminPublishingView
             userId={snapshot.user.id}
             adminPublishingService={adminPublishingService}
+            contentReportService={contentReportService}
             onNavigate={navigate}
           />
         );

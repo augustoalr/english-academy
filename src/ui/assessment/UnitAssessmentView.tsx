@@ -12,7 +12,12 @@ import {
   type UnitAssessmentWorkspace,
 } from '../../domain/unitAssessment';
 import { es } from '../../i18n/es';
+import {
+  contentReportService as defaultContentReportService,
+  type ContentReportService,
+} from '../../services/contentReportService';
 import type { UnitAssessmentService } from '../../services/unitAssessmentService';
+import { ContentReportPanel } from '../components/ContentReportPanel';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import {
@@ -33,6 +38,7 @@ export interface UnitAssessmentViewProps {
   readonly unitId: string;
   readonly userId: string;
   readonly unitAssessmentService: UnitAssessmentService;
+  readonly contentReportService?: ContentReportService;
   readonly onNavigate: (to: string) => void;
 }
 
@@ -81,6 +87,7 @@ export function UnitAssessmentView({
   unitId,
   userId,
   unitAssessmentService,
+  contentReportService = defaultContentReportService,
   onNavigate,
 }: UnitAssessmentViewProps) {
   const copy = es.unitAssessment;
@@ -531,6 +538,12 @@ export function UnitAssessmentView({
               }
             />
           ) : null}
+
+          <ContentReportPanel
+            targetType="assessment"
+            targetId={viewState.workspace.assessment.assessmentId}
+            contentReportService={contentReportService}
+          />
         </div>
       ) : null}
     </div>

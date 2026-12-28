@@ -14,9 +14,14 @@ import {
   type LessonProgressSummary,
 } from '../../domain/lessonProgress';
 import { es } from '../../i18n/es';
+import {
+  contentReportService as defaultContentReportService,
+  type ContentReportService,
+} from '../../services/contentReportService';
 import type { ExerciseAttemptService } from '../../services/exerciseAttemptService';
 import type { LessonPlayerService } from '../../services/lessonPlayerService';
 import type { LessonProgressService } from '../../services/lessonProgressService';
+import { ContentReportPanel } from '../components/ContentReportPanel';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -32,6 +37,7 @@ export interface LessonPlayerViewProps {
   readonly lessonPlayerService: LessonPlayerService;
   readonly exerciseAttemptService: ExerciseAttemptService;
   readonly lessonProgressService: LessonProgressService;
+  readonly contentReportService?: ContentReportService;
   readonly onNavigate: (path: string) => void;
 }
 
@@ -50,6 +56,7 @@ export function LessonPlayerView({
   lessonPlayerService,
   exerciseAttemptService,
   lessonProgressService,
+  contentReportService = defaultContentReportService,
   onNavigate,
 }: LessonPlayerViewProps) {
   const [viewState, setViewState] = useState<ViewState>({ status: 'loading' });
@@ -410,6 +417,12 @@ export function LessonPlayerView({
           </div>
         </section>
       </div>
+
+      <ContentReportPanel
+        targetType="lesson"
+        targetId={data.lessonId}
+        contentReportService={contentReportService}
+      />
     </div>
   );
 }
