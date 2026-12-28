@@ -1,12 +1,13 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-28 13:50 (+04:00) por Manager
+Última actualización: 2026-12-28 15:20 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Recién fusionada (**Fase 3 `v0.3.0` 100 % completada en código y desplegada en vivo**): `T-20` (PR #56, `40353f8`) — Banco de vocabulario buscable y filtrable por nivel US/UK (`/vocabulary`) y cierre documental `v0.3.0` (`CHANGELOG.md`, `ARQUITECTURA.md`, `PRUEBAS.md`, `releaseDocs.test.ts`). Toda la Fase 3 (`T-18`, `T-19`, `T-20`) se ejecutó de punta a punta en modo automático con subagentes limpios, logrando **`20 / 20`** CI verdes al primer intento y semillas **`A2-U01` + `B1-U01`** aplicadas y verificadas en `english-academy-dev` (3 niveles, 15 lecciones, 90 ejercicios, 27 ítems de repaso, 3 evaluaciones, 0 alertas nuevas).
-- Pendiente del humano: (1) Validar prueba funcional de **Fase 3 (`v0.3.0`)** en `https://english-academy-9xa.pages.dev` (`PASÓ` / `FALLÓ` / `NO PUDE PROBAR`), (2) autorizar el etiquetado SemVer `v0.3.0` y elegir el siguiente paso de producto (`Fase 4`), y (3) revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
-- Próximo hito: etiquetar `v0.3.0` tras el `PASÓ` de Augusto y arrancar la siguiente fase en automático.
+- Recién liberada: **Fase 3 (`v0.3.0`)** validada por Augusto (`PASÓ`) y etiquetada como `v0.3.0` (`package.json` en `0.3.0`).
+- En curso (**Fase 4 `v0.4.0` — Opción 1 aprobada por Augusto, modo automático con subagentes**): `T-21` (`[DELICADA]`) — Reportes de errores de contenido (`public.content_reports`, RLS, `submit_content_report`, `resolve_content_report` y triaje en `/admin`). Borrador de prompt en validación por subagente Revisor limpio.
+- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
+- Próximas tareas en automático tras `T-21`: `T-22` (Perfil editable `/profile`) y `T-23` (Filtros por nivel en Centro de Repaso + cierre `v0.4.0`).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -41,7 +42,15 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 |---|---|---|---|---|---|---|---|---|---|---|
 | T-18 Semilla completa `A2-U01` y `B1-U01` + `rubric_self_assessment` | Subagente Coder T-18 | `t-18-semilla-a2-b1-u01` | local | #52 | ✅ Fusionada | 2026-12-28 | `c0af622` | 1 | 0 | `[DELICADA]` Prompt `APTO` y PR `APROBADO` a la 1.ª ronda (subagentes limpios); aplicada y verificada en `english-academy-dev` (3 niveles, 15 lecciones, 90 ejercicios, 27 `review_items`, 3 evaluaciones, Security Advisor OK) |
 | T-19 Dashboard y catálogo multi-nivel (`A1`/`A2`/`B1`) + resultados | Subagente Coder T-19 | `t-19-dashboard-multinivel` | local | #54 | ✅ Fusionada | 2026-12-28 | `0992342` | 1 | 0 | CI verde a la primera; selector `A1`/`A2`/`B1`, orden determinista, `RecentAssessmentsCard` y nav dinámico |
-| T-20 Banco de vocabulario buscable (`/vocabulary`) y cierre `v0.3.0` | Subagente Coder T-20 | `t-20-vocabulario-cierre-v030` | local | #56 | ✅ Fusionada | 2026-12-28 | `40353f8` | 1 | 0 | CI verde a la primera; ruta `/vocabulary` (47 términos US/UK buscables), `CHANGELOG.md` `v0.3.0` y guía QA Fase 3 |
+| T-20 Banco de vocabulario buscable (`/vocabulary`) y cierre `v0.3.0` | Subagente Coder T-20 | `t-20-vocabulario-cierre-v030` | local | #56 | ✅ Fusionada | 2026-12-28 | `40353f8` | 1 | 0 | CI verde a la primera; ruta `/vocabulary` (47 términos US/UK buscables), `CHANGELOG.md` `v0.3.0`; `v0.3.0` validada (`PASÓ`) y etiquetada |
+
+## Tabla de tareas (Fase 4 — Preparación para piloto real `v0.4.0`)
+
+| Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T-21 Reportes de contenido (`content_reports`, RLS, RPC y `/admin`) | Subagente Revisor/Coder T-21 | `t-21-reportes-contenido` | local | — | 🔍 En revisión | 2026-12-28 | | | | `[DELICADA]` Borrador en validación por subagente Revisor limpio |
+| T-22 Perfil editable del estudiante (`/profile`) | — | — | — | — | ⏳ Pendiente | | | | | Edición de `display_name` sobre `public.profiles` (0 cambios BD) |
+| T-23 Filtros por nivel en Smart Review y cierre `v0.4.0` | — | — | — | — | ⏳ Pendiente | | | | | Filtro `A1`/`A2`/`B1` en `/review` + `CHANGELOG.md` `v0.4.0` |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 

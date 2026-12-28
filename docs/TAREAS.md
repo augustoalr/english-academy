@@ -239,10 +239,49 @@ Alcance aprobado por Augusto (2026-12-28, Opción 1, ejecutada en modo automáti
 - Historia de usuario: Como estudiante adulto quiero buscar y filtrar el vocabulario de `A1`, `A2` y `B1` (con formas US/UK, pronunciación orientativa y ejemplos en contexto) en una vista dedicada para repasar rápidamente términos de cualquier unidad publicada.
 - Objetivo: Crear la ruta protegida `/vocabulary` (`VocabularyBankView.tsx` + servicio de lectura del catálogo publicado) con búsqueda en tiempo real en cliente y filtros por nivel (`Todos`, `A1`, `A2`, `B1`) y prioridad de repaso, además de actualizar `CHANGELOG.md` (`v0.3.0`), `docs/ARQUITECTURA.md`, `docs/PRUEBAS.md` y `src/test/releaseDocs.test.ts`.
 - Criterios de aceptación:
-  - [ ] Ruta privada `/vocabulary` protegida con `returnTo` en `authRoutes.ts` y accesible desde la navegación autenticada en `AppShell.tsx`.
-  - [ ] Vista accesible de banco de vocabulario con búsqueda por palabra en inglés o significado en español, filtro por nivel (`A1`/`A2`/`B1`) y visualización clara de `us_form`, `uk_form` (cuando exista), `pronunciation_hint` y `example_en`/`example_translation_es`.
-  - [ ] `CHANGELOG.md` actualizado con sección `## [0.3.0]` (`T-18`–`T-20`) preservando `v0.1.0` y `v0.2.0`, más tests en `releaseDocs.test.ts` y guía QA en `docs/PRUEBAS.md`.
-  - [ ] `npm run verify` y `npm run verify:db` en verde.
+  - [x] Ruta privada `/vocabulary` protegida con `returnTo` en `authRoutes.ts` y accesible desde la navegación autenticada en `AppShell.tsx`.
+  - [x] Vista accesible de banco de vocabulario con búsqueda por palabra en inglés o significado en español, filtro por nivel (`A1`/`A2`/`B1`) y visualización clara de `us_form`, `uk_form` (cuando exista), `pronunciation_hint` y `example_en`/`example_translation_es`.
+  - [x] `CHANGELOG.md` actualizado con sección `## [0.3.0]` (`T-18`–`T-20`) preservando `v0.1.0` y `v0.2.0`, más tests en `releaseDocs.test.ts` y guía QA en `docs/PRUEBAS.md`.
+  - [x] `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-19
+- Marca: —
+- Estado: ✅ (`v0.3.0` etiquetada)
+
+---
+
+# Fase 4 — Preparación para piloto real con usuarios externos (`v0.4.0`)
+
+Alcance aprobado por Augusto (2026-12-28, Opción 1, ejecutada en modo automático con subagentes internos): equipar la academia para recibir primeros testers adultos `+18` con canal real de reporte de errores de contenido (`content_reports` + triaje en `/admin`), perfil editable del estudiante (`/profile`), filtros por nivel en el Centro de Repaso y cierre documental `v0.4.0`.
+
+## T-21 — Reportes de errores de contenido (`content_reports`, RLS, RPC y triaje en `/admin`) `[DELICADA]`
+- Historia de usuario: Como estudiante piloto quiero reportar un error o sugerencia en una lección o evaluación de unidad, y como administrador quiero ver y resolver esos reportes en `/admin` de forma segura.
+- Objetivo: Crear la migración `public.content_reports` con RLS estricto, las RPCs `submit_content_report` (anti-spam atómico por usuario y derivación de `unit_id` en servidor) y `resolve_content_report` (solo `admin`), el formulario accesible desplegable en `LessonPlayerView` y `UnitAssessmentView`, y la sección de triaje en `AdminPublishingView` (`/admin`).
+- Criterios de aceptación:
+  - [ ] Migración crea `public.content_reports` con mínimo privilegio (`SELECT` propio o admin, 0 escritura directa), `submit_content_report` y `resolve_content_report` con tests PGlite exhaustivos.
+  - [ ] El estudiante puede enviar reportes desde una lección o evaluación publicada; el administrador puede pasar reportes a `in_review`, `resolved` o `dismissed` con nota desde `/admin`.
+  - [ ] `npm run verify` y `npm run verify:db` en verde y veredicto `APROBADO` del Revisor.
+- Depende de: T-20 (`v0.3.0`)
+- Marca: `[DELICADA]`
+- Estado: ⏳
+
+## T-22 — Perfil editable del estudiante (`/profile`)
+- Historia de usuario: Como estudiante adulto quiero ver los datos de mi cuenta y actualizar mi nombre visible sin salir de la plataforma.
+- Objetivo: Añadir la ruta privada `/profile`, el servicio `profileService.ts` usando los permisos RLS existentes en `public.profiles` (`display_name`, cero cambios en BD), actualización inmediata de sesión en `AppShell`, y la vista accesible `ProfileView.tsx`.
+- Criterios de aceptación:
+  - [ ] Ruta privada `/profile` protegida con `returnTo` y accesible desde la barra de navegación autenticada.
+  - [ ] Permite editar/limpiar `display_name` (`1..100` chars) y refleja el cambio al instante en el saludo del Dashboard, manteniendo correo y estado `+18` en solo lectura (sin fecha de nacimiento).
+  - [ ] `npm run verify` y `npm run verify:db` en verde.
+- Depende de: T-21
+- Marca: —
+- Estado: ⏳
+
+## T-23 — Filtros por nivel en Centro de Repaso y cierre documental `v0.4.0`
+- Historia de usuario: Como estudiante de varios niveles (`A1`, `A2`, `B1`) quiero filtrar mis ítems de Smart Review por nivel para enfocar mi sesión de repaso.
+- Objetivo: Enriquecer `smartReviewService.ts` y `ReviewCenterView.tsx` con nivel y unidad por ítem + filtro accesible (`Todos`, `A1`, `A2`, `B1`) manteniendo el orden determinista por vencimiento, y actualizar `CHANGELOG.md` (`v0.4.0`), `docs/ARQUITECTURA.md`, `docs/PRUEBAS.md`, `docs/PRIVACIDAD_Y_TERMINOS.md` y `src/test/releaseDocs.test.ts`.
+- Criterios de aceptación:
+  - [ ] El Centro de Repaso muestra nivel/unidad por ítem y permite filtrar por `Todos`, `A1`, `A2` o `B1` con contador honesto y estado vacío específico por filtro.
+  - [ ] `CHANGELOG.md` (`v0.4.0`), `docs/ARQUITECTURA.md`, `docs/PRUEBAS.md`, `docs/PRIVACIDAD_Y_TERMINOS.md` (`content_reports`) y `releaseDocs.test.ts` actualizados.
+  - [ ] `npm run verify` y `npm run verify:db` en verde.
+- Depende de: T-22
 - Marca: —
 - Estado: ⏳
