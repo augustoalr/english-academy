@@ -29,9 +29,9 @@ flowchart LR
 
 | Pieza | Qué hace | Dónde estará |
 |---|---|---|
-| Interfaz web (`src/ui`) | Pantallas de Auth, Dashboard, Catálogo A1, Lesson Player, 3 Ejercicios, Repaso y Admin | `src/ui/` (desde `T-01`) |
-| Dominio puro (`src/domain`) | Esquemas Zod, normalización de respuestas y reglas deterministas de Smart Review | `src/domain/` (desde `T-01`) |
-| Servicios (`src/services`) | Wrappers de Supabase Auth, catálogo, intentos, progreso, repaso y publicación | `src/services/` (desde `T-01`) |
+| Interfaz web (`src/ui`) | Pantallas de Auth, Dashboard multi-nivel (`A1`/`A2`/`B1`), Catálogo, Lesson Player, 8 tipos de ejercicios, Evaluación de unidad, Banco de vocabulario (`/vocabulary`), Repaso y Admin | `src/ui/` (desde `T-01`) |
+| Dominio puro (`src/domain`) | Esquemas Zod, normalización de respuestas, reglas deterministas de Smart Review, evaluación de unidad y filtrado puro del banco de vocabulario (`vocabularyBank.ts`) | `src/domain/` (desde `T-01`) |
+| Servicios (`src/services`) | Wrappers de Supabase Auth, catálogo multi-nivel, banco de vocabulario publicado (`vocabularyService.ts`), intentos, progreso, evaluación, repaso y publicación | `src/services/` (desde `T-01`) |
 | Migraciones y RPC (`supabase/`) | Tablas, índices, políticas RLS y funciones de servidor | `supabase/migrations/` (desde `T-02`) |
 
 ## Modelo de datos del Vertical Slice
@@ -257,6 +257,7 @@ flowchart LR
 2. **Responder un ejercicio:** UI envía respuesta cruda → RPC `submit_exercise_attempt` lee `exercise_answer_keys` en servidor → normaliza y evalúa → guarda `exercise_attempts` → devuelve resultado + explicación en español (sin filtrar otras claves).
 3. **Completar lección y programar repaso:** UI solicita cierre → RPC `complete_lesson` verifica ejercicios enviados → guarda `lesson_progress` → actualiza `user_review_schedule`.
 4. **Publicación admin inmutable:** Admin solicita publicar borrador → RPC `publish_lesson_version` verifica rol `admin` → marca versión publicada inmutable → registra `audit_logs`.
+5. **Consulta del banco de vocabulario (`/vocabulary`, `T-20`):** ruta privada protegida (`returnTo=%2Fvocabulary`) → `VocabularyBankView` consume `vocabularyService.getPublishedVocabularyBank()` → consulta únicamente `public.levels` y `public.units` con `status = 'published'`, valida ausencia de las 11 claves prohibidas (`hasForbiddenCurriculumKeys`) y esquema `PublicUnitSchema`, aplana/ordena de forma determinista por `(levelSortOrder, unitSortOrder, lemma)` sin consultar jamás `exercise_answer_keys` ni `assessment_answer_keys`, y delega el filtrado por búsqueda (normalización NFD sin acentos), nivel (`A1`/`A2`/`B1`) y prioridad en `src/domain/vocabularyBank.ts`.
 
 ## Decisiones registradas
 - Ver `docs/adr/0001-stack-y-decisiones-piloto.md`.
