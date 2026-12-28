@@ -13,6 +13,10 @@ import {
   type CatalogService,
 } from './services/catalogService';
 import {
+  contentReportService as defaultContentReportService,
+  type ContentReportService,
+} from './services/contentReportService';
+import {
   exerciseAttemptService as defaultExerciseAttemptService,
   type ExerciseAttemptService,
 } from './services/exerciseAttemptService';
@@ -53,6 +57,7 @@ export interface AppProps {
   readonly adminPublishingService?: AdminPublishingService;
   readonly unitAssessmentService?: UnitAssessmentService;
   readonly vocabularyService?: VocabularyService;
+  readonly contentReportService?: ContentReportService;
   readonly navigation?: NavigationAdapter;
 }
 
@@ -67,6 +72,7 @@ export function App({
   adminPublishingService = defaultAdminPublishingService,
   unitAssessmentService = defaultUnitAssessmentService,
   vocabularyService = defaultVocabularyService,
+  contentReportService = defaultContentReportService,
   navigation,
 }: AppProps) {
   const resolvedReadiness = readiness ?? authService.getReadiness();
@@ -87,6 +93,7 @@ export function App({
       adminPublishingService={adminPublishingService}
       unitAssessmentService={unitAssessmentService}
       vocabularyService={vocabularyService}
+      contentReportService={contentReportService}
       navigation={resolvedNavigation}
     />
   );

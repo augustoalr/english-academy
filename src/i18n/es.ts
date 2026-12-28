@@ -1073,6 +1073,109 @@ export const es = {
         'Ocurrió un problema inesperado al cargar el banco de vocabulario. Inténtalo de nuevo.',
     },
   },
+  contentReports: {
+    triggerButton: 'Reportar un error',
+    closeButton: 'Cerrar',
+    panelTitle: 'Reportar un error en este contenido',
+    panelDescription:
+      'Cuéntanos qué encontraste para que el equipo académico pueda revisarlo y corregirlo en una nueva versión.',
+    categoryLabel: 'Categoría del problema',
+    categories: {
+      typo: 'Error tipográfico u ortográfico',
+      translation: 'Traducción o explicación poco clara',
+      answer_key: 'Clave de respuesta o corrección',
+      audio_or_media: 'Audio o recurso multimedia',
+      ui_bug: 'Problema visual o de interfaz',
+      other: 'Otro problema o sugerencia',
+    },
+    descriptionLabel: 'Describe el error encontrado',
+    descriptionPlaceholder:
+      'Indica en qué sección o pregunta ocurrió y qué debería revisarse (mínimo 10 caracteres)…',
+    descriptionCounterSuffix: 'caracteres',
+    descriptionMinHint: 'Mínimo 10 y máximo 1000 caracteres.',
+    descriptionTooShortError:
+      'Escribe al menos 10 caracteres útiles para que podamos identificar el problema.',
+    descriptionTooLongError:
+      'La descripción no puede superar los 1000 caracteres.',
+    submitButton: 'Enviar reporte',
+    submittingButton: 'Enviando reporte…',
+    successMessage:
+      'Gracias por tu aviso. Registramos tu reporte para revisión académica.',
+    admin: {
+      sectionTitle: 'Reportes de contenido',
+      sectionDescription:
+        'Revisa y actualiza los reportes enviados por estudiantes en lecciones y evaluaciones publicadas.',
+      loadingTitle: 'Cargando reportes de contenido',
+      loadingDescription:
+        'Estamos consultando los reportes registrados para triaje académico.',
+      errorTitle: 'No pudimos cargar los reportes de contenido',
+      errorRetryLabel: 'Reintentar',
+      emptyTitle: 'No hay reportes de contenido todavía',
+      emptyDescription:
+        'Cuando los estudiantes envíen reportes desde lecciones o evaluaciones, aparecerán aquí para su revisión.',
+      emptyFilterTitle: 'Sin reportes en este estado',
+      emptyFilterDescription:
+        'No hay reportes que coincidan con el filtro seleccionado.',
+      filterGroupLabel: 'Filtrar reportes por estado',
+      filters: {
+        all: 'Todos',
+        open: 'Abiertos',
+        in_review: 'En revisión',
+        resolved: 'Resueltos',
+        dismissed: 'Descartados',
+      },
+      statuses: {
+        open: 'Abierto',
+        in_review: 'En revisión',
+        resolved: 'Resuelto',
+        dismissed: 'Descartado',
+      },
+      targetTypes: {
+        lesson: 'Lección',
+        assessment: 'Evaluación',
+      },
+      targetLabel: 'Contenido:',
+      unitLabel: 'Unidad:',
+      categoryLabel: 'Categoría:',
+      reporterLabel: 'Reportado por:',
+      createdAtLabel: 'Enviado:',
+      resolvedAtLabel: 'Actualizado:',
+      resolvedByLabel: 'Revisado por:',
+      currentNoteLabel: 'Nota de resolución actual:',
+      noteInputLabel: 'Nota de resolución (opcional)',
+      noteInputPlaceholder:
+        'Añade una nota breve sobre la revisión o corrección aplicada (máximo 1000 caracteres)…',
+      noteTooLongError:
+        'La nota de resolución no puede superar los 1000 caracteres.',
+      actionInReview: 'En revisión',
+      actionResolve: 'Resolver',
+      actionDismiss: 'Descartar',
+      updatingButton: 'Actualizando…',
+      updateSuccessPrefix: 'Reporte actualizado a estado:',
+    },
+    errors: {
+      UNAUTHENTICATED:
+        'Tu sesión expiró o no está activa. Inicia sesión nuevamente para continuar.',
+      FORBIDDEN:
+        'No tienes permisos de administrador para gestionar estos reportes.',
+      TARGET_NOT_AVAILABLE:
+        'El contenido indicado no está publicado o no se encuentra disponible para reportar.',
+      NOT_FOUND:
+        'No encontramos el reporte solicitado. Actualiza la lista e inténtalo de nuevo.',
+      TOO_MANY_OPEN_REPORTS:
+        'Alcanzaste el límite temporal de 20 reportes pendientes de revisión. Espera a que revisemos alguno antes de enviar otro.',
+      INVALID_INPUT:
+        'Revisa los datos ingresados y respeta los límites permitidos.',
+      NETWORK_ERROR:
+        'No pudimos conectar con el servidor en este momento. Verifica tu conexión e inténtalo de nuevo.',
+      BACKEND_NOT_CONFIGURED:
+        'El servicio de reportes no está configurado en este entorno.',
+      INVALID_CONFIG:
+        'La configuración del servicio de reportes no es válida en este entorno.',
+      UNEXPECTED_ERROR:
+        'Ocurrió un problema inesperado al procesar el reporte. Inténtalo de nuevo.',
+    },
+  },
   footer: {
     pilotNotice:
       'English Academy — Piloto A1 para adultos (+18). Sin cobros activos ni certificación CEFR oficial en esta fase.',

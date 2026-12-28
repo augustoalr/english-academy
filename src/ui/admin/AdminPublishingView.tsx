@@ -6,18 +6,32 @@ import type {
   PublishLessonVersionInput,
 } from '../../domain/adminPublishing';
 import { PRIVATE_HOME_ROUTE } from '../../domain/authRoutes';
+import type {
+  ContentReportRecord,
+  ContentReportResult,
+  ResolveContentReportInput,
+} from '../../domain/contentReport';
 import { es } from '../../i18n/es';
 import type { AdminPublishingService } from '../../services/adminPublishingService';
+import {
+  contentReportService as defaultContentReportService,
+  type ContentReportService,
+} from '../../services/contentReportService';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import { StatusBadge } from '../components/StatusBadge';
 import { AdminAuditLogList } from './AdminAuditLogList';
+import {
+  AdminContentReportsSection,
+  type AdminContentReportsLoadState,
+} from './AdminContentReportsSection';
 import { AdminLessonCard } from './AdminLessonCard';
 
 export interface AdminPublishingViewProps {
   readonly userId: string;
   readonly adminPublishingService: AdminPublishingService;
+  readonly contentReportService?: ContentReportService;
   readonly onNavigate: (to: string) => void;
 }
 
@@ -34,12 +48,17 @@ type AdminWorkspaceLoadState =
 export function AdminPublishingView({
   userId,
   adminPublishingService,
+  contentReportService = defaultContentReportService,
   onNavigate,
 }: AdminPublishingViewProps) {
   const copy = es.adminPublishing;
   const [loadState, setLoadState] = useState<AdminWorkspaceLoadState>({
     status: 'loading',
   });
+  const [reportsState, setReportsState] =
+    useState<AdminContentReportsLoadState>({
+      status: 'loading',
+    });
   const [isMutating, setIsMutating] = useState(false);
   const [actionSuccessMessage, setActionSuccessMessage] = useState<
     string | null
@@ -47,8 +66,11 @@ export function AdminPublishingView({
   const [actionErrorCode, setActionErrorCode] =
     useState<AdminPublishingErrorCode | null>(null);
 
+  const isWorkspaceReady = loadState.status === 'ready';
+
   const loadWorkspace = useCallback(async () => {
     setLoadState({ status: 'loading' });
+    setReportsState({ status: 'loading' });
     const result = await adminPublishingService.getAdminWorkspace(userId);
     if (!result.ok) {
       if (result.error.code === 'FORBIDDEN') {
@@ -65,6 +87,69 @@ export function AdminPublishingView({
 
     setLoadState({ status: 'ready', data: result.data });
   }, [adminPublishingService, userId]);
+
+  const reloadReports = useCallback(async () => {
+    setReportsState({ status: 'loading' });
+    const result = await contentReportService.listReportsForAdmin();
+    if (!result.ok) {
+      setReportsState({
+        status: 'error',
+        code: result.error.code,
+        retryable: result.error.retryable,
+      });
+      return;
+    }
+    setReportsState({ status: 'ready', reports: result.data });
+  }, [contentReportService]);
+
+  const handleResolveReport = useCallback(
+    async (
+      input: ResolveContentReportInput,
+    ): Promise<ContentReportResult<ContentReportRecord>> => {
+      const result = await contentReportService.resolveContentReport(input);
+      if (result.ok) {
+        setReportsState((prev) => {
+          if (prev.status !== 'ready') {
+            return prev;
+          }
+          return {
+            status: 'ready',
+            reports: prev.reports.map((report) =>
+              report.id === result.data.id ? result.data : report,
+            ),
+          };
+        });
+      }
+      return result;
+    },
+    [contentReportService],
+  );
+
+  useEffect(() => {
+    if (!isWorkspaceReady) {
+      return;
+    }
+
+    let isMounted = true;
+    void contentReportService.listReportsForAdmin().then((result) => {
+      if (!isMounted) {
+        return;
+      }
+      if (!result.ok) {
+        setReportsState({
+          status: 'error',
+          code: result.error.code,
+          retryable: result.error.retryable,
+        });
+        return;
+      }
+      setReportsState({ status: 'ready', reports: result.data });
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [contentReportService, isWorkspaceReady]);
 
   useEffect(() => {
     let isMounted = true;
@@ -290,6 +375,15 @@ export function AdminPublishingView({
           </div>
         )}
       </section>
+
+      <AdminContentReportsSection
+        loadState={reportsState}
+        isGlobalBusy={isMutating}
+        onRetry={() => {
+          void reloadReports();
+        }}
+        onResolveReport={handleResolveReport}
+      />
 
       <AdminAuditLogList auditLogs={auditLogs} />
 

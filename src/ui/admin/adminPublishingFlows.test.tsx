@@ -2,15 +2,13 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../../App';
 import type { AdminPublishingWorkspace } from '../../domain/adminPublishing';
-import {
-  createErrorResult,
-  createSuccessResult,
-  type BackendReadinessSnapshot,
-} from '../../domain/appStatus';
+import { createErrorResult, createSuccessResult, type BackendReadinessSnapshot } from '../../domain/appStatus';
 import type { DashboardSnapshot } from '../../domain/catalog';
+import type { ContentReportRecord } from '../../domain/contentReport';
 import type { AdminPublishingService } from '../../services/adminPublishingService';
 import type { AuthService } from '../../services/authService';
 import type { CatalogService } from '../../services/catalogService';
+import type { ContentReportService } from '../../services/contentReportService';
 import { createMemoryNavigationAdapter } from '../router/historyRouter';
 
 const CONFIGURED_READINESS: BackendReadinessSnapshot = {
@@ -98,6 +96,16 @@ function createCatalogServiceMock(): CatalogService {
     ),
     getUnitDetail: vi.fn(),
     getLessonSummary: vi.fn(),
+  };
+}
+
+function createContentReportServiceMock(
+  initialReports: readonly ContentReportRecord[] = [],
+): ContentReportService {
+  return {
+    submitContentReport: vi.fn(),
+    listReportsForAdmin: vi.fn(async () => createSuccessResult(initialReports)),
+    resolveContentReport: vi.fn(),
   };
 }
 
@@ -231,6 +239,7 @@ describe('Flujos UI de publicación administrativa (/admin, T-10)', () => {
         authService={createAuthenticatedAuthService(USER_ID)}
         catalogService={createCatalogServiceMock()}
         adminPublishingService={adminPublishingService}
+        contentReportService={createContentReportServiceMock()}
         navigation={navigation}
       />,
     );
@@ -271,6 +280,7 @@ describe('Flujos UI de publicación administrativa (/admin, T-10)', () => {
         authService={createAuthenticatedAuthService(ADMIN_ID)}
         catalogService={createCatalogServiceMock()}
         adminPublishingService={adminPublishingService}
+        contentReportService={createContentReportServiceMock()}
         navigation={navigation}
       />,
     );
@@ -345,6 +355,7 @@ describe('Flujos UI de publicación administrativa (/admin, T-10)', () => {
         authService={createAuthenticatedAuthService(ADMIN_ID)}
         catalogService={createCatalogServiceMock()}
         adminPublishingService={adminPublishingService}
+        contentReportService={createContentReportServiceMock()}
         navigation={navigation}
       />,
     );
@@ -419,5 +430,107 @@ describe('Flujos UI de publicación administrativa (/admin, T-10)', () => {
       screen.getByText('Aprobación académica piloto A1'),
     ).toBeInTheDocument();
     expect(screen.getByText('Ajuste editorial v2')).toBeInTheDocument();
+  });
+
+  it('permite triaje y resolución de reportes de contenido en /admin con filtro de estado y reintento ante error', async () => {
+    const navigation = createMemoryNavigationAdapter('/admin');
+    const reportOpen: ContentReportRecord = {
+      id: '90000000-0000-4000-8000-000000000010',
+      reporter_user_id: USER_ID,
+      target_type: 'lesson',
+      target_id: 'A1-U01-L01',
+      unit_id: 'A1-U01',
+      lesson_id: 'A1-U01-L01',
+      assessment_id: null,
+      category: 'typo',
+      description_es: 'Errata en el saludo inicial de la sección 2.',
+      status: 'open',
+      resolution_note_es: null,
+      resolved_by: null,
+      resolved_at: null,
+      created_at: '2026-12-28T09:00:00Z',
+      updated_at: '2026-12-28T09:00:00Z',
+    };
+    const reportResolved: ContentReportRecord = {
+      ...reportOpen,
+      status: 'resolved',
+      resolution_note_es: 'Corregido en borrador v2.',
+      resolved_by: ADMIN_ID,
+      resolved_at: '2026-12-28T10:30:00Z',
+      updated_at: '2026-12-28T10:30:00Z',
+    };
+
+    const listReportsForAdmin = vi
+      .fn<ContentReportService['listReportsForAdmin']>()
+      .mockResolvedValueOnce(createErrorResult('NETWORK_ERROR', true))
+      .mockResolvedValueOnce(createSuccessResult([reportOpen]));
+
+    const resolveContentReport = vi
+      .fn<ContentReportService['resolveContentReport']>()
+      .mockResolvedValueOnce(createSuccessResult(reportResolved));
+
+    const contentReportService: ContentReportService = {
+      submitContentReport: vi.fn(),
+      listReportsForAdmin,
+      resolveContentReport,
+    };
+
+    const adminPublishingService: AdminPublishingService = {
+      checkIsAdmin: vi.fn(async () => createSuccessResult(true)),
+      getAdminWorkspace: vi.fn(async () =>
+        createSuccessResult(WORKSPACE_INITIAL),
+      ),
+      createDraftFromPublished: vi.fn(),
+      publishLessonVersion: vi.fn(),
+    };
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthenticatedAuthService(ADMIN_ID)}
+        catalogService={createCatalogServiceMock()}
+        adminPublishingService={adminPublishingService}
+        contentReportService={contentReportService}
+        navigation={navigation}
+      />,
+    );
+
+    expect(
+      await screen.findByText('No pudimos cargar los reportes de contenido'),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(
+      await screen.findByText('Errata en el saludo inicial de la sección 2.'),
+    ).toBeInTheDocument();
+    expect(listReportsForAdmin).toHaveBeenCalledTimes(2);
+
+    // Filtrar por Resueltos (0) y volver a Abiertos (1)
+    fireEvent.click(screen.getByRole('button', { name: /Resueltos/i }));
+    expect(
+      screen.getByText('Sin reportes en este estado'),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Abiertos/i }));
+    expect(
+      screen.getByText('Errata en el saludo inicial de la sección 2.'),
+    ).toBeInTheDocument();
+
+    // Resolver reporte con nota opcional
+    fireEvent.change(screen.getByLabelText('Nota de resolución (opcional)'), {
+      target: { value: 'Corregido en borrador v2.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Resolver' }));
+
+    expect(
+      await screen.findByText(
+        /Reporte actualizado a estado: Resuelto \(A1-U01-L01\)/i,
+      ),
+    ).toBeInTheDocument();
+    expect(resolveContentReport).toHaveBeenCalledWith({
+      reportId: reportOpen.id,
+      status: 'resolved',
+      resolutionNoteEs: 'Corregido en borrador v2.',
+    });
   });
 });
