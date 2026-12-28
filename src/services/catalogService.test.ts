@@ -518,4 +518,363 @@ describe('catalogService (T-06)', () => {
       value: 'admin-1',
     });
   });
+
+  it('ordena unidades multi-nivel A1/A2/B1 de forma determinista, agrupa levels con recomendaciones independientes y carga hasta 5 recentAssessments filtrados por user_id (T-19)', async () => {
+    const levelA2 = {
+      id: 'A2',
+      program_id: 'pilot-a1',
+      sort_order: 2,
+      title_en: 'A2 — Elementary',
+      title_es: 'A2 — Elemental',
+      status: 'published',
+    };
+    const levelB1 = {
+      id: 'B1',
+      program_id: 'pilot-a1',
+      sort_order: 3,
+      title_en: 'B1 — Intermediate',
+      title_es: 'B1 — Intermedio',
+      status: 'published',
+    };
+
+    const unitA2 = {
+      ...SAMPLE_UNIT,
+      id: 'A2-U01',
+      level_id: 'A2',
+      sort_order: 1,
+      title_en: 'Daily Routines & Past Events',
+      title_es: 'Rutinas y eventos pasados',
+      summary_es: 'Describe rutinas y experiencias recientes.',
+    };
+    const unitB1 = {
+      ...SAMPLE_UNIT,
+      id: 'B1-U01',
+      level_id: 'B1',
+      sort_order: 1,
+      title_en: 'Workplace Decisions',
+      title_es: 'Decisiones en el trabajo',
+      summary_es: 'Argumenta propuestas y acuerdos laborales.',
+    };
+
+    const a1LessonL02 = {
+      id: 'A1-U01-L02',
+      unit_id: 'A1-U01',
+      sort_order: 2,
+      current_published_version_id: 'lv-a1-2',
+      status: 'published',
+    };
+    const a2LessonL01 = {
+      id: 'A2-U01-L01',
+      unit_id: 'A2-U01',
+      sort_order: 1,
+      current_published_version_id: 'lv-a2-1',
+      status: 'published',
+    };
+    const b1LessonL01 = {
+      id: 'B1-U01-L01',
+      unit_id: 'B1-U01',
+      sort_order: 1,
+      current_published_version_id: 'lv-b1-1',
+      status: 'published',
+    };
+    const b1LessonL02 = {
+      id: 'B1-U01-L02',
+      unit_id: 'B1-U01',
+      sort_order: 2,
+      current_published_version_id: 'lv-b1-2',
+      status: 'published',
+    };
+
+    const versions = [
+      SAMPLE_VERSION,
+      {
+        ...SAMPLE_VERSION,
+        id: 'lv-a1-2',
+        lesson_id: 'A1-U01-L02',
+        title_en: 'Verb Be & Jobs',
+        title_es: 'El verbo be y profesiones',
+      },
+      {
+        ...SAMPLE_VERSION,
+        id: 'lv-a2-1',
+        lesson_id: 'A2-U01-L01',
+        title_en: 'Past Simple Stories',
+        title_es: 'Relatos en pasado simple',
+      },
+      {
+        ...SAMPLE_VERSION,
+        id: 'lv-b1-1',
+        lesson_id: 'B1-U01-L01',
+        title_en: 'Present Perfect Experience',
+        title_es: 'Experiencias con presente perfecto',
+      },
+      {
+        ...SAMPLE_VERSION,
+        id: 'lv-b1-2',
+        lesson_id: 'B1-U01-L02',
+        title_en: 'Negotiating Priorities',
+        title_es: 'Negociar prioridades',
+      },
+    ];
+
+    const sixAttempts = [
+      {
+        id: 'att-6',
+        assessment_id: 'B1-U01-ASSESS',
+        unit_id: 'B1-U01',
+        attempt_number: 2,
+        earned_points: 9,
+        max_points: 10,
+        score_percent: 90,
+        pass_threshold_percent: 80,
+        passed: true,
+        submitted_at: '2026-12-28T10:00:00Z',
+      },
+      {
+        id: 'att-5',
+        assessment_id: 'A2-U01-ASSESS',
+        unit_id: 'A2-U01',
+        attempt_number: 1,
+        earned_points: 6,
+        max_points: 10,
+        score_percent: 60,
+        pass_threshold_percent: 80,
+        passed: false,
+        submitted_at: '2026-12-27T10:00:00Z',
+      },
+      {
+        id: 'att-4',
+        assessment_id: 'A1-U01-ASSESS',
+        unit_id: 'A1-U01',
+        attempt_number: 3,
+        earned_points: 8,
+        max_points: 10,
+        score_percent: 80,
+        pass_threshold_percent: 80,
+        passed: true,
+        submitted_at: '2026-12-26T10:00:00Z',
+      },
+      {
+        id: 'att-draft-unit',
+        assessment_id: 'C1-U01-ASSESS',
+        unit_id: 'C1-U01',
+        attempt_number: 1,
+        earned_points: 10,
+        max_points: 10,
+        score_percent: 100,
+        pass_threshold_percent: 80,
+        passed: true,
+        submitted_at: '2026-12-29T10:00:00Z',
+      },
+      {
+        id: 'att-3',
+        assessment_id: 'A1-U01-ASSESS',
+        unit_id: 'A1-U01',
+        attempt_number: 2,
+        earned_points: 7,
+        max_points: 10,
+        score_percent: 70,
+        pass_threshold_percent: 80,
+        passed: false,
+        submitted_at: '2026-12-25T10:00:00Z',
+      },
+      {
+        id: 'att-2',
+        assessment_id: 'A1-U01-ASSESS',
+        unit_id: 'A1-U01',
+        attempt_number: 1,
+        earned_points: 5,
+        max_points: 10,
+        score_percent: 50,
+        pass_threshold_percent: 80,
+        passed: false,
+        submitted_at: '2026-12-24T10:00:00Z',
+      },
+      {
+        id: 'att-1',
+        assessment_id: 'B1-U01-ASSESS',
+        unit_id: 'B1-U01',
+        attempt_number: 1,
+        earned_points: 4,
+        max_points: 10,
+        score_percent: 40,
+        pass_threshold_percent: 80,
+        passed: false,
+        submitted_at: '2026-12-23T10:00:00Z',
+      },
+    ];
+
+    // Unidades llegan desordenadas con empate sort_order = 1
+    const { wrapper, queriedTables, eqCalls } = createFakeClient({
+      levels: { data: [levelB1, SAMPLE_LEVEL, levelA2], error: null },
+      units: { data: [unitB1, unitA2, SAMPLE_UNIT], error: null },
+      lessons: {
+        data: [b1LessonL02, a2LessonL01, a1LessonL02, SAMPLE_LESSON, b1LessonL01],
+        error: null,
+      },
+      lesson_versions: { data: versions, error: null },
+      lesson_prerequisites: {
+        data: [
+          { lesson_id: 'A1-U01-L02', prerequisite_lesson_id: 'A1-U01-L01' },
+          { lesson_id: 'B1-U01-L02', prerequisite_lesson_id: 'B1-U01-L01' },
+        ],
+        error: null,
+      },
+      exercise_attempts: { data: [], error: null },
+      lesson_progress: {
+        data: [
+          {
+            lesson_id: 'A1-U01-L01',
+            status: 'completed',
+            submitted_exercises_count: 6,
+          },
+          {
+            lesson_id: 'B1-U01-L01',
+            status: 'completed',
+            submitted_exercises_count: 6,
+          },
+          {
+            lesson_id: 'B1-U01-L02',
+            status: 'completed',
+            submitted_exercises_count: 6,
+          },
+        ],
+        error: null,
+      },
+      assessment_attempts: { data: sixAttempts, error: null },
+    });
+
+    const result =
+      await createCatalogService(wrapper).getDashboardSnapshot('learner-multi');
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.units.map((u) => u.id)).toEqual([
+        'A1-U01',
+        'A2-U01',
+        'B1-U01',
+      ]);
+      expect(result.data.currentLevel?.id).toBe('A1');
+      expect(result.data.currentUnit?.id).toBe('A1-U01');
+      expect(result.data.recommendedLesson?.id).toBe('A1-U01-L02');
+      expect(result.data.publishedLessonsCount).toBe(5);
+      expect(result.data.completedLessonsCount).toBe(3);
+
+      expect(result.data.levels).toHaveLength(3);
+      expect(result.data.levels?.map((l) => l.level.id)).toEqual([
+        'A1',
+        'A2',
+        'B1',
+      ]);
+
+      // A1: L01 completada -> recomienda L02
+      expect(result.data.levels?.[0]).toMatchObject({
+        publishedLessonsCount: 2,
+        completedLessonsCount: 1,
+        recommendedUnit: { id: 'A1-U01' },
+        recommendedLesson: { id: 'A1-U01-L02' },
+      });
+
+      // A2: 0 completadas -> recomienda A2-U01-L01
+      expect(result.data.levels?.[1]).toMatchObject({
+        publishedLessonsCount: 1,
+        completedLessonsCount: 0,
+        recommendedUnit: { id: 'A2-U01' },
+        recommendedLesson: { id: 'A2-U01-L01' },
+      });
+
+      // B1: todas completadas -> recomienda última completada B1-U01-L02
+      expect(result.data.levels?.[2]).toMatchObject({
+        publishedLessonsCount: 2,
+        completedLessonsCount: 2,
+        recommendedUnit: { id: 'B1-U01' },
+        recommendedLesson: { id: 'B1-U01-L02' },
+      });
+
+      // Máximo 5 recentAssessments, solo unidades publicadas y enriquecidos
+      expect(result.data.recentAssessments).toHaveLength(5);
+      expect(result.data.recentAssessments?.map((a) => a.attemptId)).toEqual([
+        'att-6',
+        'att-5',
+        'att-4',
+        'att-3',
+        'att-2',
+      ]);
+      expect(result.data.recentAssessments?.[0]).toEqual({
+        attemptId: 'att-6',
+        assessmentId: 'B1-U01-ASSESS',
+        unitId: 'B1-U01',
+        unitTitleEs: 'Decisiones en el trabajo',
+        levelId: 'B1',
+        attemptNumber: 2,
+        earnedPoints: 9,
+        maxPoints: 10,
+        scorePercent: 90,
+        passThresholdPercent: 80,
+        passed: true,
+        submittedAt: '2026-12-28T10:00:00Z',
+      });
+    }
+
+    expect(eqCalls).toContainEqual({
+      table: 'assessment_attempts',
+      column: 'user_id',
+      value: 'learner-multi',
+    });
+    expect(queriedTables).not.toContain('exercise_answer_keys');
+    expect(queriedTables).not.toContain('assessment_answer_keys');
+  });
+
+  it('omite la consulta a assessment_attempts sin userId y rechaza claves privadas en assessment_attempts (T-19)', async () => {
+    const { wrapper: noUserWrapper, queriedTables: noUserTables } =
+      createFakeClient({
+        levels: { data: [SAMPLE_LEVEL], error: null },
+        units: { data: [SAMPLE_UNIT], error: null },
+        lessons: { data: [SAMPLE_LESSON], error: null },
+        lesson_versions: { data: [SAMPLE_VERSION], error: null },
+        exercise_attempts: { data: [], error: null },
+        lesson_progress: { data: [], error: null },
+      });
+
+    const noUserRes =
+      await createCatalogService(noUserWrapper).getDashboardSnapshot();
+    expect(noUserRes.ok).toBe(true);
+    if (noUserRes.ok) {
+      expect(noUserRes.data.recentAssessments).toEqual([]);
+    }
+    expect(noUserTables).not.toContain('assessment_attempts');
+    expect(noUserTables).not.toContain('exercise_answer_keys');
+    expect(noUserTables).not.toContain('assessment_answer_keys');
+
+    const { wrapper: leakedWrapper } = createFakeClient({
+      levels: { data: [SAMPLE_LEVEL], error: null },
+      units: { data: [SAMPLE_UNIT], error: null },
+      lessons: { data: [SAMPLE_LESSON], error: null },
+      lesson_versions: { data: [SAMPLE_VERSION], error: null },
+      exercise_attempts: { data: [], error: null },
+      lesson_progress: { data: [], error: null },
+      assessment_attempts: {
+        data: [
+          {
+            id: 'att-bad',
+            assessment_id: 'A1-U01-ASSESS',
+            unit_id: 'A1-U01',
+            attempt_number: 1,
+            earned_points: 8,
+            max_points: 10,
+            score_percent: 80,
+            pass_threshold_percent: 80,
+            passed: true,
+            submitted_at: '2026-12-28T10:00:00Z',
+            answer_spec: { leaked: true },
+          },
+        ],
+        error: null,
+      },
+    });
+
+    const leakedRes =
+      await createCatalogService(leakedWrapper).getDashboardSnapshot('u-1');
+    expect(leakedRes).toEqual(createErrorResult('UNEXPECTED_ERROR', false));
+  });
 });

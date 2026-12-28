@@ -306,6 +306,7 @@ export const es = {
   },
   learnerHome: {
     eyebrow: 'Área privada del estudiante · Nivel A1',
+    eyebrowLevelPrefix: 'Área privada del estudiante · Nivel',
     greetingPrefix: 'Hola,',
     accountVerifiedBadge: 'Cuenta +18 verificada',
     passwordUpdatedBadge: 'Contraseña actualizada',
@@ -397,8 +398,28 @@ export const es = {
       completedLessonsOf: 'de',
       lessonSingular: 'lección',
       lessonPlural: 'lecciones',
+      globalProgressPrefix: 'Total global publicado:',
+      honestProgressNote:
+        'Refleja únicamente contenido publicado completado; no equivale a certificación CEFR oficial.',
+      levelSelectorHeading: 'Nivel de estudio',
+      levelSelectorAriaLabel: 'Seleccionar nivel de estudio publicado',
+      levelProgressSeparator: '/',
       unitsListTitle: 'Unidades publicadas',
+      unitProgressBarLabel: 'Avance de contenido de la unidad',
       openUnitLabel: 'Abrir unidad',
+      recentAssessments: {
+        title: 'Resultados recientes de evaluaciones',
+        honestThresholdNote:
+          'Los puntajes y el umbral sugerido son referencias configurables del curso sobre contenido completado y no constituyen una certificación CEFR oficial.',
+        emptyTitle: 'Aún no tienes evaluaciones de unidad enviadas',
+        emptyDescription:
+          'Cuando completes las 5 lecciones de una unidad y envíes su evaluación final, tus últimos resultados aparecerán aquí.',
+        attemptPrefix: 'Intento #',
+        thresholdPrefix: 'Umbral sugerido:',
+        passedBadge: 'Superada',
+        inProgressBadge: 'En progreso',
+        openAssessmentPrefix: 'Ver evaluación',
+      },
     },
     unitDetail: {
       backToDashboard: 'Volver al panel',

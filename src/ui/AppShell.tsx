@@ -465,6 +465,14 @@ export function AppShell({
       (parsedRoute.kind === 'public_auth' &&
         parsedRoute.route !== '/reset-password'));
 
+  const activeNavUnitId =
+    parsedRoute?.kind === 'unit' || parsedRoute?.kind === 'unit_assessment'
+      ? parsedRoute.unitId
+      : 'A1-U01';
+
+  const isUnitNavActive =
+    parsedRoute?.kind === 'unit' || parsedRoute?.kind === 'unit_assessment';
+
   const getAuthenticatedNavClass = (isActive: boolean): string =>
     isActive
       ? 'ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-action-on-dark bg-action-on-dark px-3.5 py-2 ea-caption font-semibold text-ink-on-dark-action transition-colors hover:bg-action-on-dark-hover'
@@ -516,22 +524,12 @@ export function AppShell({
               </button>
               <button
                 type="button"
-                onClick={() => navigate(buildUnitPath('A1-U01'))}
-                aria-current={
-                  (parsedRoute?.kind === 'unit' ||
-                    parsedRoute?.kind === 'unit_assessment') &&
-                  parsedRoute.unitId === 'A1-U01'
-                    ? 'page'
-                    : undefined
-                }
-                className={getAuthenticatedNavClass(
-                  (parsedRoute?.kind === 'unit' ||
-                    parsedRoute?.kind === 'unit_assessment') &&
-                    parsedRoute.unitId === 'A1-U01',
-                )}
+                onClick={() => navigate(buildUnitPath(activeNavUnitId))}
+                aria-current={isUnitNavActive ? 'page' : undefined}
+                className={getAuthenticatedNavClass(isUnitNavActive)}
               >
                 <BookOpenIcon className="h-4 w-4" />
-                <span>{`${es.navigation.unitLinkPrefix} A1-U01`}</span>
+                <span>{`${es.navigation.unitLinkPrefix} ${activeNavUnitId}`}</span>
               </button>
               <button
                 type="button"

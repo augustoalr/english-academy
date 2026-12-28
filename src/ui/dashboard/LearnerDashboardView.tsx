@@ -5,10 +5,12 @@ import {
   buildUnitPath,
   REVIEW_ROUTE,
 } from '../../domain/authRoutes';
-import type {
-  CatalogErrorCode,
-  CatalogLessonStatus,
-  DashboardSnapshot,
+import {
+  resolveDashboardLevels,
+  type CatalogErrorCode,
+  type CatalogLessonStatus,
+  type CefrLevelId,
+  type DashboardSnapshot,
 } from '../../domain/catalog';
 import { es } from '../../i18n/es';
 import type { CatalogService } from '../../services/catalogService';
@@ -26,6 +28,8 @@ import {
 import { LoadingState } from '../components/LoadingState';
 import { ProgressBar } from '../components/ProgressBar';
 import { StatusBadge } from '../components/StatusBadge';
+import { LevelSelectorBar } from './LevelSelectorBar';
+import { RecentAssessmentsCard } from './RecentAssessmentsCard';
 
 export interface LearnerDashboardViewProps {
   readonly user: AuthUser;
@@ -69,6 +73,9 @@ export function LearnerDashboardView({
   const [loadState, setLoadState] = useState<DashboardLoadState>({
     status: 'loading',
   });
+  const [selectedLevelId, setSelectedLevelId] = useState<CefrLevelId | null>(
+    null,
+  );
 
   const applyResult = useCallback(
     (result: Awaited<ReturnType<CatalogService['getDashboardSnapshot']>>) => {
@@ -108,8 +115,40 @@ export function LearnerDashboardView({
     loadState.status === 'ready' && loadState.data.units.length > 0
       ? loadState.data
       : null;
-  const recommendedLesson = readyData?.recommendedLesson ?? null;
-  const currentUnit = readyData?.currentUnit ?? null;
+
+  const resolvedLevels = readyData ? resolveDashboardLevels(readyData) : [];
+  const activeLevelOverview =
+    resolvedLevels.length > 0
+      ? (resolvedLevels.find((item) => item.level.id === selectedLevelId) ??
+        resolvedLevels.find(
+          (item) => item.level.id === readyData?.currentLevel?.id,
+        ) ??
+        resolvedLevels[0]!)
+      : null;
+
+  const isMultiLevel = resolvedLevels.length > 1;
+  const activeLevel =
+    activeLevelOverview?.level ?? readyData?.currentLevel ?? null;
+  const currentUnit =
+    activeLevelOverview?.recommendedUnit ?? readyData?.currentUnit ?? null;
+  const recommendedLesson =
+    activeLevelOverview?.recommendedLesson ??
+    readyData?.recommendedLesson ??
+    null;
+  const visibleUnits = activeLevelOverview
+    ? activeLevelOverview.units
+    : (readyData?.units ?? []);
+  const activeCompletedLessonsCount = activeLevelOverview
+    ? activeLevelOverview.completedLessonsCount
+    : (readyData?.completedLessonsCount ?? 0);
+  const activePublishedLessonsCount = activeLevelOverview
+    ? activeLevelOverview.publishedLessonsCount
+    : (readyData?.publishedLessonsCount ?? 0);
+  const recentAssessments = readyData?.recentAssessments ?? [];
+
+  const eyebrowText = activeLevel
+    ? `${es.learnerHome.eyebrowLevelPrefix} ${activeLevel.id}`
+    : es.learnerHome.eyebrow;
 
   return (
     <div className="space-y-6">
@@ -146,9 +185,7 @@ export function LearnerDashboardView({
           <div className="min-w-0 space-y-2">
             <p className="inline-flex max-w-full items-center gap-2 rounded-pill border border-border-navy bg-surface-navy-pill px-3 py-1 ea-caption font-semibold text-ink-on-dark-muted break-words">
               <UserIcon className="h-4 w-4 text-ink-on-dark" />
-              <span className="min-w-0 break-words">
-                {es.learnerHome.eyebrow}
-              </span>
+              <span className="min-w-0 break-words">{eyebrowText}</span>
             </p>
             <h1
               id="learner-home-heading"
@@ -166,6 +203,14 @@ export function LearnerDashboardView({
             variant="success"
           />
         </div>
+
+        {isMultiLevel && activeLevel ? (
+          <LevelSelectorBar
+            levels={resolvedLevels}
+            selectedLevelId={activeLevel.id}
+            onSelectLevel={setSelectedLevelId}
+          />
+        ) : null}
 
         {recommendedLesson && currentUnit ? (
           <div
@@ -280,14 +325,14 @@ export function LearnerDashboardView({
                   {es.catalog.dashboard.currentLevelLabel}
                 </h2>
               </div>
-              {readyData.currentLevel ? (
+              {activeLevel ? (
                 <p className="ea-subheading font-bold text-ink-primary break-words">
-                  {readyData.currentLevel.titleEs}
+                  {activeLevel.titleEs}
                 </p>
               ) : null}
-              {readyData.currentUnit ? (
+              {currentUnit ? (
                 <p className="ea-caption text-ink-secondary break-words">
-                  {`${es.catalog.dashboard.currentUnitLabel}: ${readyData.currentUnit.id} — ${readyData.currentUnit.titleEs}`}
+                  {`${es.catalog.dashboard.currentUnitLabel}: ${currentUnit.id} — ${currentUnit.titleEs}`}
                 </p>
               ) : null}
               <p className="ea-caption text-ink-muted break-words">
@@ -351,8 +396,8 @@ export function LearnerDashboardView({
               </div>
 
               <p className="font-bold text-ink-primary break-words">
-                {`${es.catalog.dashboard.completedLessonsPrefix} ${readyData.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${readyData.publishedLessonsCount} ${
-                  readyData.publishedLessonsCount === 1
+                {`${es.catalog.dashboard.completedLessonsPrefix} ${activeCompletedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${activePublishedLessonsCount} ${
+                  activePublishedLessonsCount === 1
                     ? es.catalog.dashboard.lessonSingular
                     : es.catalog.dashboard.lessonPlural
                 }`}
@@ -361,21 +406,34 @@ export function LearnerDashboardView({
               <ProgressBar
                 id="dashboard-content-progress"
                 label={es.catalog.dashboard.progressBarLabel}
-                valueText={`${readyData.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${readyData.publishedLessonsCount} ${
-                  readyData.publishedLessonsCount === 1
+                valueText={`${activeCompletedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${activePublishedLessonsCount} ${
+                  activePublishedLessonsCount === 1
                     ? es.catalog.dashboard.lessonSingular
                     : es.catalog.dashboard.lessonPlural
                 }`}
-                value={readyData.completedLessonsCount}
-                max={readyData.publishedLessonsCount}
+                value={activeCompletedLessonsCount}
+                max={activePublishedLessonsCount}
                 variant={
-                  readyData.publishedLessonsCount > 0 &&
-                  readyData.completedLessonsCount >=
-                    readyData.publishedLessonsCount
+                  activePublishedLessonsCount > 0 &&
+                  activeCompletedLessonsCount >= activePublishedLessonsCount
                     ? 'success'
                     : 'primary'
                 }
               />
+
+              {isMultiLevel ? (
+                <p className="ea-caption text-ink-secondary break-words">
+                  {`${es.catalog.dashboard.globalProgressPrefix} ${readyData.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${readyData.publishedLessonsCount} ${
+                    readyData.publishedLessonsCount === 1
+                      ? es.catalog.dashboard.lessonSingular
+                      : es.catalog.dashboard.lessonPlural
+                  }`}
+                </p>
+              ) : null}
+
+              <p className="ea-caption text-ink-muted break-words">
+                {es.catalog.dashboard.honestProgressNote}
+              </p>
             </section>
           </div>
 
@@ -390,15 +448,20 @@ export function LearnerDashboardView({
               >
                 {es.catalog.dashboard.unitsListTitle}
               </h2>
+              {activeLevel ? (
+                <span className="inline-flex items-center rounded-pill border border-border-subtle bg-surface-english px-3 py-0.5 ea-caption font-semibold text-ink-action">
+                  {activeLevel.titleEs}
+                </span>
+              ) : null}
             </div>
 
             <ul className="space-y-3">
-              {readyData.units.map((unit) => (
+              {visibleUnits.map((unit) => (
                 <li
                   key={unit.id}
                   className="ea-card-interactive flex flex-wrap items-center justify-between gap-4 rounded-card border border-border-subtle bg-surface-page p-5"
                 >
-                  <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="min-w-0 flex-1 space-y-2">
                     <span className="inline-flex items-center rounded-pill border border-border-subtle bg-surface-english px-3 py-0.5 ea-caption font-semibold text-ink-action">
                       {`${unit.levelId} · ${unit.id}`}
                     </span>
@@ -414,6 +477,23 @@ export function LearnerDashboardView({
                     <p className="ea-caption text-ink-secondary break-words">
                       {unit.summaryEs}
                     </p>
+                    <ProgressBar
+                      id={`dashboard-unit-progress-${unit.id}`}
+                      label={es.catalog.dashboard.unitProgressBarLabel}
+                      valueText={`${unit.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${unit.publishedLessonsCount} ${
+                        unit.publishedLessonsCount === 1
+                          ? es.catalog.dashboard.lessonSingular
+                          : es.catalog.dashboard.lessonPlural
+                      }`}
+                      value={unit.completedLessonsCount}
+                      max={unit.publishedLessonsCount}
+                      variant={
+                        unit.publishedLessonsCount > 0 &&
+                        unit.completedLessonsCount >= unit.publishedLessonsCount
+                          ? 'success'
+                          : 'primary'
+                      }
+                    />
                   </div>
                   <button
                     type="button"
@@ -427,6 +507,11 @@ export function LearnerDashboardView({
               ))}
             </ul>
           </section>
+
+          <RecentAssessmentsCard
+            assessments={recentAssessments}
+            onNavigate={onNavigate}
+          />
         </div>
       ) : null}
     </div>
