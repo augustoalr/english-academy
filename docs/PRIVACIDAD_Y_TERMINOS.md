@@ -31,7 +31,9 @@ English Academy recolecta exclusivamente los datos mínimos necesarios para aute
    - Progreso y finalización de lecciones (`public.lesson_progress`).
    - Intentos de evaluaciones de unidad (`public.assessment_attempts`): respuestas enviadas, puntaje calculado en servidor, estado de aprobación e historial por versión.
    - Programación de repasos espaciados (`public.user_review_schedule`, Smart Review determinista).
-4. **Registro de auditoría administrativa (`public.audit_logs`):**
+4. **Reportes de errores de contenido (`public.content_reports`):**
+   - Categoría seleccionada, descripción redactada voluntariamente por el estudiante, referencia de la lección o evaluación reportada y estado de revisión administrativa (aislado por usuario con RLS; los administradores solo acceden para triaje académico).
+5. **Registro de auditoría administrativa (`public.audit_logs`):**
    - Únicamente para cuentas con rol administrativo cuando crean borradores o publican versiones inmutables de lecciones (identificador del responsable, acción, versión y fecha).
 
 ### 2.2 Datos que NO recolectamos en el piloto

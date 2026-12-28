@@ -701,6 +701,26 @@ export const es = {
     correctAnswerLabel: 'Respuesta esperada:',
     evidenceSpanLabel: 'Evidencia en el texto:',
     backToDashboard: 'Volver al panel',
+    levelFilter: {
+      heading: 'Filtrar por nivel',
+      ariaLabel: 'Filtrar repasos por nivel CEFR',
+      allLabel: 'Todos',
+      dueCountHint:
+        'Los contadores indican los repasos pendientes ahora en cada nivel.',
+      dueCountSrSingular: 'repaso pendiente',
+      dueCountSrPlural: 'repasos pendientes',
+      globalDuePrefix: 'Total global pendientes:',
+      emptyLevelTitlePrefix: 'Sin repasos programados en el nivel',
+      emptyLevelDescriptionPrefix:
+        'No tienes ítems pendientes ni próximos programados para el nivel',
+      emptyLevelDescriptionSuffix:
+        'en este momento. Puedes volver a ver todos los niveles.',
+      dueNoneForLevelPrefix: 'No tienes repasos vencidos ahora en el nivel',
+      dueNoneForLevelSuffix:
+        '. Revisa abajo tus próximos repasos programados de este nivel o vuelve a ver todos los niveles.',
+      showAllLevelsButton: 'Ver todos los niveles',
+      levelPrefix: 'Nivel',
+    },
     errors: {
       UNAUTHENTICATED:
         'Tu sesión expiró. Inicia sesión nuevamente para consultar o enviar tus repasos.',

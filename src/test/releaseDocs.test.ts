@@ -38,6 +38,7 @@ describe('Release documentation (T-12: Privacidad/Términos y CHANGELOG v0.1.0)'
     expect(content).toMatch(/lesson_progress/);
     expect(content).toMatch(/assessment_attempts/);
     expect(content).toMatch(/user_review_schedule/);
+    expect(content).toMatch(/content_reports/);
     expect(content).toMatch(/Cloudflare Pages/i);
     expect(content).toMatch(/Supabase/i);
     expect(content).toMatch(/RLS/i);
@@ -117,8 +118,25 @@ describe('Release documentation (T-12: Privacidad/Términos y CHANGELOG v0.1.0)'
     expect(content).toContain(
       '[0.3.0]: https://github.com/augustoalr/english-academy/compare/v0.2.0...v0.3.0',
     );
+  });
+
+  it('documents Phase 4 release v0.4.0 (T-21..T-23, content_reports, /profile and Smart Review level filters) in CHANGELOG.md', () => {
+    const content = readFileSync(CHANGELOG_PATH, 'utf8');
+
+    expect(content).toContain('## [0.4.0] - 2026-12-28');
+    for (const taskId of ['T-21', 'T-22', 'T-23']) {
+      expect(content).toContain(taskId);
+    }
+
+    expect(content).toContain('content_reports');
+    expect(content).toContain('submit_content_report');
+    expect(content).toContain('resolve_content_report');
+    expect(content).toContain('/profile');
     expect(content).toContain(
-      '[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.3.0...HEAD',
+      '[0.4.0]: https://github.com/augustoalr/english-academy/compare/v0.3.0...v0.4.0',
+    );
+    expect(content).toContain(
+      '[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.4.0...HEAD',
     );
   });
 

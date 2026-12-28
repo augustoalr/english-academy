@@ -49,6 +49,7 @@ function createFakeClient(options: {
   readonly rpcError?: unknown;
 }) {
   const eqCalls: Array<{ table: string; column: string; value: unknown }> = [];
+  const queriedTables: string[] = [];
   const rpcCalls: Array<{ fn: string; params: unknown }> = [];
 
   const buildChain = (tableName: string) => {
@@ -68,7 +69,10 @@ function createFakeClient(options: {
   };
 
   const client = {
-    from: vi.fn((tableName: string) => buildChain(tableName)),
+    from: vi.fn((tableName: string) => {
+      queriedTables.push(tableName);
+      return buildChain(tableName);
+    }),
     rpc: vi.fn((fn: string, params: unknown) => {
       rpcCalls.push({ fn, params });
       if (options.rpcError instanceof TypeError) {
@@ -92,7 +96,7 @@ function createFakeClient(options: {
     getClient: () => createSuccessResult(client),
   };
 
-  return { wrapper, eqCalls, rpcCalls };
+  return { wrapper, eqCalls, queriedTables, rpcCalls };
 }
 
 describe('smartReviewService (T-09)', () => {
@@ -211,10 +215,12 @@ describe('smartReviewService (T-09)', () => {
     if (result.ok) {
       expect(result.data.dueItems).toHaveLength(1);
       expect(result.data.dueItems[0]?.reviewItemId).toBe('REV-A1-U01-L01-01');
+      expect(result.data.dueItems[0]?.levelId).toBe('A1');
       expect(result.data.upcomingItems).toHaveLength(1);
       expect(result.data.upcomingItems[0]?.reviewItemId).toBe(
         'REV-A1-U01-L01-02',
       );
+      expect(result.data.upcomingItems[0]?.levelId).toBe('A1');
     }
 
     expect(eqCalls).toContainEqual({
@@ -411,5 +417,182 @@ describe('smartReviewService (T-09)', () => {
       response: { pairs: { L1: 'R3', L2: 'R4', L3: 'R1', L4: 'R2' } },
     });
     expect(leakedRes).toEqual(createErrorResult('UNEXPECTED_ERROR', false));
+  });
+
+  it('popula levelId (A1, A2, B1) desde unit_id en getReviewQueue sin añadir consultas nuevas a Supabase (T-23)', async () => {
+    const pastIso = new Date(Date.now() - 60_000).toISOString();
+    const futureIso = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const A2_LESSON_V1_ID = '10000000-0000-4000-8000-000000000201';
+    const B1_LESSON_V1_ID = '10000000-0000-4000-8000-000000000301';
+    const A2_EX_VERSION_ID = '20000000-0000-4000-8000-000000000201';
+    const B1_EX_VERSION_ID = '20000000-0000-4000-8000-000000000301';
+
+    const { wrapper, queriedTables } = createFakeClient({
+      tables: {
+        user_review_schedule: {
+          data: [
+            {
+              review_item_id: 'REV-A1-U01-L01-01',
+              last_result: 'scheduled',
+              consecutive_successes: 0,
+              had_recent_error: false,
+              interval_days: 0,
+              due_at: pastIso,
+              last_reviewed_at: null,
+              last_attempt_id: null,
+              review_count: 0,
+              error_count: 0,
+            },
+            {
+              review_item_id: 'REV-A2-U01-L01-01',
+              last_result: 'scheduled',
+              consecutive_successes: 0,
+              had_recent_error: false,
+              interval_days: 0,
+              due_at: pastIso,
+              last_reviewed_at: null,
+              last_attempt_id: null,
+              review_count: 0,
+              error_count: 0,
+            },
+            {
+              review_item_id: 'REV-B1-U01-L01-01',
+              last_result: 'correct',
+              consecutive_successes: 1,
+              had_recent_error: false,
+              interval_days: 1,
+              due_at: futureIso,
+              last_reviewed_at: pastIso,
+              last_attempt_id: '33333333-3333-4333-8333-333333333333',
+              review_count: 1,
+              error_count: 0,
+            },
+          ],
+          error: null,
+        },
+        review_items: {
+          data: [
+            {
+              id: 'REV-A1-U01-L01-01',
+              unit_id: 'A1-U01',
+              lesson_id: 'A1-U01-L01',
+              target_type: 'functional_phrase',
+              target_ref: 'VOC-A1-01-02',
+              linked_exercise_id: 'A1-U01-L01-EX01',
+              title_es: 'Saludo nocturno',
+              rationale_es: 'Distinción Good evening vs Good night.',
+              status: 'published',
+            },
+            {
+              id: 'REV-A2-U01-L01-01',
+              unit_id: 'A2-U01',
+              lesson_id: 'A2-U01-L01',
+              target_type: 'grammar_concept',
+              target_ref: 'GRM-A2-01',
+              linked_exercise_id: 'A2-U01-L01-EX01',
+              title_es: 'Pasado simple regular',
+              rationale_es: 'Terminaciones -ed en pasado simple.',
+              status: 'published',
+            },
+            {
+              id: 'REV-B1-U01-L01-01',
+              unit_id: 'B1-U01',
+              lesson_id: 'B1-U01-L01',
+              target_type: 'grammar_concept',
+              target_ref: 'GRM-B1-01',
+              linked_exercise_id: 'B1-U01-L01-EX01',
+              title_es: 'Present perfect vs past simple',
+              rationale_es: 'Contraste de experiencias sin fecha exacta.',
+              status: 'published',
+            },
+          ],
+          error: null,
+        },
+        lessons: {
+          data: [
+            {
+              id: 'A1-U01-L01',
+              current_published_version_id: LESSON_V1_ID,
+              status: 'published',
+            },
+            {
+              id: 'A2-U01-L01',
+              current_published_version_id: A2_LESSON_V1_ID,
+              status: 'published',
+            },
+            {
+              id: 'B1-U01-L01',
+              current_published_version_id: B1_LESSON_V1_ID,
+              status: 'published',
+            },
+          ],
+          error: null,
+        },
+        exercise_versions: {
+          data: [
+            {
+              id: EX01_VERSION_ID,
+              exercise_id: 'A1-U01-L01-EX01',
+              lesson_version_id: LESSON_V1_ID,
+              status: 'published',
+              exercise_type: 'multiple_choice',
+              prompt_payload: SAMPLE_MC_PROMPT,
+            },
+            {
+              id: A2_EX_VERSION_ID,
+              exercise_id: 'A2-U01-L01-EX01',
+              lesson_version_id: A2_LESSON_V1_ID,
+              status: 'published',
+              exercise_type: 'multiple_choice',
+              prompt_payload: {
+                ...SAMPLE_MC_PROMPT,
+                exercise_id: 'A2-U01-L01-EX01',
+              },
+            },
+            {
+              id: B1_EX_VERSION_ID,
+              exercise_id: 'B1-U01-L01-EX01',
+              lesson_version_id: B1_LESSON_V1_ID,
+              status: 'published',
+              exercise_type: 'multiple_choice',
+              prompt_payload: {
+                ...SAMPLE_MC_PROMPT,
+                exercise_id: 'B1-U01-L01-EX01',
+              },
+            },
+          ],
+          error: null,
+        },
+      },
+    });
+
+    const service = createSmartReviewService(wrapper);
+    const result = await service.getReviewQueue(USER_ID);
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(
+        result.data.dueItems.map((item) => ({
+          id: item.reviewItemId,
+          levelId: item.levelId,
+        })),
+      ).toEqual([
+        { id: 'REV-A1-U01-L01-01', levelId: 'A1' },
+        { id: 'REV-A2-U01-L01-01', levelId: 'A2' },
+      ]);
+      expect(
+        result.data.upcomingItems.map((item) => ({
+          id: item.reviewItemId,
+          levelId: item.levelId,
+        })),
+      ).toEqual([{ id: 'REV-B1-U01-L01-01', levelId: 'B1' }]);
+    }
+
+    expect(queriedTables).toEqual([
+      'user_review_schedule',
+      'review_items',
+      'lessons',
+      'exercise_versions',
+    ]);
   });
 });
