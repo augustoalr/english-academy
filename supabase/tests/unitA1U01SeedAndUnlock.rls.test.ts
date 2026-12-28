@@ -319,7 +319,7 @@ describe('T-15: Semilla completa A1-U01 (L02–L05), Smart Review y desbloqueo s
       current_published_version_id: string | null;
       status: string;
     }>(
-      'select id, sort_order, current_published_version_id, status from public.lessons order by sort_order',
+      `select id, sort_order, current_published_version_id, status from public.lessons where unit_id = 'A1-U01' order by sort_order`,
     );
     expect(lessonsRes.rows).toEqual([
       {
@@ -365,9 +365,11 @@ describe('T-15: Semilla completa A1-U01 (L02–L05), Smart Review y desbloqueo s
       estimated_minutes: number;
       content_json: unknown;
     }>(`
-      select id, lesson_id, version_number, status, title_en, title_es, summary_es, estimated_minutes, content_json
-      from public.lesson_versions
-      order by lesson_id
+      select lv.id, lv.lesson_id, lv.version_number, lv.status, lv.title_en, lv.title_es, lv.summary_es, lv.estimated_minutes, lv.content_json
+      from public.lesson_versions as lv
+      join public.lessons as l on l.id = lv.lesson_id
+      where l.unit_id = 'A1-U01'
+      order by lv.lesson_id
     `);
     expect(lvRes.rows).toHaveLength(5);
     for (const row of lvRes.rows) {
@@ -383,9 +385,12 @@ describe('T-15: Semilla completa A1-U01 (L02–L05), Smart Review y desbloqueo s
       prompt_payload: unknown;
       points: number;
     }>(`
-      select id, exercise_id, exercise_type, prompt_payload, points
-      from public.exercise_versions
-      order by exercise_id
+      select ev.id, ev.exercise_id, ev.exercise_type, ev.prompt_payload, ev.points
+      from public.exercise_versions as ev
+      join public.exercises as e on e.id = ev.exercise_id
+      join public.lessons as l on l.id = e.lesson_id
+      where l.unit_id = 'A1-U01'
+      order by ev.exercise_id
     `);
     expect(evRes.rows).toHaveLength(30);
     for (const row of evRes.rows) {
@@ -404,6 +409,9 @@ describe('T-15: Semilla completa A1-U01 (L02–L05), Smart Review y desbloqueo s
       select ak.exercise_version_id, ev.exercise_type, ak.answer_spec
       from public.exercise_answer_keys as ak
       join public.exercise_versions as ev on ev.id = ak.exercise_version_id
+      join public.exercises as e on e.id = ev.exercise_id
+      join public.lessons as l on l.id = e.lesson_id
+      where l.unit_id = 'A1-U01'
       order by ev.exercise_id
     `);
     expect(akRes.rows).toHaveLength(30);
@@ -416,7 +424,7 @@ describe('T-15: Semilla completa A1-U01 (L02–L05), Smart Review y desbloqueo s
       lesson_id: string;
       prerequisite_lesson_id: string;
     }>(
-      'select lesson_id, prerequisite_lesson_id from public.lesson_prerequisites order by lesson_id',
+      `select lesson_id, prerequisite_lesson_id from public.lesson_prerequisites where lesson_id like 'A1-U01-%' order by lesson_id`,
     );
     expect(prereqRes.rows).toEqual([
       { lesson_id: 'A1-U01-L02', prerequisite_lesson_id: 'A1-U01-L01' },
@@ -426,7 +434,7 @@ describe('T-15: Semilla completa A1-U01 (L02–L05), Smart Review y desbloqueo s
     ]);
 
     const revRes = await db.query<{ id: string; status: string }>(
-      'select id, status from public.review_items order by id',
+      `select id, status from public.review_items where unit_id = 'A1-U01' order by id`,
     );
     expect(revRes.rows).toEqual([
       { id: 'REV-A1-U01-L01-01', status: 'published' },
@@ -463,13 +471,13 @@ describe('T-15: Semilla completa A1-U01 (L02–L05), Smart Review y desbloqueo s
       revs: number;
     }>(`
       select
-        (select count(*)::int from public.lessons) as lessons,
-        (select count(*)::int from public.lesson_versions) as lvs,
-        (select count(*)::int from public.exercises) as exs,
-        (select count(*)::int from public.exercise_versions) as evs,
-        (select count(*)::int from public.exercise_answer_keys) as aks,
-        (select count(*)::int from public.lesson_prerequisites) as prereqs,
-        (select count(*)::int from public.review_items) as revs
+        (select count(*)::int from public.lessons where unit_id = 'A1-U01') as lessons,
+        (select count(*)::int from public.lesson_versions as lv join public.lessons as l on l.id = lv.lesson_id where l.unit_id = 'A1-U01') as lvs,
+        (select count(*)::int from public.exercises as e join public.lessons as l on l.id = e.lesson_id where l.unit_id = 'A1-U01') as exs,
+        (select count(*)::int from public.exercise_versions as ev join public.exercises as e on e.id = ev.exercise_id join public.lessons as l on l.id = e.lesson_id where l.unit_id = 'A1-U01') as evs,
+        (select count(*)::int from public.exercise_answer_keys as ak join public.exercise_versions as ev on ev.id = ak.exercise_version_id join public.exercises as e on e.id = ev.exercise_id join public.lessons as l on l.id = e.lesson_id where l.unit_id = 'A1-U01') as aks,
+        (select count(*)::int from public.lesson_prerequisites where lesson_id like 'A1-U01-%') as prereqs,
+        (select count(*)::int from public.review_items where unit_id = 'A1-U01') as revs
     `);
     expect(counts.rows[0]).toEqual({
       lessons: 5,
@@ -713,15 +721,23 @@ describe('T-15: Semilla completa A1-U01 (L02–L05), Smart Review y desbloqueo s
       { lesson_id: 'A1-U01-L03', prerequisite_lesson_id: 'A1-U01-L02' },
       { lesson_id: 'A1-U01-L04', prerequisite_lesson_id: 'A1-U01-L03' },
       { lesson_id: 'A1-U01-L05', prerequisite_lesson_id: 'A1-U01-L04' },
+      { lesson_id: 'A2-U01-L02', prerequisite_lesson_id: 'A2-U01-L01' },
+      { lesson_id: 'A2-U01-L03', prerequisite_lesson_id: 'A2-U01-L02' },
+      { lesson_id: 'A2-U01-L04', prerequisite_lesson_id: 'A2-U01-L03' },
+      { lesson_id: 'A2-U01-L05', prerequisite_lesson_id: 'A2-U01-L04' },
+      { lesson_id: 'B1-U01-L02', prerequisite_lesson_id: 'B1-U01-L01' },
+      { lesson_id: 'B1-U01-L03', prerequisite_lesson_id: 'B1-U01-L02' },
+      { lesson_id: 'B1-U01-L04', prerequisite_lesson_id: 'B1-U01-L03' },
+      { lesson_id: 'B1-U01-L05', prerequisite_lesson_id: 'B1-U01-L04' },
     ]);
 
-    // Admin sí ve los 6 enlaces (4 publicados + 2 con extremo borrador)
+    // Admin sí ve los 14 enlaces (12 publicados + 2 con extremo borrador)
     const adminRows = await asAuthenticated(db, ADMIN_USER_ID, (tx) =>
       tx.query<{ lesson_id: string; prerequisite_lesson_id: string }>(
         'select lesson_id, prerequisite_lesson_id from public.lesson_prerequisites order by lesson_id, prerequisite_lesson_id',
       ),
     );
-    expect(adminRows.rows).toHaveLength(6);
+    expect(adminRows.rows).toHaveLength(14);
 
     // Ni estudiante ni admin pueden hacer INSERT/UPDATE/DELETE directo en lesson_prerequisites (42501)
     for (const userId of [LEARNER_A_ID, ADMIN_USER_ID]) {

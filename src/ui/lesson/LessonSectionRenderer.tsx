@@ -633,14 +633,20 @@ export function LessonSectionRenderer({
                           }}
                           className="mt-1 h-4 w-4 shrink-0"
                         />
-                        <span className="min-w-0 space-y-0.5 ea-caption">
-                          <span className="block font-semibold text-ink-primary break-words">
-                            {rubricItem.criterion_es}
+                        {typeof rubricItem === 'string' ? (
+                          <span className="min-w-0 text-ink-primary ea-caption break-words">
+                            {rubricItem}
                           </span>
-                          <span className="block text-ink-secondary break-words">
-                            {rubricItem.check_es}
+                        ) : (
+                          <span className="min-w-0 space-y-0.5 ea-caption">
+                            <span className="block font-semibold text-ink-primary break-words">
+                              {rubricItem.criterion_es}
+                            </span>
+                            <span className="block text-ink-secondary break-words">
+                              {rubricItem.check_es}
+                            </span>
                           </span>
-                        </span>
+                        )}
                       </label>
                     </li>
                   );

@@ -405,7 +405,7 @@ export const ProductionSectionSchema = z
     model_response_es: NonEmptyStringSchema,
     self_assessment_checklist_es: z.array(NonEmptyStringSchema).min(1).optional(),
     rubric_self_assessment: z
-      .array(RubricSelfAssessmentItemSchema)
+      .array(z.union([RubricSelfAssessmentItemSchema, NonEmptyStringSchema]))
       .min(1)
       .optional(),
   })

@@ -837,6 +837,28 @@ describe('curriculumSchema (dominio puro)', () => {
       true,
     );
 
+    const stringRubricProductionSection = {
+      ...rubricProductionSection,
+      section_id: 'A2-U01-L05-S06',
+      rubric_self_assessment: [
+        "¿Usé correctamente was/were y there was/were sin añadir 'did'?",
+        '¿Escribí bien los verbos regulares (-ed) e irregulares?',
+      ],
+    };
+    expect(
+      ProductionSectionSchema.safeParse(stringRubricProductionSection).success,
+    ).toBe(true);
+    expect(
+      LessonSectionSchema.safeParse(stringRubricProductionSection).success,
+    ).toBe(true);
+
+    expect(
+      ProductionSectionSchema.safeParse({
+        ...stringRubricProductionSection,
+        rubric_self_assessment: ['   '],
+      }).success,
+    ).toBe(false);
+
     const { rubric_self_assessment: _omittedRubric, ...productionWithoutBoth } =
       rubricProductionSection;
     void _omittedRubric;
