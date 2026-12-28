@@ -1,13 +1,13 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-28 12:30 (+04:00) por Manager
+Última actualización: 2026-12-28 13:02 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Recién liberada: **Fase 2 (`v0.2.0`)** validada por Augusto (`PASÓ`) y etiquetada como `v0.2.0` (`package.json` en `0.2.0`).
-- En curso (**Fase 3 `v0.3.0` — Opción 1 aprobada por Augusto, modo automático con subagentes**): `T-18` (`[DELICADA]`) — Semilla completa de `A2-U01` y `B1-U01` (10 lecciones, 60 ejercicios, 18 ítems Smart Review, 2 evaluaciones de unidad y 80 claves aisladas).
+- Recién fusionada: `T-18` (`[DELICADA]`, PR #52, `c0af622`) — Semilla completa e idempotente de `A2-U01` y `B1-U01` (10 lecciones, 60 ejercicios, 18 ítems Smart Review, 2 evaluaciones `A2-U01-ASSESS`/`B1-U01-ASSESS`, 80 claves aisladas) y soporte dual `rubric_self_assessment` (`string[]` + objeto). Prompt `APTO` y PR `APROBADO` a la 1.ª ronda por subagentes Revisores limpios; CI `verify` verde (`18 / 18`). *(Nota operativa: las 2 migraciones de `T-18` se aplicarán en `english-academy-dev` junto al merge de `T-19` para que el Dashboard en vivo nunca vea empate en `sort_order = 1` entre A1/A2/B1).*
+- En curso (**Fase 3 `v0.3.0` — modo automático con subagentes**): `T-19` — Dashboard y catálogo multi-nivel (`A1`/`A2`/`B1`) + resultados recientes de evaluaciones (`docs/prompts/T-19.md`, rama `t-19-dashboard-multinivel`, no `[DELICADA]`).
 - Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
-- Próximas tareas en automático tras `T-18`: `T-19` (Dashboard multi-nivel `A1`/`A2`/`B1` + resultados recientes de evaluaciones) y `T-20` (Banco de vocabulario `/vocabulary` + cierre `v0.3.0`).
+- Próxima tarea en automático tras `T-19`: aplicar migraciones `T-18` en `english-academy-dev` y ejecutar `T-20` (Banco de vocabulario `/vocabulary` + cierre `v0.3.0`).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -40,8 +40,8 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-18 Semilla completa `A2-U01` y `B1-U01` + `rubric_self_assessment` | Subagente Coder T-18 | `t-18-semilla-a2-b1-u01` | local | — | 🛠️ En curso | 2026-12-28 | | | | `[DELICADA]` Prompt `APTO` a la 1.ª ronda en `docs/prompts/T-18.md`; en ejecución automática por subagente Coder |
-| T-19 Dashboard y catálogo multi-nivel (`A1`/`A2`/`B1`) + resultados | — | — | — | — | ⏳ Pendiente | | | | | Selector de nivel, avance por nivel y evaluaciones recientes (`docs/spec/06` §7) |
+| T-18 Semilla completa `A2-U01` y `B1-U01` + `rubric_self_assessment` | Subagente Coder T-18 | `t-18-semilla-a2-b1-u01` | local | #52 | ✅ Fusionada | 2026-12-28 | `c0af622` | 1 | 0 | `[DELICADA]` Prompt `APTO` y PR `APROBADO` a la 1.ª ronda (subagentes limpios); 15 lecciones, 90 ejercicios, 27 `review_items`, 3 evaluaciones; aplicar en dev junto a `T-19` |
+| T-19 Dashboard y catálogo multi-nivel (`A1`/`A2`/`B1`) + resultados | Subagente Coder T-19 | `t-19-dashboard-multinivel` | local | — | 🛠️ En curso | 2026-12-28 | | | | Prompt en `docs/prompts/T-19.md` (no `[DELICADA]`); en ejecución automática |
 | T-20 Banco de vocabulario buscable (`/vocabulary`) y cierre `v0.3.0` | — | — | — | — | ⏳ Pendiente | | | | | Filtro por nivel US/UK + `CHANGELOG.md` `v0.3.0` |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
@@ -62,4 +62,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 9
-- CI verde al primer intento: 17 / 17 · Lecciones anotadas: 17
+- CI verde al primer intento: 18 / 18 · Lecciones anotadas: 18
