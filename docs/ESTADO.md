@@ -1,13 +1,13 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-28 15:20 (+04:00) por Manager
+Última actualización: 2026-12-28 16:00 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Recién liberada: **Fase 3 (`v0.3.0`)** validada por Augusto (`PASÓ`) y etiquetada como `v0.3.0` (`package.json` en `0.3.0`).
-- En curso (**Fase 4 `v0.4.0` — Opción 1 aprobada por Augusto, modo automático con subagentes**): `T-21` (`[DELICADA]`) — Reportes de errores de contenido (`public.content_reports`, RLS, `submit_content_report`, `resolve_content_report` y triaje en `/admin`). Borrador de prompt en validación por subagente Revisor limpio.
+- Recién fusionada (`T-21`, `#60`, `d9bb42b`, `[DELICADA]`): Reportes de errores de contenido (`public.content_reports`, RLS, `submit_content_report`, `resolve_content_report`, `<ContentReportPanel>` y triaje en `/admin`) con `APROBADO` del Revisor a la 1.ª ronda y CI verde a la primera.
+- En curso (**Fase 4 `v0.4.0` — modo automático con subagentes**): `T-22` — Perfil editable del estudiante (`/profile`, actualización de `display_name` sobre `public.profiles` sin cambios en BD). Prompt guardado en `docs/prompts/T-22.md`.
 - Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
-- Próximas tareas en automático tras `T-21`: `T-22` (Perfil editable `/profile`) y `T-23` (Filtros por nivel en Centro de Repaso + cierre `v0.4.0`).
+- Próxima tarea en automático tras `T-22`: `T-23` (Filtros por nivel en Centro de Repaso + cierre `v0.4.0`).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -48,8 +48,8 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-21 Reportes de contenido (`content_reports`, RLS, RPC y `/admin`) | Subagente Coder T-21 | `t-21-reportes-contenido` | local | — | 🛠️ En curso | 2026-12-28 | | | | `[DELICADA]` Prompt `APTO` en `docs/prompts/T-21.md`; en ejecución automática por subagente Coder |
-| T-22 Perfil editable del estudiante (`/profile`) | — | — | — | — | ⏳ Pendiente | | | | | Edición de `display_name` sobre `public.profiles` (0 cambios BD) |
+| T-21 Reportes de contenido (`content_reports`, RLS, RPC y `/admin`) | Subagente Coder T-21 | `t-21-reportes-contenido` | local | #60 | ✅ Fusionada | 2026-12-28 | `d9bb42b` | 1 | 3 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda (subagentes limpios); `content_reports`, anti-spam 20 con `pg_advisory_xact_lock`, `<ContentReportPanel>` y triaje en `/admin` |
+| T-22 Perfil editable del estudiante (`/profile`) | Subagente Coder T-22 | `t-22-perfil-estudiante` | local | — | 🛠️ En curso | 2026-12-28 | | | | Prompt guardado en `docs/prompts/T-22.md`; edición de `display_name` sobre `public.profiles` (0 cambios BD) |
 | T-23 Filtros por nivel en Smart Review y cierre `v0.4.0` | — | — | — | — | ⏳ Pendiente | | | | | Filtro `A1`/`A2`/`B1` en `/review` + `CHANGELOG.md` `v0.4.0` |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
@@ -69,5 +69,5 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 - Ninguno pendiente del Vertical Slice (`docs/DEPLOY.md`, `docs/PRIVACIDAD_Y_TERMINOS.md` y `CHANGELOG.md` creados y fusionados en `main`).
 
 ## Métricas (actualizar al cerrar cada tarea)
-- Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 10
-- CI verde al primer intento: 20 / 20 · Lecciones anotadas: 20
+- Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 11
+- CI verde al primer intento: 21 / 21 · Lecciones anotadas: 21
