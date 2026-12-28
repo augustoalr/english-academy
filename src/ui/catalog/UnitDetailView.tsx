@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   buildLessonPath,
+  buildUnitAssessmentPath,
   PRIVATE_HOME_ROUTE,
 } from '../../domain/authRoutes';
 import type {
@@ -19,6 +20,7 @@ import {
   CheckCircleIcon,
   ClockIcon,
   CompassIcon,
+  GraduationCapIcon,
   LockIcon,
 } from '../components/Icons';
 import { LoadingState } from '../components/LoadingState';
@@ -332,6 +334,82 @@ export function UnitDetailView({
                 })}
               </ol>
             )}
+          </section>
+
+          <section
+            aria-labelledby="unit-assessment-card-heading"
+            className="space-y-4 rounded-card border border-border-subtle bg-surface-card p-6 shadow-card"
+          >
+            {(() => {
+              const isAssessmentUnlocked =
+                loadState.data.publishedLessonsCount > 0 &&
+                loadState.data.completedLessonsCount >=
+                  loadState.data.publishedLessonsCount;
+              const assessCard = es.catalog.unitDetail.assessmentCard;
+
+              return (
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-border-subtle bg-surface-english text-ink-action">
+                      <GraduationCapIcon className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2
+                          id="unit-assessment-card-heading"
+                          className="ea-heading font-bold text-ink-primary break-words"
+                        >
+                          {assessCard.title}
+                        </h2>
+                        {isAssessmentUnlocked ? (
+                          <StatusBadge
+                            label={assessCard.unlockedBadge}
+                            variant="success"
+                          />
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 text-ink-muted">
+                            <LockIcon className="h-4 w-4" />
+                            <StatusBadge
+                              label={assessCard.lockedBadge}
+                              variant="neutral"
+                            />
+                          </span>
+                        )}
+                      </div>
+                      <p className="ea-caption text-ink-secondary break-words">
+                        {assessCard.description}
+                      </p>
+                      <p className="ea-caption font-medium text-ink-muted break-words">
+                        {isAssessmentUnlocked
+                          ? assessCard.unlockedNote
+                          : `${assessCard.lockedProgressPrefix} ${loadState.data.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${loadState.data.publishedLessonsCount}.`}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={!isAssessmentUnlocked}
+                    onClick={() =>
+                      onNavigate(buildUnitAssessmentPath(loadState.data.id))
+                    }
+                    className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-4 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {!isAssessmentUnlocked ? (
+                      <LockIcon className="h-4 w-4" />
+                    ) : null}
+                    <span>
+                      {isAssessmentUnlocked
+                        ? assessCard.openButtonLabel
+                        : assessCard.lockedButtonLabel}
+                    </span>
+                    {isAssessmentUnlocked ? (
+                      <ArrowRightIcon className="h-4 w-4" />
+                    ) : null}
+                  </button>
+                </div>
+              );
+            })()}
           </section>
 
           <section

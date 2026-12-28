@@ -3,6 +3,7 @@ import {
   ADMIN_ROUTE,
   buildLessonPath,
   buildLoginPathWithReturn,
+  buildUnitAssessmentPath,
   buildUnitPath,
   extractReturnPathFromSearch,
   hasSensitiveAuthParams,
@@ -119,6 +120,23 @@ describe('authRoutes y prevención de open-redirect', () => {
     expect(buildLessonPath('A1-U01-L01')).toBe('/lessons/A1-U01-L01');
 
     expect(parseAppRoute('/units/A1-U01/extra')).toBeNull();
+    expect(parseAppRoute('/units/A1-U01/assessment')).toEqual({
+      kind: 'unit_assessment',
+      unitId: 'A1-U01',
+    });
+    expect(parseAppRoute('/units/A1-U01/assessment/')).toEqual({
+      kind: 'unit_assessment',
+      unitId: 'A1-U01',
+    });
+    expect(isKnownAppRoute('/units/A1-U01/assessment')).toBe(true);
+    expect(resolveAppRoute('/units/A1-U01/assessment')).toBe(
+      '/units/A1-U01/assessment',
+    );
+    expect(buildUnitAssessmentPath('A1-U01')).toBe('/units/A1-U01/assessment');
+    expect(parseAppRoute('/units/invalid$id/assessment')).toBeNull();
+    expect(buildLoginPathWithReturn('/units/A1-U01/assessment')).toBe(
+      '/login?returnTo=%2Funits%2FA1-U01%2Fassessment',
+    );
     expect(parseAppRoute('/units/invalid$id')).toBeNull();
     expect(parseAppRoute('/lessons/invalid.id')).toBeNull();
     expect(isKnownAppRoute('/otra-ruta')).toBe(false);

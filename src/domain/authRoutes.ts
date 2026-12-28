@@ -16,6 +16,7 @@ export const PUBLIC_LEGAL_ROUTES = [PRIVACY_ROUTE, TERMS_ROUTE] as const;
 export type PublicAuthRoute = (typeof PUBLIC_AUTH_ROUTES)[number];
 export type PublicLegalRoute = (typeof PUBLIC_LEGAL_ROUTES)[number];
 export type UnitCatalogRoute = `/units/${string}`;
+export type UnitAssessmentRoute = `/units/${string}/assessment`;
 export type LessonPlayerRoute = `/lessons/${string}`;
 export type AppRoute =
   | typeof PRIVATE_HOME_ROUTE
@@ -24,6 +25,7 @@ export type AppRoute =
   | PublicAuthRoute
   | PublicLegalRoute
   | UnitCatalogRoute
+  | UnitAssessmentRoute
   | LessonPlayerRoute;
 
 export type ParsedAppRoute =
@@ -33,6 +35,7 @@ export type ParsedAppRoute =
   | { readonly kind: 'public_auth'; readonly route: PublicAuthRoute }
   | { readonly kind: 'public_legal'; readonly route: PublicLegalRoute }
   | { readonly kind: 'unit'; readonly unitId: string }
+  | { readonly kind: 'unit_assessment'; readonly unitId: string }
   | { readonly kind: 'lesson'; readonly lessonId: string };
 
 const SAFE_ROUTE_PARAM_PATTERN = /^[A-Za-z0-9_-]+$/;
@@ -77,6 +80,10 @@ export function buildUnitPath(unitId: string): UnitCatalogRoute {
   return `/units/${unitId}`;
 }
 
+export function buildUnitAssessmentPath(unitId: string): UnitAssessmentRoute {
+  return `/units/${unitId}/assessment`;
+}
+
 export function buildLessonPath(lessonId: string): LessonPlayerRoute {
   return `/lessons/${lessonId}`;
 }
@@ -106,6 +113,7 @@ export function parseAppRoute(pathname: string): ParsedAppRoute | null {
   const segments = normalized.split('/').filter((segment) => segment.length > 0);
   const prefix = segments[0];
   const param = segments[1];
+  const suffix = segments[2];
   if (segments.length === 2 && prefix && param) {
     if (prefix === 'units' && isValidRouteParam(param)) {
       return { kind: 'unit', unitId: param };
@@ -113,6 +121,16 @@ export function parseAppRoute(pathname: string): ParsedAppRoute | null {
     if (prefix === 'lessons' && isValidRouteParam(param)) {
       return { kind: 'lesson', lessonId: param };
     }
+  }
+
+  if (
+    segments.length === 3 &&
+    prefix === 'units' &&
+    param &&
+    isValidRouteParam(param) &&
+    suffix === 'assessment'
+  ) {
+    return { kind: 'unit_assessment', unitId: param };
   }
 
   return null;
@@ -141,6 +159,8 @@ export function resolveAppRoute(pathname: string): AppRoute {
       return parsed.route;
     case 'unit':
       return buildUnitPath(parsed.unitId);
+    case 'unit_assessment':
+      return buildUnitAssessmentPath(parsed.unitId);
     case 'lesson':
       return buildLessonPath(parsed.lessonId);
   }

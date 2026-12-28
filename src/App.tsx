@@ -28,6 +28,10 @@ import {
   smartReviewService as defaultSmartReviewService,
   type SmartReviewService,
 } from './services/smartReviewService';
+import {
+  unitAssessmentService as defaultUnitAssessmentService,
+  type UnitAssessmentService,
+} from './services/unitAssessmentService';
 import { AppShell } from './ui/AppShell';
 import {
   createBrowserNavigationAdapter,
@@ -43,6 +47,7 @@ export interface AppProps {
   readonly lessonProgressService?: LessonProgressService;
   readonly smartReviewService?: SmartReviewService;
   readonly adminPublishingService?: AdminPublishingService;
+  readonly unitAssessmentService?: UnitAssessmentService;
   readonly navigation?: NavigationAdapter;
 }
 
@@ -55,6 +60,7 @@ export function App({
   lessonProgressService = defaultLessonProgressService,
   smartReviewService = defaultSmartReviewService,
   adminPublishingService = defaultAdminPublishingService,
+  unitAssessmentService = defaultUnitAssessmentService,
   navigation,
 }: AppProps) {
   const resolvedReadiness = readiness ?? authService.getReadiness();
@@ -73,6 +79,7 @@ export function App({
       lessonProgressService={lessonProgressService}
       smartReviewService={smartReviewService}
       adminPublishingService={adminPublishingService}
+      unitAssessmentService={unitAssessmentService}
       navigation={resolvedNavigation}
     />
   );
