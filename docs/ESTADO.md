@@ -1,13 +1,13 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-28 11:18 (+04:00) por Manager
-Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APRENDIZAJE.md`
+Última actualización: 2026-12-28 12:18 (+04:00) por Manager
+Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Recién fusionada: `T-16` (PR #45, `b5afebc`) — Nuevas secciones (`reading`, `listening` en fallback textual sin `<audio>`), los 5 nuevos tipos de ejercicio accesibles (`MatchingExercise`, `sentence_transformation`, `short_answer`, `reading_comprehension`, `true_false`), evidencia post-acierto y estado bloqueado con prerrequisito en `UnitDetailView` (CI `verify` verde a la 1.ª ronda; desplegado en `https://english-academy-9xa.pages.dev`).
-- En curso (Fase 2 — `v0.2.0`): `T-17` (`[DELICADA]`) — Evaluación de unidad `A1-U01-ASSESS` (10 preguntas en servidor + umbral configurable `80 %` + tarea productiva guiada sin IA) y cierre `v0.2.0` (prompt validado `APTO` por el Revisor, guardado en `docs/prompts/T-17.md`, conversación `"T-17 evaluacion-unidad"`, rama `t-17-evaluacion-unidad-v020`).
-- Pendiente del humano: Probar `T-16` en vivo (`PASÓ` / `FALLÓ` / `NO PUDE PROBAR`) y revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de invitar usuarios reales externos.
-- Próximo hito tras `T-17`: cierre completo de Fase 2 (`A1-U01` 5 lecciones + evaluación `A1-U01-ASSESS`), migración en `english-academy-dev` y etiquetado SemVer `v0.2.0` con aprobación de Augusto.
+- Recién fusionada (**Fase 2 `v0.2.0` 100 % completada en código**): `T-17` (`[DELICADA]`, PR #48, `d79f1d2`) — Evaluación de unidad `A1-U01-ASSESS` (10 ítems objetivos + lectura + tarea productiva guiada sin IA, calificación atómica en servidor `submit_unit_assessment`, RLS y semilla idempotente) y documentación `v0.2.0` (`CHANGELOG.md`, `ARQUITECTURA.md`, `PRUEBAS.md`, `PRIVACIDAD_Y_TERMINOS.md`). Revisor `APROBADO` a la 1.ª ronda, CI `verify` verde (`17 / 17`) y migración aplicada en `english-academy-dev`.
+- Modo operativo activo (2026-12-28): **automatización con subagentes internos (`invoke_subagent`)** manteniendo aislamiento estricto de roles (Revisor limpio + Coder limpio por tarea, `R-02`, `R-07`, `R-15`).
+- Pendiente del humano: (1) Validar prueba funcional de Fase 2 / `T-17` en `https://english-academy-9xa.pages.dev` (`PASÓ` / `FALLÓ` / `NO PUDE PROBAR`), (2) autorizar el etiquetado SemVer `v0.2.0` y elegir la siguiente fase de producto (`Fase 3`), y (3) revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
+- Próximo hito: etiquetar `v0.2.0` y arrancar Fase 3 en modo subagentes automático tras el OK de producto de Augusto.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -34,7 +34,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Lecciones: `docs/APREND
 | T-14 Motor servidor 5 nuevos tipos de ejercicio | T-14 motor-ejercicios | `t-14-motor-ejercicios-fase2` | local | #40 | ✅ Fusionada | 2026-12-26 | `1bbe8a9` | 1 | 2 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (Security Advisor OK) |
 | T-15 Semilla completa `A1-U01` (`L02`–`L05`) y desbloqueo | T-15 semilla-a1-u01 | `t-15-semilla-a1-u01-desbloqueo` | local | #43 | ✅ Fusionada | 2026-12-26 | `061092b` | 1 | 4 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (5 lecciones, 30 ejercicios, 9 `review_items`, Security Advisor OK) |
 | T-16 Nuevas secciones y ejercicios accesibles en UI | T-16 ui-ejercicios-fase2 | `t-16-ui-ejercicios-fase2` | local | #45 | ✅ Fusionada | 2026-12-26 | `b5afebc` | 1 | 0 | CI verde a la primera; 8 tipos en `ExerciseRenderer`, `MatchingExercise` accesible, evidencia post-acierto, `reading`/`listening` y bloqueo visual |
-| T-17 Evaluación de unidad `A1-U01-ASSESS` y cierre `v0.2.0` | T-17 evaluacion-unidad | `t-17-evaluacion-unidad-v020` | local | — | 🛠️ En curso | 2026-12-28 | | | | `[DELICADA]` Prompt `APTO` en `docs/prompts/T-17.md` (10 preguntas en servidor + umbral `80 %` + `CHANGELOG.md` `v0.2.0`) |
+| T-17 Evaluación de unidad `A1-U01-ASSESS` y cierre `v0.2.0` | T-17 evaluacion-unidad | `t-17-evaluacion-unidad-v020` | local | #48 | ✅ Fusionada | 2026-12-28 | `d79f1d2` | 1 | 4 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; migración aplicada en `english-academy-dev` (10 ítems, 10 claves aisladas, Security Advisor OK); cierra Fase 2 (`v0.2.0`) |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
@@ -54,4 +54,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 9
-- CI verde al primer intento: 16 / 16 · Lecciones anotadas: 16
+- CI verde al primer intento: 17 / 17 · Lecciones anotadas: 17
