@@ -1,3 +1,4 @@
+import { resolveNeuralAudioUrl } from '../domain/neuralAudioManifest';
 import {
   clampSpeechRate,
   sanitizeSpeechSegments,
@@ -6,6 +7,7 @@ import {
   type SpeechPlaybackRate,
   type SpeechSegment,
   type SpeechVoiceDescriptor,
+  type SpeechVoiceVariant,
 } from '../domain/speechAudio';
 
 export interface SpeechPlaybackCallbacks {
@@ -57,6 +59,16 @@ export interface SpeechSynthesisLike<
   readonly resume: () => void;
 }
 
+export interface MediaAudioElementLike {
+  src: string;
+  playbackRate: number;
+  currentTime: number;
+  onended: (() => void) | null;
+  onerror: (() => void) | null;
+  readonly play: () => Promise<void> | void;
+  readonly pause: () => void;
+}
+
 export interface SpeechSynthesisHost<
   TVoice extends SpeechVoiceDescriptor = SpeechVoiceDescriptor,
 > {
@@ -64,6 +76,12 @@ export interface SpeechSynthesisHost<
   readonly createUtterance?: (
     text: string,
   ) => SpeechSynthesisUtteranceLike<TVoice>;
+  readonly createMediaAudio?: (url: string) => MediaAudioElementLike;
+  readonly resolveAudioUrl?: (
+    text: string,
+    accent: SpeechAccent,
+    voiceVariant: SpeechVoiceVariant,
+  ) => string | null;
 }
 
 const IGNORED_SPEECH_ERRORS: ReadonlySet<string> = new Set([
@@ -71,6 +89,43 @@ const IGNORED_SPEECH_ERRORS: ReadonlySet<string> = new Set([
   'canceled',
   'cancelled',
 ]);
+
+let cachedBrowserAudioCtor: typeof window.Audio | null = null;
+let cachedBrowserCanPlayMpeg = false;
+
+function resolveBrowserMediaAudioHost(): {
+  readonly createMediaAudio: (url: string) => MediaAudioElementLike;
+} | null {
+  if (typeof window === 'undefined' || typeof window.Audio !== 'function') {
+    return null;
+  }
+
+  const AudioCtor = window.Audio;
+  if (cachedBrowserAudioCtor !== AudioCtor) {
+    cachedBrowserAudioCtor = AudioCtor;
+    cachedBrowserCanPlayMpeg = false;
+    try {
+      const probe = new AudioCtor();
+      cachedBrowserCanPlayMpeg =
+        typeof probe.canPlayType === 'function' &&
+        probe.canPlayType('audio/mpeg') !== '';
+    } catch {
+      cachedBrowserCanPlayMpeg = false;
+    }
+  }
+
+  if (!cachedBrowserCanPlayMpeg) {
+    return null;
+  }
+
+  return {
+    createMediaAudio: (url: string) => {
+      const audio = new AudioCtor(url);
+      audio.preload = 'auto';
+      return audio as unknown as MediaAudioElementLike;
+    },
+  };
+}
 
 function resolveBrowserSpeechHost(): SpeechSynthesisHost<SpeechSynthesisVoice> | null {
   if (typeof window === 'undefined') {
@@ -122,6 +177,7 @@ export function createSpeechAudioService<
 >(env?: SpeechSynthesisHost<TVoice>): SpeechAudioService {
   let sessionToken = 0;
   let activeOnCancel: (() => void) | null = null;
+  let activeMediaAudio: MediaAudioElementLike | null = null;
 
   const notifyActiveCancel = (): void => {
     const prevCancel = activeOnCancel;
@@ -136,62 +192,133 @@ export function createSpeechAudioService<
     }
   };
 
-  const getActiveHost = (): {
-    readonly synthesis: SpeechSynthesisLike<TVoice>;
-    readonly createUtterance: (
-      text: string,
-    ) => SpeechSynthesisUtteranceLike<TVoice>;
-  } | null => {
-    const resolved =
-      env !== undefined
-        ? env
-        : (resolveBrowserSpeechHost() as SpeechSynthesisHost<TVoice> | null);
+  const stopActiveMediaAudio = (): void => {
+    const currentAudio = activeMediaAudio;
+    activeMediaAudio = null;
+    if (!currentAudio) {
+      return;
+    }
+    currentAudio.onended = null;
+    currentAudio.onerror = null;
+    try {
+      currentAudio.pause();
+    } catch {
+      // Safe no-op if the media element rejects pause
+    }
+    try {
+      currentAudio.currentTime = 0;
+    } catch {
+      // Safe no-op if currentTime is not seekable yet
+    }
+  };
 
-    if (!resolved?.speechSynthesis || !resolved.createUtterance) {
-      return null;
+  const getActiveChannels = (): {
+    readonly speech: {
+      readonly synthesis: SpeechSynthesisLike<TVoice>;
+      readonly createUtterance: (
+        text: string,
+      ) => SpeechSynthesisUtteranceLike<TVoice>;
+    } | null;
+    readonly media: {
+      readonly createMediaAudio: (url: string) => MediaAudioElementLike;
+    } | null;
+    readonly resolveAudioUrl: (
+      text: string,
+      accent: SpeechAccent,
+      voiceVariant: SpeechVoiceVariant,
+    ) => string | null;
+  } => {
+    if (env !== undefined) {
+      return {
+        speech:
+          env.speechSynthesis && env.createUtterance
+            ? {
+                synthesis: env.speechSynthesis,
+                createUtterance: env.createUtterance,
+              }
+            : null,
+        media: env.createMediaAudio
+          ? { createMediaAudio: env.createMediaAudio }
+          : null,
+        resolveAudioUrl: env.resolveAudioUrl ?? resolveNeuralAudioUrl,
+      };
     }
 
+    const browserSpeech =
+      resolveBrowserSpeechHost() as SpeechSynthesisHost<TVoice> | null;
+    const browserMedia = resolveBrowserMediaAudioHost();
+
     return {
-      synthesis: resolved.speechSynthesis,
-      createUtterance: resolved.createUtterance,
+      speech:
+        browserSpeech?.speechSynthesis && browserSpeech.createUtterance
+          ? {
+              synthesis: browserSpeech.speechSynthesis,
+              createUtterance: browserSpeech.createUtterance,
+            }
+          : null,
+      media: browserMedia,
+      resolveAudioUrl: resolveNeuralAudioUrl,
     };
   };
 
-  const isSupported = (): boolean => getActiveHost() !== null;
+  const isSupported = (): boolean => {
+    const channels = getActiveChannels();
+    return channels.media !== null || channels.speech !== null;
+  };
 
   const stop = (): void => {
     sessionToken += 1;
+    stopActiveMediaAudio();
+    const channels = getActiveChannels();
+    if (channels.speech) {
+      try {
+        channels.speech.synthesis.cancel();
+      } catch {
+        // Safe no-op if the browser synthesis engine rejects cancel
+      }
+    }
     notifyActiveCancel();
-    const host = getActiveHost();
-    if (!host) {
-      return;
-    }
-    try {
-      host.synthesis.cancel();
-    } catch {
-      // Safe no-op if the browser synthesis engine rejects cancel
-    }
   };
 
   const pause = (): void => {
-    const host = getActiveHost();
-    if (!host) {
+    if (activeMediaAudio !== null) {
+      try {
+        activeMediaAudio.pause();
+      } catch {
+        // Safe no-op if the media element rejects pause
+      }
+      return;
+    }
+
+    const channels = getActiveChannels();
+    if (!channels.speech) {
       return;
     }
     try {
-      host.synthesis.pause();
+      channels.speech.synthesis.pause();
     } catch {
       // Safe no-op if the browser synthesis engine rejects pause
     }
   };
 
   const resume = (): void => {
-    const host = getActiveHost();
-    if (!host) {
+    if (activeMediaAudio !== null) {
+      try {
+        void Promise.resolve(activeMediaAudio.play()).catch(() => {
+          // Ignore resume play rejection without unhandled promise rejection
+        });
+      } catch {
+        // Safe no-op if the media element throws synchronously on resume
+      }
+      return;
+    }
+
+    const channels = getActiveChannels();
+    if (!channels.speech) {
       return;
     }
     try {
-      host.synthesis.resume();
+      channels.speech.synthesis.resume();
     } catch {
       // Safe no-op if the browser synthesis engine rejects resume
     }
@@ -202,8 +329,8 @@ export function createSpeechAudioService<
     options: SpeechPlaybackOptions,
     callbacks?: SpeechPlaybackCallbacks,
   ): boolean => {
-    const host = getActiveHost();
-    if (!host) {
+    const channels = getActiveChannels();
+    if (!channels.media && !channels.speech) {
       return false;
     }
 
@@ -215,39 +342,53 @@ export function createSpeechAudioService<
 
     sessionToken += 1;
     const activeToken = sessionToken;
+    stopActiveMediaAudio();
+    if (channels.speech) {
+      try {
+        channels.speech.synthesis.cancel();
+      } catch {
+        // Ignore cancel errors before starting fresh playback
+      }
+    }
     notifyActiveCancel();
     if (activeToken !== sessionToken) {
       return false;
     }
     activeOnCancel = callbacks?.onCancel ?? null;
 
-    try {
-      host.synthesis.cancel();
-    } catch {
-      // Ignore cancel errors before starting fresh playback
-    }
-
     const defaultAccent: SpeechAccent = options.accent ?? 'en-US';
     const playbackRate = clampSpeechRate(options.rate ?? 1);
 
-    const speakSegmentAt = (index: number): boolean => {
+    const failSession = (): void => {
+      if (activeToken !== sessionToken) {
+        return;
+      }
+      sessionToken += 1;
+      stopActiveMediaAudio();
+      activeOnCancel = null;
+      callbacks?.onError?.();
+    };
+
+    const speakSegmentWithSpeech = (
+      index: number,
+      segment: SpeechSegment,
+      segmentAccent: SpeechAccent,
+      alreadyNotifiedStart: boolean,
+    ): boolean => {
       if (activeToken !== sessionToken) {
         return false;
       }
 
-      const segment = sanitizedSegments[index];
-      if (!segment) {
-        activeOnCancel = null;
-        callbacks?.onEnd?.();
-        return true;
+      if (!channels.speech) {
+        failSession();
+        return false;
       }
 
-      const segmentAccent: SpeechAccent = segment.accent ?? defaultAccent;
-      const utterance = host.createUtterance(segment.text);
+      const utterance = channels.speech.createUtterance(segment.text);
       utterance.lang = segmentAccent;
       utterance.rate = playbackRate;
 
-      const voices = getSafeVoices(host.synthesis);
+      const voices = getSafeVoices(channels.speech.synthesis);
       const voiceIndex = selectPreferredVoiceIndex(voices, segmentAccent);
       if (voiceIndex >= 0 && voices[voiceIndex]) {
         utterance.voice = voices[voiceIndex]!;
@@ -271,28 +412,137 @@ export function createSpeechAudioService<
         if (IGNORED_SPEECH_ERRORS.has(errorCode)) {
           return;
         }
-        sessionToken += 1;
-        activeOnCancel = null;
-        callbacks?.onError?.();
+        failSession();
       };
 
-      callbacks?.onSegmentStart?.(index, segment.id);
+      if (!alreadyNotifiedStart) {
+        callbacks?.onSegmentStart?.(index, segment.id);
 
+        if (activeToken !== sessionToken) {
+          return false;
+        }
+      }
+
+      try {
+        channels.speech.synthesis.speak(utterance);
+        return true;
+      } catch {
+        failSession();
+        return false;
+      }
+    };
+
+    const speakSegmentAt = (index: number): boolean => {
       if (activeToken !== sessionToken) {
         return false;
       }
 
-      try {
-        host.synthesis.speak(utterance);
+      const segment = sanitizedSegments[index];
+      if (!segment) {
+        stopActiveMediaAudio();
+        activeOnCancel = null;
+        callbacks?.onEnd?.();
         return true;
-      } catch {
-        if (activeToken === sessionToken) {
-          sessionToken += 1;
-          activeOnCancel = null;
-          callbacks?.onError?.();
-        }
-        return false;
       }
+
+      const segmentAccent: SpeechAccent = segment.accent ?? defaultAccent;
+      const voiceVariant: SpeechVoiceVariant =
+        segment.voiceVariant ?? 'default';
+
+      let audioUrl: string | null = null;
+      if (channels.media) {
+        try {
+          audioUrl = channels.resolveAudioUrl(
+            segment.text,
+            segmentAccent,
+            voiceVariant,
+          );
+        } catch {
+          audioUrl = null;
+        }
+      }
+
+      if (audioUrl !== null && channels.media) {
+        let audio: MediaAudioElementLike;
+        try {
+          audio = channels.media.createMediaAudio(audioUrl);
+        } catch {
+          return speakSegmentWithSpeech(index, segment, segmentAccent, false);
+        }
+
+        let settled = false;
+        const detachAudio = (): void => {
+          audio.onended = null;
+          audio.onerror = null;
+          if (activeMediaAudio === audio) {
+            activeMediaAudio = null;
+          }
+        };
+
+        const fallbackFromMediaError = (
+          alreadyNotifiedStart: boolean,
+        ): boolean => {
+          if (settled || activeToken !== sessionToken) {
+            return false;
+          }
+          settled = true;
+          detachAudio();
+          try {
+            audio.pause();
+          } catch {
+            // Safe no-op on failed media element
+          }
+          return speakSegmentWithSpeech(
+            index,
+            segment,
+            segmentAccent,
+            alreadyNotifiedStart,
+          );
+        };
+
+        audio.playbackRate = playbackRate;
+        activeMediaAudio = audio;
+
+        audio.onended = () => {
+          if (settled || activeToken !== sessionToken) {
+            return;
+          }
+          settled = true;
+          detachAudio();
+          speakSegmentAt(index + 1);
+        };
+
+        audio.onerror = () => {
+          fallbackFromMediaError(true);
+        };
+
+        callbacks?.onSegmentStart?.(index, segment.id);
+
+        if (activeToken !== sessionToken) {
+          settled = true;
+          detachAudio();
+          try {
+            audio.pause();
+          } catch {
+            // Safe no-op
+          }
+          return false;
+        }
+
+        try {
+          const playResult = audio.play();
+          if (playResult && typeof playResult.then === 'function') {
+            void playResult.catch(() => {
+              fallbackFromMediaError(true);
+            });
+          }
+          return true;
+        } catch {
+          return fallbackFromMediaError(true);
+        }
+      }
+
+      return speakSegmentWithSpeech(index, segment, segmentAccent, false);
     };
 
     return speakSegmentAt(0);

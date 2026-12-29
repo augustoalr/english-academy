@@ -1409,7 +1409,7 @@ export const es = {
     unsupportedNotice:
       'Tu navegador actual no dispone de síntesis de voz en inglés. Puedes seguir el texto completo con la guía de lectura.',
     browserVoiceHint:
-      'Voz sintetizada por tu navegador en inglés (sin audio externo).',
+      'Audio en inglés con voces integradas (con respaldo de voz del navegador).',
     playButton: 'Escuchar',
     pauseButton: 'Pausar',
     resumeButton: 'Reanudar',

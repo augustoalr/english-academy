@@ -20,8 +20,11 @@ import {
   type LessonProgressSummary,
 } from '../../domain/lessonProgress';
 import {
+  normalizeSpeechClipText,
+  resolveSpeakerVoiceVariant,
   suggestSpeechRateFromWpm,
   type SpeechSegment,
+  type SpeechVoiceVariant,
 } from '../../domain/speechAudio';
 import { es } from '../../i18n/es';
 import {
@@ -65,6 +68,28 @@ function parseTranscriptLines(
         text: match[2]!.trim(),
       };
     });
+}
+
+function createSpeakerVoiceVariantResolver(): (
+  speaker: string | null | undefined,
+) => SpeechVoiceVariant {
+  const speakerOrder = new Map<string, number>();
+
+  return (speaker) => {
+    if (typeof speaker !== 'string') {
+      return 'default';
+    }
+    const normalizedSpeaker = normalizeSpeechClipText(speaker);
+    if (normalizedSpeaker.length === 0) {
+      return 'default';
+    }
+    let speakerIndex = speakerOrder.get(normalizedSpeaker);
+    if (speakerIndex === undefined) {
+      speakerIndex = speakerOrder.size;
+      speakerOrder.set(normalizedSpeaker, speakerIndex);
+    }
+    return resolveSpeakerVoiceVariant(speakerIndex);
+  };
 }
 
 export interface LessonSectionRendererProps {
@@ -381,11 +406,13 @@ export function LessonSectionRenderer({
       );
 
     case 'dialogue': {
+      const resolveVoiceVariant = createSpeakerVoiceVariantResolver();
       const dialogueSegments: readonly SpeechSegment[] = section.turns.map(
         (turn, index) => ({
           id: `${section.section_id}-turn-${index}`,
           text: turn.en,
           speaker: turn.speaker,
+          voiceVariant: resolveVoiceVariant(turn.speaker),
         }),
       );
 
@@ -619,11 +646,13 @@ export function LessonSectionRenderer({
 
     case 'listening': {
       const transcriptLines = parseTranscriptLines(section.transcript_en);
+      const resolveVoiceVariant = createSpeakerVoiceVariantResolver();
       const listeningSegments: readonly SpeechSegment[] = transcriptLines.map(
         (line, index) => ({
           id: `${section.section_id}-line-${index}`,
           text: line.text,
           speaker: line.speaker,
+          voiceVariant: resolveVoiceVariant(line.speaker),
         }),
       );
       const suggestedRate = suggestSpeechRateFromWpm(

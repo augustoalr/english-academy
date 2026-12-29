@@ -114,6 +114,9 @@ describe('Cloudflare Pages deployment configuration', () => {
     expect(scriptSrc).not.toContain("'unsafe-eval'");
     expect(scriptSrc).not.toContain("'unsafe-inline'");
 
+    expect(directives.get('media-src')).toContain("'self'");
+    expect(directives.get('media-src')).toEqual(["'self'"]);
+
     const connectSrc = directives.get('connect-src') ?? [];
     expect(connectSrc).toContain("'self'");
     expect(connectSrc).toContain('https://*.supabase.co');
@@ -126,6 +129,11 @@ describe('Cloudflare Pages deployment configuration', () => {
 
     const assetsHeaders = sections.get('/assets/*');
     expect(assetsHeaders?.get('Cache-Control')).toBe(
+      'public, max-age=31536000, immutable',
+    );
+
+    const audioHeaders = sections.get('/audio/*');
+    expect(audioHeaders?.get('Cache-Control')).toBe(
       'public, max-age=31536000, immutable',
     );
 
