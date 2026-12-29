@@ -1,12 +1,13 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-29 07:05 (+04:00) por Manager
+Última actualización: 2026-12-29 07:35 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Recién liberada: **Fase 4 (`v0.4.0`)** validada por Augusto (`PASÓ`) y etiquetada como `v0.4.0` (`package.json` en `0.4.0`).
-- En curso (**decisión de producto Opción A aprobada por Augusto, modo automático con subagentes**): `T-24` (`[DELICADA]`) — Exigir acierto mínimo (`>= 80 %`) en servidor (`public.complete_lesson`) para completar lecciones y desbloquear la siguiente. Prompt `APTO` a la 1.ª ronda en `docs/prompts/T-24.md`; en ejecución automática por subagente Coder.
-- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
+- Recién liberada y etiquetada: **Fase 4 (`v0.4.0`)** validada por Augusto (`PASÓ`) y etiquetada como `v0.4.0` (`package.json` en `0.4.0`, commit `b0be098`).
+- Recién fusionada y desplegada (`T-24`, `#68`, `5a00f6d`, `[DELICADA]` — Opción A aprobada por Augusto): acierto mínimo del **`80 %`** en servidor (`public.complete_lesson`) para completar lecciones y desbloquear la siguiente, con prompt `APTO` y PR `APROBADO` a la 1.ª ronda (24/24 CI verde a la primera) y migración aplicada en `english-academy-dev` (`DEPLOY OK`, 2 filas históricas intactas, 0 alertas nuevas).
+- Pendiente del humano:
+  1. Probar `T-24` en `https://english-academy-9xa.pages.dev` (`PASÓ` / `FALLÓ`) y decidir el siguiente bloque de producto (Opción 1: Audio/YouTube listening lab · Opción 2: Nuevas unidades `A1/A2/B1-U02` · Opción 3: Pausar para revisión legal de `docs/PRIVACIDAD_Y_TERMINOS.md` y piloto con usuarios adultos `+18`).
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -55,7 +56,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-24 Acierto mínimo (`>= 80 %`) en `complete_lesson` | Subagente Coder T-24 | `t-24-acierto-minimo-leccion` | local | — | 🛠️ En curso | 2026-12-29 | | | | `[DELICADA]` Prompt `APTO` a la 1.ª ronda en `docs/prompts/T-24.md`; en ejecución por subagente Coder |
+| T-24 Acierto mínimo (`>= 80 %`) en `complete_lesson` | Subagente Coder T-24 | `t-24-acierto-minimo-leccion` | local | #68 | ✅ Fusionada | 2026-12-29 | `5a00f6d` | 1 | 0 | `[DELICADA]` Prompt `APTO` y PR `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (`DEPLOY OK`, 2 filas históricas intactas, 0 alertas nuevas) |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
@@ -75,4 +76,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 11
-- CI verde al primer intento: 23 / 23 · Lecciones anotadas: 23
+- CI verde al primer intento: 24 / 24 · Lecciones anotadas: 24
