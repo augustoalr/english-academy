@@ -90,6 +90,19 @@ export function buildUnitAssessmentPath(unitId: string): UnitAssessmentRoute {
   return `/units/${unitId}/assessment`;
 }
 
+export function buildUnitPlacementAssessmentPath(unitId: string): string {
+  return `/units/${unitId}/assessment?mode=placement`;
+}
+
+export function isPlacementModeSearch(search: string): boolean {
+  try {
+    const params = new URLSearchParams(search);
+    return params.get('mode') === 'placement';
+  } catch {
+    return false;
+  }
+}
+
 export function buildLessonPath(lessonId: string): LessonPlayerRoute {
   return `/lessons/${lessonId}`;
 }

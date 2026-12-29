@@ -25,8 +25,24 @@ const B1_MIGRATION_FILE = '20261228000200_seed_b1_u01_full.sql';
 const LEARNER_ID = '11111111-1111-4111-8111-111111111111';
 const ADMIN_ID = '33333333-3333-4333-8333-333333333333';
 
+const A1_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000000101';
 const A2_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000020101';
 const B1_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000030101';
+
+const A1_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
+  'A1-U01-ASSESS-Q01': { selected_option_id: 'b' },
+  'A1-U01-ASSESS-Q02': { selected_option_id: 'c' },
+  'A1-U01-ASSESS-Q03': { selected_option_id: 'b' },
+  'A1-U01-ASSESS-Q04': { text: 'it’s' },
+  'A1-U01-ASSESS-Q05': { text: "'re not" },
+  'A1-U01-ASSESS-Q06': { text: 'from' },
+  'A1-U01-ASSESS-Q07': { ordered_tokens: ['What', 'is', 'your', 'name?'] },
+  'A1-U01-ASSESS-Q08': {
+    ordered_tokens: ['This', 'is', 'my', 'colleague,', 'David.'],
+  },
+  'A1-U01-ASSESS-Q09': { selected_option_id: 'b' },
+  'A1-U01-ASSESS-Q10': { selected_option_id: 'false' },
+};
 
 const A2_LESSON_VERSIONS = [
   { lessonId: 'A2-U01-L01', versionId: '10000000-0000-4000-8000-000000020101' },
@@ -602,10 +618,53 @@ describe('T-18: Semilla completa de A2-U01 y B1-U01, idempotencia, aislamiento R
     });
   });
 
-  it('2. desbloqueo independiente por nivel (A2-L01 y B1-L01 abiertos sin A1) y bloqueo intra-unidad (L02 LESSON_LOCKED y ASSESS ASSESSMENT_LOCKED)', async () => {
+  it('2. bloqueo estricto por nivel (T-27: A2-L01 y B1-L01 bloqueadas sin examen de nivel) y bloqueo intra-unidad (L02 LESSON_LOCKED y ASSESS ASSESSMENT_LOCKED)', async () => {
     await createAuthUser(db, LEARNER_ID, 'Estudiante Multi-Nivel');
 
-    // Sin completar nada de A1, puede responder A2-U01-L01-EX01 y B1-U01-L01-EX01
+    // Sin aprobar A1-U01-ASSESS, A2-U01-L01 y B1-U01-L01 están bloqueadas -> LESSON_LOCKED
+    await expectPgError(
+      () =>
+        asAuthenticated(db, LEARNER_ID, (tx) =>
+          tx.query(
+            'select public.submit_exercise_attempt($1::uuid, $2::jsonb)',
+            [
+              '20000000-0000-4000-8000-000000020101',
+              JSON.stringify({ selected_option_id: 'b' }),
+            ],
+          ),
+        ),
+      'P0001',
+      'LESSON_LOCKED',
+    );
+
+    await expectPgError(
+      () =>
+        asAuthenticated(db, LEARNER_ID, (tx) =>
+          tx.query(
+            'select public.submit_exercise_attempt($1::uuid, $2::jsonb)',
+            [
+              '20000000-0000-4000-8000-000000030101',
+              JSON.stringify({ selected_option_id: 'b' }),
+            ],
+          ),
+        ),
+      'P0001',
+      'LESSON_LOCKED',
+    );
+
+    // Desbloquear A2 vía examen de salto (A1-U01-ASSESS >= 80 %)
+    const placementA1Res = await asAuthenticated(db, LEARNER_ID, (tx) =>
+      tx.query<{ res: unknown }>(
+        'select public.submit_level_placement_assessment($1::uuid, $2::jsonb) as res',
+        [A1_ASSESS_VERSION_ID, JSON.stringify(A1_ASSESS_PERFECT_RESPONSES)],
+      ),
+    );
+    expect(
+      SubmitUnitAssessmentResponseSchema.parse(placementA1Res.rows[0]?.res)
+        .passed,
+    ).toBe(true);
+
+    // Ahora A2-U01-L01-EX01 está abierta, pero A2-L02 y B1-L01 siguen bloqueadas
     const a2L01Res = await asAuthenticated(db, LEARNER_ID, (tx) =>
       tx.query<{ res: unknown }>(
         'select public.submit_exercise_attempt($1::uuid, $2::jsonb) as res',
@@ -619,20 +678,6 @@ describe('T-18: Semilla completa de A2-U01 y B1-U01, idempotencia, aislamiento R
     expect(parsedA2.is_correct).toBe(true);
     expect(parsedA2.exercise_id).toBe('A2-U01-L01-EX01');
 
-    const b1L01Res = await asAuthenticated(db, LEARNER_ID, (tx) =>
-      tx.query<{ res: unknown }>(
-        'select public.submit_exercise_attempt($1::uuid, $2::jsonb) as res',
-        [
-          '20000000-0000-4000-8000-000000030101',
-          JSON.stringify({ selected_option_id: 'b' }),
-        ],
-      ),
-    );
-    const parsedB1 = SubmitAttemptResponseSchema.parse(b1L01Res.rows[0]?.res);
-    expect(parsedB1.is_correct).toBe(true);
-    expect(parsedB1.exercise_id).toBe('B1-U01-L01-EX01');
-
-    // A2-U01-L02 y B1-U01-L02 bloqueadas hasta completar sus respectivas L01 -> P0001 LESSON_LOCKED
     await expectPgError(
       () =>
         asAuthenticated(db, LEARNER_ID, (tx) =>
@@ -654,8 +699,8 @@ describe('T-18: Semilla completa de A2-U01 y B1-U01, idempotencia, aislamiento R
           tx.query(
             'select public.submit_exercise_attempt($1::uuid, $2::jsonb)',
             [
-              '20000000-0000-4000-8000-000000030201',
-              JSON.stringify({ selected_option_id: 'a' }),
+              '20000000-0000-4000-8000-000000030101',
+              JSON.stringify({ selected_option_id: 'b' }),
             ],
           ),
         ),
@@ -663,7 +708,7 @@ describe('T-18: Semilla completa de A2-U01 y B1-U01, idempotencia, aislamiento R
       'LESSON_LOCKED',
     );
 
-    // A2-U01-ASSESS y B1-U01-ASSESS bloqueadas hasta completar sus 5 lecciones -> P0001 ASSESSMENT_LOCKED
+    // A2-U01-ASSESS estándar sigue bloqueada hasta completar sus 5 lecciones -> ASSESSMENT_LOCKED
     await expectPgError(
       () =>
         asAuthenticated(db, LEARNER_ID, (tx) =>
@@ -677,6 +722,50 @@ describe('T-18: Semilla completa de A2-U01 y B1-U01, idempotencia, aislamiento R
         ),
       'P0001',
       'ASSESSMENT_LOCKED',
+    );
+
+    // Desbloquear B1 vía examen de salto (A2-U01-ASSESS >= 80 %)
+    const placementA2Res = await asAuthenticated(db, LEARNER_ID, (tx) =>
+      tx.query<{ res: unknown }>(
+        'select public.submit_level_placement_assessment($1::uuid, $2::jsonb) as res',
+        [
+          A2_ASSESS_VERSION_ID,
+          JSON.stringify(A2_ASSESS_RESPONSES_WITH_ONE_ERROR),
+        ],
+      ),
+    );
+    expect(
+      SubmitUnitAssessmentResponseSchema.parse(placementA2Res.rows[0]?.res)
+        .passed,
+    ).toBe(true);
+
+    // Ahora B1-U01-L01-EX01 está abierta, pero B1-L02 sigue en LESSON_LOCKED y B1-ASSESS en ASSESSMENT_LOCKED
+    const b1L01Res = await asAuthenticated(db, LEARNER_ID, (tx) =>
+      tx.query<{ res: unknown }>(
+        'select public.submit_exercise_attempt($1::uuid, $2::jsonb) as res',
+        [
+          '20000000-0000-4000-8000-000000030101',
+          JSON.stringify({ selected_option_id: 'b' }),
+        ],
+      ),
+    );
+    const parsedB1 = SubmitAttemptResponseSchema.parse(b1L01Res.rows[0]?.res);
+    expect(parsedB1.is_correct).toBe(true);
+    expect(parsedB1.exercise_id).toBe('B1-U01-L01-EX01');
+
+    await expectPgError(
+      () =>
+        asAuthenticated(db, LEARNER_ID, (tx) =>
+          tx.query(
+            'select public.submit_exercise_attempt($1::uuid, $2::jsonb)',
+            [
+              '20000000-0000-4000-8000-000000030201',
+              JSON.stringify({ selected_option_id: 'a' }),
+            ],
+          ),
+        ),
+      'P0001',
+      'LESSON_LOCKED',
     );
 
     await expectPgError(
@@ -738,6 +827,17 @@ describe('T-18: Semilla completa de A2-U01 y B1-U01, idempotencia, aislamiento R
 
   it('4. calificación real end-to-end en A2 y B1: matching de 2 puntos tras desbloquear L02 y aprobación de A2-U01-ASSESS y B1-U01-ASSESS sin fugas', async () => {
     await createAuthUser(db, LEARNER_ID, 'Estudiante Avanzado');
+
+    // Desbloquear A2 aprobando A1-U01-ASSESS vía examen de salto (T-27) antes de enviar A2-U01-L01-EX03
+    const unlockA2 = await asAuthenticated(db, LEARNER_ID, (tx) =>
+      tx.query<{ res: unknown }>(
+        'select public.submit_level_placement_assessment($1::uuid, $2::jsonb) as res',
+        [A1_ASSESS_VERSION_ID, JSON.stringify(A1_ASSESS_PERFECT_RESPONSES)],
+      ),
+    );
+    expect(
+      SubmitUnitAssessmentResponseSchema.parse(unlockA2.rows[0]?.res).passed,
+    ).toBe(true);
 
     // Fallo intencional en A2-U01-L01-EX03 (fill_in_the_blank): no debe revelar correct_answer_display
     const a2WrongRes = await asAuthenticated(db, LEARNER_ID, (tx) =>

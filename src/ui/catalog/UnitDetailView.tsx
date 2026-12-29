@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   buildLessonPath,
   buildUnitAssessmentPath,
+  buildUnitPlacementAssessmentPath,
   PRIVATE_HOME_ROUTE,
 } from '../../domain/authRoutes';
 import type {
@@ -186,6 +187,67 @@ export function UnitDetailView({
             </div>
           </section>
 
+          {loadState.data.isLevelLocked === true ? (
+            <section
+              aria-labelledby="unit-level-locked-banner-heading"
+              className="space-y-4 rounded-card border border-border-warning bg-surface-warning p-6 shadow-card"
+            >
+              <div className="flex flex-wrap items-center gap-2 text-ink-primary">
+                <LockIcon className="h-5 w-5" />
+                <StatusBadge
+                  label={es.catalog.unitDetail.levelLockedBanner.badge}
+                  variant="warning"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <h2
+                  id="unit-level-locked-banner-heading"
+                  className="ea-heading font-bold text-ink-primary break-words"
+                >
+                  {`${es.catalog.unitDetail.levelLockedBanner.titlePrefix} ${loadState.data.levelId} ${es.catalog.unitDetail.levelLockedBanner.titleSuffix}`}
+                </h2>
+                <p className="ea-reading-width text-ink-secondary break-words">
+                  {loadState.data.canTakePlacementExam &&
+                  loadState.data.unlockAssessmentUnitId
+                    ? `${es.catalog.unitDetail.levelLockedBanner.descriptionCanPlacementPrefix} ${loadState.data.unlockPrerequisiteLevelId ?? 'A1'} ${es.catalog.unitDetail.levelLockedBanner.descriptionCanPlacementSuffix}`
+                    : `${es.catalog.unitDetail.levelLockedBanner.descriptionMustUnlockPrevPrefix} ${loadState.data.levelId} ${es.catalog.unitDetail.levelLockedBanner.descriptionMustUnlockPrevSuffix}`}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {loadState.data.canTakePlacementExam &&
+                loadState.data.unlockAssessmentUnitId ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate(
+                        buildUnitPlacementAssessmentPath(
+                          loadState.data.unlockAssessmentUnitId!,
+                        ),
+                      )
+                    }
+                    className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-5 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
+                  >
+                    <span>
+                      {`${es.catalog.unitDetail.levelLockedBanner.takePlacementButtonPrefix} ${loadState.data.levelId}`}
+                    </span>
+                    <ArrowRightIcon className="h-4 w-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(PRIVATE_HOME_ROUTE)}
+                    className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-5 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
+                  >
+                    <ArrowLeftIcon className="h-4 w-4" />
+                    <span>
+                      {es.catalog.unitDetail.levelLockedBanner.backToDashboardButton}
+                    </span>
+                  </button>
+                )}
+              </div>
+            </section>
+          ) : null}
+
           <section
             aria-labelledby="unit-outcomes-heading"
             className="space-y-4 rounded-card border border-border-subtle bg-surface-card p-6 shadow-card"
@@ -296,7 +358,9 @@ export function UnitDetailView({
                               <span>
                                 {lesson.prerequisiteLessonIds.length > 0
                                   ? `${es.catalog.unitDetail.lockedPrerequisitePrefix} ${lesson.prerequisiteLessonIds.join(', ')} ${es.catalog.unitDetail.lockedPrerequisiteSuffix}`
-                                  : es.catalog.unitDetail.lockedPrerequisiteHint}
+                                  : loadState.data.isLevelLocked === true
+                                    ? `${es.catalog.unitDetail.levelLockedLessonHintPrefix} ${loadState.data.levelId} ${es.catalog.unitDetail.levelLockedLessonHintSuffix}`
+                                    : es.catalog.unitDetail.lockedPrerequisiteHint}
                               </span>
                             </p>
                           ) : null}
@@ -341,7 +405,9 @@ export function UnitDetailView({
             className="space-y-4 rounded-card border border-border-subtle bg-surface-card p-6 shadow-card"
           >
             {(() => {
+              const isLevelLocked = loadState.data.isLevelLocked === true;
               const isAssessmentUnlocked =
+                !isLevelLocked &&
                 loadState.data.publishedLessonsCount > 0 &&
                 loadState.data.completedLessonsCount >=
                   loadState.data.publishedLessonsCount;
@@ -382,7 +448,9 @@ export function UnitDetailView({
                       <p className="ea-caption font-medium text-ink-muted break-words">
                         {isAssessmentUnlocked
                           ? assessCard.unlockedNote
-                          : `${assessCard.lockedProgressPrefix} ${loadState.data.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${loadState.data.publishedLessonsCount}.`}
+                          : isLevelLocked
+                            ? `${assessCard.levelLockedNotePrefix} ${loadState.data.levelId} ${assessCard.levelLockedNoteSuffix}`
+                            : `${assessCard.lockedProgressPrefix} ${loadState.data.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${loadState.data.publishedLessonsCount}.`}
                       </p>
                     </div>
                   </div>

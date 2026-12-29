@@ -435,6 +435,23 @@ export const es = {
       levelSelectorHeading: 'Nivel de estudio',
       levelSelectorAriaLabel: 'Seleccionar nivel de estudio publicado',
       levelProgressSeparator: '/',
+      levelLockedSrLabel: '(nivel bloqueado)',
+      levelLockedCard: {
+        badge: 'Nivel bloqueado',
+        title: 'Nivel bloqueado',
+        descriptionTwoPathsPrefix: 'Para desbloquear el nivel',
+        descriptionTwoPathsMiddle:
+          'puedes completar las lecciones del nivel',
+        descriptionTwoPathsSuffix:
+          'y aprobar su evaluación (mínimo 80 %), o demostrar que ya dominas ese nivel presentando directamente el examen de salto.',
+        descriptionPrerequisiteLockedPrefix: 'El nivel',
+        descriptionPrerequisiteLockedMiddle:
+          'requiere desbloquear y aprobar primero el nivel',
+        descriptionPrerequisiteLockedSuffix:
+          '. Comienza en el nivel anterior o realiza su examen de salto para avanzar paso a paso.',
+        takePlacementButtonPrefix: 'Hacer examen para desbloquear',
+        goToPrerequisiteLevelPrefix: 'Ir al nivel',
+      },
       unitsListTitle: 'Unidades publicadas',
       unitProgressBarLabel: 'Avance de contenido de la unidad',
       openUnitLabel: 'Abrir unidad',
@@ -466,6 +483,24 @@ export const es = {
         'Completa la lección anterior para desbloquear esta lección.',
       lockedPrerequisitePrefix: 'Completa primero',
       lockedPrerequisiteSuffix: 'para desbloquear esta lección.',
+      levelLockedLessonHintPrefix: 'Desbloquea primero el nivel',
+      levelLockedLessonHintSuffix:
+        'aprobando la evaluación del nivel anterior.',
+      levelLockedLessonFallbackHint:
+        'Desbloquea primero este nivel aprobando la evaluación del nivel anterior.',
+      levelLockedBanner: {
+        badge: 'Nivel bloqueado',
+        titlePrefix: 'El nivel',
+        titleSuffix: 'está bloqueado',
+        descriptionCanPlacementPrefix: 'Aprueba la evaluación del nivel',
+        descriptionCanPlacementSuffix:
+          '(mínimo 80 %) para desbloquear este nivel. Puedes completar sus lecciones paso a paso o presentar ahora el examen de salto.',
+        descriptionMustUnlockPrevPrefix: 'Antes de acceder al nivel',
+        descriptionMustUnlockPrevSuffix:
+          'necesitas desbloquear y aprobar el nivel anterior desde tu panel de estudio.',
+        takePlacementButtonPrefix: 'Hacer examen para desbloquear',
+        backToDashboardButton: 'Volver al panel',
+      },
       emptyLessonsTitle: 'Esta unidad aún no tiene lecciones publicadas',
       emptyLessonsDescription:
         'Vuelve al panel para revisar otras unidades disponibles.',
@@ -485,6 +520,9 @@ export const es = {
         openButtonLabel: 'Abrir evaluación de unidad',
         lockedProgressPrefix:
           'Completa todas las lecciones publicadas de la unidad para desbloquearla:',
+        levelLockedNotePrefix: 'Desbloquea primero el nivel',
+        levelLockedNoteSuffix:
+          'para habilitar las lecciones y la evaluación de esta unidad.',
         unlockedNote:
           'Has completado todas las lecciones publicadas de esta unidad. Ya puedes realizar la evaluación y repetirla cuantas veces necesites.',
       },
@@ -1087,6 +1125,35 @@ export const es = {
       modelAnswerTitle: 'Respuesta modelo en inglés',
       limitationsLabel: 'Alcance y limitaciones:',
     },
+    placement: {
+      headerEyebrowPrefix: 'Examen para desbloquear el nivel',
+      headerEyebrowFallback:
+        'Examen de salto de nivel · Validación en servidor',
+      honestNoticePrefix: 'Si alcanzas al menos',
+      honestNoticeMiddle:
+        'en esta evaluación validada en servidor, el nivel',
+      honestNoticeSuffix:
+        'se desbloqueará de inmediato sin cursar las lecciones previas. No constituye una certificación CEFR oficial.',
+      lockedLevelBadge: 'Nivel previo bloqueado',
+      lockedLevelTitle: 'Primero desbloquea el nivel anterior',
+      lockedLevelDescriptionPrefix:
+        'Para presentar el examen de salto hacia el nivel',
+      lockedLevelDescriptionMiddle: 'necesitas tener desbloqueado el nivel',
+      lockedLevelDescriptionSuffix:
+        '. Vuelve al panel para estudiar el nivel anterior o presentar su examen de salto.',
+      lockedLevelDescriptionFallback:
+        'Primero debes desbloquear el nivel anterior antes de presentar este examen de salto.',
+      lockedNotAvailableBadge: 'Examen de salto no disponible',
+      lockedNotAvailableTitle:
+        'Esta evaluación no está disponible como examen de salto',
+      lockedNotAvailableDescription:
+        'Esta evaluación corresponde únicamente al cierre de su unidad y no desbloquea un nivel superior.',
+      backToDashboardAction: 'Volver al panel',
+      passedUnlockBannerPrefix: 'Desbloqueaste el nivel',
+      passedUnlockBannerSuffix:
+        '. Ya puedes abrir su primera unidad y comenzar a estudiar.',
+      goToUnlockedLevelPrefix: 'Ir al nivel',
+    },
     errors: {
       UNAUTHENTICATED:
         'Tu sesión expiró o no tienes permiso para acceder a esta evaluación. Inicia sesión nuevamente.',
@@ -1094,6 +1161,10 @@ export const es = {
         'No encontramos una evaluación publicada disponible para esta unidad.',
       ASSESSMENT_LOCKED:
         'Esta evaluación todavía está bloqueada. Completa todas las lecciones publicadas de la unidad primero.',
+      LEVEL_LOCKED:
+        'El nivel anterior aún está bloqueado. Desbloquea y aprueba primero el nivel previo antes de realizar este examen de salto.',
+      PLACEMENT_NOT_AVAILABLE:
+        'Esta evaluación no está disponible como examen de salto de nivel.',
       INVALID_RESPONSES:
         'Revisa que todas las preguntas tengan una respuesta válida y completa antes de enviar.',
       NETWORK_ERROR:

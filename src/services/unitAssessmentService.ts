@@ -3,6 +3,11 @@ import {
   createErrorResult,
   createSuccessResult,
 } from '../domain/appStatus';
+import {
+  computeIsLevelUnlocked,
+  type CefrLevelId,
+  type LevelPrerequisiteRule,
+} from '../domain/catalog';
 import { findForbiddenPublicCurriculumKeys } from '../domain/curriculumSchema';
 import {
   AssessmentAttemptSummarySchema,
@@ -13,6 +18,7 @@ import {
   type SubmitUnitAssessmentInput,
   type SubmitUnitAssessmentResponse,
   type UnitAssessmentErrorCode,
+  type UnitAssessmentMode,
   type UnitAssessmentResult,
   type UnitAssessmentWorkspace,
 } from '../domain/unitAssessment';
@@ -25,6 +31,7 @@ export interface UnitAssessmentService {
   readonly getUnitAssessmentForUnit: (
     unitId: string,
     userId: string,
+    mode?: UnitAssessmentMode,
   ) => Promise<UnitAssessmentResult<UnitAssessmentWorkspace>>;
   readonly submitUnitAssessment: (
     input: SubmitUnitAssessmentInput,
@@ -70,6 +77,28 @@ interface PublishedLessonIdRow {
 interface LessonProgressStatusRow {
   readonly lesson_id: string;
   readonly status: string;
+}
+
+interface LevelPrerequisiteRow {
+  readonly level_id: CefrLevelId;
+  readonly prerequisite_level_id: CefrLevelId;
+  readonly required_assessment_id: string;
+}
+
+interface TargetUnitRow {
+  readonly id: string;
+  readonly sort_order: number;
+}
+
+interface PrerequisiteUnitRow {
+  readonly id: string;
+  readonly level_id: CefrLevelId;
+}
+
+interface PassedAttemptSummaryRow {
+  readonly assessment_id: string;
+  readonly unit_id: string;
+  readonly passed: boolean;
 }
 
 interface AssessmentAttemptRow {
@@ -166,6 +195,14 @@ function mapAssessmentError(error: unknown): {
     return { code: 'ASSESSMENT_LOCKED', retryable: false };
   }
 
+  if (info.code === 'P0001' && info.hint === 'LEVEL_LOCKED') {
+    return { code: 'LEVEL_LOCKED', retryable: false };
+  }
+
+  if (info.code === 'P0001' && info.hint === 'PLACEMENT_NOT_AVAILABLE') {
+    return { code: 'PLACEMENT_NOT_AVAILABLE', retryable: false };
+  }
+
   if (info.code === '22023') {
     return { code: 'INVALID_RESPONSES', retryable: false };
   }
@@ -218,6 +255,7 @@ export function createUnitAssessmentService(
   const getUnitAssessmentForUnit = async (
     unitId: string,
     userId: string,
+    mode: UnitAssessmentMode = 'standard',
   ): Promise<UnitAssessmentResult<UnitAssessmentWorkspace>> => {
     const clientResult = resolveClient();
     if (!clientResult.ok) {
@@ -381,10 +419,187 @@ export function createUnitAssessmentService(
 
       const publishedLessonsCount = publishedLessonIds.length;
       const hasPassedAttempt = parsedAttempts.some((attempt) => attempt.passed);
-      const isUnlocked =
+      let isUnlocked =
         hasPassedAttempt ||
         (publishedLessonsCount > 0 &&
           completedLessonsCount >= publishedLessonsCount);
+
+      if (mode === 'placement') {
+        const levelPrereqRes = await client
+          .from('level_prerequisites')
+          .select('level_id, prerequisite_level_id, required_assessment_id');
+
+        if (levelPrereqRes.error) {
+          const mapped = mapAssessmentError(levelPrereqRes.error);
+          return createErrorResult(mapped.code, mapped.retryable);
+        }
+
+        const rawRules = Array.isArray(levelPrereqRes.data)
+          ? (levelPrereqRes.data as LevelPrerequisiteRow[])
+          : [];
+        if (findForbiddenPublicCurriculumKeys(rawRules).length > 0) {
+          return createErrorResult('UNEXPECTED_ERROR', false);
+        }
+
+        const levelRules: LevelPrerequisiteRule[] = rawRules.map((row) => ({
+          levelId: row.level_id,
+          prerequisiteLevelId: row.prerequisite_level_id,
+          requiredAssessmentId: row.required_assessment_id,
+        }));
+
+        const placementRule =
+          levelRules.find(
+            (rule) => rule.requiredAssessmentId === assessmentRow.id,
+          ) ?? null;
+
+        if (!placementRule) {
+          return createSuccessResult<UnitAssessmentWorkspace>({
+            assessment: parsedAssessment.data,
+            publishedLessonsCount,
+            completedLessonsCount,
+            isUnlocked: false,
+            bestAttempt: selectBestAttempt(parsedAttempts),
+            latestAttempt: parsedAttempts[0] ?? null,
+            attemptsHistory: parsedAttempts,
+            mode: 'placement',
+            placementTargetLevelId: null,
+            placementTargetUnitId: null,
+            placementPrerequisiteLevelId: null,
+            placementLockReason: 'PLACEMENT_NOT_AVAILABLE',
+          });
+        }
+
+        const placementTargetLevelId = placementRule.levelId;
+        const placementPrerequisiteLevelId = placementRule.prerequisiteLevelId;
+
+        const [targetUnitsRes, passedAttemptsRes, prereqUnitsRes] =
+          await Promise.all([
+            client
+              .from('units')
+              .select('id, sort_order')
+              .eq('level_id', placementTargetLevelId)
+              .eq('status', 'published')
+              .order('sort_order', { ascending: true }),
+            client
+              .from('assessment_attempts')
+              .select('assessment_id, unit_id, passed')
+              .eq('user_id', userId)
+              .eq('passed', true),
+            client
+              .from('units')
+              .select('id, level_id')
+              .eq('level_id', placementPrerequisiteLevelId),
+          ]);
+
+        if (targetUnitsRes.error) {
+          const mapped = mapAssessmentError(targetUnitsRes.error);
+          return createErrorResult(mapped.code, mapped.retryable);
+        }
+        if (passedAttemptsRes.error) {
+          const mapped = mapAssessmentError(passedAttemptsRes.error);
+          return createErrorResult(mapped.code, mapped.retryable);
+        }
+        if (prereqUnitsRes.error) {
+          const mapped = mapAssessmentError(prereqUnitsRes.error);
+          return createErrorResult(mapped.code, mapped.retryable);
+        }
+
+        const targetUnits = Array.isArray(targetUnitsRes.data)
+          ? [...(targetUnitsRes.data as TargetUnitRow[])].sort(
+              (a, b) => a.sort_order - b.sort_order || a.id.localeCompare(b.id),
+            )
+          : [];
+        const placementTargetUnitId = targetUnits[0]?.id ?? null;
+
+        const passedAttemptRows = Array.isArray(passedAttemptsRes.data)
+          ? (passedAttemptsRes.data as PassedAttemptSummaryRow[])
+          : [];
+        const prereqUnitRows = Array.isArray(prereqUnitsRes.data)
+          ? (prereqUnitsRes.data as PrerequisiteUnitRow[])
+          : [];
+        const prereqUnitIds = prereqUnitRows.map((row) => row.id);
+        const prereqUnitIdSet = new Set(prereqUnitIds);
+
+        const passedAssessmentIds = new Set<string>();
+        const historicalUnlockedLevelIds = new Set<CefrLevelId>();
+        for (const attemptRow of passedAttemptRows) {
+          if (attemptRow.passed) {
+            passedAssessmentIds.add(attemptRow.assessment_id);
+            if (prereqUnitIdSet.has(attemptRow.unit_id)) {
+              historicalUnlockedLevelIds.add(placementPrerequisiteLevelId);
+            }
+          }
+        }
+
+        let prerequisiteUnlocked = computeIsLevelUnlocked(
+          placementPrerequisiteLevelId,
+          levelRules,
+          passedAssessmentIds,
+          historicalUnlockedLevelIds,
+        );
+
+        if (!prerequisiteUnlocked && prereqUnitIds.length > 0) {
+          const prereqLessonsRes = await client
+            .from('lessons')
+            .select('id')
+            .in('unit_id', prereqUnitIds);
+
+          if (prereqLessonsRes.error) {
+            const mapped = mapAssessmentError(prereqLessonsRes.error);
+            return createErrorResult(mapped.code, mapped.retryable);
+          }
+
+          const prereqLessonIds = (
+            Array.isArray(prereqLessonsRes.data)
+              ? (prereqLessonsRes.data as PublishedLessonIdRow[])
+              : []
+          ).map((row) => row.id);
+
+          if (prereqLessonIds.length > 0) {
+            const prereqProgressRes = await client
+              .from('lesson_progress')
+              .select('lesson_id, status')
+              .eq('user_id', userId)
+              .eq('status', 'completed')
+              .in('lesson_id', prereqLessonIds);
+
+            if (prereqProgressRes.error) {
+              const mapped = mapAssessmentError(prereqProgressRes.error);
+              return createErrorResult(mapped.code, mapped.retryable);
+            }
+
+            const completedRows = Array.isArray(prereqProgressRes.data)
+              ? (prereqProgressRes.data as LessonProgressStatusRow[])
+              : [];
+            if (completedRows.some((row) => row.status === 'completed')) {
+              historicalUnlockedLevelIds.add(placementPrerequisiteLevelId);
+              prerequisiteUnlocked = computeIsLevelUnlocked(
+                placementPrerequisiteLevelId,
+                levelRules,
+                passedAssessmentIds,
+                historicalUnlockedLevelIds,
+              );
+            }
+          }
+        }
+
+        isUnlocked = prerequisiteUnlocked;
+
+        return createSuccessResult<UnitAssessmentWorkspace>({
+          assessment: parsedAssessment.data,
+          publishedLessonsCount,
+          completedLessonsCount,
+          isUnlocked,
+          bestAttempt: selectBestAttempt(parsedAttempts),
+          latestAttempt: parsedAttempts[0] ?? null,
+          attemptsHistory: parsedAttempts,
+          mode: 'placement',
+          placementTargetLevelId,
+          placementTargetUnitId,
+          placementPrerequisiteLevelId,
+          placementLockReason: isUnlocked ? null : 'LEVEL_LOCKED',
+        });
+      }
 
       return createSuccessResult<UnitAssessmentWorkspace>({
         assessment: parsedAssessment.data,
@@ -394,6 +609,7 @@ export function createUnitAssessmentService(
         bestAttempt: selectBestAttempt(parsedAttempts),
         latestAttempt: parsedAttempts[0] ?? null,
         attemptsHistory: parsedAttempts,
+        mode: 'standard',
       });
     } catch (error: unknown) {
       const mapped = mapAssessmentError(error);
@@ -415,13 +631,14 @@ export function createUnitAssessmentService(
     }
 
     try {
-      const { data, error } = await clientResult.data.rpc(
-        'submit_unit_assessment',
-        {
-          p_assessment_version_id: parsedInput.data.assessmentVersionId,
-          p_responses: parsedInput.data.responses,
-        },
-      );
+      const rpcName =
+        parsedInput.data.mode === 'placement'
+          ? 'submit_level_placement_assessment'
+          : 'submit_unit_assessment';
+      const { data, error } = await clientResult.data.rpc(rpcName, {
+        p_assessment_version_id: parsedInput.data.assessmentVersionId,
+        p_responses: parsedInput.data.responses,
+      });
 
       if (error) {
         const mapped = mapAssessmentError(error);

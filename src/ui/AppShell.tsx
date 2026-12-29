@@ -7,6 +7,7 @@ import {
   buildUnitPath,
   extractReturnPathFromSearch,
   isKnownAppRoute,
+  isPlacementModeSearch,
   parseAppRoute,
   PRIVACY_ROUTE,
   PRIVATE_HOME_ROUTE,
@@ -406,11 +407,15 @@ export function AppShell({
       }
 
       if (parsedRoute?.kind === 'unit_assessment') {
+        const assessmentMode = isPlacementModeSearch(location.search)
+          ? 'placement'
+          : 'standard';
         return (
           <UnitAssessmentView
-            key={parsedRoute.unitId}
+            key={`${parsedRoute.unitId}:${assessmentMode}`}
             unitId={parsedRoute.unitId}
             userId={snapshot.user.id}
+            mode={assessmentMode}
             unitAssessmentService={unitAssessmentService}
             contentReportService={contentReportService}
             onNavigate={navigate}
