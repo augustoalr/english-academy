@@ -566,12 +566,16 @@ export const es = {
       dialogue: {
         audioDeferredNotice:
           'Audio diferido en el Vertical Slice: lee el diálogo con calma y observa las expresiones clave.',
+        audioPlayerTitle: 'Escuchar diálogo completo',
+        playTurnButton: 'Escuchar línea',
+        playTurnAriaPrefix: 'Escuchar línea de',
       },
       reading: {
         levelPrefix: 'Nivel',
         wordsSuffix: 'palabras',
         objectivesLabel: 'Objetivos de comprensión:',
         glossaryTitle: 'Glosario de apoyo',
+        audioPlayerTitle: 'Escuchar lectura completa',
       },
       listening: {
         audioDeferredBadge: 'Lectura guiada (audio en preparación)',
@@ -580,6 +584,11 @@ export const es = {
         speakersLabel: 'Hablantes:',
         transcriptLabel: 'Transcripción',
         pronunciationCueLabel: 'Guía de lectura en voz alta:',
+        audioPlayerTitle: 'Escuchar guion completo',
+        hideTranscriptButton: 'Ocultar transcripción (practicar oído)',
+        showTranscriptButton: 'Mostrar transcripción',
+        transcriptHiddenHint:
+          'Transcripción oculta para practicar tu comprensión auditiva. Puedes mostrarla de nuevo cuando quieras.',
       },
       practice: {
         progressPrefix: 'Ejercicios respondidos:',
@@ -1395,6 +1404,29 @@ export const es = {
     },
     validation: profileValidationErrors,
     errors: profileServiceErrors,
+  },
+  audio: {
+    unsupportedNotice:
+      'Tu navegador actual no dispone de síntesis de voz en inglés. Puedes seguir el texto completo con la guía de lectura.',
+    browserVoiceHint:
+      'Voz sintetizada por tu navegador en inglés (sin audio externo).',
+    playButton: 'Escuchar',
+    pauseButton: 'Pausar',
+    resumeButton: 'Reanudar',
+    stopButton: 'Detener',
+    speedGroupLabel: 'Velocidad de audio',
+    rateLabels: {
+      '0.75': '0.75x',
+      '1': '1x',
+      '1.15': '1.15x',
+    },
+    statusPlaying: 'Reproduciendo…',
+    statusPaused: 'En pausa',
+    statusError:
+      'No pudimos reproducir la voz del navegador en este momento. Intenta de nuevo.',
+    activeSegmentLabel: 'Reproduciendo',
+    segmentProgressPrefix: 'Fragmento',
+    segmentProgressOf: 'de',
   },
   footer: {
     pilotNotice:

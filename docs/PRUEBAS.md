@@ -158,6 +158,15 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
 - [ ] Navegar directamente a `/units/A2-U01/assessment?mode=placement` (con `A2` bloqueado) y `/units/B1-U01/assessment?mode=placement`: confirmar pantallas dedicadas **Primero desbloquea el nivel anterior** y **Esta evaluación no está disponible como examen de salto** sin mostrar barra de progreso de lecciones.
 - [ ] En `/units/A1-U01/assessment?mode=placement`, comprobar insignia **Examen para desbloquear el nivel A2**, reprobar primero con `< 80 %` (`A2` sigue bloqueado y no se revelan respuestas) y luego aprobar con `>= 80 %`: verificar el botón directo **Ir al nivel A2** navegando a `/units/A2-U01` ya desbloqueado y que `B1` ahora ofrece examen de salto desde `A2-U01`.
 
+## Guía de prueba funcional de Fase 5 (Audio accesible en lecciones)
+
+### 1. Reproductor de escucha, diálogos y lectura en lecciones (`T-28`)
+- [ ] En una sección **Escucha** (`listening`, por ejemplo en `A1-U01-L04`), comprobar que aparece el reproductor **Escuchar guion completo** con la velocidad recomendada preseleccionada según `planned_speech_rate_wpm` (por ejemplo `0.75x` para `100 palabras/min`) y sin elementos `<audio>` vacíos.
+- [ ] Pulsar **Escuchar** (y probar **Pausar**, **Reanudar**, **Detener** y cambio de velocidad `0.75x` / `1x` / `1.15x` solo con teclado): comprobar que la línea activa se resalta con borde e indicador **Reproduciendo**, que pulsar **Ocultar transcripción (practicar oído)** oculta el guion para practicar comprensión auditiva y **Mostrar transcripción** lo restaura, y que cambiar de sección detiene el audio automáticamente.
+- [ ] En una sección **Diálogo** (`dialogue`), comprobar la reproducción completa del diálogo con resaltado por turno y el botón individual **Escuchar línea** junto a cada intervención.
+- [ ] En una sección **Lectura** (`reading`), comprobar que **Escuchar lectura completa** lee párrafo por párrafo resaltando el párrafo activo.
+- [ ] En un navegador o entorno sin síntesis de voz disponible, comprobar que se muestra un aviso honesto sin botones rotos y conservando la transcripción y guía de lectura completas.
+
 ## Registro de pruebas manuales
 
 | Fecha | Tarea | Paso | Esperado | Lo que vi | Resultado |

@@ -23,6 +23,10 @@ import {
 import type { ExerciseAttemptService } from '../../services/exerciseAttemptService';
 import type { LessonPlayerService } from '../../services/lessonPlayerService';
 import type { LessonProgressService } from '../../services/lessonProgressService';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../services/speechAudioService';
 import { ContentReportPanel } from '../components/ContentReportPanel';
 import {
   ArrowLeftIcon,
@@ -40,6 +44,7 @@ export interface LessonPlayerViewProps {
   readonly exerciseAttemptService: ExerciseAttemptService;
   readonly lessonProgressService: LessonProgressService;
   readonly contentReportService?: ContentReportService;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onNavigate: (path: string) => void;
 }
 
@@ -61,6 +66,7 @@ export function LessonPlayerView({
   exerciseAttemptService,
   lessonProgressService,
   contentReportService = defaultContentReportService,
+  speechAudioService = defaultSpeechAudioService,
   onNavigate,
 }: LessonPlayerViewProps) {
   const [viewState, setViewState] = useState<ViewState>({ status: 'loading' });
@@ -497,6 +503,7 @@ export function LessonPlayerView({
             onChangeProductionDraft={handleChangeProductionDraft}
             onToggleProductionCheck={handleToggleProductionCheck}
             onSubmitAttempt={handleSubmitAttempt}
+            speechAudioService={speechAudioService}
             onNavigate={onNavigate}
           />
 
