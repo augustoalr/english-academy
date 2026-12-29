@@ -1,3 +1,4 @@
+import { trimExerciseWhitespace } from './answerNormalization';
 import type { ServiceResult } from './appStatus';
 import type { UnitVocabularyItem } from './catalog';
 import type {
@@ -236,4 +237,84 @@ export function moveSelectedToken(
   next[fromPosition] = next[targetPosition]!;
   next[targetPosition] = current;
   return next;
+}
+
+export const MIN_PRODUCTION_DRAFT_CHARS = 20;
+export const MIN_PRODUCTION_DRAFT_WORDS = 4;
+
+const PRODUCTION_WHITESPACE_COLLAPSE_PATTERN = /[ \t\n\r\f\v\u00A0]+/g;
+
+export interface ProductionGateStatus {
+  readonly charCount: number;
+  readonly wordCount: number;
+  readonly minChars: number;
+  readonly minWords: number;
+  readonly hasEnoughText: boolean;
+  readonly checkedCount: number;
+  readonly totalChecklistCount: number;
+  readonly hasAllChecklistChecked: boolean;
+  readonly isComplete: boolean;
+}
+
+export function countProductionChecklistItems(section: {
+  readonly self_assessment_checklist_es?: readonly unknown[];
+  readonly rubric_self_assessment?: readonly unknown[];
+}): number {
+  return (
+    (section.self_assessment_checklist_es?.length ?? 0) +
+    (section.rubric_self_assessment?.length ?? 0)
+  );
+}
+
+/**
+ * Evalúa si el estudiante cumple el requisito mínimo en pantalla para avanzar
+ * más allá de una sección `production` (Aplicación guiada):
+ * - Borrador limpio con al menos `minChars` caracteres y `minWords` palabras.
+ * - Todas las casillas de autoevaluación/rúbrica marcadas (si existen).
+ */
+export function evaluateProductionSectionGate(params: {
+  readonly draft: string;
+  readonly checkedIndices: ReadonlySet<number>;
+  readonly totalChecklistCount: number;
+  readonly minChars?: number;
+  readonly minWords?: number;
+}): ProductionGateStatus {
+  const minChars = params.minChars ?? MIN_PRODUCTION_DRAFT_CHARS;
+  const minWords = params.minWords ?? MIN_PRODUCTION_DRAFT_WORDS;
+  const totalChecklistCount = Math.max(0, params.totalChecklistCount);
+
+  const normalizedDraft = trimExerciseWhitespace(params.draft).replace(
+    PRODUCTION_WHITESPACE_COLLAPSE_PATTERN,
+    ' ',
+  );
+  const charCount = normalizedDraft.length;
+  const wordCount =
+    normalizedDraft.length === 0 ? 0 : normalizedDraft.split(' ').length;
+  const hasEnoughText = charCount >= minChars && wordCount >= minWords;
+
+  let checkedCount = 0;
+  for (const index of params.checkedIndices) {
+    if (
+      Number.isInteger(index) &&
+      index >= 0 &&
+      index < totalChecklistCount
+    ) {
+      checkedCount += 1;
+    }
+  }
+
+  const hasAllChecklistChecked =
+    totalChecklistCount <= 0 || checkedCount >= totalChecklistCount;
+
+  return {
+    charCount,
+    wordCount,
+    minChars,
+    minWords,
+    hasEnoughText,
+    checkedCount,
+    totalChecklistCount,
+    hasAllChecklistChecked,
+    isComplete: hasEnoughText && hasAllChecklistChecked,
+  };
 }

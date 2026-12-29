@@ -2012,4 +2012,265 @@ describe('LessonPlayerView flows', () => {
     ).toHaveValue('');
     expect(screen.getByRole('radio', { name: 'Goodbye' })).not.toBeChecked();
   });
+
+  it('requires minimum production draft and all checklist items to advance in incomplete lessons, preserving draft/checks when navigating back (T-26)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L01');
+    const baseLesson = createSampleLoadedLesson();
+    const lessonWithProduction: LoadedLessonData = {
+      ...baseLesson,
+      lessonProgress: null,
+      version: {
+        ...baseLesson.version,
+        content_json: {
+          ...baseLesson.version.content_json,
+          sections: [
+            {
+              section_id: 'S01',
+              cycle_stage: 'understand',
+              type: 'objectives',
+              title_es: 'Objetivos de la lección',
+              items_es: ['Presentarte con claridad.'],
+            },
+            {
+              section_id: 'S02',
+              cycle_stage: 'apply',
+              type: 'production',
+              title_es: 'Aplicación guiada',
+              grading_mode: 'self_assessed_no_automated_ai_scoring',
+              task_es: 'Escribe una breve presentación personal en inglés.',
+              required_elements_es: ['Saludo', 'Nombre y país'],
+              model_response_en: 'Hello, my name is Ana and I am from Peru.',
+              model_response_es: 'Hola, me llamo Ana y soy de Perú.',
+              self_assessment_checklist_es: [
+                'Incluí un saludo apropiado en inglés.',
+                'Presenté mi nombre y país correctamente.',
+              ],
+            },
+            {
+              section_id: 'S03',
+              cycle_stage: 'reflect',
+              type: 'lesson_review',
+              title_es: 'Cierre y reflexión',
+              summary_points_es: ['Ya sabes presentarte en inglés.'],
+              reflection_prompt_es: '¿Qué frase te resultó más útil?',
+              smart_review_seed_items: [],
+            },
+          ],
+        },
+      },
+      exercisesById: {},
+    };
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () =>
+            createSuccessResult(lessonWithProduction),
+        }}
+        exerciseAttemptService={{
+          submitAttempt: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        lessonProgressService={{
+          completeLesson: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Objetivos de la lección' }),
+    ).toBeInTheDocument();
+
+    // En la barra lateral, Cierre y reflexión está bloqueada porque sigue a producción incompleta
+    const reviewNavButton = screen.getByRole('button', {
+      name: '3. Cierre y reflexión',
+    });
+    expect(reviewNavButton).toBeDisabled();
+
+    // Avanzamos a Aplicación guiada (permitido porque está en índice <= firstIncompleteProductionIndex)
+    fireEvent.click(
+      screen.getByRole('button', { name: es.catalog.lessonPlayer.nextSection }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Aplicación guiada' }),
+    ).toBeInTheDocument();
+
+    const nextButton = screen.getByRole('button', {
+      name: es.catalog.lessonPlayer.nextSection,
+    });
+    expect(nextButton).toBeDisabled();
+    expect(reviewNavButton).toBeDisabled();
+    expect(
+      screen.getByText(es.catalog.lessonPlayer.production.gatePendingBadge),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(es.catalog.lessonPlayer.production.lockedNextHint),
+    ).toBeInTheDocument();
+
+    const draftTextarea = screen.getByLabelText(
+      es.catalog.lessonPlayer.production.draftLabel,
+    );
+
+    // Borrador solo espacios y NBSP mantiene el bloqueo
+    fireEvent.change(draftTextarea, {
+      target: { value: '     \u00A0\u00A0\u00A0\u00A0     \u00A0\u00A0\u00A0\u00A0     ' },
+    });
+    expect(nextButton).toBeDisabled();
+
+    // Borrador demasiado corto mantiene el bloqueo
+    fireEvent.change(draftTextarea, { target: { value: 'Hi I am Ana' } });
+    expect(nextButton).toBeDisabled();
+
+    // Borrador válido (>= 20 chars y >= 4 palabras), pero sin todas las casillas marcadas
+    const validDraft = 'Hello, my name is Carlos and I am from Mexico.';
+    fireEvent.change(draftTextarea, { target: { value: validDraft } });
+    const checkboxes = screen.getAllByRole('checkbox');
+    expect(checkboxes).toHaveLength(2);
+    fireEvent.click(checkboxes[0]!);
+    expect(checkboxes[0]).toBeChecked();
+    expect(nextButton).toBeDisabled();
+    expect(reviewNavButton).toBeDisabled();
+
+    // Volver a la sección anterior y regresar conserva el borrador y la casilla marcada
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.previousSection,
+      }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Objetivos de la lección' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: es.catalog.lessonPlayer.nextSection }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Aplicación guiada' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(es.catalog.lessonPlayer.production.draftLabel),
+    ).toHaveValue(validDraft);
+    const restoredCheckboxes = screen.getAllByRole('checkbox');
+    expect(restoredCheckboxes[0]).toBeChecked();
+    expect(restoredCheckboxes[1]).not.toBeChecked();
+
+    // Al marcar la última casilla se habilitan Siguiente y Cierre y reflexión
+    fireEvent.click(restoredCheckboxes[1]!);
+    expect(
+      screen.getByText(es.catalog.lessonPlayer.production.gateReadyBadge),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: es.catalog.lessonPlayer.nextSection }),
+    ).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: '3. Cierre y reflexión' }),
+    ).toBeEnabled();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: es.catalog.lessonPlayer.nextSection }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Cierre y reflexión' }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps free navigation across production sections when the lesson is already completed (T-26)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L01');
+    const baseLesson = createSampleLoadedLesson();
+    const completedLessonWithProduction: LoadedLessonData = {
+      ...baseLesson,
+      lessonProgress: {
+        lessonId: 'A1-U01-L01',
+        lessonVersionId: baseLesson.version.id,
+        contentVersion: baseLesson.version.version_number,
+        status: 'completed',
+        requiredExercisesCount: 3,
+        submittedExercisesCount: 3,
+        correctExercisesCount: 3,
+        startedAt: '2026-12-28T09:50:00.000Z',
+        completedAt: '2026-12-28T10:00:00.000Z',
+        completedLessonVersionId: baseLesson.version.id,
+        completedContentVersion: baseLesson.version.version_number,
+        lastActivityAt: '2026-12-28T10:00:00.000Z',
+      },
+      version: {
+        ...baseLesson.version,
+        content_json: {
+          ...baseLesson.version.content_json,
+          sections: [
+            {
+              section_id: 'S01',
+              cycle_stage: 'apply',
+              type: 'production',
+              title_es: 'Aplicación guiada',
+              grading_mode: 'self_assessed_no_automated_ai_scoring',
+              task_es: 'Escribe una breve presentación personal en inglés.',
+              required_elements_es: ['Saludo', 'Nombre y país'],
+              model_response_en: 'Hello, my name is Ana and I am from Peru.',
+              model_response_es: 'Hola, me llamo Ana y soy de Perú.',
+              self_assessment_checklist_es: [
+                'Incluí un saludo apropiado en inglés.',
+              ],
+            },
+            {
+              section_id: 'S02',
+              cycle_stage: 'reflect',
+              type: 'lesson_review',
+              title_es: 'Cierre y reflexión',
+              summary_points_es: ['Ya sabes presentarte en inglés.'],
+              reflection_prompt_es: '¿Qué frase te resultó más útil?',
+              smart_review_seed_items: [],
+            },
+          ],
+        },
+      },
+      exercisesById: {},
+    };
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () =>
+            createSuccessResult(completedLessonWithProduction),
+        }}
+        exerciseAttemptService={{
+          submitAttempt: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        lessonProgressService={{
+          completeLesson: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Aplicación guiada' }),
+    ).toBeInTheDocument();
+
+    // Repaso libre: sin requisito de bloqueo ni borrador obligatorio
+    expect(
+      screen.queryByText(es.catalog.lessonPlayer.production.gateTitle),
+    ).toBeNull();
+    expect(
+      screen.getByRole('button', { name: es.catalog.lessonPlayer.nextSection }),
+    ).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: '2. Cierre y reflexión' }),
+    ).toBeEnabled();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: es.catalog.lessonPlayer.nextSection }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Cierre y reflexión' }),
+    ).toBeInTheDocument();
+  });
 });
