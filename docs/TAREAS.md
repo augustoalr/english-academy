@@ -327,3 +327,15 @@ Decisión de producto aprobada por Augusto (2026-12-29, Opción A): impedir que 
 - Depende de: T-25
 - Marca: —
 - Estado: ✅ (`a64934e`)
+
+## T-27 — Bloqueo estricto por nivel + examen de salto de nivel en servidor (Opción B) `[DELICADA]`
+- Historia de usuario: Como dueño del producto quiero que `A2` y `B1` arranquen bloqueados en el servidor hasta aprobar la evaluación del nivel anterior (`>= 80 %`), permitiendo a un adulto con base previa presentar directamente el examen de ubicación del nivel anterior para desbloquear el siguiente sin cursar las lecciones básicas.
+- Objetivo: Crear la migración idempotente `public.level_prerequisites` (RLS + semilla `A2 ← A1-U01-ASSESS`, `B1 ← A2-U01-ASSESS`), `private.is_level_unlocked` (con invariante histórico), actualizar `private.is_lesson_unlocked` y `private.is_unit_assessment_unlocked`, extraer `private.grade_and_record_unit_assessment` y añadir el RPC `public.submit_level_placement_assessment(uuid, jsonb)`, conectando el bloqueo visual y el flujo `?mode=placement` en Dashboard, `UnitDetailView` y `UnitAssessmentView`.
+- Criterios de aceptación:
+  - [ ] `A2` y `B1` bloqueados en servidor (`LESSON_LOCKED` / `LEVEL_LOCKED`) hasta aprobar la evaluación requerida (`>= 80 %`); no se puede saltar de `A1` directo a `B1` sin desbloquear `A2`.
+  - [ ] `submit_level_placement_assessment` permite desbloquear `A2` aprobando `A1-U01-ASSESS` (y `B1` aprobando `A2-U01-ASSESS` una vez desbloqueado `A2`), manteniendo `submit_unit_assessment` estricto y preservando usuarios históricos.
+  - [ ] Dashboard, `UnitDetailView` y `UnitAssessmentView` muestran el candado por nivel y el botón **Hacer examen para desbloquear [NIVEL]** con acceso directo al nivel desbloqueado tras aprobar.
+  - [ ] `npm run verify` y `npm run verify:db` en verde y veredicto `APROBADO` del Revisor independiente.
+- Depende de: T-26
+- Marca: `[DELICADA]`
+- Estado: 🛠️
