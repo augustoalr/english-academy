@@ -338,4 +338,4 @@ Decisión de producto aprobada por Augusto (2026-12-29, Opción A): impedir que 
   - [ ] `npm run verify` y `npm run verify:db` en verde y veredicto `APROBADO` del Revisor independiente.
 - Depende de: T-26
 - Marca: `[DELICADA]`
-- Estado: 🛠️
+- Estado: ✅ (`90fddff`)
