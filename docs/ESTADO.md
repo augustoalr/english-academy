@@ -1,17 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-28 16:45 (+04:00) por Manager
+Última actualización: 2026-12-29 07:05 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- **Fase 4 (`v0.4.0`) completada al 100 % en `main` (`T-21`, `T-22`, `T-23` — 23/23 tareas con CI verde al primer intento):**
-  - `T-21` (`#60`, `d9bb42b`, `[DELICADA]`): reportes de errores de contenido (`public.content_reports`, RLS, `submit_content_report`, `resolve_content_report`, `<ContentReportPanel>` y triaje en `/admin`) aplicada en `english-academy-dev` (`DEPLOY OK`, 0 alertas nuevas).
-  - `T-22` (`#62`, `3db8a0b`): perfil editable del estudiante (`/profile`, `profileService.ts`, actualización inmediata en sesión, 0 cambios BD).
-  - `T-23` (`#64`, `b2e8089`): filtros por nivel (`Todos`/`A1`/`A2`/`B1`) en Centro de Repaso (`/review`) + cierre documental `v0.4.0` (`CHANGELOG.md`, `docs/PRIVACIDAD_Y_TERMINOS.md`, `docs/ARQUITECTURA.md`, `docs/PRUEBAS.md`, `releaseDocs.test.ts`).
-- Pendiente del humano:
-  1. Ejecutar la prueba funcional de `v0.4.0` (`PASÓ` / `FALLÓ`) en `https://english-academy-9xa.pages.dev` y autorizar la etiqueta SemVer `v0.4.0` (`package.json` → `0.4.0`).
-  2. Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
-  3. Decidir el siguiente paso (abrir piloto con adultos reales tras revisión legal vs. Fase 5 de audio/listening o nuevas unidades).
+- Recién liberada: **Fase 4 (`v0.4.0`)** validada por Augusto (`PASÓ`) y etiquetada como `v0.4.0` (`package.json` en `0.4.0`).
+- En curso (**decisión de producto Opción A aprobada por Augusto, modo automático con subagentes**): `T-24` (`[DELICADA]`) — Exigir acierto mínimo (`>= 80 %`) en servidor (`public.complete_lesson`) para completar lecciones y desbloquear la siguiente. Borrador de prompt en validación por subagente Revisor limpio.
+- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -54,7 +49,13 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 |---|---|---|---|---|---|---|---|---|---|---|
 | T-21 Reportes de contenido (`content_reports`, RLS, RPC y `/admin`) | Subagente Coder T-21 | `t-21-reportes-contenido` | local | #60 | ✅ Fusionada | 2026-12-28 | `d9bb42b` | 1 | 3 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (`DEPLOY OK`, 0 alertas nuevas) |
 | T-22 Perfil editable del estudiante (`/profile`) | Subagente Coder T-22 | `t-22-perfil-estudiante` | local | #62 | ✅ Fusionada | 2026-12-28 | `3db8a0b` | 1 | 0 | CI verde a la primera; `/profile`, `profileService.ts`, actualización inmediata en sesión y 0 cambios BD |
-| T-23 Filtros por nivel en Smart Review y cierre `v0.4.0` | Subagente Coder T-23 | `t-23-filtros-repaso-v040` | local | #64 | ✅ Fusionada | 2026-12-28 | `b2e8089` | 1 | 0 | CI verde a la primera; filtros `Todos`/`A1`/`A2`/`B1` en `/review`, cierre documental `v0.4.0` (pendiente UAT `PASÓ` + autorización tag `v0.4.0`) |
+| T-23 Filtros por nivel en Smart Review y cierre `v0.4.0` | Subagente Coder T-23 | `t-23-filtros-repaso-v040` | local | #64 | ✅ Fusionada | 2026-12-28 | `b2e8089` | 1 | 0 | CI verde a la primera; filtros `Todos`/`A1`/`A2`/`B1` en `/review`, cierre documental `v0.4.0`; `v0.4.0` validada (`PASÓ`) y etiquetada |
+
+## Tabla de tareas (Fase 5 — Endurecimiento de evaluación en servidor)
+
+| Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T-24 Acierto mínimo (`>= 80 %`) en `complete_lesson` | Subagente Coder T-24 | `t-24-acierto-minimo-leccion` | local | — | 🔍 En revisión | 2026-12-29 | | | | `[DELICADA]` Borrador de prompt enviado a Revisor limpio (`R-02`/`R-20`) |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 

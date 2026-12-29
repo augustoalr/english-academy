@@ -284,4 +284,22 @@ Alcance aprobado por Augusto (2026-12-28, Opción 1, ejecutada en modo automáti
   - [ ] `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-22
 - Marca: —
+- Estado: ✅ (`v0.4.0` etiquetada)
+
+---
+
+# Fase 5 — Endurecimiento de evaluación en servidor (`T-24`)
+
+Decisión de producto aprobada por Augusto (2026-12-29, Opción A): impedir que un estudiante complete una lección (y desbloquee la siguiente) fallando la mayoría de sus ejercicios; exigir un umbral mínimo real de acierto (`>= 80 %`, ej. 5 de 6 ejercicios acertados) validado en PostgreSQL, manteniendo intacto el progreso histórico de lecciones ya completadas.
+
+## T-24 — Acierto mínimo en servidor (`>= 80 %`) para completar lecciones `[DELICADA]`
+- Historia de usuario: Como dueño del producto quiero que un estudiante deba acertar al menos el `80 %` de los ejercicios obligatorios de una lección antes de poder marcarla como completada y desbloquear la siguiente, evitando avanzar por mero envío con fallos.
+- Objetivo: Crear una migración idempotente que actualice `public.complete_lesson(uuid)` para exigir `v_correct_count * 100 >= v_required_count * 80` (lanzando `P0001` con `hint = 'INSUFFICIENT_CORRECT_EXERCISES'` tras comprobar que todos los obligatorios fueron enviados y preservando idempotencia para lecciones ya completadas), mapear el nuevo código de error en dominio/servicio (`INSUFFICIENT_CORRECT_EXERCISES`), mostrar progreso de aciertos requeridos y aviso accionable con vuelta a práctica en `LessonPlayerView`/`LessonSectionRenderer`, y cubrir todos los casos límite con pruebas PGlite y Vitest.
+- Criterios de aceptación:
+  - [ ] Migración idempotente actualiza `public.complete_lesson(uuid)` (`SECURITY DEFINER`, `set search_path = ''`, sin `service_role`) exigiendo `v_correct_count * 100 >= v_required_count * 80` (`>= 5/6` en lecciones de 6 ejercicios) y devolviendo `P0001` + `hint = 'INSUFFICIENT_CORRECT_EXERCISES'` sin cambiar `lesson_progress.status` de `'in_progress'`.
+  - [ ] Las lecciones ya completadas previamente siguen siendo idempotentes (`already_completed = true`) y nunca pierden su estado ni se bloquean retroactivamente.
+  - [ ] `LessonProgressErrorCode`, `lessonProgressService.ts`, `LessonPlayerView.tsx` y `LessonSectionRenderer.tsx` reflejan el requisito de acierto mínimo (`80 %`), cuentan aciertos reales por ejercicio y ofrecen el botón **Ir a la sección de práctica** cuando falta precisión.
+  - [ ] `npm run verify` y `npm run verify:db` en verde y veredicto `APROBADO` del Revisor independiente.
+- Depende de: T-23 (`v0.4.0`)
+- Marca: `[DELICADA]`
 - Estado: ⏳
