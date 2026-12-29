@@ -1,13 +1,16 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-29 07:35 (+04:00) por Manager
+Última actualización: 2026-12-29 09:05 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
 - Recién liberada y etiquetada: **Fase 4 (`v0.4.0`)** validada por Augusto (`PASÓ`) y etiquetada como `v0.4.0` (`package.json` en `0.4.0`, commit `b0be098`).
-- Recién fusionada y desplegada (`T-24`, `#68`, `5a00f6d`, `[DELICADA]` — Opción A aprobada por Augusto): acierto mínimo del **`80 %`** en servidor (`public.complete_lesson`) para completar lecciones y desbloquear la siguiente, con prompt `APTO` y PR `APROBADO` a la 1.ª ronda (24/24 CI verde a la primera) y migración aplicada en `english-academy-dev` (`DEPLOY OK`, 2 filas históricas intactas, 0 alertas nuevas).
-- En curso (**decisión de producto Opción A aprobada por Augusto, modo automático con subagentes**): `T-25` — Práctica de lección en bloque (**Revisar respuestas** al final), corrección solo de errores manteniendo bloqueados los aciertos y recomendación empática de repasar/reiniciar tras 2 fallos seguidos (`< 80 %`), sin cambios en BD. Prompt guardado en `docs/prompts/T-25.md`.
-- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos; al cerrar `T-25` se entregará prueba funcional conjunta de `T-24` + `T-25`.
+- Recién fusionadas y desplegadas (**endurecimiento de evaluación Opción A — `25/25` CI verde a la primera**):
+  - `T-24` (`#68`, `5a00f6d`, `[DELICADA]`): acierto mínimo del **`80 %`** en servidor (`public.complete_lesson`) para completar lecciones, aplicada en `english-academy-dev` (`DEPLOY OK`, 0 alertas nuevas).
+  - `T-25` (`#71`, `848f764`): práctica de lección en bloque (**Revisar respuestas** al final), bloqueo de ejercicios acertados para corregir solo errores (**Revisar correcciones**) y aviso empático tras 2 fallos seguidos (`< 80 %`) con **Repasar explicación** y **Reiniciar práctica desde cero** (0 cambios BD).
+- Pendiente del humano:
+  1. Probar el flujo combinado `T-24` + `T-25` en `https://english-academy-9xa.pages.dev` (`PASÓ` / `FALLÓ`) y elegir el siguiente bloque de producto.
+  2. Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -57,7 +60,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
 | T-24 Acierto mínimo (`>= 80 %`) en `complete_lesson` | Subagente Coder T-24 | `t-24-acierto-minimo-leccion` | local | #68 | ✅ Fusionada | 2026-12-29 | `5a00f6d` | 1 | 0 | `[DELICADA]` Prompt `APTO` y PR `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (`DEPLOY OK`, 2 filas históricas intactas, 0 alertas nuevas) |
-| T-25 Práctica en bloque, corrección de errores y aviso 2 fallos | Subagente Coder T-25 | `t-25-practica-en-bloque` | local | — | 🛠️ En curso | 2026-12-29 | | | | Prompt guardado en `docs/prompts/T-25.md`; 0 cambios BD (Opción A aprobada por Augusto) |
+| T-25 Práctica en bloque, corrección de errores y aviso 2 fallos | Subagente Coder T-25 | `t-25-practica-en-bloque` | local | #71 | ✅ Fusionada | 2026-12-29 | `848f764` | 1 | 0 | CI verde a la primera; `practiceSession.ts` + `PracticeBatchSection.tsx` (0 cambios BD, Opción A aprobada por Augusto) |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
@@ -77,4 +80,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 11
-- CI verde al primer intento: 24 / 24 · Lecciones anotadas: 24
+- CI verde al primer intento: 25 / 25 · Lecciones anotadas: 25

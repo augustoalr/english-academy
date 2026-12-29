@@ -314,4 +314,4 @@ Decisión de producto aprobada por Augusto (2026-12-29, Opción A): impedir que 
   - [ ] `/review` y `/units/:unitId/assessment` siguen intactos; `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-24
 - Marca: —
-- Estado: 🛠️
+- Estado: ✅ (`848f764`)
