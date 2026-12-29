@@ -12,9 +12,11 @@ import type {
   ReviewQueueSnapshot,
   SubmitReviewAttemptResponse,
 } from '../../domain/smartReview';
+import { es } from '../../i18n/es';
 import type { AuthService } from '../../services/authService';
 import type { CatalogService } from '../../services/catalogService';
 import type { SmartReviewService } from '../../services/smartReviewService';
+import type { SpeechAudioService } from '../../services/speechAudioService';
 import { createMemoryNavigationAdapter } from '../router/historyRouter';
 import { ReviewCenterView } from './ReviewCenterView';
 
@@ -965,6 +967,129 @@ describe('ReviewCenterView y flujo de Smart Review (T-09)', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'Comprobar respuesta' }),
+    ).toBeInTheDocument();
+  });
+
+  it('propaga speechAudioService desde AppShell a /review: reproduce opciones sin activar el radio y reproduce example_en tras responder (T-33)', async () => {
+    const navigation = createMemoryNavigationAdapter('/review');
+    const authService = createAuthenticatedAuthService();
+    const catalogService: CatalogService = {
+      getDashboardSnapshot: vi.fn(async () =>
+        createSuccessResult(SAMPLE_DASHBOARD),
+      ),
+      getUnitDetail: vi.fn(),
+      getLessonSummary: vi.fn(),
+    };
+    const getReviewQueue = vi
+      .fn<SmartReviewService['getReviewQueue']>()
+      .mockResolvedValue(
+        createSuccessResult<ReviewQueueSnapshot>({
+          dueItems: [DUE_ITEM_1, DUE_ITEM_2],
+          upcomingItems: [],
+        }),
+      );
+    const submitReviewAttempt = vi
+      .fn<SmartReviewService['submitReviewAttempt']>()
+      .mockResolvedValueOnce(createSuccessResult(INCORRECT_REVIEW_RESPONSE))
+      .mockResolvedValueOnce(createSuccessResult(CORRECT_REVIEW_RESPONSE));
+
+    const speakSegments = vi.fn<SpeechAudioService['speakSegments']>(() => true);
+    const speechAudioService: SpeechAudioService = {
+      isSupported: () => true,
+      speakSegments,
+      pause: vi.fn(),
+      resume: vi.fn(),
+      stop: vi.fn(),
+    };
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={authService}
+        catalogService={catalogService}
+        smartReviewService={{ getReviewQueue, submitReviewAttempt }}
+        speechAudioService={speechAudioService}
+        navigation={navigation}
+      />,
+    );
+
+    expect(
+      await screen.findByText('Saludo nocturno: Good evening vs. Good night'),
+    ).toBeInTheDocument();
+
+    // Pulsar Escuchar en la opción NO selecciona el radio button
+    const goodEveningRadio = screen.getByRole('radio', {
+      name: 'Good evening.',
+    });
+    expect(goodEveningRadio).not.toBeChecked();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakOptionAriaPrefix} Good evening.`,
+      }),
+    );
+    expect(speakSegments).toHaveBeenLastCalledWith(
+      [
+        {
+          id: 'speak-en-US-Good evening.',
+          text: 'Good evening.',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(goodEveningRadio).not.toBeChecked();
+
+    // Fallar primero: muestra audio de example_en pero NO correct_answer_display
+    fireEvent.click(screen.getByLabelText('Good night.'));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Comprobar respuesta' }),
+    );
+    const failedExampleBtn = await screen.findByRole('button', {
+      name: `${es.audio.speakExampleAriaPrefix} Good evening, Maria!`,
+    });
+    fireEvent.click(failedExampleBtn);
+    expect(speakSegments).toHaveBeenLastCalledWith(
+      [
+        {
+          id: 'speak-en-US-Good evening, Maria!',
+          text: 'Good evening, Maria!',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(
+      screen.queryByRole('button', {
+        name: new RegExp(es.audio.speakAnswerAriaPrefix),
+      }),
+    ).toBeNull();
+
+    // Acertar después: el panel completado ofrece audio de example_en y correct_answer_display
+    fireEvent.click(goodEveningRadio);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Comprobar respuesta' }),
+    );
+    const completedExampleBtn = await screen.findByRole('button', {
+      name: `${es.audio.speakExampleAriaPrefix} Good evening, everyone.`,
+    });
+    fireEvent.click(completedExampleBtn);
+    expect(speakSegments).toHaveBeenLastCalledWith(
+      [
+        {
+          id: 'speak-en-US-Good evening, everyone.',
+          text: 'Good evening, everyone.',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(
+      screen.getByRole('button', {
+        name: `${es.audio.speakAnswerAriaPrefix} Good evening.`,
+      }),
     ).toBeInTheDocument();
   });
 });

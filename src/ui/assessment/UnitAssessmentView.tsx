@@ -3,6 +3,7 @@ import {
   buildUnitPath,
   PRIVATE_HOME_ROUTE,
 } from '../../domain/authRoutes';
+import type { SpeechSegment } from '../../domain/speechAudio';
 import {
   mapSubmitResponseToAttemptSummary,
   validateAssessmentResponsesComplete,
@@ -17,6 +18,10 @@ import {
   contentReportService as defaultContentReportService,
   type ContentReportService,
 } from '../../services/contentReportService';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../services/speechAudioService';
 import type { UnitAssessmentService } from '../../services/unitAssessmentService';
 import { ContentReportPanel } from '../components/ContentReportPanel';
 import { EmptyState } from '../components/EmptyState';
@@ -27,9 +32,12 @@ import {
   ClockIcon,
   GraduationCapIcon,
   LockIcon,
+  VolumeIcon,
 } from '../components/Icons';
+import { LessonAudioPlayer } from '../components/LessonAudioPlayer';
 import { LoadingState } from '../components/LoadingState';
 import { ProgressBar } from '../components/ProgressBar';
+import { SpeakButton } from '../components/SpeakButton';
 import { StatusBadge } from '../components/StatusBadge';
 import { AssessmentItemField } from './AssessmentItemField';
 import { AssessmentResultsPanel } from './AssessmentResultsPanel';
@@ -41,7 +49,15 @@ export interface UnitAssessmentViewProps {
   readonly mode?: UnitAssessmentMode;
   readonly unitAssessmentService: UnitAssessmentService;
   readonly contentReportService?: ContentReportService;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onNavigate: (to: string) => void;
+}
+
+function splitReadingParagraphs(passage: string): readonly string[] {
+  return passage
+    .split(/\r?\n\s*\r?\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter((paragraph) => paragraph.length > 0);
 }
 
 type AssessmentViewState =
@@ -91,6 +107,7 @@ export function UnitAssessmentView({
   mode = 'standard',
   unitAssessmentService,
   contentReportService = defaultContentReportService,
+  speechAudioService = defaultSpeechAudioService,
   onNavigate,
 }: UnitAssessmentViewProps) {
   const copy = es.unitAssessment;
@@ -105,6 +122,16 @@ export function UnitAssessmentView({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitErrorCode, setSubmitErrorCode] =
     useState<UnitAssessmentErrorCode | null>(null);
+  const [activeReadingSegmentId, setActiveReadingSegmentId] = useState<
+    string | null
+  >(null);
+
+  const handleActiveReadingSegmentChange = useCallback(
+    (segmentId: string | null) => {
+      setActiveReadingSegmentId(segmentId);
+    },
+    [],
+  );
 
   const applyWorkspaceResult = useCallback(
     (
@@ -435,12 +462,22 @@ export function UnitAssessmentView({
               >
                 {viewState.workspace.assessment.titleEs}
               </h1>
-              <p
-                lang="en"
-                className="ea-english-example font-medium text-ink-secondary break-words"
-              >
-                {viewState.workspace.assessment.titleEn}
-              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p
+                  lang="en"
+                  className="min-w-0 ea-english-example font-medium text-ink-secondary break-words"
+                >
+                  {viewState.workspace.assessment.titleEn}
+                </p>
+                <SpeakButton
+                  text={viewState.workspace.assessment.titleEn}
+                  accent="en-US"
+                  label={es.audio.speakPromptLabel}
+                  ariaLabel={`${es.audio.speakTitleAriaPrefix} ${viewState.workspace.assessment.titleEn}`}
+                  stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${viewState.workspace.assessment.titleEn}`}
+                  speechAudioService={speechAudioService}
+                />
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 ea-caption text-ink-secondary">
@@ -522,36 +559,103 @@ export function UnitAssessmentView({
                           {assessment.readingStimulus !== null &&
                           index ===
                             (firstReadingIndex >= 0 ? firstReadingIndex : 0) ? (
-                            <section
-                              aria-labelledby="assessment-reading-stimulus-heading"
-                              className="space-y-3 rounded-card border border-border-accent bg-surface-english p-6 shadow-card"
-                            >
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="inline-flex items-center gap-2 ea-caption font-semibold text-ink-action">
-                                  <BookOpenIcon className="h-4 w-4" />
-                                  <span>{copy.readingStimulusBadge}</span>
-                                </span>
-                                <span className="ea-caption text-ink-muted">
-                                  {`${assessment.readingStimulus.word_count} ${copy.readingWordCountSuffix}`}
-                                </span>
-                              </div>
-                              <h3
-                                id="assessment-reading-stimulus-heading"
-                                lang="en"
-                                className="ea-subheading font-bold text-ink-primary break-words"
-                              >
-                                {assessment.readingStimulus.title_en}
-                              </h3>
-                              <p
-                                lang="en"
-                                className="ea-english-example ea-reading-width rounded-control border border-border-subtle bg-surface-card p-4 text-ink-primary break-words"
-                              >
-                                {assessment.readingStimulus.passage_en}
-                              </p>
-                              <p className="ea-caption text-ink-secondary break-words">
-                                {copy.readingReferenceHint}
-                              </p>
-                            </section>
+                            (() => {
+                              const paragraphs = splitReadingParagraphs(
+                                assessment.readingStimulus.passage_en,
+                              );
+                              const readingSegments: readonly SpeechSegment[] =
+                                paragraphs.map((paragraph, paragraphIndex) => ({
+                                  id: `${assessment.assessmentId}-reading-paragraph-${paragraphIndex}`,
+                                  text: paragraph,
+                                }));
+
+                              return (
+                                <section
+                                  aria-labelledby="assessment-reading-stimulus-heading"
+                                  className="space-y-3 rounded-card border border-border-accent bg-surface-english p-6 shadow-card"
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="inline-flex items-center gap-2 ea-caption font-semibold text-ink-action">
+                                      <BookOpenIcon className="h-4 w-4" />
+                                      <span>{copy.readingStimulusBadge}</span>
+                                    </span>
+                                    <span className="ea-caption text-ink-muted">
+                                      {`${assessment.readingStimulus.word_count} ${copy.readingWordCountSuffix}`}
+                                    </span>
+                                  </div>
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <h3
+                                      id="assessment-reading-stimulus-heading"
+                                      lang="en"
+                                      className="min-w-0 flex-1 ea-subheading font-bold text-ink-primary break-words"
+                                    >
+                                      {assessment.readingStimulus.title_en}
+                                    </h3>
+                                    <SpeakButton
+                                      text={assessment.readingStimulus.title_en}
+                                      accent="en-US"
+                                      label={es.audio.speakPromptLabel}
+                                      ariaLabel={`${es.audio.speakReadingTitleAria} ${assessment.readingStimulus.title_en}`}
+                                      stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${assessment.readingStimulus.title_en}`}
+                                      speechAudioService={speechAudioService}
+                                    />
+                                  </div>
+                                  <LessonAudioPlayer
+                                    key={assessment.versionId}
+                                    title={es.audio.assessmentReadingPlayerTitle}
+                                    segments={readingSegments}
+                                    speechAudioService={speechAudioService}
+                                    onActiveSegmentChange={
+                                      handleActiveReadingSegmentChange
+                                    }
+                                  />
+                                  <div className="space-y-2.5">
+                                    {paragraphs.map(
+                                      (paragraph, paragraphIndex) => {
+                                        const segmentId =
+                                          readingSegments[paragraphIndex]!.id;
+                                        const isActiveParagraph =
+                                          activeReadingSegmentId === segmentId;
+
+                                        return (
+                                          <div
+                                            key={segmentId}
+                                            data-active-audio={
+                                              isActiveParagraph
+                                                ? 'true'
+                                                : undefined
+                                            }
+                                            className={`space-y-1 rounded-control border p-4 transition-colors ${
+                                              isActiveParagraph
+                                                ? 'border-border-accent bg-surface-card shadow-card'
+                                                : 'border-border-subtle bg-surface-card'
+                                            }`}
+                                          >
+                                            {isActiveParagraph ? (
+                                              <span className="inline-flex items-center gap-1 rounded-pill border border-border-accent bg-surface-english px-2 py-0.5 ea-caption font-semibold text-ink-action">
+                                                <VolumeIcon className="h-3.5 w-3.5" />
+                                                <span>
+                                                  {es.audio.activeSegmentLabel}
+                                                </span>
+                                              </span>
+                                            ) : null}
+                                            <p
+                                              lang="en"
+                                              className="whitespace-pre-line ea-english-example ea-reading-width text-ink-primary break-words"
+                                            >
+                                              {paragraph}
+                                            </p>
+                                          </div>
+                                        );
+                                      },
+                                    )}
+                                  </div>
+                                  <p className="ea-caption text-ink-secondary break-words">
+                                    {copy.readingReferenceHint}
+                                  </p>
+                                </section>
+                              );
+                            })()
                           ) : null}
 
                           <AssessmentItemField
@@ -561,6 +665,7 @@ export function UnitAssessmentView({
                             value={draftResponses[item.itemId]}
                             isMissing={missingItemIds.includes(item.itemId)}
                             disabled={isSubmitting}
+                            speechAudioService={speechAudioService}
                             onChange={(nextValue) => {
                               setDraftResponses((prev) => ({
                                 ...prev,
@@ -624,6 +729,7 @@ export function UnitAssessmentView({
               items={viewState.workspace.assessment.items}
               attemptsHistory={viewState.workspace.attemptsHistory}
               bestAttempt={viewState.workspace.bestAttempt}
+              speechAudioService={speechAudioService}
               onRetake={handleRetake}
               placementUnlockedLevelId={
                 isPlacementMode && viewState.activeAttempt.passed
@@ -652,6 +758,7 @@ export function UnitAssessmentView({
                 viewState.workspace.assessment.blueprint
                   .limitations_disclosure_es
               }
+              speechAudioService={speechAudioService}
             />
           ) : null}
 

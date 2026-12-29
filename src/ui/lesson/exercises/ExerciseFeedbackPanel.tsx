@@ -5,6 +5,11 @@ import {
   type PriorExerciseAttemptSummary,
 } from '../../../domain/lessonPlayer';
 import { es } from '../../../i18n/es';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../../services/speechAudioService';
+import { SpeakButton } from '../../components/SpeakButton';
 import { StatusBadge, type StatusBadgeVariant } from '../../components/StatusBadge';
 import { EvidenceSpanCallout } from './EvidenceSpanCallout';
 
@@ -14,6 +19,7 @@ export interface ExerciseFeedbackPanelProps {
   readonly attemptResponse: SubmitAttemptResponse | null;
   readonly incorrectAttemptsCount: number;
   readonly priorAttempt?: PriorExerciseAttemptSummary;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onRetrySubmit: () => void;
   readonly onRetryExercise: () => void;
 }
@@ -36,6 +42,7 @@ export function ExerciseFeedbackPanel({
   attemptResponse,
   incorrectAttemptsCount,
   priorAttempt,
+  speechAudioService = defaultSpeechAudioService,
   onRetrySubmit,
   onRetryExercise,
 }: ExerciseFeedbackPanelProps) {
@@ -104,25 +111,48 @@ export function ExerciseFeedbackPanel({
           {attemptResponse.explanation_es}
         </p>
 
-        <div className="rounded-control border border-border-subtle bg-surface-english p-3">
+        <div className="space-y-1.5 rounded-control border border-border-subtle bg-surface-english p-3">
           <p className="font-semibold text-ink-secondary ea-caption">
             {copy.exampleLabel}
           </p>
-          <p lang="en" className="font-example text-ink-primary ea-example break-words">
-            {attemptResponse.example_en}
-          </p>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <p
+              lang="en"
+              className="min-w-0 flex-1 font-example text-ink-primary ea-example break-words"
+            >
+              {attemptResponse.example_en}
+            </p>
+            <SpeakButton
+              text={attemptResponse.example_en}
+              accent="en-US"
+              label={es.audio.speakExampleLabel}
+              ariaLabel={`${es.audio.speakExampleAriaPrefix} ${attemptResponse.example_en}`}
+              stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${attemptResponse.example_en}`}
+              speechAudioService={speechAudioService}
+            />
+          </div>
         </div>
 
         {attemptResponse.is_correct &&
         attemptResponse.correct_answer_display !== null ? (
-          <p className="text-ink-secondary ea-caption break-words">
-            <span className="font-semibold text-ink-primary">
-              {copy.correctAnswerLabel}{' '}
-            </span>
-            <span lang="en" className="font-semibold text-ink-primary">
-              {attemptResponse.correct_answer_display}
-            </span>
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="min-w-0 flex-1 text-ink-secondary ea-caption break-words">
+              <span className="font-semibold text-ink-primary">
+                {copy.correctAnswerLabel}{' '}
+              </span>
+              <span lang="en" className="font-semibold text-ink-primary">
+                {attemptResponse.correct_answer_display}
+              </span>
+            </p>
+            <SpeakButton
+              text={attemptResponse.correct_answer_display}
+              accent="en-US"
+              label={es.audio.speakPromptLabel}
+              ariaLabel={`${es.audio.speakAnswerAriaPrefix} ${attemptResponse.correct_answer_display}`}
+              stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${attemptResponse.correct_answer_display}`}
+              speechAudioService={speechAudioService}
+            />
+          </div>
         ) : null}
 
         <EvidenceSpanCallout

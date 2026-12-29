@@ -5,11 +5,16 @@ import type {
 } from '../../domain/unitAssessment';
 import { es } from '../../i18n/es';
 import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../services/speechAudioService';
+import {
   ArrowRightIcon,
   CheckCircleIcon,
   RefreshIcon,
 } from '../components/Icons';
 import { ProgressBar } from '../components/ProgressBar';
+import { SpeakButton } from '../components/SpeakButton';
 import { StatusBadge } from '../components/StatusBadge';
 import { EvidenceSpanCallout } from '../lesson/exercises/EvidenceSpanCallout';
 
@@ -19,6 +24,7 @@ export interface AssessmentResultsPanelProps {
   readonly items: readonly AssessmentItemEntry[];
   readonly attemptsHistory: readonly AssessmentAttemptSummary[];
   readonly bestAttempt: AssessmentAttemptSummary | null;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onRetake: () => void;
   readonly placementUnlockedLevelId?: CefrLevelId | null;
   readonly onGoToUnlockedLevel?: (() => void) | null;
@@ -45,6 +51,7 @@ export function AssessmentResultsPanel({
   items,
   attemptsHistory,
   bestAttempt,
+  speechAudioService = defaultSpeechAudioService,
   onRetake,
   placementUnlockedLevelId = null,
   onGoToUnlockedLevel = null,
@@ -213,29 +220,49 @@ export function AssessmentResultsPanel({
                     </span>
                     {result.explanation_es}
                   </p>
-                  <p className="ea-caption text-ink-secondary break-words">
-                    <span className="font-semibold text-ink-primary">
-                      {`${copy.exampleLabel} `}
-                    </span>
-                    <span
-                      lang="en"
-                      className="ea-english-example text-ink-primary"
-                    >
-                      {result.example_en}
-                    </span>
-                  </p>
-                  {result.is_correct && result.correct_answer_display ? (
-                    <p className="ea-caption text-ink-secondary break-words">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="min-w-0 flex-1 ea-caption text-ink-secondary break-words">
                       <span className="font-semibold text-ink-primary">
-                        {`${copy.correctAnswerLabel} `}
+                        {`${copy.exampleLabel} `}
                       </span>
                       <span
                         lang="en"
-                        className="ea-english-example font-semibold text-ink-primary"
+                        className="ea-english-example text-ink-primary"
                       >
-                        {result.correct_answer_display}
+                        {result.example_en}
                       </span>
                     </p>
+                    <SpeakButton
+                      text={result.example_en}
+                      accent="en-US"
+                      label={es.audio.speakExampleLabel}
+                      ariaLabel={`${es.audio.speakExampleAriaPrefix} ${result.example_en}`}
+                      stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${result.example_en}`}
+                      speechAudioService={speechAudioService}
+                    />
+                  </div>
+                  {result.is_correct && result.correct_answer_display ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="min-w-0 flex-1 ea-caption text-ink-secondary break-words">
+                        <span className="font-semibold text-ink-primary">
+                          {`${copy.correctAnswerLabel} `}
+                        </span>
+                        <span
+                          lang="en"
+                          className="ea-english-example font-semibold text-ink-primary"
+                        >
+                          {result.correct_answer_display}
+                        </span>
+                      </p>
+                      <SpeakButton
+                        text={result.correct_answer_display}
+                        accent="en-US"
+                        label={es.audio.speakPromptLabel}
+                        ariaLabel={`${es.audio.speakAnswerAriaPrefix} ${result.correct_answer_display}`}
+                        stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${result.correct_answer_display}`}
+                        speechAudioService={speechAudioService}
+                      />
+                    </div>
                   ) : null}
                   <EvidenceSpanCallout
                     isCorrect={result.is_correct}

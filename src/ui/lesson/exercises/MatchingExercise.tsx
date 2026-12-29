@@ -7,6 +7,11 @@ import type {
 } from '../../../domain/exerciseAttempt';
 import type { PriorExerciseAttemptSummary } from '../../../domain/lessonPlayer';
 import { es } from '../../../i18n/es';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../../services/speechAudioService';
+import { SpeakButton } from '../../components/SpeakButton';
 import { StatusBadge } from '../../components/StatusBadge';
 import { ExerciseFeedbackPanel } from './ExerciseFeedbackPanel';
 
@@ -16,6 +21,7 @@ export interface MatchingExerciseProps {
   readonly exerciseVersionId: string;
   readonly prompt: MatchingPrompt;
   readonly priorAttempt?: PriorExerciseAttemptSummary;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onSubmitAttempt: (
     input: ExerciseSubmissionInput,
   ) => Promise<{
@@ -76,6 +82,7 @@ export function MatchingExercise({
   exerciseVersionId,
   prompt,
   priorAttempt,
+  speechAudioService = defaultSpeechAudioService,
   onSubmitAttempt,
 }: MatchingExerciseProps) {
   const copy = es.catalog.lessonPlayer.practice;
@@ -157,17 +164,27 @@ export function MatchingExercise({
               key={leftItem.id}
               className="grid gap-2.5 rounded-control border border-border-subtle bg-surface-subtle p-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] sm:items-center sm:gap-4"
             >
-              <label
-                htmlFor={selectId}
-                className="min-w-0 font-semibold text-ink-primary break-words"
-              >
-                <span
-                  lang="en"
-                  className="ea-english-example block text-ink-primary break-words"
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor={selectId}
+                  className="min-w-0 flex-1 font-semibold text-ink-primary break-words"
                 >
-                  {leftItem.text}
-                </span>
-              </label>
+                  <span
+                    lang="en"
+                    className="ea-english-example block text-ink-primary break-words"
+                  >
+                    {leftItem.text}
+                  </span>
+                </label>
+                <SpeakButton
+                  text={leftItem.text}
+                  accent="en-US"
+                  label={es.audio.speakPromptLabel}
+                  ariaLabel={`${es.audio.speakMatchingItemAriaPrefix} ${leftItem.text}`}
+                  stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${leftItem.text}`}
+                  speechAudioService={speechAudioService}
+                />
+              </div>
 
               <select
                 id={selectId}
@@ -198,6 +215,37 @@ export function MatchingExercise({
           );
         })}
       </fieldset>
+
+      {speechAudioService.isSupported() && prompt.right_items.length > 0 ? (
+        <div className="space-y-2 rounded-control border border-border-subtle bg-surface-page p-3">
+          <p className="font-semibold text-ink-secondary ea-caption">
+            {es.audio.speakMatchingOptionsTitle}
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {prompt.right_items.map((rightItem) => (
+              <li
+                key={rightItem.id}
+                className="inline-flex max-w-full items-center gap-2 rounded-control border border-border-subtle bg-surface-card px-2.5 py-1.5"
+              >
+                <span
+                  lang="en"
+                  className="min-w-0 font-example text-ink-primary ea-caption break-words"
+                >
+                  {rightItem.text}
+                </span>
+                <SpeakButton
+                  text={rightItem.text}
+                  accent="en-US"
+                  label={es.audio.speakPromptLabel}
+                  ariaLabel={`${es.audio.speakOptionAriaPrefix} ${rightItem.text}`}
+                  stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${rightItem.text}`}
+                  speechAudioService={speechAudioService}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       {validationError !== null ? (
         <p role="alert" className="font-semibold text-ink-error ea-caption">
@@ -232,6 +280,7 @@ export function MatchingExercise({
         attemptResponse={attemptResponse}
         incorrectAttemptsCount={incorrectCount}
         priorAttempt={priorAttempt}
+        speechAudioService={speechAudioService}
         onRetrySubmit={() => void submitCurrent()}
         onRetryExercise={() => {
           setAttemptResponse(null);

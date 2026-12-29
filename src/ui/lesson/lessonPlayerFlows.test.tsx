@@ -3191,4 +3191,487 @@ describe('LessonPlayerView flows', () => {
       expect.any(Object),
     );
   });
+
+  it('provides audio on lesson title, reading title/glossary, production model, practice exercises (without selecting radios) and feedback without leaking failed answers (T-33)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L05');
+    const baseLesson = createSampleLoadedLesson();
+    const EX_MC_UUID = '20000000-0000-4000-8000-000000000901';
+    const EX_TF_UUID = '20000000-0000-4000-8000-000000000902';
+    const EX_FITB_UUID = '20000000-0000-4000-8000-000000000903';
+    const EX_MATCH_UUID = '20000000-0000-4000-8000-000000000904';
+
+    const mcPrompt = {
+      exercise_id: 'EX-MC',
+      type: 'multiple_choice' as const,
+      mvp_slice_compatible: true,
+      instruction_es: 'Elige el saludo adecuado.',
+      prompt: '¿Qué dices al llegar por la noche?',
+      options: [
+        { id: 'a', text: 'Good evening!' },
+        { id: 'b', text: 'Good night!' },
+      ],
+      skill_tags: ['reading'],
+      grammar_tags: ['greetings'],
+      vocabulary_tags: ['good_evening'],
+      difficulty: 'easy' as const,
+      points: 1,
+      content_version: 1,
+    };
+
+    const tfPrompt = {
+      exercise_id: 'EX-TF',
+      type: 'true_false' as const,
+      mvp_slice_compatible: true,
+      instruction_es: 'Indica si la afirmación es verdadera o falsa.',
+      prompt: 'Clara is a doctor from Ecuador.',
+      options: [
+        { id: 'true', text: 'True (Verdadero)' },
+        { id: 'false', text: 'False (Falso)' },
+      ],
+      skill_tags: ['reading'],
+      grammar_tags: ['to_be'],
+      vocabulary_tags: ['doctor'],
+      difficulty: 'easy' as const,
+      points: 1,
+      content_version: 1,
+    };
+
+    const fitbPrompt = {
+      exercise_id: 'EX-FITB',
+      type: 'fill_in_the_blank' as const,
+      mvp_slice_compatible: true,
+      instruction_es: 'Completa el verbo correcto.',
+      prompt: 'Completa el espacio:',
+      stimulus: 'She ___ an architect.',
+      input_hint_es: 'Escribe una sola palabra.',
+      skill_tags: ['writing'],
+      grammar_tags: ['to_be'],
+      vocabulary_tags: ['architect'],
+      difficulty: 'easy' as const,
+      points: 1,
+      content_version: 1,
+    };
+
+    const matchPrompt = {
+      exercise_id: 'EX-MATCH',
+      type: 'matching' as const,
+      mvp_slice_compatible: false,
+      instruction_es: 'Empareja pregunta con respuesta.',
+      prompt: 'Relaciona cada elemento:',
+      left_items: [
+        { id: 'L1', text: "What's your name?" },
+        { id: 'L2', text: 'Where are you from?' },
+      ],
+      right_items: [
+        { id: 'R1', text: "I'm from Peru." },
+        { id: 'R2', text: 'My name is Ana.' },
+      ],
+      skill_tags: ['vocabulary'],
+      grammar_tags: ['greetings'],
+      vocabulary_tags: ['name'],
+      difficulty: 'medium' as const,
+      points: 2,
+      content_version: 1,
+    };
+
+    const fullAudioLesson: LoadedLessonData = {
+      ...baseLesson,
+      lessonId: 'A1-U01-L05',
+      version: {
+        ...baseLesson.version,
+        lesson_id: 'A1-U01-L05',
+        title_en: 'Complete Audio Lesson Title',
+        title_es: 'Lección completa con audio',
+        content_json: {
+          ...baseLesson.version.content_json,
+          sections: [
+            {
+              section_id: 'S01',
+              cycle_stage: 'observe',
+              type: 'reading',
+              title_es: 'Lectura guiada',
+              reading_metadata: {
+                source_marker: 'original_english_academy',
+                rights_status: 'original',
+                target_level: 'A1',
+                level_rationale: 'A1 sentences',
+                word_count: 16,
+                new_vocabulary_count: 2,
+                comprehension_objectives: ['Identificar datos básicos.'],
+              },
+              passage_title_en: 'Welcome Community Post',
+              passage_en: 'Hello! I am Clara from Ecuador.',
+              glossary_es: [
+                { en: 'community', es: 'comunidad' },
+                { en: 'colleague', es: 'colega' },
+              ],
+            },
+            {
+              section_id: 'S02',
+              cycle_stage: 'practice',
+              type: 'practice',
+              title_es: 'Práctica en bloque',
+              exercises: [mcPrompt, tfPrompt, fitbPrompt, matchPrompt],
+            },
+            {
+              section_id: 'S03',
+              cycle_stage: 'apply',
+              type: 'production',
+              title_es: 'Aplicación guiada',
+              grading_mode: 'self_assessed_no_automated_ai_scoring',
+              task_es: 'Redacta tu presentación personal.',
+              required_elements_es: ['Saludo', 'Nombre'],
+              model_response_en: 'Hello! My name is Luis and I am from Chile.',
+              model_response_es: '¡Hola! Mi nombre es Luis y soy de Chile.',
+              self_assessment_checklist_es: ['Incluí mi nombre.'],
+            },
+          ],
+        },
+      },
+      exercisesById: {
+        'EX-MC': {
+          exerciseId: 'EX-MC',
+          exerciseVersionId: EX_MC_UUID,
+          sortOrder: 1,
+          versionNumber: 1,
+          points: 1,
+          prompt: mcPrompt,
+        },
+        'EX-TF': {
+          exerciseId: 'EX-TF',
+          exerciseVersionId: EX_TF_UUID,
+          sortOrder: 2,
+          versionNumber: 1,
+          points: 1,
+          prompt: tfPrompt,
+        },
+        'EX-FITB': {
+          exerciseId: 'EX-FITB',
+          exerciseVersionId: EX_FITB_UUID,
+          sortOrder: 3,
+          versionNumber: 1,
+          points: 1,
+          prompt: fitbPrompt,
+        },
+        'EX-MATCH': {
+          exerciseId: 'EX-MATCH',
+          exerciseVersionId: EX_MATCH_UUID,
+          sortOrder: 4,
+          versionNumber: 1,
+          points: 2,
+          prompt: matchPrompt,
+        },
+      },
+    };
+
+    const submitAttemptMock = vi
+      .fn<ExerciseAttemptService['submitAttempt']>()
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000901',
+          exercise_version_id: EX_MC_UUID,
+          exercise_id: 'EX-MC',
+          content_version: 1,
+          is_correct: true,
+          outcome: 'correct',
+          score: 1,
+          max_score: 1,
+          normalized_response: 'a',
+          feedback_es: '¡Correcto!',
+          explanation_es: 'Good evening se usa al llegar.',
+          example_en: 'Good evening, everyone!',
+          review_tags: {
+            skill_tags: ['reading'],
+            grammar_tags: ['greetings'],
+            vocabulary_tags: ['good_evening'],
+          },
+          correct_answer_display: 'Good evening!',
+        }),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000902',
+          exercise_version_id: EX_TF_UUID,
+          exercise_id: 'EX-TF',
+          content_version: 1,
+          is_correct: false,
+          outcome: 'incorrect',
+          score: 0,
+          max_score: 1,
+          normalized_response: 'false',
+          feedback_es: 'Revisa el texto.',
+          explanation_es: 'Clara sí es doctora.',
+          example_en: 'Clara is a doctor.',
+          review_tags: {
+            skill_tags: ['reading'],
+            grammar_tags: ['to_be'],
+            vocabulary_tags: ['doctor'],
+          },
+          correct_answer_display: null,
+        }),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000903',
+          exercise_version_id: EX_FITB_UUID,
+          exercise_id: 'EX-FITB',
+          content_version: 1,
+          is_correct: true,
+          outcome: 'correct',
+          score: 1,
+          max_score: 1,
+          normalized_response: 'is',
+          feedback_es: '¡Muy bien!',
+          explanation_es: 'Con she usamos is.',
+          example_en: 'She is an architect.',
+          review_tags: {
+            skill_tags: ['writing'],
+            grammar_tags: ['to_be'],
+            vocabulary_tags: ['architect'],
+          },
+          correct_answer_display: 'is',
+        }),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000904',
+          exercise_version_id: EX_MATCH_UUID,
+          exercise_id: 'EX-MATCH',
+          content_version: 1,
+          is_correct: true,
+          outcome: 'correct',
+          score: 2,
+          max_score: 2,
+          normalized_response: 'L1=R2;L2=R1',
+          feedback_es: '¡Parejas correctas!',
+          explanation_es: 'Todas coinciden.',
+          example_en: "What's your name? My name is Ana.",
+          review_tags: {
+            skill_tags: ['vocabulary'],
+            grammar_tags: ['greetings'],
+            vocabulary_tags: ['name'],
+          },
+          correct_answer_display: null,
+        }),
+      );
+
+    const speakSegmentsMock = vi.fn<SpeechAudioService['speakSegments']>(
+      () => true,
+    );
+    const supportedAudioService: SpeechAudioService = {
+      isSupported: () => true,
+      speakSegments: speakSegmentsMock,
+      pause: vi.fn(),
+      resume: vi.fn(),
+      stop: vi.fn(),
+    };
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () => createSuccessResult(fullAudioLesson),
+        }}
+        exerciseAttemptService={{ submitAttempt: submitAttemptMock }}
+        lessonProgressService={{
+          completeLesson: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        speechAudioService={supportedAudioService}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Lectura guiada' }),
+    ).toBeInTheDocument();
+
+    // 1. Lesson header titleEn, reading passage_title_en and glossary terms
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakTitleAriaPrefix} Complete Audio Lesson Title`,
+      }),
+    );
+    expect(speakSegmentsMock).toHaveBeenLastCalledWith(
+      [
+        {
+          id: 'speak-en-US-Complete Audio Lesson Title',
+          text: 'Complete Audio Lesson Title',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakReadingTitleAria} Welcome Community Post`,
+      }),
+    );
+    expect(speakSegmentsMock).toHaveBeenLastCalledWith(
+      [
+        {
+          id: 'speak-en-US-Welcome Community Post',
+          text: 'Welcome Community Post',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakGlossaryAriaPrefix} community`,
+      }),
+    );
+    expect(speakSegmentsMock).toHaveBeenLastCalledWith(
+      [
+        {
+          id: 'speak-en-US-community',
+          text: 'community',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+
+    // 2. Practice section: clicking SpeakButton on option does NOT select the radio
+    fireEvent.click(
+      screen.getByRole('button', { name: es.catalog.lessonPlayer.nextSection }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Práctica en bloque' }),
+    ).toBeInTheDocument();
+
+    const mcOptionRadio = screen.getByRole('radio', { name: 'Good evening!' });
+    expect(mcOptionRadio).not.toBeChecked();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakOptionAriaPrefix} Good evening!`,
+      }),
+    );
+    expect(speakSegmentsMock).toHaveBeenLastCalledWith(
+      [
+        {
+          id: 'speak-en-US-Good evening!',
+          text: 'Good evening!',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(mcOptionRadio).not.toBeChecked();
+
+    // True/False statement has SpeakButton, bilingual options do NOT
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakStatementAriaPrefix} Clara is a doctor from Ecuador.`,
+      }),
+    );
+    expect(
+      screen.queryByRole('button', {
+        name: `${es.audio.speakOptionAriaPrefix} True (Verdadero)`,
+      }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('button', {
+        name: `${es.audio.speakOptionAriaPrefix} False (Falso)`,
+      }),
+    ).toBeNull();
+
+    // Fill-in-the-blank stimulus & Matching left/right items have SpeakButton
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakStimulusAriaPrefix} She ___ an architect.`,
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakMatchingItemAriaPrefix} What's your name?`,
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakOptionAriaPrefix} My name is Ana.`,
+      }),
+    );
+
+    // Submit batch and verify ExerciseFeedbackPanel audio (example_en + correct_answer_display ONLY when is_correct)
+    fireEvent.click(mcOptionRadio);
+    fireEvent.click(screen.getByRole('radio', { name: 'False (Falso)' }));
+    fireEvent.change(
+      screen.getByLabelText(es.catalog.lessonPlayer.practice.fillBlankLabel),
+      { target: { value: 'is' } },
+    );
+    fireEvent.change(screen.getByLabelText("What's your name?"), {
+      target: { value: 'R2' },
+    });
+    fireEvent.change(screen.getByLabelText('Where are you from?'), {
+      target: { value: 'R1' },
+    });
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.submitAllButton,
+      }),
+    );
+
+    expect(
+      await screen.findByRole('button', {
+        name: `${es.audio.speakExampleAriaPrefix} Good evening, everyone!`,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: `${es.audio.speakAnswerAriaPrefix} Good evening!`,
+      }),
+    ).toBeInTheDocument();
+    // Failed true/false has example_en audio, but NO correct_answer_display audio
+    expect(
+      screen.getByRole('button', {
+        name: `${es.audio.speakExampleAriaPrefix} Clara is a doctor.`,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {
+        name: `${es.audio.speakAnswerAriaPrefix} True (Verdadero)`,
+      }),
+    ).toBeNull();
+
+    // 3. Production section: model_response_en audio appears when model is shown
+    fireEvent.click(
+      screen.getByRole('button', { name: es.catalog.lessonPlayer.nextSection }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Aplicación guiada' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: es.audio.speakModelResponseAria }),
+    ).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.production.showModelButton,
+      }),
+    );
+    const modelSpeakBtn = screen.getByRole('button', {
+      name: es.audio.speakModelResponseAria,
+    });
+    fireEvent.click(modelSpeakBtn);
+    expect(speakSegmentsMock).toHaveBeenLastCalledWith(
+      [
+        {
+          id: 'speak-en-US-Hello! My name is Luis and I am from Chile.',
+          text: 'Hello! My name is Luis and I am from Chile.',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+  });
 });

@@ -20,9 +20,14 @@ import {
 } from '../../domain/smartReview';
 import { es } from '../../i18n/es';
 import type { SmartReviewService } from '../../services/smartReviewService';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../services/speechAudioService';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
+import { SpeakButton } from '../components/SpeakButton';
 import { StatusBadge } from '../components/StatusBadge';
 import { EvidenceSpanCallout } from '../lesson/exercises/EvidenceSpanCallout';
 import { ExerciseRenderer } from '../lesson/exercises/ExerciseRenderer';
@@ -31,6 +36,7 @@ import { ReviewLevelFilterBar } from './ReviewLevelFilterBar';
 export interface ReviewCenterViewProps {
   readonly userId: string;
   readonly smartReviewService: SmartReviewService;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onNavigate: (to: string) => void;
 }
 
@@ -90,6 +96,7 @@ function mapSmartReviewErrorToAttemptError(
 export function ReviewCenterView({
   userId,
   smartReviewService,
+  speechAudioService = defaultSpeechAudioService,
   onNavigate,
 }: ReviewCenterViewProps) {
   const copy = es.smartReview;
@@ -427,27 +434,48 @@ export function ReviewCenterView({
                       {completedResult.attempt.explanation_es}
                     </p>
 
-                    <div className="rounded-control border border-border-subtle bg-surface-english p-3">
+                    <div className="space-y-1.5 rounded-control border border-border-subtle bg-surface-english p-3">
                       <p className="font-semibold text-ink-secondary ea-caption">
                         {copy.exampleLabel}
                       </p>
-                      <p
-                        lang="en"
-                        className="font-example text-ink-primary ea-example break-words"
-                      >
-                        {completedResult.attempt.example_en}
-                      </p>
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <p
+                          lang="en"
+                          className="min-w-0 flex-1 font-example text-ink-primary ea-example break-words"
+                        >
+                          {completedResult.attempt.example_en}
+                        </p>
+                        <SpeakButton
+                          text={completedResult.attempt.example_en}
+                          accent="en-US"
+                          label={es.audio.speakExampleLabel}
+                          ariaLabel={`${es.audio.speakExampleAriaPrefix} ${completedResult.attempt.example_en}`}
+                          stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${completedResult.attempt.example_en}`}
+                          speechAudioService={speechAudioService}
+                        />
+                      </div>
                     </div>
 
-                    {completedResult.attempt.correct_answer_display ? (
-                      <p className="text-ink-secondary ea-caption break-words">
-                        <span className="font-semibold text-ink-primary">
-                          {copy.correctAnswerLabel}{' '}
-                        </span>
-                        <span lang="en" className="font-example">
-                          {completedResult.attempt.correct_answer_display}
-                        </span>
-                      </p>
+                    {completedResult.attempt.is_correct &&
+                    completedResult.attempt.correct_answer_display ? (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="min-w-0 flex-1 text-ink-secondary ea-caption break-words">
+                          <span className="font-semibold text-ink-primary">
+                            {copy.correctAnswerLabel}{' '}
+                          </span>
+                          <span lang="en" className="font-example">
+                            {completedResult.attempt.correct_answer_display}
+                          </span>
+                        </p>
+                        <SpeakButton
+                          text={completedResult.attempt.correct_answer_display}
+                          accent="en-US"
+                          label={es.audio.speakPromptLabel}
+                          ariaLabel={`${es.audio.speakAnswerAriaPrefix} ${completedResult.attempt.correct_answer_display}`}
+                          stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${completedResult.attempt.correct_answer_display}`}
+                          speechAudioService={speechAudioService}
+                        />
+                      </div>
                     ) : null}
 
                     <EvidenceSpanCallout
@@ -478,6 +506,7 @@ export function ReviewCenterView({
                       key={activeItem.reviewItemId}
                       exerciseVersionId={activeItem.exerciseVersionId}
                       prompt={activeItem.prompt}
+                      speechAudioService={speechAudioService}
                       onSubmitAttempt={(input) =>
                         handleSubmitReviewAttempt(
                           activeItem.reviewItemId,

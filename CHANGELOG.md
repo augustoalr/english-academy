@@ -6,7 +6,22 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
-- Próximas fases tras la validación de `v0.5.0` (ampliación de nuevas unidades `A1-U02`/`A2-U02`/`B1-U02`, revisión legal previa a apertura pública, sección extra futura de prácticas con canciones/videos de YouTube y evolución opcional a audio grabado `audio_asset_id`).
+- Próximas fases tras la validación de `v0.6.0` (ampliación de nuevas unidades `A1-U02`/`A2-U02`/`B1-U02`, revisión legal previa a apertura pública y sección extra futura de prácticas con canciones/videos de YouTube).
+
+## [0.6.0] - 2026-12-29
+
+Cierre de la **Fase 6 — Audio neural natural `$0` (Kokoro-82M) y cobertura del 100 % del inglés** (558 clips MP3 pre-generados servidos desde Cloudflare Pages con caché inmutable, motor híbrido MP3 neural + respaldo automático Web Speech API, voces alternas por hablante y controles de audio accesibles en práctica, `/review`, evaluaciones de unidad, títulos, objetivos, glosarios y respuestas modelo, manteniendo piloto `+18` sin fecha de nacimiento, sin cobros ni certificación CEFR oficial).
+
+### Added
+- **Corpus estático de 558 MP3 neurales Kokoro-82M y manifiesto por hash (`T-31`):** script reproducible de generación offline (`scripts/generate_neural_audio.py`) y manifiesto público `src/domain/neuralAudioManifest.ts` (`NEURAL_AUDIO_CLIP_IDS`, `resolveNeuralAudioUrl`) indexado por hash determinista FNV-1a 64-bit (`computeSpeechAudioClipId`) que cubre el 100 % de los textos públicos en inglés de `A1-U01`, `A2-U01` y `B1-U01` (vocabulario US `af_heart` y UK `bf_emma`, diálogos/escuchas con voz alterna `am_michael`, lecturas, títulos, objetivos, glosarios, opciones/enunciados de ejercicios y respuestas modelo), sin leer jamás `server_only_answer_keys`.
+- **Motor híbrido MP3 neural + respaldo automático Web Speech (`T-32`):** ampliación de `src/domain/speechAudio.ts` (`SpeechVoiceVariant`, `resolveSpeakerVoiceVariant`) y actualización de `src/services/speechAudioService.ts` para reproducir primero el MP3 neural en `public/audio/<hash>.mp3` con control de velocidad (`0.75x`/`1x`/`1.15x`), pausa/reanudación, anti-solapamiento (`sessionToken`) y respaldo transparente a la Web Speech API del navegador cuando falta un MP3 o falla la reproducción, más alternancia automática de voz por hablante en secciones `dialogue` y `listening`.
+- **Cobertura del 100 % del inglés en ejercicios, `/review`, evaluaciones y respuestas modelo (`T-33`):** propagación de `speechAudioService` desde `AppShell` hacia `ReviewCenterView` y `UnitAssessmentView`; integración de `<SpeakButton>` en `PracticeBatchSection`, `ExerciseFeedbackPanel` (`example_en` y `correct_answer_display` únicamente cuando `is_correct === true`), `ExerciseRenderer` y sus 4 ejercicios (`MultipleChoiceExercise`, `FillInTheBlankExercise`, `MatchingExercise`, `WordOrderingExercise`), `ReviewCenterView`, `AssessmentItemField`, `GuidedProductiveTaskCard` (`model_answer_en`), `AssessmentResultsPanel` (`example_en` y respuesta esperada solo al acertar), `LessonSectionRenderer` (`reading` título/glosario y `production` respuesta modelo), `UnitDetailView` (títulos y objetivos) y `LessonPlayerView` (título en inglés); además de `<LessonAudioPlayer>` párrafo por párrafo con resaltado activo en la lectura de referencia de `UnitAssessmentView`.
+
+### Security
+- **Audio estático 100 % first-party, CSP estricta y cero fugas de respuestas (`T-31`, `T-32`, `T-33`):** `public/_headers` añade `media-src 'self'` (sin habilitar orígenes externos) y caché inmutable para `/audio/*`; `src/domain/neuralAudioManifest.ts` contiene únicamente hashes FNV-1a sin textos ni claves privadas; `<SpeakButton>` nunca se anida dentro de `<label>` para no alterar selecciones de radio y jamás muestra ni enlaza audio de `correct_answer_display` o `evidence_span` en respuestas incorrectas.
+
+### Documentation
+- **Cierre documental de Fase 6 (`T-33`):** actualización de `CHANGELOG.md` (`v0.6.0`), guía QA de Fase 6 en `docs/PRUEBAS.md`, actualización de la sección de audio híbrido en `docs/ARQUITECTURA.md` y pruebas automatizadas de documentación de release en `src/test/releaseDocs.test.ts`.
 
 ## [0.5.0] - 2026-12-29
 
@@ -102,7 +117,8 @@ Primera versión completa del **Vertical Slice del Piloto A1** (solo adultos `+1
 - **Guía de despliegue y QA (`T-11`):** creación de `docs/DEPLOY.md` (entornos local/preview/prod, Cloudflare Pages, Supabase Auth, migraciones, rollback y límites gratuitos) y guía QA completa del Vertical Slice en `docs/PRUEBAS.md`.
 - **Borrador legal y registro de cambios (`T-12`):** creación de `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador del piloto `+18`, minimización de datos, sin cobros ni certificación CEFR oficial) y `CHANGELOG.md` (`v0.1.0`).
 
-[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/augustoalr/english-academy/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/augustoalr/english-academy/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/augustoalr/english-academy/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/augustoalr/english-academy/compare/v0.2.0...v0.3.0

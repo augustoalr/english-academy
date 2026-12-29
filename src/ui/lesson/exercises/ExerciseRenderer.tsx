@@ -5,6 +5,10 @@ import type {
   SubmitAttemptResponse,
 } from '../../../domain/exerciseAttempt';
 import type { PriorExerciseAttemptSummary } from '../../../domain/lessonPlayer';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../../services/speechAudioService';
 import { FillInTheBlankExercise } from './FillInTheBlankExercise';
 import { MatchingExercise } from './MatchingExercise';
 import { MultipleChoiceExercise } from './MultipleChoiceExercise';
@@ -14,6 +18,7 @@ export interface ExerciseRendererProps {
   readonly exerciseVersionId: string;
   readonly prompt: PublicExercisePrompt;
   readonly priorAttempt?: PriorExerciseAttemptSummary;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onSubmitAttempt: (
     input: ExerciseSubmissionInput,
   ) => Promise<{
@@ -27,6 +32,7 @@ export function ExerciseRenderer({
   exerciseVersionId,
   prompt,
   priorAttempt,
+  speechAudioService = defaultSpeechAudioService,
   onSubmitAttempt,
 }: ExerciseRendererProps) {
   switch (prompt.type) {
@@ -38,6 +44,7 @@ export function ExerciseRenderer({
           exerciseVersionId={exerciseVersionId}
           prompt={prompt}
           priorAttempt={priorAttempt}
+          speechAudioService={speechAudioService}
           onSubmitAttempt={onSubmitAttempt}
         />
       );
@@ -50,6 +57,7 @@ export function ExerciseRenderer({
           exerciseVersionId={exerciseVersionId}
           prompt={prompt}
           priorAttempt={priorAttempt}
+          speechAudioService={speechAudioService}
           onSubmitAttempt={onSubmitAttempt}
         />
       );
@@ -60,6 +68,7 @@ export function ExerciseRenderer({
           exerciseVersionId={exerciseVersionId}
           prompt={prompt}
           priorAttempt={priorAttempt}
+          speechAudioService={speechAudioService}
           onSubmitAttempt={onSubmitAttempt}
         />
       );
@@ -70,6 +79,7 @@ export function ExerciseRenderer({
           exerciseVersionId={exerciseVersionId}
           prompt={prompt}
           priorAttempt={priorAttempt}
+          speechAudioService={speechAudioService}
           onSubmitAttempt={onSubmitAttempt}
         />
       );

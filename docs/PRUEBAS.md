@@ -174,6 +174,28 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
 - [ ] Pulsar un botón de pronunciación y, mientras está activo (`aria-pressed="true"`), pulsar otro botón distinto: confirmar que el primero se desactiva limpiamente (`onCancel`) sin solapamiento de audio y que cambiar de sección dentro de la lección detiene la reproducción automáticamente.
 - [ ] En la vista de unidad (`/units/:unitId`, desplegable *Vocabulario clave*) y en el banco multi-nivel `/vocabulary`: comprobar que los botones US/UK y de ejemplo funcionan con teclado, mantienen la interfaz limpia sin scroll horizontal en móvil (`360 px`) y no renderizan botones muertos en navegadores sin síntesis de voz disponible.
 
+## Guía de prueba funcional de Fase 6 (`v0.6.0`: Audio neural natural Kokoro-82M y cobertura del 100 % del inglés)
+
+### 1. Audio neural MP3 y voces alternas por hablante (`T-31`, `T-32`)
+- [ ] Abrir **DevTools → Network** y reproducir una sección **Diálogo** (`dialogue`) y una sección **Escucha** (`listening`, p. ej. `A1-U01-L01` y `A1-U01-L04`): confirmar que las peticiones cargan clips `/audio/<16hex>.mp3` propios del dominio (código `200`, `Cache-Control: public, max-age=31536000, immutable`, cero peticiones a terceros), con voz natural neural y alternancia de voz entre hablantes distintos (`Elena` / `Kenji`, etc.).
+- [ ] En **Vocabulario** (`vocabulary` y `/vocabulary`), reproducir un término con variante US y UK (p. ej. `apartment` / `flat`): confirmar que suenan voces neurales diferenciadas `en-US` y `en-GB` sin retrasos ni solapamientos.
+- [ ] Probar velocidades `0.75x`, `1x` y `1.15x`, pausa/reanudación y detención en `<LessonAudioPlayer>` solo con teclado y en móvil (`360 px`, sin scroll horizontal).
+
+### 2. Cobertura del 100 % del inglés en lecciones, práctica, `/review` y evaluaciones (`T-33`)
+- [ ] En `/units/A1-U01` (`UnitDetailView`) y `/lessons/A1-U01-L01` (`LessonPlayerView`), comprobar `<SpeakButton>` junto al título en inglés de la unidad, los objetivos comunicativos en inglés, el título de la lección, el título y glosario de la sección **Lectura** (`reading`) y la respuesta modelo de **Aplicación guiada** (`production`) cuando está desplegada.
+- [ ] En la sección **Práctica** (`PracticeBatchSection`) de una lección:
+  - En `multiple_choice` y `reading_comprehension`, pulsar **Escuchar** en una opción y verificar que reproduce el inglés **sin seleccionar el radio button** de esa opción.
+  - En `true_false`, comprobar el botón de audio junto a la afirmación en inglés (sin botón sobre las opciones bilingües *True (Verdadero)* / *False (Falso)*).
+  - En `fill_in_the_blank`, `sentence_transformation` y `short_answer`, comprobar el botón de audio junto al enunciado/estímulo en inglés (`stimulus`).
+  - En `matching`, comprobar los botones de audio junto a cada elemento de la izquierda y en la lista de referencia de opciones disponibles sin interferir con el `<select>` nativo.
+  - Enviar una ronda con al menos un error y un acierto: comprobar en `ExerciseFeedbackPanel` que `example_en` tiene botón de audio, que la respuesta esperada (`correct_answer_display`) solo muestra texto y botón de audio en los ejercicios acertados y **nunca en los fallados**.
+- [ ] En el **Centro de Repaso** (`/review`, `ReviewCenterView`), comprobar que el ejercicio activo ofrece botones de audio (sin seleccionar radios al pulsar **Escuchar**) y que al responder aparece `<SpeakButton>` junto al ejemplo en inglés del feedback (haciendo fallback limpio a Web Speech si el ejemplo dinámico no está en `public/audio/`).
+- [ ] En la **Evaluación de unidad** (`/units/A1-U01/assessment`, `UnitAssessmentView`), comprobar:
+  - `<LessonAudioPlayer>` sobre la lectura de referencia (`reading_stimulus`) con reproducción párrafo a párrafo y resaltado del párrafo activo (`Reproduciendo`), además de `<SpeakButton>` en el título de lectura y título de evaluación.
+  - `<SpeakButton>` en ítems de opción múltiple (sin marcar el radio al escuchar), `true_false`, `stimulus` y `matching`.
+  - En **Tarea productiva guiada**, desplegar **Mostrar respuesta modelo** y comprobar el botón **Escuchar respuesta modelo**.
+  - Tras enviar la evaluación, comprobar en el desglose de resultados (`AssessmentResultsPanel`) el botón de audio en `example_en` (y en respuesta esperada únicamente en ítems acertados, nunca en los fallados).
+
 ## Registro de pruebas manuales
 
 | Fecha | Tarea | Paso | Esperado | Lo que vi | Resultado |

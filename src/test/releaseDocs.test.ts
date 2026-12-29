@@ -162,8 +162,24 @@ describe('Release documentation (T-12: Privacidad/Términos y CHANGELOG v0.1.0)'
     expect(content).toContain(
       '[0.5.0]: https://github.com/augustoalr/english-academy/compare/v0.4.0...v0.5.0',
     );
+  });
+
+  it('documents Phase 6 release v0.6.0 (T-31..T-33, Kokoro-82M neural audio and 100% English coverage) in CHANGELOG.md', () => {
+    const content = readFileSync(CHANGELOG_PATH, 'utf8');
+
+    expect(content).toContain('## [0.6.0] - 2026-12-29');
+    for (const taskId of ['T-31', 'T-32', 'T-33']) {
+      expect(content).toContain(taskId);
+    }
+
+    expect(content).toContain('Kokoro-82M');
+    expect(content).toContain('neuralAudioManifest');
+    expect(content).toContain("media-src 'self'");
     expect(content).toContain(
-      '[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.5.0...HEAD',
+      '[0.6.0]: https://github.com/augustoalr/english-academy/compare/v0.5.0...v0.6.0',
+    );
+    expect(content).toContain(
+      '[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.6.0...HEAD',
     );
   });
 

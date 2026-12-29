@@ -576,12 +576,22 @@ export function LessonSectionRenderer({
           />
 
           <article className="space-y-4 rounded-card border border-border-subtle bg-surface-english p-5">
-            <h3
-              lang="en"
-              className="font-example font-bold text-ink-primary ea-subheading break-words"
-            >
-              {section.passage_title_en}
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3
+                lang="en"
+                className="min-w-0 flex-1 font-example font-bold text-ink-primary ea-subheading break-words"
+              >
+                {section.passage_title_en}
+              </h3>
+              <SpeakButton
+                text={section.passage_title_en}
+                accent="en-US"
+                label={es.audio.speakPromptLabel}
+                ariaLabel={`${es.audio.speakReadingTitleAria} ${section.passage_title_en}`}
+                stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${section.passage_title_en}`}
+                speechAudioService={speechAudioService}
+              />
+            </div>
             <div className="space-y-3">
               {paragraphs.map((paragraph, index) => {
                 const segmentId = readingSegments[index]!.id;
@@ -626,12 +636,22 @@ export function LessonSectionRenderer({
                     key={index}
                     className="space-y-1 rounded-control border border-border-subtle bg-surface-page p-3"
                   >
-                    <dt
-                      lang="en"
-                      className="font-example font-semibold text-ink-primary ea-body break-words"
-                    >
-                      {entry.en}
-                    </dt>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <dt
+                        lang="en"
+                        className="min-w-0 flex-1 font-example font-semibold text-ink-primary ea-body break-words"
+                      >
+                        {entry.en}
+                      </dt>
+                      <SpeakButton
+                        text={entry.en}
+                        accent="en-US"
+                        label={es.audio.speakPromptLabel}
+                        ariaLabel={`${es.audio.speakGlossaryAriaPrefix} ${entry.en}`}
+                        stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${entry.en}`}
+                        speechAudioService={speechAudioService}
+                      />
+                    </div>
                     <dd className="m-0 text-ink-secondary ea-caption break-words">
                       {entry.es}
                     </dd>
@@ -794,6 +814,7 @@ export function LessonSectionRenderer({
           answeredExerciseIds={answeredExerciseIds}
           onSubmitAttempt={onSubmitAttempt}
           onGoToExplanation={onGoToExplanation}
+          speechAudioService={speechAudioService}
         />
       );
 
@@ -929,10 +950,20 @@ export function LessonSectionRenderer({
             </button>
           </div>
           {showModelResponse ? (
-            <div className="space-y-1.5 rounded-control border border-border-subtle bg-surface-english p-4">
-              <p className="font-semibold text-ink-secondary ea-caption">
-                {copy.production.modelTitle}
-              </p>
+            <div className="space-y-2 rounded-control border border-border-subtle bg-surface-english p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-semibold text-ink-secondary ea-caption">
+                  {copy.production.modelTitle}
+                </p>
+                <SpeakButton
+                  text={section.model_response_en}
+                  accent="en-US"
+                  label={es.audio.speakModelResponseLabel}
+                  ariaLabel={es.audio.speakModelResponseAria}
+                  stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${section.model_response_en}`}
+                  speechAudioService={speechAudioService}
+                />
+              </div>
               <p
                 lang="en"
                 className="font-example text-ink-primary ea-example break-words"
