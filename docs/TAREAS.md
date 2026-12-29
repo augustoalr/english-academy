@@ -339,3 +339,48 @@ Decisión de producto aprobada por Augusto (2026-12-29, Opción A): impedir que 
 - Depende de: T-26
 - Marca: `[DELICADA]`
 - Estado: ✅ (`90fddff`)
+
+---
+
+# Fase 5 — Audio accesible en lecciones y pronunciación US/UK (`v0.5.0`)
+
+Alcance aprobado por Augusto (2026-12-29): priorizar el **audio dentro de las lecciones** (escucha, diálogos, lectura y vocabulario US/UK) con costo `$0` (wrapper agnóstico sobre Web Speech API nativa del navegador, listo para evolucionar a archivos grabados `audio_asset_id` sin tocar la UI), dejando las prácticas extra con videos/canciones de YouTube documentadas en el backlog de mejoras futuras.
+
+## T-28 — Motor de audio accesible (`speechAudioService`) y reproductor en lecciones (`listening`, `dialogue`, `reading`)
+- Historia de usuario: Como estudiante adulto quiero escuchar en inglés estadounidense (`en-US`) los guiones de escucha, diálogos y lecturas dentro de cada lección, ajustar la velocidad (`0.75x`, `1x`, `1.15x`) y ocultar la transcripción mientras entreno mi oído.
+- Objetivo: Implementar el dominio puro `speechAudio.ts`, el wrapper agnóstico `speechAudioService.ts`, el componente accesible `LessonAudioPlayer.tsx` y conectarlo en `LessonSectionRenderer.tsx` (`listening` con botón ocultar/mostrar transcripción, `dialogue` con reproducción completa y por turno, y `reading`), con degradación honesta en navegadores sin voces y auto-detención al cambiar de sección.
+- Criterios de aceptación:
+  - [ ] Wrapper `speechAudioService` sin dependencias externas ni llamadas de pago, con selección de voz `en-US`/`en-GB`, velocidades `0.75x`/`1x`/`1.15x`, pausa/reanudar/detener y manejo seguro en entornos sin soporte.
+  - [ ] `LessonAudioPlayer` integrado en `listening` (con toggle ocultar/mostrar transcripción y resaltado de línea activa), `dialogue` y `reading`.
+  - [ ] `npm run verify` y `npm run verify:db` en verde (0 regresiones en tests existentes).
+- Depende de: T-27
+- Marca: —
+- Estado: 🛠️
+
+## T-29 — Pronunciación en audio US/UK para vocabulario y ejemplos (Lecciones, Unidad y `/vocabulary`)
+- Historia de usuario: Como estudiante adulto quiero escuchar la pronunciación en inglés estadounidense (`US`) —y británica (`UK`) cuando exista variante— de cada palabra de vocabulario y ejemplo tanto dentro de la lección como en el banco `/vocabulary`.
+- Objetivo: Crear un botón compacto accesible `<SpeakButton>` sobre `speechAudioService` e integrarlo en `LessonSectionRenderer.tsx` (`vocabulary` y `examples`), `UnitDetailView.tsx` (vocabulario de la unidad) y `VocabularyTermCard.tsx` (`/vocabulary`).
+- Criterios de aceptación:
+  - [ ] Botón accesible para escuchar `us_form` (`en-US`) y, cuando exista, `uk_form` (`en-GB`) en lecciones, vista de unidad y `/vocabulary`.
+  - [ ] Auto-detención al navegar/desmontar y degradación limpia si el navegador no soporta síntesis de voz.
+  - [ ] `npm run verify` y `npm run verify:db` en verde.
+- Depende de: T-28
+- Marca: —
+- Estado: ⏳
+
+## T-30 — Cierre documental de `v0.5.0` (`T-24`–`T-29`) y backlog futuro
+- Historia de usuario: Como dueño del producto quiero dejar documentados todos los avances de evaluación estricta, bloqueo por nivel y audio en lecciones (`v0.5.0`), además del backlog de mejoras futuras (práctica extra con canciones/videos de YouTube y nuevas unidades `U02`).
+- Objetivo: Actualizar `CHANGELOG.md` (`## [0.5.0]`), `docs/ARQUITECTURA.md`, `docs/PRUEBAS.md` (guía QA de Fase 5), `src/test/releaseDocs.test.ts` y la sección de mejoras futuras en `docs/TAREAS.md`.
+- Criterios de aceptación:
+  - [ ] `CHANGELOG.md` (`v0.5.0` cubriendo `T-24`–`T-29`), `docs/PRUEBAS.md` y `src/test/releaseDocs.test.ts` actualizados y en verde.
+  - [ ] `npm run verify` y `npm run verify:db` en verde.
+- Depende de: T-29
+- Marca: —
+- Estado: ⏳
+
+---
+
+# Backlog de mejoras a futuro (fuera de Fase 5)
+- **Sección extra de prácticas con videos/canciones de YouTube:** laboratorio opcional de completar letras escuchando videos embebidos de YouTube (respetando CSP, licencias y créditos), separado del tronco principal de lecciones.
+- **Ampliación de unidades (`A1-U02`, `A2-U02`, `B1-U02`):** añadir nuevas unidades por nivel para profundizar la progresión antes de escalar al catálogo completo de 180 lecciones.
+- **Audio grabado curado (`audio_asset_id`):** sustituir progresivamente la síntesis del navegador por archivos de audio grabados sin cambiar la interfaz gracias al wrapper `speechAudioService`.

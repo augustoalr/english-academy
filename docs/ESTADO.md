@@ -1,15 +1,13 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-29 10:40 (+04:00) por Manager
+Última actualización: 2026-12-29 12:35 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Recién liberada y etiquetada: **Fase 4 (`v0.4.0`)** validada por Augusto (`PASÓ`) y etiquetada como `v0.4.0` (`package.json` en `0.4.0`, commit `b0be098`).
-- Recién validadas por Augusto (`PASÓ`): `T-24` (`#68`, `5a00f6d`), `T-25` (`#71`, `848f764`) y `T-26` (`#74`, `a64934e`).
-- Recién fusionada y desplegada (`T-27`, `#77`, `90fddff`, `[DELICADA]` — **27/27 CI verde a la primera**): bloqueo estricto por nivel (`A2` / `B1`) en servidor + examen de salto de nivel (`public.level_prerequisites`, `private.is_level_unlocked`, `public.submit_level_placement_assessment` y flujo `?mode=placement`), con `APROBADO` del Revisor a la 1.ª ronda y aplicada en `english-academy-dev` (`DEPLOY OK`, 2 filas sembradas, 0 alertas inesperadas).
-- Pendiente del humano:
-  1. Probar `T-27` en `https://english-academy-9xa.pages.dev` (`PASÓ` / `FALLÓ`) y elegir el siguiente bloque de producto (Opción 1: Audio/YouTube · Opción 2: Nuevas unidades `U02` · Opción 3: Piloto real `+18`).
-  2. Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
+- Recién validadas por Augusto (`PASÓ`): `T-24` (`5a00f6d`), `T-25` (`848f764`), `T-26` (`a64934e`) y `T-27` (`90fddff`).
+- En curso (**Fase 5 `v0.5.0` — Audio accesible en lecciones aprobada por Augusto, modo automático con subagentes**): `T-28` — Motor de audio accesible (`speechAudioService`, wrapper Web Speech API `$0`) + reproductor `<LessonAudioPlayer>` en `listening`, `dialogue` y `reading`. Prompt guardado en `docs/prompts/T-28.md`.
+- Próximas tareas en automático tras `T-28`: `T-29` (Audio US/UK en vocabulario y ejemplos) y `T-30` (Cierre documental `v0.5.0`).
+- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -61,7 +59,15 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 | T-24 Acierto mínimo (`>= 80 %`) en `complete_lesson` | Subagente Coder T-24 | `t-24-acierto-minimo-leccion` | local | #68 | ✅ Fusionada | 2026-12-29 | `5a00f6d` | 1 | 0 | `[DELICADA]` Prompt `APTO` y PR `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (`DEPLOY OK`, 2 filas históricas intactas, 0 alertas nuevas) |
 | T-25 Práctica en bloque, corrección de errores y aviso 2 fallos | Subagente Coder T-25 | `t-25-practica-en-bloque` | local | #71 | ✅ Fusionada | 2026-12-29 | `848f764` | 1 | 0 | CI verde a la primera; `practiceSession.ts` + `PracticeBatchSection.tsx` (0 cambios BD, `PASÓ` validado por Augusto) |
 | T-26 Requisito mínimo en Aplicación guiada (`production`) | Subagente Coder T-26 | `t-26-produccion-guiada` | local | #74 | ✅ Fusionada | 2026-12-29 | `a64934e` | 1 | 0 | CI verde a la primera; `evaluateProductionSectionGate`, estado elevado y repaso libre (0 cambios BD, `PASÓ` validado por Augusto) |
-| T-27 Bloqueo por nivel + examen de salto de nivel | Subagente Coder T-27 | `t-27-desbloqueo-niveles` | local | #77 | ✅ Fusionada | 2026-12-29 | `90fddff` | 1 | 6 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (`DEPLOY OK`, `level_prerequisites` 2 filas, `submit_level_placement_assessment`, 0 alertas inesperadas) |
+| T-27 Bloqueo por nivel + examen de salto de nivel | Subagente Coder T-27 | `t-27-desbloqueo-niveles` | local | #77 | ✅ Fusionada | 2026-12-29 | `90fddff` | 1 | 6 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (`DEPLOY OK`, `PASÓ` validado por Augusto) |
+
+## Tabla de tareas (Fase 5 — Audio accesible en lecciones y cierre `v0.5.0`)
+
+| Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T-28 Motor de audio (`speechAudioService`) y reproductor en lecciones | Subagente Coder T-28 | `t-28-audio-lecciones` | local | — | 🛠️ En curso | 2026-12-29 | | | | Prompt guardado en `docs/prompts/T-28.md`; wrapper Web Speech API (`$0`, 0 cambios BD) |
+| T-29 Pronunciación US/UK en vocabulario y ejemplos | — | — | — | — | ⏳ Pendiente | | | | | `<SpeakButton>` US/UK en lecciones, unidad y `/vocabulary` |
+| T-30 Cierre documental `v0.5.0` (`T-24`–`T-29`) | — | — | — | — | ⏳ Pendiente | | | | | `CHANGELOG.md` `v0.5.0`, `PRUEBAS.md` y `releaseDocs.test.ts` |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
