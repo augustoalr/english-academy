@@ -100,10 +100,12 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
 
 ## Guía de prueba funcional de Fase 3 (`v0.3.0`: Multi-nivel `A1`/`A2`/`B1`, resultados recientes y `/vocabulary`)
 
+> **Nota histórica (actualizado desde `v0.5.0`, `T-27` y `T-29`):** a partir de `v0.5.0`, los niveles `A2` y `B1` arrancan bloqueados para cuentas nuevas hasta aprobar el nivel anterior o su examen de salto (`?mode=placement`), y `/vocabulary` muestra botones de voz sintetizada US/UK (sin elementos `<audio>` vacíos) cuando el navegador soporta síntesis de voz.
+
 ### 1. Selector multi-nivel y unidades `A2-U01` / `B1-U01` (`T-18`, `T-19`)
 - [ ] En el Dashboard (`/`), comprobar que el selector de nivel muestra `A1 — Principiante`, `A2 — Elemental` y `B1 — Intermedio` con `aria-pressed` navegable por teclado.
 - [ ] Alternar entre `A1`, `A2` y `B1`: verificar que el bloque **Continuar aprendiendo**, la tarjeta **Nivel actual**, el avance del nivel y el listado **Unidades publicadas** se actualizan mostrando `A1-U01`, `A2-U01` (*Experiencias pasadas*) y `B1-U01` (*Experiencias de vida*) junto al **Total global publicado** (sin promesas de certificación CEFR).
-- [ ] Abrir `/units/A2-U01` y `/units/B1-U01`: confirmar que `A2-U01-L01` y `B1-U01-L01` están desbloqueadas de entrada, mientras `L02`–`L05` de cada unidad requieren completar su lección anterior, y que las secciones de producción de `L05` muestran los criterios de rúbrica de autoevaluación correctamente.
+- [ ] Abrir `/units/A2-U01` y `/units/B1-U01`: confirmar que `A2-U01-L01` y `B1-U01-L01` están desbloqueadas de entrada *(desde `v0.5.0` / `T-27`, una vez desbloqueado el nivel aprobando el nivel anterior o su examen de salto)*, mientras `L02`–`L05` de cada unidad requieren completar su lección anterior, y que las secciones de producción de `L05` muestran los criterios de rúbrica de autoevaluación correctamente.
 
 ### 2. Resultados recientes de evaluaciones en el Dashboard (`T-19`)
 - [ ] Con una cuenta sin evaluaciones enviadas, verificar que la sección **Resultados recientes de evaluaciones** muestra su estado vacío claro y el aviso honesto sobre el umbral sugerido del `80 %`.
@@ -111,7 +113,7 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
 
 ### 3. Banco de vocabulario buscable (`/vocabulary`, `T-20`)
 - [ ] Sin sesión activa, navegar directamente a `/vocabulary` y confirmar redirección a `/login?returnTo=%2Fvocabulary`; al iniciar sesión, verificar regreso automático a `/vocabulary`.
-- [ ] Con sesión activa, abrir **Vocabulario** desde la barra de navegación superior y comprobar `aria-current="page"`, cabecera editorial (inglés internacional base US con notas UK), contador `Mostrando X de Y términos` y ausencia total de `<audio>` o scroll horizontal en móvil (`360 px`).
+- [ ] Con sesión activa, abrir **Vocabulario** desde la barra de navegación superior y comprobar `aria-current="page"`, cabecera editorial (inglés internacional base US con notas UK), contador `Mostrando X de Y términos` y ausencia total de elementos `<audio>` vacíos o scroll horizontal en móvil (`360 px`) *(desde `v0.5.0` / `T-29`, muestra botones de voz sintetizada US/UK cuando el navegador lo soporta)*.
 - [ ] Probar búsqueda insensible a tildes y mayúsculas sobre términos en inglés, variantes UK (`uk_form`), significados en español y ejemplos; combinar con filtros de nivel (`Todos`, `A1`, `A2`, `B1`) y prioridad (`Todas`, `Alta`, `Media`, `Baja`).
 - [ ] Forzar una combinación sin coincidencias, comprobar el estado vacío con botón **Limpiar filtros** y confirmar que al pulsar **Abrir unidad** en una tarjeta navega correctamente a `/units/:unitId`.
 - [ ] Verificar en **DevTools → Network** que `/vocabulary` consulta únicamente `levels` y `units` publicados sin claves privadas ni llamadas a `exercise_answer_keys` o `assessment_answer_keys`.
@@ -158,7 +160,7 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
 - [ ] Navegar directamente a `/units/A2-U01/assessment?mode=placement` (con `A2` bloqueado) y `/units/B1-U01/assessment?mode=placement`: confirmar pantallas dedicadas **Primero desbloquea el nivel anterior** y **Esta evaluación no está disponible como examen de salto** sin mostrar barra de progreso de lecciones.
 - [ ] En `/units/A1-U01/assessment?mode=placement`, comprobar insignia **Examen para desbloquear el nivel A2**, reprobar primero con `< 80 %` (`A2` sigue bloqueado y no se revelan respuestas) y luego aprobar con `>= 80 %`: verificar el botón directo **Ir al nivel A2** navegando a `/units/A2-U01` ya desbloqueado y que `B1` ahora ofrece examen de salto desde `A2-U01`.
 
-## Guía de prueba funcional de Fase 5 (Audio accesible en lecciones)
+## Guía de prueba funcional de Fase 5 (`v0.5.0`: Audio accesible en lecciones y vocabulario US/UK)
 
 ### 1. Reproductor de escucha, diálogos y lectura en lecciones (`T-28`)
 - [ ] En una sección **Escucha** (`listening`, por ejemplo en `A1-U01-L04`), comprobar que aparece el reproductor **Escuchar guion completo** con la velocidad recomendada preseleccionada según `planned_speech_rate_wpm` (por ejemplo `0.75x` para `100 palabras/min`) y sin elementos `<audio>` vacíos.
@@ -166,6 +168,11 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
 - [ ] En una sección **Diálogo** (`dialogue`), comprobar la reproducción completa del diálogo con resaltado por turno y el botón individual **Escuchar línea** junto a cada intervención.
 - [ ] En una sección **Lectura** (`reading`), comprobar que **Escuchar lectura completa** lee párrafo por párrafo resaltando el párrafo activo.
 - [ ] En un navegador o entorno sin síntesis de voz disponible, comprobar que se muestra un aviso honesto sin botones rotos y conservando la transcripción y guía de lectura completas.
+
+### 2. Pronunciación US/UK en vocabulario y ejemplos (`T-29`)
+- [ ] En las secciones **Vocabulario** (`vocabulary`) y **Ejemplos** (`examples`) de una lección publicada (`/lessons/A1-U01-L01`), comprobar que cada término ofrece botón de pronunciación **US** (`en-US`), botón **UK** (`en-GB`) únicamente cuando existe `uk_form` y botón para escuchar la oración de ejemplo en inglés.
+- [ ] Pulsar un botón de pronunciación y, mientras está activo (`aria-pressed="true"`), pulsar otro botón distinto: confirmar que el primero se desactiva limpiamente (`onCancel`) sin solapamiento de audio y que cambiar de sección dentro de la lección detiene la reproducción automáticamente.
+- [ ] En la vista de unidad (`/units/:unitId`, desplegable *Vocabulario clave*) y en el banco multi-nivel `/vocabulary`: comprobar que los botones US/UK y de ejemplo funcionan con teclado, mantienen la interfaz limpia sin scroll horizontal en móvil (`360 px`) y no renderizan botones muertos en navegadores sin síntesis de voz disponible.
 
 ## Registro de pruebas manuales
 

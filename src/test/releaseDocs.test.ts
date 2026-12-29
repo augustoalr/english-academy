@@ -135,8 +135,35 @@ describe('Release documentation (T-12: Privacidad/Términos y CHANGELOG v0.1.0)'
     expect(content).toContain(
       '[0.4.0]: https://github.com/augustoalr/english-academy/compare/v0.3.0...v0.4.0',
     );
+  });
+
+  it('documents Phase 5 release v0.5.0 (T-24..T-30, min accuracy 80%, level prerequisites/placement and accessible audio) in CHANGELOG.md', () => {
+    const content = readFileSync(CHANGELOG_PATH, 'utf8');
+
+    expect(content).toContain('## [0.5.0] - 2026-12-29');
+    for (const taskId of [
+      'T-24',
+      'T-25',
+      'T-26',
+      'T-27',
+      'T-28',
+      'T-29',
+      'T-30',
+    ]) {
+      expect(content).toContain(taskId);
+    }
+
+    expect(content).toContain('INSUFFICIENT_CORRECT_EXERCISES');
+    expect(content).toContain('level_prerequisites');
+    expect(content).toContain('submit_level_placement_assessment');
+    expect(content).toContain('speechAudioService');
+    expect(content).toContain('LessonAudioPlayer');
+    expect(content).toContain('SpeakButton');
     expect(content).toContain(
-      '[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.4.0...HEAD',
+      '[0.5.0]: https://github.com/augustoalr/english-academy/compare/v0.4.0...v0.5.0',
+    );
+    expect(content).toContain(
+      '[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.5.0...HEAD',
     );
   });
 

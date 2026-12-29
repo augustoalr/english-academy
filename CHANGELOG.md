@@ -6,7 +6,25 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
-- Próximas fases tras la validación de `v0.4.0` (ampliación de nuevas unidades A1–B1, audio/listening y revisión legal previa a apertura pública).
+- Próximas fases tras la validación de `v0.5.0` (ampliación de nuevas unidades `A1-U02`/`A2-U02`/`B1-U02`, revisión legal previa a apertura pública, sección extra futura de prácticas con canciones/videos de YouTube y evolución opcional a audio grabado `audio_asset_id`).
+
+## [0.5.0] - 2026-12-29
+
+Cierre de la **Fase 5 — Endurecimiento pedagógico/evaluativo y audio accesible `$0`** (exigencia de acierto mínimo `>= 80 %` en servidor, práctica en bloque con corrección de errores, puerta mínima en *Aplicación guiada*, bloqueo estricto de niveles con examen de salto y audio sintetizado accesible en lecciones y vocabulario US/UK sin llamadas externas, manteniendo piloto `+18` sin fecha de nacimiento, sin cobros ni certificación CEFR oficial).
+
+### Added
+- **Acierto mínimo del `80 %` para completar lecciones (`T-24`):** migración `20261229000100_complete_lesson_min_accuracy_80.sql` que endurece `public.complete_lesson` exigiendo `>= 80 %` de ejercicios obligatorios distintos acertados (`INSUFFICIENT_CORRECT_EXERCISES`) preservando la idempotencia de filas históricas ya completadas, junto con helpers de dominio en `src/domain/lessonProgress.ts`, `hasEverBeenCorrect` en `src/domain/lessonPlayer.ts` y contador de aciertos requeridos en el cierre de `LessonPlayerView`.
+- **Práctica de lección en bloque con corrección de errores (`T-25`):** dominio puro `src/domain/practiceSession.ts` y componente `PracticeBatchSection` con un único botón final (**Revisar respuestas** / **Revisar correcciones**), bloqueo de ejercicios acertados para corregir únicamente los errores y aviso empático tras 2 intentos seguidos `< 80 %` con opciones para repasar la explicación o reiniciar la práctica desde cero.
+- **Requisito mínimo en pantalla para *Aplicación guiada* (`T-26`):** compuerta pura `evaluateProductionSectionGate` en `src/domain/lessonPlayer.ts` para secciones `production` (`>= 20` caracteres limpios, `>= 4` palabras y `100 %` de casillas de autoevaluación/rúbrica marcadas), conservando borrador y casillas al navegar atrás y manteniendo repaso 100 % libre en lecciones ya completadas.
+- **Bloqueo estricto por nivel y examen de salto de nivel (`T-27`):** migración `20261229000200_level_prerequisites_and_placement_rpc.sql` con tabla `public.level_prerequisites` (`A2 ← A1-U01-ASSESS`, `B1 ← A2-U01-ASSESS`), función `private.is_level_unlocked`, helper compartido `private.grade_and_record_unit_assessment`, RPC `public.submit_level_placement_assessment` y flujo `?mode=placement` integrado en el Dashboard (`LevelSelectorBar`, tarjeta **Nivel bloqueado**), `UnitDetailView` y `UnitAssessmentView`.
+- **Motor de audio accesible `$0` y reproductor en lecciones (`T-28`):** dominio puro `src/domain/speechAudio.ts`, wrapper agnóstico `src/services/speechAudioService.ts` sobre la Web Speech API del navegador (sin llamadas externas ni elementos `<audio>`) y reproductor accesible `<LessonAudioPlayer>` integrado en `listening` (velocidad sugerida desde `planned_speech_rate_wpm` y botón ocultar/mostrar transcripción), `dialogue` (reproducción completa y por turno) y `reading`.
+- **Pronunciación US/UK en vocabulario y ejemplos (`T-29`):** componente reutilizable `<SpeakButton>` y callback `onCancel` en `speechAudioService` para escuchar pronunciación US (`en-US`), UK (`en-GB` cuando exista `uk_form`) y oraciones de ejemplo en lecciones (`vocabulary` y `examples`), `UnitDetailView` y `/vocabulary` (`VocabularyTermCard`), con ocultación limpia en navegadores sin síntesis de voz.
+
+### Security
+- **Progresión y evaluación exclusivamente en servidor y audio sin fugas (`T-24`, `T-27`, `T-28`, `T-29`):** `public.complete_lesson` valida `>= 80 %` en servidor; `public.level_prerequisites` opera con RLS de solo lectura publicada (`SELECT` solo a `authenticated`, 0 acceso `anon` y 0 escritura directa); `public.submit_level_placement_assessment` impide saltar directamente de `A1` a `B1` (`LEVEL_LOCKED`) y exige elegibilidad publicada (`PLACEMENT_NOT_AVAILABLE`); se preserva 0 exposición de claves de respuestas y el motor de audio funciona 100 % local en el navegador sin llamadas externas ni relajación de `Content-Security-Policy`.
+
+### Documentation
+- **Cierre documental de Fase 5 (`T-30`):** actualización de `CHANGELOG.md` (`v0.5.0`), guía QA de `T-29` y aclaraciones históricas en `docs/PRUEBAS.md`, revisión de coherencia de `docs/ARQUITECTURA.md` y pruebas automatizadas de documentación de release en `src/test/releaseDocs.test.ts`.
 
 ## [0.4.0] - 2026-12-28
 
@@ -84,7 +102,8 @@ Primera versión completa del **Vertical Slice del Piloto A1** (solo adultos `+1
 - **Guía de despliegue y QA (`T-11`):** creación de `docs/DEPLOY.md` (entornos local/preview/prod, Cloudflare Pages, Supabase Auth, migraciones, rollback y límites gratuitos) y guía QA completa del Vertical Slice en `docs/PRUEBAS.md`.
 - **Borrador legal y registro de cambios (`T-12`):** creación de `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador del piloto `+18`, minimización de datos, sin cobros ni certificación CEFR oficial) y `CHANGELOG.md` (`v0.1.0`).
 
-[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/augustoalr/english-academy/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/augustoalr/english-academy/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/augustoalr/english-academy/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/augustoalr/english-academy/compare/v0.1.0...v0.2.0
