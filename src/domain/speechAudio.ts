@@ -1,5 +1,7 @@
 export type SpeechAccent = 'en-US' | 'en-GB';
 
+export type SpeechVoiceVariant = 'default' | 'alt';
+
 export const SPEECH_PLAYBACK_RATES = [0.75, 1, 1.15] as const;
 
 export type SpeechPlaybackRate = (typeof SPEECH_PLAYBACK_RATES)[number];
@@ -11,6 +13,44 @@ export interface SpeechSegment {
   readonly text: string;
   readonly accent?: SpeechAccent;
   readonly speaker?: string | null;
+  readonly voiceVariant?: SpeechVoiceVariant;
+}
+
+const FNV1A_64_OFFSET_BASIS = 0xcbf29ce484222325n;
+const FNV1A_64_PRIME = 0x100000001b3n;
+const FNV1A_64_MASK = 0xffffffffffffffffn;
+const UTF8_TEXT_ENCODER = new TextEncoder();
+
+export function normalizeSpeechClipText(text: string): string {
+  return text.replace(/[ \t\n\r\f\v\u00A0]+/g, ' ').trim();
+}
+
+export function computeSpeechAudioClipId(
+  text: string,
+  accent: SpeechAccent = 'en-US',
+  voiceVariant: SpeechVoiceVariant = 'default',
+): string {
+  const normalizedText = normalizeSpeechClipText(text);
+  if (normalizedText.length === 0) {
+    return '';
+  }
+
+  const payload = `${accent}|${voiceVariant}|${normalizedText}`;
+  const bytes = UTF8_TEXT_ENCODER.encode(payload);
+
+  let hash = FNV1A_64_OFFSET_BASIS;
+  for (const byte of bytes) {
+    hash ^= BigInt(byte);
+    hash = (hash * FNV1A_64_PRIME) & FNV1A_64_MASK;
+  }
+
+  return hash.toString(16).padStart(16, '0');
+}
+
+export function resolveSpeakerVoiceVariant(
+  speakerIndex: number,
+): SpeechVoiceVariant {
+  return speakerIndex % 2 === 1 ? 'alt' : 'default';
 }
 
 export interface SpeechVoiceDescriptor {
@@ -140,6 +180,9 @@ export function sanitizeSpeechSegments(
       text: trimmedText,
       ...(segment.accent !== undefined ? { accent: segment.accent } : {}),
       ...(trimmedSpeaker !== undefined ? { speaker: trimmedSpeaker } : {}),
+      ...(segment.voiceVariant !== undefined
+        ? { voiceVariant: segment.voiceVariant }
+        : {}),
     });
   }
 

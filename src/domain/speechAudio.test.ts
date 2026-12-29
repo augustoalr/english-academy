@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   clampSpeechRate,
+  computeSpeechAudioClipId,
+  normalizeSpeechClipText,
+  resolveSpeakerVoiceVariant,
   sanitizeSpeechSegments,
   selectPreferredVoiceIndex,
   SPEECH_PLAYBACK_RATES,
@@ -108,19 +111,117 @@ describe('speechAudio domain helpers', () => {
   describe('sanitizeSpeechSegments', () => {
     it('trims text and discards empty or whitespace-only segments without mutating input', () => {
       const input: readonly SpeechSegment[] = [
-        { id: ' line-1 ', text: '  Good morning!  ', speaker: ' Host ' },
-        { id: 'line-2', text: '   \u00A0  ', speaker: 'Guest' },
+        {
+          id: ' line-1 ',
+          text: '  Good morning!  ',
+          speaker: ' Host ',
+          voiceVariant: 'default',
+        },
+        { id: 'line-2', text: '   \u00A0  ', speaker: 'Guest', voiceVariant: 'alt' },
         { id: '   ', text: 'Valid text but empty id' },
-        { id: 'line-3', text: 'Nice to meet you.', accent: 'en-GB' },
+        {
+          id: 'line-3',
+          text: 'Nice to meet you.',
+          accent: 'en-GB',
+          voiceVariant: 'alt',
+        },
       ];
 
       const result = sanitizeSpeechSegments(input);
 
       expect(result).toEqual([
-        { id: 'line-1', text: 'Good morning!', speaker: 'Host' },
-        { id: 'line-3', text: 'Nice to meet you.', accent: 'en-GB' },
+        {
+          id: 'line-1',
+          text: 'Good morning!',
+          speaker: 'Host',
+          voiceVariant: 'default',
+        },
+        {
+          id: 'line-3',
+          text: 'Nice to meet you.',
+          accent: 'en-GB',
+          voiceVariant: 'alt',
+        },
       ]);
       expect(input[0]?.text).toBe('  Good morning!  ');
+    });
+  });
+
+  describe('normalizeSpeechClipText', () => {
+    it('collapses ASCII whitespace and NBSP into single spaces and trims ends', () => {
+      expect(
+        normalizeSpeechClipText(
+          '  Good\u00A0\n\t\r\f\v morning!   My name is Elena.  ',
+        ),
+      ).toBe('Good morning! My name is Elena.');
+      expect(normalizeSpeechClipText('   \u00A0\t\n  ')).toBe('');
+    });
+  });
+
+  describe('computeSpeechAudioClipId', () => {
+    it('matches exact golden FNV-1a 64-bit UTF-8 hashes across accents, voice variants, and Unicode text', () => {
+      expect(
+        computeSpeechAudioClipId(
+          'Good morning! My name is Elena.',
+          'en-US',
+          'default',
+        ),
+      ).toBe('c93b494ec68accf4');
+      expect(
+        computeSpeechAudioClipId('Good morning! My name is Elena.'),
+      ).toBe('c93b494ec68accf4');
+      expect(
+        computeSpeechAudioClipId(
+          'Good morning! My name is Elena.',
+          'en-US',
+          'alt',
+        ),
+      ).toBe('fbbcd1ab12bd910e');
+      expect(
+        computeSpeechAudioClipId(
+          'Good morning! My name is Elena.',
+          'en-GB',
+          'default',
+        ),
+      ).toBe('cbff977d76164b45');
+      expect(
+        computeSpeechAudioClipId(
+          '  Good\u00A0\n  morning!   My name is Elena.  ',
+          'en-US',
+          'default',
+        ),
+      ).toBe('c93b494ec68accf4');
+      expect(
+        computeSpeechAudioClipId(
+          'Isabel still works in corporate logistics in Bogotá.',
+          'en-US',
+          'default',
+        ),
+      ).toBe('287b866938bb160f');
+      expect(
+        computeSpeechAudioClipId(
+          'They spent two hours in a cozy café.',
+          'en-US',
+          'default',
+        ),
+      ).toBe('97f32a2c2360f808');
+    });
+
+    it('returns an empty string for empty or whitespace-only text', () => {
+      expect(computeSpeechAudioClipId('')).toBe('');
+      expect(computeSpeechAudioClipId('   \u00A0\t\n  ', 'en-GB', 'alt')).toBe(
+        '',
+      );
+    });
+  });
+
+  describe('resolveSpeakerVoiceVariant', () => {
+    it('alternates default for even indices and alt for odd indices', () => {
+      expect(resolveSpeakerVoiceVariant(0)).toBe('default');
+      expect(resolveSpeakerVoiceVariant(1)).toBe('alt');
+      expect(resolveSpeakerVoiceVariant(2)).toBe('default');
+      expect(resolveSpeakerVoiceVariant(3)).toBe('alt');
+      expect(resolveSpeakerVoiceVariant(4)).toBe('default');
     });
   });
 });
