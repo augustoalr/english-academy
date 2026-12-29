@@ -366,7 +366,7 @@ Alcance aprobado por Augusto (2026-12-29): priorizar el **audio dentro de las le
   - [ ] `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-28
 - Marca: —
-- Estado: 🛠️
+- Estado: ✅ (`3bafe8b`)
 
 ## T-30 — Cierre documental de `v0.5.0` (`T-24`–`T-29`) y backlog futuro
 - Historia de usuario: Como dueño del producto quiero dejar documentados todos los avances de evaluación estricta, bloqueo por nivel y audio en lecciones (`v0.5.0`), además del backlog de mejoras futuras (práctica extra con canciones/videos de YouTube y nuevas unidades `U02`).
@@ -376,7 +376,7 @@ Alcance aprobado por Augusto (2026-12-29): priorizar el **audio dentro de las le
   - [ ] `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-29
 - Marca: —
-- Estado: ⏳
+- Estado: 🛠️
 
 ---
 
