@@ -315,3 +315,15 @@ Decisión de producto aprobada por Augusto (2026-12-29, Opción A): impedir que 
 - Depende de: T-24
 - Marca: —
 - Estado: ✅ (`848f764`)
+
+## T-26 — Requisito mínimo en pantalla para avanzar en Aplicación guiada (`production`, Opción A)
+- Historia de usuario: Como dueño del producto quiero que el estudiante no pueda saltarse en blanco la sección *Aplicación guiada* de una lección sin antes escribir un borrador real y marcar su lista de autoevaluación, manteniendo libre el repaso de lecciones ya completadas.
+- Objetivo: Elevar el estado del borrador y casillas de autoevaluación de `production` a `LessonPlayerView` (conservándolo al volver a secciones previas), validar con función pura `evaluateProductionSectionGate` (`>= 20` caracteres limpios, `>= 4` palabras y 100 % casillas marcadas) y deshabilitar el avance a secciones posteriores mientras esté pendiente en lecciones no completadas (0 cambios en BD).
+- Criterios de aceptación:
+  - [ ] En lecciones no completadas, no se puede avanzar más allá de una sección `production` (ni con **Siguiente** ni por el índice lateral) hasta cumplir `>= 20` caracteres, `>= 4` palabras y marcar todas las casillas de autoevaluación.
+  - [ ] Volver a secciones anteriores y regresar conserva intactos borrador y casillas marcadas.
+  - [ ] Las lecciones ya completadas mantienen navegación 100 % libre para repasar.
+  - [ ] `npm run verify` y `npm run verify:db` en verde.
+- Depende de: T-25
+- Marca: —
+- Estado: 🛠️
