@@ -1,12 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-29 13:38 (+04:00) por Manager
+Última actualización: 2026-12-29 13:56 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Recién fusionada: `T-29` (`3bafe8b`, PR #82) — Pronunciación en audio US/UK (`<SpeakButton>` + `onCancel`) en lecciones, vista de unidad y `/vocabulary`.
-- En curso (**Fase 5 `v0.5.0` — último paso antes de prueba funcional de Augusto**): `T-30` — Cierre documental `v0.5.0` (`CHANGELOG.md`, `docs/PRUEBAS.md`, `src/test/releaseDocs.test.ts`). Prompt guardado en `docs/prompts/T-30.md`.
-- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos; probar `v0.5.0` y autorizar etiqueta al cerrar `T-30`.
+- **Fase 5 (`v0.5.0`) completada en `main` (`T-24`–`T-30` fusionadas, 30 / 30 CI verde a la primera):** recién cerradas `T-28` (`416eb2d`), `T-29` (`3bafe8b`) y `T-30` (`ac9f163`).
+- Esperando validación funcional (`PASÓ` / `FALLÓ`) de Augusto en `https://english-academy-9xa.pages.dev` para audio en lecciones (`T-28`) y pronunciación US/UK (`T-29`), autorización para publicar etiqueta SemVer `v0.5.0`, y elección de siguiente prioridad.
+- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -66,7 +66,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 |---|---|---|---|---|---|---|---|---|---|---|
 | T-28 Motor de audio (`speechAudioService`) y reproductor en lecciones | Subagente Coder T-28 | `t-28-audio-lecciones` | local | #80 | ✅ Fusionada | 2026-12-29 | `416eb2d` | 1 | 0 | CI verde a la primera; `speechAudio.ts`, `speechAudioService.ts` y `<LessonAudioPlayer>` en `listening`/`dialogue`/`reading` (`$0`, 0 cambios BD) |
 | T-29 Pronunciación US/UK en vocabulario y ejemplos | Subagente Coder T-29 | `t-29-audio-vocabulario` | local | #82 | ✅ Fusionada | 2026-12-29 | `3bafe8b` | 1 | 0 | CI verde a la primera; `<SpeakButton>` US/UK + `onCancel` en lecciones, unidad y `/vocabulary` (`$0`, 0 cambios BD) |
-| T-30 Cierre documental `v0.5.0` (`T-24`–`T-29`) | Subagente Coder T-30 | `t-30-cierre-v050` | local | — | 🛠️ En curso | 2026-12-29 | | | | Prompt guardado en `docs/prompts/T-30.md`; `CHANGELOG.md` `v0.5.0`, `PRUEBAS.md` y `releaseDocs.test.ts` |
+| T-30 Cierre documental `v0.5.0` (`T-24`–`T-29`) | Subagente Coder T-30 | `t-30-cierre-v050` | local | #84 | ✅ Fusionada | 2026-12-29 | `ac9f163` | 1 | 0 | CI verde a la primera; `CHANGELOG.md` `v0.5.0`, `docs/PRUEBAS.md` y `releaseDocs.test.ts` (pendiente validación `PASÓ` y autorización de etiqueta `v0.5.0`) |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
@@ -86,4 +86,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 12
-- CI verde al primer intento: 29 / 29 · Lecciones anotadas: 29
+- CI verde al primer intento: 30 / 30 · Lecciones anotadas: 30
