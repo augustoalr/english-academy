@@ -302,4 +302,16 @@ Decisión de producto aprobada por Augusto (2026-12-29, Opción A): impedir que 
   - [ ] `npm run verify` y `npm run verify:db` en verde y veredicto `APROBADO` del Revisor independiente.
 - Depende de: T-23 (`v0.4.0`)
 - Marca: `[DELICADA]`
-- Estado: ⏳
+- Estado: ✅ (`5a00f6d`)
+
+## T-25 — Práctica de lección en bloque, corrección de errores y aviso tras 2 fallos (Opción A)
+- Historia de usuario: Como estudiante adulto quiero responder todos los ejercicios de la sección de práctica de una lección antes de ver el resultado, poder corregir únicamente los errores sin repetir lo que ya acerté, y recibir una recomendación clara para repasar o reiniciar la práctica si no alcanzo el `80 %` dos veces seguidas.
+- Objetivo: Reemplazar los botones individuales de *Comprobar respuesta* dentro de la sección `practice` del `LessonPlayerView` por una revisión en bloque (`PracticeBatchSection` + dominio puro `practiceSession.ts`), bloqueando los ejercicios acertados para corregir solo los fallados y mostrando un aviso empático con acciones **Repasar explicación** y **Reiniciar práctica desde cero** tras 2 rondas seguidas `< 80 %` (Opción A, sin cambios en BD ni regresiones en `/review` o `/units/:unitId/assessment`).
+- Criterios de aceptación:
+  - [ ] La sección `practice` evalúa las respuestas en bloque al final (**Revisar respuestas**), validando que no falten preguntas sin responder antes de enviar al servidor.
+  - [ ] Los ejercicios acertados quedan bloqueados como **Acertada** y en el siguiente intento (**Revisar correcciones**) solo se editan y reenvían los fallados.
+  - [ ] Tras 2 rondas seguidas `< 80 %`, se muestra la recomendación de repasar la explicación o reiniciar la práctica desde cero (sin bloqueo forzado).
+  - [ ] `/review` y `/units/:unitId/assessment` siguen intactos; `npm run verify` y `npm run verify:db` en verde.
+- Depende de: T-24
+- Marca: —
+- Estado: 🛠️
