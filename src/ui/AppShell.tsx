@@ -425,6 +425,7 @@ export function AppShell({
             mode={assessmentMode}
             unitAssessmentService={unitAssessmentService}
             contentReportService={contentReportService}
+            speechAudioService={speechAudioService}
             onNavigate={navigate}
           />
         );
@@ -451,6 +452,7 @@ export function AppShell({
           <ReviewCenterView
             userId={snapshot.user.id}
             smartReviewService={smartReviewService}
+            speechAudioService={speechAudioService}
             onNavigate={navigate}
           />
         );

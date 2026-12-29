@@ -1037,4 +1037,71 @@ describe('Flujos de Dashboard y Catálogo A1-U01 (T-06)', () => {
     expect(ukBtn).toHaveAttribute('aria-pressed', 'false');
     expect(exampleBtn).toHaveAttribute('aria-pressed', 'true');
   });
+
+  it('reproduce el título en inglés de la unidad, los objetivos comunicativos y títulos de lección en UnitDetailView (T-33)', async () => {
+    const navigation = createMemoryNavigationAdapter('/units/A1-U01');
+    const speakSegments = vi.fn<SpeechAudioService['speakSegments']>(() => true);
+    const speechService: SpeechAudioService = {
+      isSupported: () => true,
+      speakSegments,
+      pause: vi.fn(),
+      resume: vi.fn(),
+      stop: vi.fn(),
+    };
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthenticatedAuthService()}
+        catalogService={createMockCatalogService()}
+        speechAudioService={speechService}
+        navigation={navigation}
+      />,
+    );
+
+    const unitTitleBtn = await screen.findByRole('button', {
+      name: `${es.audio.speakTitleAriaPrefix} Introductions`,
+    });
+    fireEvent.click(unitTitleBtn);
+    expect(speakSegments).toHaveBeenNthCalledWith(
+      1,
+      [{ id: 'speak-en-US-Introductions', text: 'Introductions', accent: 'en-US' }],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+
+    const outcomeBtn = screen.getByRole('button', {
+      name: `${es.audio.speakOutcomeAriaPrefix} Greet people politely.`,
+    });
+    fireEvent.click(outcomeBtn);
+    expect(speakSegments).toHaveBeenNthCalledWith(
+      2,
+      [
+        {
+          id: 'speak-en-US-Greet people politely.',
+          text: 'Greet people politely.',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+
+    const lessonTitleBtn = screen.getByRole('button', {
+      name: `${es.audio.speakTitleAriaPrefix} Greetings & Basic Introductions`,
+    });
+    fireEvent.click(lessonTitleBtn);
+    expect(speakSegments).toHaveBeenNthCalledWith(
+      3,
+      [
+        {
+          id: 'speak-en-US-Greetings & Basic Introductions',
+          text: 'Greetings & Basic Introductions',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+  });
 });

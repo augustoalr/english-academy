@@ -161,12 +161,22 @@ export function UnitDetailView({
               >
                 {loadState.data.titleEs}
               </h1>
-              <p
-                lang="en"
-                className="ea-english-example font-medium text-ink-secondary break-words"
-              >
-                {loadState.data.titleEn}
-              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p
+                  lang="en"
+                  className="min-w-0 ea-english-example font-medium text-ink-secondary break-words"
+                >
+                  {loadState.data.titleEn}
+                </p>
+                <SpeakButton
+                  text={loadState.data.titleEn}
+                  accent="en-US"
+                  label={es.audio.speakPromptLabel}
+                  ariaLabel={`${es.audio.speakTitleAriaPrefix} ${loadState.data.titleEn}`}
+                  stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${loadState.data.titleEn}`}
+                  speechAudioService={speechAudioService}
+                />
+              </div>
               <p className="ea-reading-width text-ink-secondary break-words">
                 {loadState.data.summaryEs}
               </p>
@@ -278,16 +288,26 @@ export function UnitDetailView({
                   className="flex min-w-0 items-start gap-3 rounded-control border border-border-subtle bg-surface-page p-4"
                 >
                   <CheckCircleIcon className="mt-0.5 h-5 w-5 text-ink-action" />
-                  <div className="min-w-0 space-y-1">
+                  <div className="min-w-0 flex-1 space-y-1.5">
                     <p className="font-medium text-ink-primary break-words">
                       {outcome.statement_es}
                     </p>
-                    <p
-                      lang="en"
-                      className="ea-caption text-ink-muted break-words"
-                    >
-                      {outcome.statement_en}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p
+                        lang="en"
+                        className="min-w-0 flex-1 ea-caption text-ink-muted break-words"
+                      >
+                        {outcome.statement_en}
+                      </p>
+                      <SpeakButton
+                        text={outcome.statement_en}
+                        accent="en-US"
+                        label={es.audio.speakPromptLabel}
+                        ariaLabel={`${es.audio.speakOutcomeAriaPrefix} ${outcome.statement_en}`}
+                        stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${outcome.statement_en}`}
+                        speechAudioService={speechAudioService}
+                      />
+                    </div>
                   </div>
                 </li>
               ))}
@@ -350,12 +370,22 @@ export function UnitDetailView({
                           <p className="ea-subheading font-bold text-ink-primary break-words">
                             {lesson.titleEs}
                           </p>
-                          <p
-                            lang="en"
-                            className="ea-english-example text-ink-secondary break-words"
-                          >
-                            {lesson.titleEn}
-                          </p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p
+                              lang="en"
+                              className="min-w-0 ea-english-example text-ink-secondary break-words"
+                            >
+                              {lesson.titleEn}
+                            </p>
+                            <SpeakButton
+                              text={lesson.titleEn}
+                              accent="en-US"
+                              label={es.audio.speakPromptLabel}
+                              ariaLabel={`${es.audio.speakTitleAriaPrefix} ${lesson.titleEn}`}
+                              stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${lesson.titleEn}`}
+                              speechAudioService={speechAudioService}
+                            />
+                          </div>
                           <p className="ea-caption text-ink-secondary break-words">
                             {lesson.summaryEs}
                           </p>

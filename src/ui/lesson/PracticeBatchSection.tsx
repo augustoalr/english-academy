@@ -22,6 +22,11 @@ import {
   type PracticeRoundSummary,
 } from '../../domain/practiceSession';
 import { es } from '../../i18n/es';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../services/speechAudioService';
+import { SpeakButton } from '../components/SpeakButton';
 import { StatusBadge } from '../components/StatusBadge';
 import { ExerciseFeedbackPanel } from './exercises/ExerciseFeedbackPanel';
 
@@ -41,6 +46,7 @@ export interface PracticeBatchSectionProps {
     readonly errorCode?: AttemptErrorCode;
   }>;
   readonly onGoToExplanation?: () => void;
+  readonly speechAudioService?: SpeechAudioService;
 }
 
 interface PracticeExerciseFieldsProps {
@@ -48,6 +54,7 @@ interface PracticeExerciseFieldsProps {
   readonly draft: PracticeDraftResponse | undefined;
   readonly isDisabled: boolean;
   readonly isMissing: boolean;
+  readonly speechAudioService: SpeechAudioService;
   readonly onChangeDraft: (nextDraft: PracticeDraftResponse) => void;
 }
 
@@ -72,6 +79,7 @@ function PracticeExerciseFields({
   draft,
   isDisabled,
   isMissing,
+  speechAudioService,
   onChangeDraft,
 }: PracticeExerciseFieldsProps) {
   const copy = es.catalog.lessonPlayer.practice;
@@ -100,53 +108,82 @@ function PracticeExerciseFields({
             <p className="font-semibold text-ink-secondary ea-caption break-words">
               {prompt.instruction_es}
             </p>
-            <p className="rounded-control border border-border-subtle bg-surface-english p-3 font-example text-ink-primary ea-example break-words">
-              {prompt.prompt}
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-2 rounded-control border border-border-subtle bg-surface-english p-3">
+              <p
+                lang={prompt.type === 'true_false' ? 'en' : undefined}
+                className="min-w-0 flex-1 font-example text-ink-primary ea-example break-words"
+              >
+                {prompt.prompt}
+              </p>
+              {prompt.type === 'true_false' ? (
+                <SpeakButton
+                  text={prompt.prompt}
+                  accent="en-US"
+                  label={es.audio.speakPromptLabel}
+                  ariaLabel={`${es.audio.speakStatementAriaPrefix} ${prompt.prompt}`}
+                  stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${prompt.prompt}`}
+                  speechAudioService={speechAudioService}
+                />
+              ) : null}
+            </div>
           </div>
 
-          <fieldset className="space-y-2" disabled={isDisabled}>
+          <fieldset className="space-y-2">
             <legend className="sr-only">{copy.multipleChoiceGroupHint}</legend>
             {prompt.options.map((option) => {
               const inputId = `batch-${prompt.exercise_id}-${option.id}`;
               const isChecked = selectedOptionId === option.id;
 
               return (
-                <label
+                <div
                   key={option.id}
-                  htmlFor={inputId}
-                  className={`flex min-h-11 items-center gap-3 rounded-control border p-3 transition-colors ${
-                    isDisabled
-                      ? 'cursor-not-allowed opacity-70'
-                      : 'cursor-pointer'
+                  className={`flex min-h-11 items-center justify-between gap-2 rounded-control border p-3 transition-colors ${
+                    isDisabled ? 'opacity-70' : ''
                   } ${
                     isChecked
                       ? 'border-border-accent bg-surface-english'
                       : 'border-border-subtle bg-surface-card hover:bg-surface-subtle'
                   }`}
                 >
-                  <input
-                    id={inputId}
-                    type="radio"
-                    name={`batch-mc-${prompt.exercise_id}`}
-                    value={option.id}
-                    checked={isChecked}
-                    disabled={isDisabled}
-                    onChange={() =>
-                      onChangeDraft({
-                        kind: 'choice',
-                        selectedOptionId: option.id,
-                      })
-                    }
-                    className="h-4 w-4 shrink-0"
-                  />
-                  <span
-                    lang="en"
-                    className="min-w-0 font-example text-ink-primary ea-body break-words"
+                  <label
+                    htmlFor={inputId}
+                    className={`flex min-w-0 flex-1 items-center gap-3 ${
+                      isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'
+                    }`}
                   >
-                    {option.text}
-                  </span>
-                </label>
+                    <input
+                      id={inputId}
+                      type="radio"
+                      name={`batch-mc-${prompt.exercise_id}`}
+                      value={option.id}
+                      checked={isChecked}
+                      disabled={isDisabled}
+                      onChange={() =>
+                        onChangeDraft({
+                          kind: 'choice',
+                          selectedOptionId: option.id,
+                        })
+                      }
+                      className="h-4 w-4 shrink-0"
+                    />
+                    <span
+                      lang={prompt.type === 'true_false' ? undefined : 'en'}
+                      className="min-w-0 font-example text-ink-primary ea-body break-words"
+                    >
+                      {option.text}
+                    </span>
+                  </label>
+                  {prompt.type !== 'true_false' ? (
+                    <SpeakButton
+                      text={option.text}
+                      accent="en-US"
+                      label={es.audio.speakPromptLabel}
+                      ariaLabel={`${es.audio.speakOptionAriaPrefix} ${option.text}`}
+                      stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${option.text}`}
+                      speechAudioService={speechAudioService}
+                    />
+                  ) : null}
+                </div>
               );
             })}
           </fieldset>
@@ -187,12 +224,22 @@ function PracticeExerciseFields({
             <p className="text-ink-primary ea-body break-words">
               {prompt.prompt}
             </p>
-            <p
-              lang="en"
-              className="rounded-control border border-border-subtle bg-surface-english p-3 font-example text-ink-primary ea-example break-words"
-            >
-              {prompt.stimulus}
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-2 rounded-control border border-border-subtle bg-surface-english p-3">
+              <p
+                lang="en"
+                className="min-w-0 flex-1 font-example text-ink-primary ea-example break-words"
+              >
+                {prompt.stimulus}
+              </p>
+              <SpeakButton
+                text={prompt.stimulus}
+                accent="en-US"
+                label={es.audio.speakPromptLabel}
+                ariaLabel={`${es.audio.speakStimulusAriaPrefix} ${prompt.stimulus}`}
+                stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${prompt.stimulus}`}
+                speechAudioService={speechAudioService}
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">
@@ -404,7 +451,7 @@ function PracticeExerciseFields({
             </p>
           </div>
 
-          <fieldset className="space-y-3" disabled={isDisabled}>
+          <fieldset className="space-y-3">
             <legend className="sr-only">{copy.matchingPairsGroupLabel}</legend>
             {prompt.left_items.map((leftItem) => {
               const selectId = `batch-match-${prompt.exercise_id}-${leftItem.id}`;
@@ -415,17 +462,27 @@ function PracticeExerciseFields({
                   key={leftItem.id}
                   className="grid gap-2.5 rounded-control border border-border-subtle bg-surface-subtle p-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] sm:items-center sm:gap-4"
                 >
-                  <label
-                    htmlFor={selectId}
-                    className="min-w-0 font-semibold text-ink-primary break-words"
-                  >
-                    <span
-                      lang="en"
-                      className="ea-english-example block text-ink-primary break-words"
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor={selectId}
+                      className="min-w-0 flex-1 font-semibold text-ink-primary break-words"
                     >
-                      {leftItem.text}
-                    </span>
-                  </label>
+                      <span
+                        lang="en"
+                        className="ea-english-example block text-ink-primary break-words"
+                      >
+                        {leftItem.text}
+                      </span>
+                    </label>
+                    <SpeakButton
+                      text={leftItem.text}
+                      accent="en-US"
+                      label={es.audio.speakPromptLabel}
+                      ariaLabel={`${es.audio.speakMatchingItemAriaPrefix} ${leftItem.text}`}
+                      stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${leftItem.text}`}
+                      speechAudioService={speechAudioService}
+                    />
+                  </div>
 
                   <select
                     id={selectId}
@@ -456,6 +513,37 @@ function PracticeExerciseFields({
             })}
           </fieldset>
 
+          {speechAudioService.isSupported() && prompt.right_items.length > 0 ? (
+            <div className="space-y-2 rounded-control border border-border-subtle bg-surface-page p-3">
+              <p className="font-semibold text-ink-secondary ea-caption">
+                {es.audio.speakMatchingOptionsTitle}
+              </p>
+              <ul className="flex flex-wrap gap-2">
+                {prompt.right_items.map((rightItem) => (
+                  <li
+                    key={rightItem.id}
+                    className="inline-flex max-w-full items-center gap-2 rounded-control border border-border-subtle bg-surface-card px-2.5 py-1.5"
+                  >
+                    <span
+                      lang="en"
+                      className="min-w-0 font-example text-ink-primary ea-caption break-words"
+                    >
+                      {rightItem.text}
+                    </span>
+                    <SpeakButton
+                      text={rightItem.text}
+                      accent="en-US"
+                      label={es.audio.speakPromptLabel}
+                      ariaLabel={`${es.audio.speakOptionAriaPrefix} ${rightItem.text}`}
+                      stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${rightItem.text}`}
+                      speechAudioService={speechAudioService}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
           {assignedCount > 0 && !isDisabled ? (
             <div>
               <button
@@ -480,6 +568,7 @@ export function PracticeBatchSection({
   answeredExerciseIds,
   onSubmitAttempt,
   onGoToExplanation,
+  speechAudioService = defaultSpeechAudioService,
 }: PracticeBatchSectionProps) {
   const copy = es.catalog.lessonPlayer.practice;
   const batchCopy = copy.batch;
@@ -691,6 +780,7 @@ export function PracticeBatchSection({
                 draft={drafts[exerciseId]}
                 isDisabled={isLocked || isSubmitting}
                 isMissing={isMissing}
+                speechAudioService={speechAudioService}
                 onChangeDraft={(nextDraft) =>
                   handleDraftChange(exerciseId, nextDraft)
                 }
@@ -714,6 +804,7 @@ export function PracticeBatchSection({
                   submitErrorCode={null}
                   attemptResponse={attemptResponse}
                   incorrectAttemptsCount={incorrectCount}
+                  speechAudioService={speechAudioService}
                   onRetrySubmit={() => void submitCurrentBatch()}
                   onRetryExercise={() => {
                     setResultsByExerciseId((prev) => {

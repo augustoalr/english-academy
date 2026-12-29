@@ -1,16 +1,23 @@
 import { useState } from 'react';
 import type { UnitAssessmentGuidedProductiveTask } from '../../domain/unitAssessment';
 import { es } from '../../i18n/es';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../services/speechAudioService';
+import { SpeakButton } from '../components/SpeakButton';
 import { StatusBadge } from '../components/StatusBadge';
 
 export interface GuidedProductiveTaskCardProps {
   readonly task: UnitAssessmentGuidedProductiveTask;
   readonly limitationsDisclosureEs: string;
+  readonly speechAudioService?: SpeechAudioService;
 }
 
 export function GuidedProductiveTaskCard({
   task,
   limitationsDisclosureEs,
+  speechAudioService = defaultSpeechAudioService,
 }: GuidedProductiveTaskCardProps) {
   const copy = es.unitAssessment.productiveTask;
   const [draft, setDraft] = useState('');
@@ -117,10 +124,20 @@ export function GuidedProductiveTaskCard({
         </button>
 
         {showModel ? (
-          <div className="space-y-1.5 rounded-control border border-border-subtle bg-surface-english p-4">
-            <p className="ea-caption font-semibold text-ink-action">
-              {copy.modelAnswerTitle}
-            </p>
+          <div className="space-y-2 rounded-control border border-border-subtle bg-surface-english p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="ea-caption font-semibold text-ink-action">
+                {copy.modelAnswerTitle}
+              </p>
+              <SpeakButton
+                text={task.model_answer_en}
+                accent="en-US"
+                label={es.audio.speakModelResponseLabel}
+                ariaLabel={es.audio.speakModelResponseAria}
+                stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${task.model_answer_en}`}
+                speechAudioService={speechAudioService}
+              />
+            </div>
             <p
               lang="en"
               className="ea-english-example text-ink-primary break-words"

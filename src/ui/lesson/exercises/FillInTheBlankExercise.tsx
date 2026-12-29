@@ -9,6 +9,11 @@ import {
 } from '../../../domain/exerciseAttempt';
 import type { PriorExerciseAttemptSummary } from '../../../domain/lessonPlayer';
 import { es } from '../../../i18n/es';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../../services/speechAudioService';
+import { SpeakButton } from '../../components/SpeakButton';
 import { StatusBadge } from '../../components/StatusBadge';
 import { ExerciseFeedbackPanel } from './ExerciseFeedbackPanel';
 
@@ -21,6 +26,7 @@ export interface FillInTheBlankExerciseProps {
   readonly exerciseVersionId: string;
   readonly prompt: FillInTheBlankPrompt;
   readonly priorAttempt?: PriorExerciseAttemptSummary;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onSubmitAttempt: (
     input: ExerciseSubmissionInput,
   ) => Promise<{
@@ -34,6 +40,7 @@ export function FillInTheBlankExercise({
   exerciseVersionId,
   prompt,
   priorAttempt,
+  speechAudioService = defaultSpeechAudioService,
   onSubmitAttempt,
 }: FillInTheBlankExerciseProps) {
   const copy = es.catalog.lessonPlayer.practice;
@@ -114,12 +121,22 @@ export function FillInTheBlankExercise({
           {prompt.instruction_es}
         </p>
         <p className="text-ink-primary ea-body break-words">{prompt.prompt}</p>
-        <p
-          lang="en"
-          className="rounded-control border border-border-subtle bg-surface-english p-3 font-example text-ink-primary ea-example break-words"
-        >
-          {prompt.stimulus}
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-2 rounded-control border border-border-subtle bg-surface-english p-3">
+          <p
+            lang="en"
+            className="min-w-0 flex-1 font-example text-ink-primary ea-example break-words"
+          >
+            {prompt.stimulus}
+          </p>
+          <SpeakButton
+            text={prompt.stimulus}
+            accent="en-US"
+            label={es.audio.speakPromptLabel}
+            ariaLabel={`${es.audio.speakStimulusAriaPrefix} ${prompt.stimulus}`}
+            stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${prompt.stimulus}`}
+            speechAudioService={speechAudioService}
+          />
+        </div>
       </div>
 
       <div className="space-y-1.5">
@@ -173,6 +190,7 @@ export function FillInTheBlankExercise({
         attemptResponse={attemptResponse}
         incorrectAttemptsCount={incorrectCount}
         priorAttempt={priorAttempt}
+        speechAudioService={speechAudioService}
         onRetrySubmit={() => void submitCurrent()}
         onRetryExercise={() => {
           setAttemptResponse(null);

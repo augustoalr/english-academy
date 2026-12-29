@@ -13,6 +13,10 @@ import {
   type PriorExerciseAttemptSummary,
 } from '../../../domain/lessonPlayer';
 import { es } from '../../../i18n/es';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../../services/speechAudioService';
 import { ExerciseFeedbackPanel } from './ExerciseFeedbackPanel';
 
 type WordOrderingPrompt = Extract<
@@ -24,6 +28,7 @@ export interface WordOrderingExerciseProps {
   readonly exerciseVersionId: string;
   readonly prompt: WordOrderingPrompt;
   readonly priorAttempt?: PriorExerciseAttemptSummary;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onSubmitAttempt: (
     input: ExerciseSubmissionInput,
   ) => Promise<{
@@ -37,6 +42,7 @@ export function WordOrderingExercise({
   exerciseVersionId,
   prompt,
   priorAttempt,
+  speechAudioService = defaultSpeechAudioService,
   onSubmitAttempt,
 }: WordOrderingExerciseProps) {
   const copy = es.catalog.lessonPlayer.practice;
@@ -228,6 +234,7 @@ export function WordOrderingExercise({
         attemptResponse={attemptResponse}
         incorrectAttemptsCount={incorrectCount}
         priorAttempt={priorAttempt}
+        speechAudioService={speechAudioService}
         onRetrySubmit={() => void submitCurrent()}
         onRetryExercise={() => {
           setAttemptResponse(null);

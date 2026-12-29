@@ -9,6 +9,11 @@ import type {
   AssessmentItemEntry,
 } from '../../domain/unitAssessment';
 import { es } from '../../i18n/es';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../services/speechAudioService';
+import { SpeakButton } from '../components/SpeakButton';
 import { StatusBadge } from '../components/StatusBadge';
 
 export interface AssessmentItemFieldProps {
@@ -18,6 +23,7 @@ export interface AssessmentItemFieldProps {
   readonly value: AssessmentDraftResponse | undefined;
   readonly isMissing: boolean;
   readonly disabled: boolean;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onChange: (next: AssessmentDraftResponse) => void;
 }
 
@@ -51,6 +57,7 @@ export function AssessmentItemField({
   value,
   isMissing,
   disabled,
+  speechAudioService = defaultSpeechAudioService,
   onChange,
 }: AssessmentItemFieldProps) {
   const practiceCopy = es.catalog.lessonPlayer.practice;
@@ -103,17 +110,35 @@ export function AssessmentItemField({
         <p className="font-semibold text-ink-secondary ea-caption break-words">
           {prompt.instruction_es}
         </p>
-        <p
-          className={`break-words ${
-            prompt.type === 'multiple_choice' ||
-            prompt.type === 'reading_comprehension' ||
-            prompt.type === 'true_false'
-              ? 'rounded-control border border-border-subtle bg-surface-english p-3 text-ink-primary ea-body'
-              : 'text-ink-primary ea-body'
-          }`}
-        >
-          {prompt.prompt}
-        </p>
+        {prompt.type === 'true_false' ? (
+          <div className="flex flex-wrap items-start justify-between gap-2 rounded-control border border-border-subtle bg-surface-english p-3">
+            <p
+              lang="en"
+              className="min-w-0 flex-1 font-example text-ink-primary ea-body break-words"
+            >
+              {prompt.prompt}
+            </p>
+            <SpeakButton
+              text={prompt.prompt}
+              accent="en-US"
+              label={es.audio.speakPromptLabel}
+              ariaLabel={`${es.audio.speakStatementAriaPrefix} ${prompt.prompt}`}
+              stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${prompt.prompt}`}
+              speechAudioService={speechAudioService}
+            />
+          </div>
+        ) : (
+          <p
+            className={`break-words ${
+              prompt.type === 'multiple_choice' ||
+              prompt.type === 'reading_comprehension'
+                ? 'rounded-control border border-border-subtle bg-surface-english p-3 text-ink-primary ea-body'
+                : 'text-ink-primary ea-body'
+            }`}
+          >
+            {prompt.prompt}
+          </p>
+        )}
       </div>
 
       {prompt.type === 'multiple_choice' ||
@@ -130,34 +155,48 @@ export function AssessmentItemField({
             const isChecked = selectedOptionId === option.id;
 
             return (
-              <label
+              <div
                 key={option.id}
-                htmlFor={inputId}
-                className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-control border p-3 transition-colors ${
+                className={`flex min-h-11 items-center justify-between gap-2 rounded-control border p-3 transition-colors ${
                   isChecked
                     ? 'border-border-accent bg-surface-english'
                     : 'border-border-subtle bg-surface-card hover:bg-surface-subtle'
                 }`}
               >
-                <input
-                  id={inputId}
-                  type="radio"
-                  name={`assess-mc-${item.itemId}`}
-                  value={option.id}
-                  checked={isChecked}
-                  disabled={disabled}
-                  onChange={() =>
-                    onChange({ kind: 'choice', selectedOptionId: option.id })
-                  }
-                  className="h-4 w-4 shrink-0"
-                />
-                <span
-                  lang="en"
-                  className="min-w-0 font-example text-ink-primary ea-body break-words"
+                <label
+                  htmlFor={inputId}
+                  className="flex min-w-0 flex-1 cursor-pointer items-center gap-3"
                 >
-                  {option.text}
-                </span>
-              </label>
+                  <input
+                    id={inputId}
+                    type="radio"
+                    name={`assess-mc-${item.itemId}`}
+                    value={option.id}
+                    checked={isChecked}
+                    disabled={disabled}
+                    onChange={() =>
+                      onChange({ kind: 'choice', selectedOptionId: option.id })
+                    }
+                    className="h-4 w-4 shrink-0"
+                  />
+                  <span
+                    lang={prompt.type === 'true_false' ? undefined : 'en'}
+                    className="min-w-0 font-example text-ink-primary ea-body break-words"
+                  >
+                    {option.text}
+                  </span>
+                </label>
+                {prompt.type !== 'true_false' ? (
+                  <SpeakButton
+                    text={option.text}
+                    accent="en-US"
+                    label={es.audio.speakPromptLabel}
+                    ariaLabel={`${es.audio.speakOptionAriaPrefix} ${option.text}`}
+                    stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${option.text}`}
+                    speechAudioService={speechAudioService}
+                  />
+                ) : null}
+              </div>
             );
           })}
         </fieldset>
@@ -167,12 +206,22 @@ export function AssessmentItemField({
       prompt.type === 'sentence_transformation' ||
       prompt.type === 'short_answer' ? (
         <div className="space-y-3">
-          <p
-            lang="en"
-            className="rounded-control border border-border-subtle bg-surface-english p-3 font-example text-ink-primary ea-example break-words"
-          >
-            {prompt.stimulus}
-          </p>
+          <div className="flex flex-wrap items-start justify-between gap-2 rounded-control border border-border-subtle bg-surface-english p-3">
+            <p
+              lang="en"
+              className="min-w-0 flex-1 font-example text-ink-primary ea-example break-words"
+            >
+              {prompt.stimulus}
+            </p>
+            <SpeakButton
+              text={prompt.stimulus}
+              accent="en-US"
+              label={es.audio.speakPromptLabel}
+              ariaLabel={`${es.audio.speakStimulusAriaPrefix} ${prompt.stimulus}`}
+              stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${prompt.stimulus}`}
+              speechAudioService={speechAudioService}
+            />
+          </div>
           <div className="space-y-1.5">
             <label
               htmlFor={`assess-input-${item.itemId}`}
@@ -365,61 +414,104 @@ export function AssessmentItemField({
       ) : null}
 
       {prompt.type === 'matching' ? (
-        <fieldset className="space-y-3">
-          <legend className="sr-only">
-            {`${assessCopy.questionNumberPrefix} ${index + 1}: ${practiceCopy.matchingPairsGroupLabel}`}
-          </legend>
-          {(() => {
-            const currentPairs = value?.kind === 'matching' ? value.pairs : {};
-            return prompt.left_items.map((leftItem) => {
-              const selectId = `assess-match-${item.itemId}-${leftItem.id}`;
-              const selectedRightId = currentPairs[leftItem.id] ?? '';
+        <div className="space-y-3">
+          <fieldset className="space-y-3">
+            <legend className="sr-only">
+              {`${assessCopy.questionNumberPrefix} ${index + 1}: ${practiceCopy.matchingPairsGroupLabel}`}
+            </legend>
+            {(() => {
+              const currentPairs = value?.kind === 'matching' ? value.pairs : {};
+              return prompt.left_items.map((leftItem) => {
+                const selectId = `assess-match-${item.itemId}-${leftItem.id}`;
+                const selectedRightId = currentPairs[leftItem.id] ?? '';
 
-              return (
-                <div
-                  key={leftItem.id}
-                  className="grid gap-2.5 rounded-control border border-border-subtle bg-surface-subtle p-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] sm:items-center sm:gap-4"
-                >
-                  <label
-                    htmlFor={selectId}
-                    className="min-w-0 font-semibold text-ink-primary break-words"
+                return (
+                  <div
+                    key={leftItem.id}
+                    className="grid gap-2.5 rounded-control border border-border-subtle bg-surface-subtle p-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] sm:items-center sm:gap-4"
+                  >
+                    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                      <label
+                        htmlFor={selectId}
+                        className="min-w-0 flex-1 font-semibold text-ink-primary break-words"
+                      >
+                        <span
+                          lang="en"
+                          className="ea-english-example block text-ink-primary break-words"
+                        >
+                          {leftItem.text}
+                        </span>
+                      </label>
+                      <SpeakButton
+                        text={leftItem.text}
+                        accent="en-US"
+                        label={es.audio.speakPromptLabel}
+                        ariaLabel={`${es.audio.speakMatchingItemAriaPrefix} ${leftItem.text}`}
+                        stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${leftItem.text}`}
+                        speechAudioService={speechAudioService}
+                      />
+                    </div>
+                    <select
+                      id={selectId}
+                      value={selectedRightId}
+                      disabled={disabled}
+                      aria-invalid={isMissing && selectedRightId === ''}
+                      onChange={(event) =>
+                        onChange({
+                          kind: 'matching',
+                          pairs: assignMatchingPair(
+                            currentPairs,
+                            leftItem.id,
+                            event.target.value,
+                          ),
+                        })
+                      }
+                      className="ea-touch-target w-full min-w-0 rounded-control border border-border-control bg-surface-card px-3 py-2 font-example text-ink-primary ea-body transition-colors focus:border-border-accent disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <option value="">{practiceCopy.matchingPlaceholder}</option>
+                      {prompt.right_items.map((rightItem) => (
+                        <option key={rightItem.id} value={rightItem.id} lang="en">
+                          {rightItem.text}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              });
+            })()}
+          </fieldset>
+
+          {speechAudioService.isSupported() && prompt.right_items.length > 0 ? (
+            <div className="space-y-2 rounded-control border border-border-subtle bg-surface-page p-3">
+              <p className="font-semibold text-ink-secondary ea-caption">
+                {es.audio.speakMatchingOptionsTitle}
+              </p>
+              <ul className="flex flex-wrap gap-2">
+                {prompt.right_items.map((rightItem) => (
+                  <li
+                    key={rightItem.id}
+                    className="inline-flex max-w-full items-center gap-2 rounded-control border border-border-subtle bg-surface-card px-2.5 py-1.5"
                   >
                     <span
                       lang="en"
-                      className="ea-english-example block text-ink-primary break-words"
+                      className="min-w-0 font-example text-ink-primary ea-caption break-words"
                     >
-                      {leftItem.text}
+                      {rightItem.text}
                     </span>
-                  </label>
-                  <select
-                    id={selectId}
-                    value={selectedRightId}
-                    disabled={disabled}
-                    aria-invalid={isMissing && selectedRightId === ''}
-                    onChange={(event) =>
-                      onChange({
-                        kind: 'matching',
-                        pairs: assignMatchingPair(
-                          currentPairs,
-                          leftItem.id,
-                          event.target.value,
-                        ),
-                      })
-                    }
-                    className="ea-touch-target w-full min-w-0 rounded-control border border-border-control bg-surface-card px-3 py-2 font-example text-ink-primary ea-body transition-colors focus:border-border-accent disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <option value="">{practiceCopy.matchingPlaceholder}</option>
-                    {prompt.right_items.map((rightItem) => (
-                      <option key={rightItem.id} value={rightItem.id} lang="en">
-                        {rightItem.text}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              );
-            });
-          })()}
-        </fieldset>
+                    <SpeakButton
+                      text={rightItem.text}
+                      accent="en-US"
+                      label={es.audio.speakPromptLabel}
+                      ariaLabel={`${es.audio.speakOptionAriaPrefix} ${rightItem.text}`}
+                      stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${rightItem.text}`}
+                      speechAudioService={speechAudioService}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
       ) : null}
     </article>
   );

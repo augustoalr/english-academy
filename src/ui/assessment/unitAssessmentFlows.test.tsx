@@ -18,8 +18,10 @@ import type {
   SubmitUnitAssessmentResponse,
   UnitAssessmentWorkspace,
 } from '../../domain/unitAssessment';
+import { es } from '../../i18n/es';
 import type { AuthService } from '../../services/authService';
 import type { CatalogService } from '../../services/catalogService';
+import type { SpeechAudioService } from '../../services/speechAudioService';
 import type { UnitAssessmentService } from '../../services/unitAssessmentService';
 import { createMemoryNavigationAdapter } from '../router/historyRouter';
 
@@ -863,5 +865,312 @@ describe('Flujos UI de evaluación de unidad (T-17)', () => {
     await waitFor(() => {
       expect(placementNav.getLocation().pathname).toBe('/units/A2-U01');
     });
+  });
+
+  it('integra LessonAudioPlayer en lectura de evaluación, SpeakButton en ítems (sin activar radios), tarea productiva y resultados sin filtrar respuestas falladas (T-33)', async () => {
+    const workspaceWithMultiParagraphAndMatching: UnitAssessmentWorkspace = {
+      ...SAMPLE_WORKSPACE,
+      assessment: {
+        ...SAMPLE_WORKSPACE.assessment,
+        readingStimulus: {
+          ...SAMPLE_WORKSPACE.assessment.readingStimulus!,
+          passage_en:
+            "Good afternoon! My name is Clara.\n\nThis is my colleague, Samir. He's an engineer.",
+        },
+        items: [
+          ...SAMPLE_WORKSPACE.assessment.items,
+          {
+            id: '40000000-0000-4000-8000-000000000111',
+            itemId: 'A1-U01-ASSESS-Q11',
+            sortOrder: 6,
+            exerciseType: 'matching',
+            outcomeRef: 'A1-U01-OUT-01',
+            points: 1,
+            prompt: {
+              exercise_id: 'A1-U01-ASSESS-Q11',
+              type: 'matching',
+              outcome_ref: 'A1-U01-OUT-01',
+              instruction_es: 'Empareja cada saludo.',
+              prompt: 'Relaciona saludo y respuesta:',
+              left_items: [{ id: 'L1', text: 'How are you?' }],
+              right_items: [{ id: 'R1', text: 'I am fine, thanks.' }],
+              skill_tags: ['vocabulary'],
+              grammar_tags: [],
+              vocabulary_tags: ['VOC-A1-01'],
+              difficulty: 'easy',
+              points: 1,
+            },
+          },
+        ],
+      },
+    };
+
+    const submitResponse: SubmitUnitAssessmentResponse = {
+      attempt_id: '50000000-0000-4000-8000-000000000888',
+      assessment_id: 'A1-U01-ASSESS',
+      assessment_version_id: VERSION_ID,
+      unit_id: 'A1-U01',
+      content_version: 1,
+      attempt_number: 1,
+      earned_points: 5,
+      max_points: 6,
+      score_percent: 83,
+      pass_threshold_percent: 80,
+      passed: true,
+      submitted_at: '2026-12-29T12:00:00.000Z',
+      item_results: [
+        {
+          item_id: 'A1-U01-ASSESS-Q01',
+          exercise_type: 'multiple_choice',
+          outcome_ref: 'A1-U01-OUT-01',
+          is_correct: true,
+          outcome: 'correct',
+          points_earned: 1,
+          max_points: 1,
+          normalized_response: 'b',
+          feedback_es: '¡Correcto!',
+          explanation_es: 'Good night = despedida nocturna.',
+          example_en: 'Good night! See you later!',
+          correct_answer_display: 'Good night! See you later!',
+          evidence_span_display: null,
+        },
+        {
+          item_id: 'A1-U01-ASSESS-Q04',
+          exercise_type: 'fill_in_the_blank',
+          outcome_ref: 'A1-U01-OUT-02',
+          is_correct: true,
+          outcome: 'correct',
+          points_earned: 1,
+          max_points: 1,
+          normalized_response: "it's",
+          feedback_es: '¡Muy bien!',
+          explanation_es: 'Usa It para ciudades.',
+          example_en: "Bogotá is in Colombia. It's a big city.",
+          correct_answer_display: "It's",
+          evidence_span_display: null,
+        },
+        {
+          item_id: 'A1-U01-ASSESS-Q07',
+          exercise_type: 'word_ordering',
+          outcome_ref: 'A1-U01-OUT-03',
+          is_correct: true,
+          outcome: 'correct',
+          points_earned: 1,
+          max_points: 1,
+          normalized_response: 'What is your name?',
+          feedback_es: '¡Perfecto!',
+          explanation_es: 'Orden correcto.',
+          example_en: 'What is your name?',
+          correct_answer_display: 'What is your name?',
+          evidence_span_display: null,
+        },
+        {
+          item_id: 'A1-U01-ASSESS-Q09',
+          exercise_type: 'reading_comprehension',
+          outcome_ref: 'A1-U01-OUT-04',
+          is_correct: true,
+          outcome: 'correct',
+          points_earned: 1,
+          max_points: 1,
+          normalized_response: 'b',
+          feedback_es: '¡Correcto!',
+          explanation_es: 'Samir es ingeniero.',
+          example_en: 'Samir is an engineer.',
+          correct_answer_display: 'He is an engineer.',
+          evidence_span_display: "He's an engineer.",
+        },
+        {
+          item_id: 'A1-U01-ASSESS-Q10',
+          exercise_type: 'true_false',
+          outcome_ref: 'A1-U01-OUT-04',
+          is_correct: false,
+          outcome: 'incorrect',
+          points_earned: 0,
+          max_points: 1,
+          normalized_response: 'true',
+          feedback_es: 'Revisa el texto.',
+          explanation_es: 'Clara no es estudiante.',
+          example_en: 'Clara is a doctor, not a student.',
+          correct_answer_display: null,
+          evidence_span_display: null,
+        },
+        {
+          item_id: 'A1-U01-ASSESS-Q11',
+          exercise_type: 'matching',
+          outcome_ref: 'A1-U01-OUT-01',
+          is_correct: true,
+          outcome: 'correct',
+          points_earned: 1,
+          max_points: 1,
+          normalized_response: 'L1=R1',
+          feedback_es: '¡Correcto!',
+          explanation_es: 'Saludo natural.',
+          example_en: 'How are you? I am fine, thanks.',
+          correct_answer_display: null,
+          evidence_span_display: null,
+        },
+      ],
+    };
+
+    const speakSegments = vi.fn<SpeechAudioService['speakSegments']>(
+      (segments, _options, callbacks) => {
+        const first = segments[0];
+        if (first) {
+          callbacks?.onSegmentStart?.(0, first.id);
+        }
+        return true;
+      },
+    );
+    const speechAudioService: SpeechAudioService = {
+      isSupported: () => true,
+      speakSegments,
+      pause: vi.fn(),
+      resume: vi.fn(),
+      stop: vi.fn(),
+    };
+
+    const unitAssessmentService: UnitAssessmentService = {
+      getUnitAssessmentForUnit: vi.fn(async () =>
+        createSuccessResult(workspaceWithMultiParagraphAndMatching),
+      ),
+      submitUnitAssessment: vi.fn(async () =>
+        createSuccessResult(submitResponse),
+      ),
+    };
+
+    const navigation = createMemoryNavigationAdapter('/units/A1-U01/assessment');
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthService(true)}
+        catalogService={createCatalogService(SAMPLE_UNIT_DETAIL_UNLOCKED)}
+        unitAssessmentService={unitAssessmentService}
+        speechAudioService={speechAudioService}
+        navigation={navigation}
+      />,
+    );
+
+    expect(
+      await screen.findByText('Conference Name Badges & Bio'),
+    ).toBeInTheDocument();
+
+    // 1. LessonAudioPlayer divide la lectura en párrafos y resalta el párrafo activo
+    fireEvent.click(screen.getByRole('button', { name: es.audio.playButton }));
+    expect(speakSegments).toHaveBeenCalledWith(
+      [
+        {
+          id: 'A1-U01-ASSESS-reading-paragraph-0',
+          text: 'Good afternoon! My name is Clara.',
+        },
+        {
+          id: 'A1-U01-ASSESS-reading-paragraph-1',
+          text: "This is my colleague, Samir. He's an engineer.",
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(
+      screen
+        .getByText('Good afternoon! My name is Clara.')
+        .closest('[data-active-audio="true"]'),
+    ).not.toBeNull();
+
+    // 2. SpeakButton en opción múltiple NO selecciona el radio button
+    const optionRadio = screen.getByRole('radio', {
+      name: 'Good night! See you later!',
+    });
+    expect(optionRadio).not.toBeChecked();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakOptionAriaPrefix} Good night! See you later!`,
+      }),
+    );
+    expect(optionRadio).not.toBeChecked();
+
+    // 3. SpeakButton en stimulus, true_false prompt (sin botones en True/False) y matching
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakStimulusAriaPrefix} Bogotá is in Colombia. ___ a big city.`,
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakStatementAriaPrefix} Clara is a student from Ecuador.`,
+      }),
+    );
+    expect(
+      screen.queryByRole('button', {
+        name: `${es.audio.speakOptionAriaPrefix} True (Verdadero)`,
+      }),
+    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakMatchingItemAriaPrefix} How are you?`,
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `${es.audio.speakOptionAriaPrefix} I am fine, thanks.`,
+      }),
+    );
+
+    // 4. GuidedProductiveTaskCard: SpeakButton en model_answer_en al desplegar el modelo
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Mostrar respuesta modelo' }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: es.audio.speakModelResponseAria }),
+    );
+    expect(speakSegments).toHaveBeenLastCalledWith(
+      [
+        {
+          id: "speak-en-US-Good evening, everyone! I'm Carlos, and I'm from Mexico.",
+          text: "Good evening, everyone! I'm Carlos, and I'm from Mexico.",
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+
+    // 5. Completar, enviar y verificar audio en AssessmentResultsPanel (example_en)
+    fireEvent.click(optionRadio);
+    fireEvent.change(screen.getByLabelText('Tu respuesta en inglés'), {
+      target: { value: "It's" },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'What' }));
+    fireEvent.click(screen.getByRole('button', { name: 'is' }));
+    fireEvent.click(screen.getByRole('button', { name: 'your' }));
+    fireEvent.click(screen.getByRole('button', { name: 'name?' }));
+    fireEvent.click(screen.getByLabelText('He is an engineer.'));
+    fireEvent.click(screen.getByLabelText('True (Verdadero)'));
+    fireEvent.change(screen.getByLabelText('How are you?'), {
+      target: { value: 'R1' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar evaluación' }));
+
+    const resultExampleBtn = await screen.findByRole('button', {
+      name: `${es.audio.speakExampleAriaPrefix} Clara is a doctor, not a student.`,
+    });
+    fireEvent.click(resultExampleBtn);
+    expect(speakSegments).toHaveBeenLastCalledWith(
+      [
+        {
+          id: 'speak-en-US-Clara is a doctor, not a student.',
+          text: 'Clara is a doctor, not a student.',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    // El ítem acertado Q01 sí ofrece botón en respuesta esperada, Q10 fallado NO
+    expect(
+      screen.getByRole('button', {
+        name: `${es.audio.speakAnswerAriaPrefix} Good night! See you later!`,
+      }),
+    ).toBeInTheDocument();
   });
 });

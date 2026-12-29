@@ -7,6 +7,11 @@ import type {
 } from '../../../domain/exerciseAttempt';
 import type { PriorExerciseAttemptSummary } from '../../../domain/lessonPlayer';
 import { es } from '../../../i18n/es';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../../services/speechAudioService';
+import { SpeakButton } from '../../components/SpeakButton';
 import { StatusBadge } from '../../components/StatusBadge';
 import { ExerciseFeedbackPanel } from './ExerciseFeedbackPanel';
 
@@ -19,6 +24,7 @@ export interface MultipleChoiceExerciseProps {
   readonly exerciseVersionId: string;
   readonly prompt: MultipleChoicePrompt;
   readonly priorAttempt?: PriorExerciseAttemptSummary;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onSubmitAttempt: (
     input: ExerciseSubmissionInput,
   ) => Promise<{
@@ -32,6 +38,7 @@ export function MultipleChoiceExercise({
   exerciseVersionId,
   prompt,
   priorAttempt,
+  speechAudioService = defaultSpeechAudioService,
   onSubmitAttempt,
 }: MultipleChoiceExerciseProps) {
   const copy = es.catalog.lessonPlayer.practice;
@@ -93,9 +100,24 @@ export function MultipleChoiceExercise({
         <p className="font-semibold text-ink-secondary ea-caption break-words">
           {prompt.instruction_es}
         </p>
-        <p className="rounded-control border border-border-subtle bg-surface-english p-3 font-example text-ink-primary ea-example break-words">
-          {prompt.prompt}
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-2 rounded-control border border-border-subtle bg-surface-english p-3">
+          <p
+            lang={prompt.type === 'true_false' ? 'en' : undefined}
+            className="min-w-0 flex-1 font-example text-ink-primary ea-example break-words"
+          >
+            {prompt.prompt}
+          </p>
+          {prompt.type === 'true_false' ? (
+            <SpeakButton
+              text={prompt.prompt}
+              accent="en-US"
+              label={es.audio.speakPromptLabel}
+              ariaLabel={`${es.audio.speakStatementAriaPrefix} ${prompt.prompt}`}
+              stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${prompt.prompt}`}
+              speechAudioService={speechAudioService}
+            />
+          ) : null}
+        </div>
       </div>
 
       <fieldset className="space-y-2">
@@ -105,32 +127,46 @@ export function MultipleChoiceExercise({
           const isChecked = selectedOptionId === option.id;
 
           return (
-            <label
+            <div
               key={option.id}
-              htmlFor={inputId}
-              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-control border p-3 transition-colors ${
+              className={`flex min-h-11 items-center justify-between gap-2 rounded-control border p-3 transition-colors ${
                 isChecked
                   ? 'border-border-accent bg-surface-english'
                   : 'border-border-subtle bg-surface-card hover:bg-surface-subtle'
               }`}
             >
-              <input
-                id={inputId}
-                type="radio"
-                name={`mc-${prompt.exercise_id}`}
-                value={option.id}
-                checked={isChecked}
-                onChange={() => setSelectedOptionId(option.id)}
-                disabled={isSubmitting}
-                className="h-4 w-4 shrink-0"
-              />
-              <span
-                lang="en"
-                className="min-w-0 font-example text-ink-primary ea-body break-words"
+              <label
+                htmlFor={inputId}
+                className="flex min-w-0 flex-1 cursor-pointer items-center gap-3"
               >
-                {option.text}
-              </span>
-            </label>
+                <input
+                  id={inputId}
+                  type="radio"
+                  name={`mc-${prompt.exercise_id}`}
+                  value={option.id}
+                  checked={isChecked}
+                  onChange={() => setSelectedOptionId(option.id)}
+                  disabled={isSubmitting}
+                  className="h-4 w-4 shrink-0"
+                />
+                <span
+                  lang={prompt.type === 'true_false' ? undefined : 'en'}
+                  className="min-w-0 font-example text-ink-primary ea-body break-words"
+                >
+                  {option.text}
+                </span>
+              </label>
+              {prompt.type !== 'true_false' ? (
+                <SpeakButton
+                  text={option.text}
+                  accent="en-US"
+                  label={es.audio.speakPromptLabel}
+                  ariaLabel={`${es.audio.speakOptionAriaPrefix} ${option.text}`}
+                  stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${option.text}`}
+                  speechAudioService={speechAudioService}
+                />
+              ) : null}
+            </div>
           );
         })}
       </fieldset>
@@ -151,6 +187,7 @@ export function MultipleChoiceExercise({
         attemptResponse={attemptResponse}
         incorrectAttemptsCount={incorrectCount}
         priorAttempt={priorAttempt}
+        speechAudioService={speechAudioService}
         onRetrySubmit={() => void submitCurrent()}
         onRetryExercise={() => {
           setAttemptResponse(null);

@@ -35,6 +35,7 @@ import {
 } from '../components/Icons';
 import { LoadingState } from '../components/LoadingState';
 import { ProgressBar } from '../components/ProgressBar';
+import { SpeakButton } from '../components/SpeakButton';
 import { LessonSectionRenderer } from './LessonSectionRenderer';
 
 export interface LessonPlayerViewProps {
@@ -385,12 +386,22 @@ export function LessonPlayerView({
           <h1 className="ea-display-title ea-reading-width font-bold tracking-tight text-ink-primary break-words">
             {data.version.title_es}
           </h1>
-          <p
-            lang="en"
-            className="ea-english-example text-ink-secondary break-words"
-          >
-            {data.version.title_en}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p
+              lang="en"
+              className="min-w-0 ea-english-example text-ink-secondary break-words"
+            >
+              {data.version.title_en}
+            </p>
+            <SpeakButton
+              text={data.version.title_en}
+              accent="en-US"
+              label={es.audio.speakPromptLabel}
+              ariaLabel={`${es.audio.speakTitleAriaPrefix} ${data.version.title_en}`}
+              stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${data.version.title_en}`}
+              speechAudioService={speechAudioService}
+            />
+          </div>
         </div>
 
         <div className="border-t border-border-subtle pt-4">
