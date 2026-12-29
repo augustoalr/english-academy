@@ -2386,11 +2386,13 @@ describe('LessonPlayerView flows', () => {
           id: 'S01-line-0',
           text: "Good morning! I'm Rachel.",
           speaker: 'Host',
+          voiceVariant: 'default',
         },
         {
           id: 'S01-line-1',
           text: 'Hi Rachel! Nice to meet you.',
           speaker: 'Guest',
+          voiceVariant: 'alt',
         },
       ],
       { accent: 'en-US', rate: 0.75 },
@@ -2545,11 +2547,13 @@ describe('LessonPlayerView flows', () => {
           id: 'S01-turn-0',
           text: 'Hello! Are you in the A1 class?',
           speaker: 'Ana',
+          voiceVariant: 'default',
         },
         {
           id: 'S01-turn-1',
           text: 'Yes, I am. Nice to meet you!',
           speaker: 'Leo',
+          voiceVariant: 'alt',
         },
       ],
       { accent: 'en-US', rate: 1 },
@@ -2574,6 +2578,7 @@ describe('LessonPlayerView flows', () => {
           id: 'S01-turn-1',
           text: 'Yes, I am. Nice to meet you!',
           speaker: 'Leo',
+          voiceVariant: 'alt',
         },
       ],
       { accent: 'en-US', rate: 1 },
@@ -2971,5 +2976,219 @@ describe('LessonPlayerView flows', () => {
       expect.any(Object),
     );
     expect(sectionExampleBtn).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('assigns alternating speaker voiceVariant (default/alt) for Elena and Kenji in full dialogue, single turns and listening (T-32)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L01');
+    const baseLesson = createSampleLoadedLesson();
+    const multiSpeakerLesson: LoadedLessonData = {
+      ...baseLesson,
+      version: {
+        ...baseLesson.version,
+        content_json: {
+          ...baseLesson.version.content_json,
+          sections: [
+            {
+              section_id: 'S01',
+              cycle_stage: 'observe',
+              type: 'dialogue',
+              title_es: 'Diálogo con Elena y Kenji',
+              context_es: 'Elena y Kenji conversan en el primer día de clases.',
+              audio_status: 'deferred_in_vertical_slice',
+              turns: [
+                {
+                  speaker: 'Elena',
+                  en: 'Good morning! My name is Elena.',
+                  es: '¡Buenos días! Mi nombre es Elena.',
+                },
+                {
+                  speaker: 'Kenji',
+                  en: 'Hi Elena! Nice to meet you. I am Kenji.',
+                  es: '¡Hola Elena! Mucho gusto. Soy Kenji.',
+                },
+                {
+                  speaker: 'Elena',
+                  en: 'Nice to meet you too, Kenji!',
+                  es: '¡Mucho gusto también, Kenji!',
+                },
+              ],
+              guided_observation_es: 'Observa el saludo y la presentación.',
+            },
+            {
+              section_id: 'S02',
+              cycle_stage: 'observe',
+              type: 'listening',
+              title_es: 'Escucha con narrador y dos hablantes',
+              asset_status: 'deferred_in_vertical_slice',
+              fallback_note_es: 'Escucha la alternancia de voces.',
+              audio_metadata: {
+                audio_asset_id: null,
+                planned_variety: 'en-US',
+                planned_speech_rate_wpm: 120,
+                speakers: ['Elena', 'Kenji'],
+              },
+              transcript_en:
+                'Welcome to Lesson 1.\nElena: Are you ready?\nKenji: Yes, I am.\nElena: Great!',
+              pronunciation_reading_cue_es: 'Atiende a la entonación final.',
+            },
+          ],
+        },
+      },
+      exercisesById: {},
+    };
+
+    const speakSegmentsMock = vi.fn<SpeechAudioService['speakSegments']>(
+      (segments, _options, callbacks) => {
+        const first = segments[0];
+        if (first) {
+          callbacks?.onSegmentStart?.(0, first.id);
+        }
+        return true;
+      },
+    );
+    const supportedAudioService: SpeechAudioService = {
+      isSupported: () => true,
+      speakSegments: speakSegmentsMock,
+      pause: vi.fn(),
+      resume: vi.fn(),
+      stop: vi.fn(),
+    };
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () =>
+            createSuccessResult(multiSpeakerLesson),
+        }}
+        exerciseAttemptService={{
+          submitAttempt: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        lessonProgressService={{
+          completeLesson: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        speechAudioService={supportedAudioService}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Diálogo con Elena y Kenji' }),
+    ).toBeInTheDocument();
+
+    // Full dialogue assigns default -> Elena, alt -> Kenji, default -> Elena
+    fireEvent.click(
+      screen.getByRole('button', { name: es.audio.playButton }),
+    );
+    expect(speakSegmentsMock).toHaveBeenNthCalledWith(
+      1,
+      [
+        {
+          id: 'S01-turn-0',
+          text: 'Good morning! My name is Elena.',
+          speaker: 'Elena',
+          voiceVariant: 'default',
+        },
+        {
+          id: 'S01-turn-1',
+          text: 'Hi Elena! Nice to meet you. I am Kenji.',
+          speaker: 'Kenji',
+          voiceVariant: 'alt',
+        },
+        {
+          id: 'S01-turn-2',
+          text: 'Nice to meet you too, Kenji!',
+          speaker: 'Elena',
+          voiceVariant: 'default',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+
+    // Individual turn buttons preserve speaker voiceVariant (Elena = default, Kenji = alt)
+    const turnButtons = screen.getAllByRole('button', {
+      name: new RegExp(es.catalog.lessonPlayer.dialogue.playTurnAriaPrefix),
+    });
+    expect(turnButtons).toHaveLength(3);
+
+    fireEvent.click(turnButtons[0]!);
+    expect(speakSegmentsMock).toHaveBeenNthCalledWith(
+      2,
+      [
+        {
+          id: 'S01-turn-0',
+          text: 'Good morning! My name is Elena.',
+          speaker: 'Elena',
+          voiceVariant: 'default',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+
+    fireEvent.click(turnButtons[1]!);
+    expect(speakSegmentsMock).toHaveBeenNthCalledWith(
+      3,
+      [
+        {
+          id: 'S01-turn-1',
+          text: 'Hi Elena! Nice to meet you. I am Kenji.',
+          speaker: 'Kenji',
+          voiceVariant: 'alt',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+
+    // Navigate to listening section and verify narrator (null -> default) + alternating speakers
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.nextSection,
+      }),
+    );
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Escucha con narrador y dos hablantes',
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: es.audio.playButton }),
+    );
+    expect(speakSegmentsMock).toHaveBeenLastCalledWith(
+      [
+        {
+          id: 'S02-line-0',
+          text: 'Welcome to Lesson 1.',
+          speaker: null,
+          voiceVariant: 'default',
+        },
+        {
+          id: 'S02-line-1',
+          text: 'Are you ready?',
+          speaker: 'Elena',
+          voiceVariant: 'default',
+        },
+        {
+          id: 'S02-line-2',
+          text: 'Yes, I am.',
+          speaker: 'Kenji',
+          voiceVariant: 'alt',
+        },
+        {
+          id: 'S02-line-3',
+          text: 'Great!',
+          speaker: 'Elena',
+          voiceVariant: 'default',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
   });
 });
