@@ -380,6 +380,45 @@ Alcance aprobado por Augusto (2026-12-29): priorizar el **audio dentro de las le
 
 ---
 
+# Fase 6 — Audio neural natural `$0` (Kokoro-82M) y cobertura total de inglés (`v0.6.0`)
+
+Alcance autorizado por Augusto (2026-12-29, Opción A): reemplazar la voz robótica del navegador por **audios MP3 neurales naturales US/UK pre-generados** con motor open-source **Kokoro-82M** (Apache 2.0, costo `$0`, alojados en Cloudflare Pages `public/audio/` con caché inmutable) y llevar botones de audio al **100 % de los textos en inglés** de la academia (ejercicios, `/review`, evaluaciones de unidad y respuestas modelo), sin tocar la base de datos ni exponer claves privadas.
+
+## T-31 — Corpus de audios MP3 neurales US/UK (`Kokoro-82M`) y manifiesto estático (`public/audio/`)
+- Historia de usuario: Como estudiante adulto quiero escuchar voces naturales y claras en inglés estadounidense (`US`) y británico (`UK`) —y voces distintas en diálogos— que suenen igual de bien en cualquier teléfono o navegador sin costos de API.
+- Objetivo: Añadir identificador determinista FNV-1a 64-bit (`computeSpeechAudioClipId`) y `voiceVariant` en `src/domain/speechAudio.ts`, crear `scripts/generate_neural_audio.py` (Kokoro-82M Apache 2.0 + `ffmpeg`, leyendo solo campos públicos), generar los ~520–560 MP3 comprimidos en `public/audio/` junto a `src/domain/neuralAudioManifest.ts`, y cubrir la integridad 1:1 con tests.
+- Criterios de aceptación:
+  - [ ] Todos los textos públicos en inglés de `A1-U01`, `A2-U01` y `B1-U01` (vocabulario US/UK, ejemplos, diálogos con 2 voces, lecturas, escuchas, ejercicios, respuestas modelo y evaluaciones) cuentan con MP3 neural verificado en `public/audio/`.
+  - [ ] Cero exposición de `server_only_answer_keys`, cero modelos `.onnx`/`.venv` en Git y 0 cambios en BD o `package.json`.
+  - [ ] `npm run verify` y `npm run verify:db` en verde.
+- Depende de: T-30
+- Marca: —
+- Estado: 🛠️
+
+## T-32 — Motor híbrido `speechAudioService` (MP3 neural + respaldo Web Speech) y `media-src 'self'`
+- Historia de usuario: Como estudiante quiero que la academia reproduzca automáticamente las voces neurales naturales con control de velocidad (`0.75x`, `1x`, `1.15x`), pausa y detención, manteniendo la voz del navegador solo como respaldo.
+- Objetivo: Actualizar `speechAudioService.ts` para reproducir MP3 del manifiesto neural vía `<audio>`/`HTMLAudioElement` con fallback automático a Web Speech API, asignar voces alternas por hablante en `LessonSectionRenderer.tsx` (`dialogue` y `listening`), y añadir `media-src 'self'` + caché inmutable `/audio/*` en `public/_headers` y `cloudflareDeployConfig.test.ts`.
+- Criterios de aceptación:
+  - [ ] Reproducción de MP3 neural con velocidad, pausa/reanudar, detención, `onCancel`, transición fluida entre segmentos y fallback a Web Speech si falla la carga.
+  - [ ] Voces alternas por hablante en diálogos y escuchas multi-hablante; `public/_headers` actualizado con `media-src 'self'` y `/audio/*`.
+  - [ ] `npm run verify` y `npm run verify:db` en verde sin romper tests existentes en `jsdom`.
+- Depende de: T-31
+- Marca: —
+- Estado: ⏳
+
+## T-33 — Cobertura del 100 % del inglés en ejercicios, `/review` y evaluaciones + cierre `v0.6.0`
+- Historia de usuario: Como estudiante adulto quiero poder escuchar cualquier texto en inglés de la academia —incluidos enunciados y opciones de ejercicios, respuestas modelo, Centro de Repaso (`/review`) y evaluaciones de unidad— sin revelar respuestas secretas.
+- Objetivo: Integrar `<SpeakButton>` y `<LessonAudioPlayer>` en los componentes de ejercicios (`ExerciseRenderer` y sus 6 implementaciones), `ExerciseFeedbackPanel` (`example_en`), `production` (`model_response_en`), `reading` (`glossary`), `ReviewCenterView`, `UnitAssessmentView` (lectura, ítems y `model_answer_en`) y títulos/objetivos en inglés, cerrando `CHANGELOG.md` (`v0.6.0`), `docs/ARQUITECTURA.md`, `docs/PRUEBAS.md` y `releaseDocs.test.ts`.
+- Criterios de aceptación:
+  - [ ] Todo texto público en inglés en lecciones, ejercicios, `/review`, `/units/:unitId`, `/units/:unitId/assessment` y `/vocabulary` cuenta con audio accesible sin revelar claves privadas.
+  - [ ] `CHANGELOG.md` (`v0.6.0`), `docs/PRUEBAS.md` y `src/test/releaseDocs.test.ts` actualizados y en verde.
+  - [ ] `npm run verify` y `npm run verify:db` en verde.
+- Depende de: T-32
+- Marca: —
+- Estado: ⏳
+
+---
+
 # Backlog de mejoras a futuro (fuera de Fase 5)
 - **Sección extra de prácticas con videos/canciones de YouTube:** laboratorio opcional de completar letras escuchando videos embebidos de YouTube (respetando CSP, licencias y créditos), separado del tronco principal de lecciones.
 - **Ampliación de unidades (`A1-U02`, `A2-U02`, `B1-U02`):** añadir nuevas unidades por nivel para profundizar la progresión antes de escalar al catálogo completo de 180 lecciones.

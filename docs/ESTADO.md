@@ -1,11 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-29 13:56 (+04:00) por Manager
+Última actualización: 2026-12-29 14:16 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- **Fase 5 (`v0.5.0`) completada en `main` (`T-24`–`T-30` fusionadas, 30 / 30 CI verde a la primera):** recién cerradas `T-28` (`416eb2d`), `T-29` (`3bafe8b`) y `T-30` (`ac9f163`).
-- Esperando validación funcional (`PASÓ` / `FALLÓ`) de Augusto en `https://english-academy-9xa.pages.dev` para audio en lecciones (`T-28`) y pronunciación US/UK (`T-29`), autorización para publicar etiqueta SemVer `v0.5.0`, y elección de siguiente prioridad.
+- **Fase 5 (`v0.5.0`) completada (`T-24`–`T-30`, 30 / 30 CI verde a la primera).**
+- **En curso — Fase 6 (`v0.6.0`, Opción A autorizada por Augusto: audio neural natural `$0` con Kokoro-82M + cobertura del 100 % del inglés):** `T-31` — Generación reproducible de MP3 neurales US/UK en `public/audio/` y manifiesto estático. Prompt guardado en `docs/prompts/T-31.md`.
+- Próximas tareas en automático tras `T-31`: `T-32` (Motor híbrido MP3 + `media-src 'self'`) y `T-33` (Cobertura total de inglés en ejercicios, `/review` y evaluaciones + cierre `v0.6.0`).
 - Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
@@ -67,6 +68,14 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 | T-28 Motor de audio (`speechAudioService`) y reproductor en lecciones | Subagente Coder T-28 | `t-28-audio-lecciones` | local | #80 | ✅ Fusionada | 2026-12-29 | `416eb2d` | 1 | 0 | CI verde a la primera; `speechAudio.ts`, `speechAudioService.ts` y `<LessonAudioPlayer>` en `listening`/`dialogue`/`reading` (`$0`, 0 cambios BD) |
 | T-29 Pronunciación US/UK en vocabulario y ejemplos | Subagente Coder T-29 | `t-29-audio-vocabulario` | local | #82 | ✅ Fusionada | 2026-12-29 | `3bafe8b` | 1 | 0 | CI verde a la primera; `<SpeakButton>` US/UK + `onCancel` en lecciones, unidad y `/vocabulary` (`$0`, 0 cambios BD) |
 | T-30 Cierre documental `v0.5.0` (`T-24`–`T-29`) | Subagente Coder T-30 | `t-30-cierre-v050` | local | #84 | ✅ Fusionada | 2026-12-29 | `ac9f163` | 1 | 0 | CI verde a la primera; `CHANGELOG.md` `v0.5.0`, `docs/PRUEBAS.md` y `releaseDocs.test.ts` (pendiente validación `PASÓ` y autorización de etiqueta `v0.5.0`) |
+
+## Tabla de tareas (Fase 6 — Audio neural natural `$0` Kokoro-82M y cobertura total `v0.6.0`)
+
+| Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T-31 Corpus MP3 neurales US/UK (`Kokoro-82M`) y manifiesto | Subagente Coder T-31 | `t-31-audio-neural-corpus` | local | — | 🛠️ En curso | 2026-12-29 | | | | Prompt guardado en `docs/prompts/T-31.md`; Apache 2.0 `$0`, solo textos públicos, 0 cambios BD |
+| T-32 Motor híbrido `speechAudioService` (MP3 + Web Speech) y CSP | — | — | — | — | ⏳ Pendiente | | | | | Reproducción MP3 neural, voces alternas en diálogos y `media-src 'self'` |
+| T-33 Cobertura 100 % inglés (ejercicios, `/review`, evaluación) y `v0.6.0` | — | — | — | — | ⏳ Pendiente | | | | | `<SpeakButton>` en todo inglés + cierre documental `v0.6.0` |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
