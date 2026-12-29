@@ -376,7 +376,7 @@ Alcance aprobado por Augusto (2026-12-29): priorizar el **audio dentro de las le
   - [ ] `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-29
 - Marca: —
-- Estado: 🛠️
+- Estado: ✅ (`ac9f163`)
 
 ---
 
