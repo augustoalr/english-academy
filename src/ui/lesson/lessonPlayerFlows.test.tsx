@@ -9,6 +9,10 @@ import type { CatalogService } from '../../services/catalogService';
 import type { ExerciseAttemptService } from '../../services/exerciseAttemptService';
 import type { LessonPlayerService } from '../../services/lessonPlayerService';
 import type { LessonProgressService } from '../../services/lessonProgressService';
+import type {
+  SpeechAudioService,
+  SpeechPlaybackCallbacks,
+} from '../../services/speechAudioService';
 import { createMemoryNavigationAdapter } from '../router/historyRouter';
 
 afterEach(() => {
@@ -2272,5 +2276,491 @@ describe('LessonPlayerView flows', () => {
     expect(
       screen.getByRole('heading', { name: 'Cierre y reflexión' }),
     ).toBeInTheDocument();
+  });
+
+  it('plays listening transcript with suggested WPM rate, highlights active line, toggles transcript, and stops on section change (T-28)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L04');
+    const baseLesson = createSampleLoadedLesson();
+    const listeningLesson: LoadedLessonData = {
+      ...baseLesson,
+      lessonId: 'A1-U01-L04',
+      version: {
+        ...baseLesson.version,
+        lesson_id: 'A1-U01-L04',
+        content_json: {
+          ...baseLesson.version.content_json,
+          sections: [
+            {
+              section_id: 'S01',
+              cycle_stage: 'observe',
+              type: 'listening',
+              title_es: 'Escucha guiada en clase',
+              asset_status: 'deferred_in_vertical_slice',
+              fallback_note_es:
+                'Escucha cada línea y repite cuidando la entonación.',
+              audio_metadata: {
+                audio_asset_id: null,
+                planned_variety: 'en-US',
+                planned_speech_rate_wpm: 100,
+                speakers: ['Host (female, US)', 'Guest (male, US)'],
+              },
+              transcript_en:
+                "Host: Good morning! I'm Rachel.\nGuest: Hi Rachel! Nice to meet you.",
+              pronunciation_reading_cue_es:
+                'Pronuncia la contracción I’m con naturalidad.',
+            },
+            {
+              section_id: 'S02',
+              cycle_stage: 'understand',
+              type: 'objectives',
+              title_es: 'Objetivos finales',
+              items_es: ['Consolidar saludos'],
+            },
+          ],
+        },
+      },
+      exercisesById: {},
+    };
+
+    let lastCallbacks: SpeechPlaybackCallbacks | undefined;
+    const speakSegmentsMock = vi.fn<SpeechAudioService['speakSegments']>(
+      (segments, _options, callbacks) => {
+        lastCallbacks = callbacks;
+        const first = segments[0];
+        if (first) {
+          callbacks?.onSegmentStart?.(0, first.id);
+        }
+        return true;
+      },
+    );
+    const pauseMock = vi.fn();
+    const resumeMock = vi.fn();
+    const stopMock = vi.fn();
+    const supportedAudioService: SpeechAudioService = {
+      isSupported: () => true,
+      speakSegments: speakSegmentsMock,
+      pause: pauseMock,
+      resume: resumeMock,
+      stop: stopMock,
+    };
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () => createSuccessResult(listeningLesson),
+        }}
+        exerciseAttemptService={{
+          submitAttempt: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        lessonProgressService={{
+          completeLesson: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        speechAudioService={supportedAudioService}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Escucha guiada en clase' }),
+    ).toBeInTheDocument();
+    expect(document.querySelectorAll('audio')).toHaveLength(0);
+
+    // Default suggested speed for 100 wpm is 0.75x
+    expect(screen.getByRole('button', { name: '0.75x' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    // Click Escuchar -> speaks with rate 0.75 and highlights line 0
+    fireEvent.click(
+      screen.getByRole('button', { name: es.audio.playButton }),
+    );
+    expect(speakSegmentsMock).toHaveBeenCalledTimes(1);
+    expect(speakSegmentsMock).toHaveBeenCalledWith(
+      [
+        {
+          id: 'S01-line-0',
+          text: "Good morning! I'm Rachel.",
+          speaker: 'Host',
+        },
+        {
+          id: 'S01-line-1',
+          text: 'Hi Rachel! Nice to meet you.',
+          speaker: 'Guest',
+        },
+      ],
+      { accent: 'en-US', rate: 0.75 },
+      expect.any(Object),
+    );
+
+    const activeLineEl = screen
+      .getByText("Good morning! I'm Rachel.")
+      .closest('[data-active-audio="true"]');
+    expect(activeLineEl).not.toBeNull();
+    expect(activeLineEl).toHaveClass('border-border-accent', 'bg-surface-card');
+    expect(lastCallbacks).toBeDefined();
+
+    // Pause and resume
+    fireEvent.click(
+      screen.getByRole('button', { name: es.audio.pauseButton }),
+    );
+    expect(pauseMock).toHaveBeenCalledTimes(1);
+    fireEvent.click(
+      screen.getByRole('button', { name: es.audio.resumeButton }),
+    );
+    expect(resumeMock).toHaveBeenCalledTimes(1);
+
+    // Toggle transcript visibility off and back on
+    const toggleTranscriptBtn = screen.getByRole('button', {
+      name: es.catalog.lessonPlayer.listening.hideTranscriptButton,
+    });
+    expect(toggleTranscriptBtn).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(toggleTranscriptBtn);
+    expect(
+      screen.queryByText("Good morning! I'm Rachel."),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        es.catalog.lessonPlayer.listening.transcriptHiddenHint,
+      ),
+    ).toBeInTheDocument();
+
+    const showTranscriptBtn = screen.getByRole('button', {
+      name: es.catalog.lessonPlayer.listening.showTranscriptButton,
+    });
+    expect(showTranscriptBtn).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(showTranscriptBtn);
+    expect(
+      screen.getByText("Good morning! I'm Rachel."),
+    ).toBeInTheDocument();
+
+    // Switching section stops audio automatically
+    fireEvent.click(
+      screen.getByRole('button', { name: es.catalog.lessonPlayer.nextSection }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Objetivos finales' }),
+    ).toBeInTheDocument();
+    expect(stopMock).toHaveBeenCalled();
+  });
+
+  it('plays full dialogue and individual dialogue turns, stopping cleanly on section change (T-28)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L01');
+    const baseLesson = createSampleLoadedLesson();
+    const dialogueLesson: LoadedLessonData = {
+      ...baseLesson,
+      version: {
+        ...baseLesson.version,
+        content_json: {
+          ...baseLesson.version.content_json,
+          sections: [
+            {
+              section_id: 'S01',
+              cycle_stage: 'observe',
+              type: 'dialogue',
+              title_es: 'Diálogo de bienvenida',
+              context_es: 'Dos estudiantes se presentan el primer día.',
+              audio_status: 'deferred_in_vertical_slice',
+              turns: [
+                {
+                  speaker: 'Ana',
+                  en: 'Hello! Are you in the A1 class?',
+                  es: '¡Hola! ¿Estás en la clase A1?',
+                },
+                {
+                  speaker: 'Leo',
+                  en: 'Yes, I am. Nice to meet you!',
+                  es: 'Sí, lo estoy. ¡Mucho gusto!',
+                },
+              ],
+              guided_observation_es: 'Observa la respuesta corta "Yes, I am."',
+            },
+            {
+              section_id: 'S02',
+              cycle_stage: 'understand',
+              type: 'objectives',
+              title_es: 'Resumen rápido',
+              items_es: ['Practicar turnos del diálogo'],
+            },
+          ],
+        },
+      },
+      exercisesById: {},
+    };
+
+    const speakSegmentsMock = vi.fn<SpeechAudioService['speakSegments']>(
+      (segments, _options, callbacks) => {
+        const first = segments[0];
+        if (first) {
+          callbacks?.onSegmentStart?.(0, first.id);
+        }
+        return true;
+      },
+    );
+    const stopMock = vi.fn();
+    const supportedAudioService: SpeechAudioService = {
+      isSupported: () => true,
+      speakSegments: speakSegmentsMock,
+      pause: vi.fn(),
+      resume: vi.fn(),
+      stop: stopMock,
+    };
+
+    const { unmount } = render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () => createSuccessResult(dialogueLesson),
+        }}
+        exerciseAttemptService={{
+          submitAttempt: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        lessonProgressService={{
+          completeLesson: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        speechAudioService={supportedAudioService}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Diálogo de bienvenida' }),
+    ).toBeInTheDocument();
+
+    // Play full dialogue
+    fireEvent.click(
+      screen.getByRole('button', { name: es.audio.playButton }),
+    );
+    expect(speakSegmentsMock).toHaveBeenNthCalledWith(
+      1,
+      [
+        {
+          id: 'S01-turn-0',
+          text: 'Hello! Are you in the A1 class?',
+          speaker: 'Ana',
+        },
+        {
+          id: 'S01-turn-1',
+          text: 'Yes, I am. Nice to meet you!',
+          speaker: 'Leo',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(
+      screen
+        .getByText('Hello! Are you in the A1 class?')
+        .closest('[data-active-audio="true"]'),
+    ).not.toBeNull();
+
+    // Play individual second turn
+    const turnButtons = screen.getAllByRole('button', {
+      name: new RegExp(es.catalog.lessonPlayer.dialogue.playTurnAriaPrefix),
+    });
+    expect(turnButtons).toHaveLength(2);
+    fireEvent.click(turnButtons[1]!);
+    expect(speakSegmentsMock).toHaveBeenNthCalledWith(
+      2,
+      [
+        {
+          id: 'S01-turn-1',
+          text: 'Yes, I am. Nice to meet you!',
+          speaker: 'Leo',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(
+      screen
+        .getByText('Yes, I am. Nice to meet you!')
+        .closest('[data-active-audio="true"]'),
+    ).not.toBeNull();
+
+    // Unmount stops playback cleanly
+    unmount();
+    expect(stopMock).toHaveBeenCalled();
+  });
+
+  it('plays reading paragraphs sequentially with highlight via LessonAudioPlayer (T-28)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L04');
+    const baseLesson = createSampleLoadedLesson();
+    const readingLesson: LoadedLessonData = {
+      ...baseLesson,
+      lessonId: 'A1-U01-L04',
+      version: {
+        ...baseLesson.version,
+        lesson_id: 'A1-U01-L04',
+        content_json: {
+          ...baseLesson.version.content_json,
+          sections: [
+            {
+              section_id: 'S01',
+              cycle_stage: 'observe',
+              type: 'reading',
+              title_es: 'Lectura de estudio',
+              reading_metadata: {
+                source_marker: 'original_english_academy',
+                rights_status: 'original',
+                target_level: 'A1',
+                level_rationale: 'A1 basic sentences',
+                word_count: 24,
+                new_vocabulary_count: 2,
+                comprehension_objectives: ['Identificar nombres y profesiones.'],
+              },
+              passage_title_en: 'Welcome Notes',
+              passage_en:
+                'Hello everyone! My name is Mateo.\n\nI am an architect from Chile.',
+              glossary_es: [],
+            },
+          ],
+        },
+      },
+      exercisesById: {},
+    };
+
+    const speakSegmentsMock = vi.fn<SpeechAudioService['speakSegments']>(
+      (segments, _options, callbacks) => {
+        const first = segments[0];
+        if (first) {
+          callbacks?.onSegmentStart?.(0, first.id);
+        }
+        return true;
+      },
+    );
+    const supportedAudioService: SpeechAudioService = {
+      isSupported: () => true,
+      speakSegments: speakSegmentsMock,
+      pause: vi.fn(),
+      resume: vi.fn(),
+      stop: vi.fn(),
+    };
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () => createSuccessResult(readingLesson),
+        }}
+        exerciseAttemptService={{
+          submitAttempt: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        lessonProgressService={{
+          completeLesson: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        speechAudioService={supportedAudioService}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Lectura de estudio' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: es.audio.playButton }),
+    );
+    expect(speakSegmentsMock).toHaveBeenCalledWith(
+      [
+        {
+          id: 'S01-paragraph-0',
+          text: 'Hello everyone! My name is Mateo.',
+        },
+        {
+          id: 'S01-paragraph-1',
+          text: 'I am an architect from Chile.',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(
+      screen
+        .getByText('Hello everyone! My name is Mateo.')
+        .closest('[data-active-audio="true"]'),
+    ).not.toBeNull();
+  });
+
+  it('shows honest unsupported notice and renders zero <audio> elements when speechSynthesis is unavailable (T-28)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L04');
+    const baseLesson = createSampleLoadedLesson();
+    const listeningLesson: LoadedLessonData = {
+      ...baseLesson,
+      lessonId: 'A1-U01-L04',
+      version: {
+        ...baseLesson.version,
+        lesson_id: 'A1-U01-L04',
+        content_json: {
+          ...baseLesson.version.content_json,
+          sections: [
+            {
+              section_id: 'S01',
+              cycle_stage: 'observe',
+              type: 'listening',
+              title_es: 'Escucha sin soporte de voz',
+              asset_status: 'deferred_in_vertical_slice',
+              fallback_note_es: 'Lee el texto siguiendo las marcas de ritmo.',
+              audio_metadata: {
+                audio_asset_id: null,
+                planned_variety: 'en-US',
+                planned_speech_rate_wpm: 100,
+                speakers: ['Host (female, US)'],
+              },
+              transcript_en: 'Host: Good evening!',
+              pronunciation_reading_cue_es: 'Marca el acento en EV-ening.',
+            },
+          ],
+        },
+      },
+      exercisesById: {},
+    };
+
+    const unsupportedAudioService: SpeechAudioService = {
+      isSupported: () => false,
+      speakSegments: vi.fn(() => false),
+      pause: vi.fn(),
+      resume: vi.fn(),
+      stop: vi.fn(),
+    };
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () => createSuccessResult(listeningLesson),
+        }}
+        exerciseAttemptService={{
+          submitAttempt: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        lessonProgressService={{
+          completeLesson: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        speechAudioService={unsupportedAudioService}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Escucha sin soporte de voz' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(es.audio.unsupportedNotice)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: es.audio.playButton }),
+    ).toBeNull();
+    expect(document.querySelectorAll('audio')).toHaveLength(0);
   });
 });

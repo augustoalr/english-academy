@@ -48,6 +48,10 @@ import {
   type SmartReviewService,
 } from '../services/smartReviewService';
 import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../services/speechAudioService';
+import {
   unitAssessmentService as defaultUnitAssessmentService,
   type UnitAssessmentService,
 } from '../services/unitAssessmentService';
@@ -102,6 +106,7 @@ export interface AppShellProps {
   readonly vocabularyService?: VocabularyService;
   readonly contentReportService?: ContentReportService;
   readonly profileService?: ProfileService;
+  readonly speechAudioService?: SpeechAudioService;
   readonly navigation: NavigationAdapter;
 }
 
@@ -118,6 +123,7 @@ export function AppShell({
   vocabularyService = defaultVocabularyService,
   contentReportService = defaultContentReportService,
   profileService = defaultProfileService,
+  speechAudioService = defaultSpeechAudioService,
   navigation,
 }: AppShellProps) {
   const { location, route, navigate, replace } = useRouter(navigation);
@@ -433,6 +439,7 @@ export function AppShell({
             exerciseAttemptService={exerciseAttemptService}
             lessonProgressService={lessonProgressService}
             contentReportService={contentReportService}
+            speechAudioService={speechAudioService}
             onNavigate={navigate}
           />
         );

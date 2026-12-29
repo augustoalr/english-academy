@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { REVIEW_ROUTE } from '../../domain/authRoutes';
 import type { UnitVocabularyItem } from '../../domain/catalog';
 import type { PublicLessonContent } from '../../domain/curriculumSchema';
@@ -19,7 +19,17 @@ import {
   type LessonProgressErrorCode,
   type LessonProgressSummary,
 } from '../../domain/lessonProgress';
+import {
+  suggestSpeechRateFromWpm,
+  type SpeechSegment,
+} from '../../domain/speechAudio';
 import { es } from '../../i18n/es';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../services/speechAudioService';
+import { VolumeIcon } from '../components/Icons';
+import { LessonAudioPlayer } from '../components/LessonAudioPlayer';
 import { StatusBadge } from '../components/StatusBadge';
 import { PracticeBatchSection } from './PracticeBatchSection';
 
@@ -92,6 +102,7 @@ export interface LessonSectionRendererProps {
     readonly data?: SubmitAttemptResponse;
     readonly errorCode?: AttemptErrorCode;
   }>;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onNavigate: (path: string) => void;
 }
 
@@ -116,6 +127,7 @@ export function LessonSectionRenderer({
   onChangeProductionDraft,
   onToggleProductionCheck,
   onSubmitAttempt,
+  speechAudioService = defaultSpeechAudioService,
   onNavigate,
 }: LessonSectionRendererProps) {
   const [showTranslations, setShowTranslations] = useState(false);
@@ -124,6 +136,30 @@ export function LessonSectionRenderer({
   const [localCheckedChecklistItems, setLocalCheckedChecklistItems] = useState<
     ReadonlySet<number>
   >(new Set());
+  const [activeAudio, setActiveAudio] = useState<{
+    readonly sectionId: string;
+    readonly segmentId: string | null;
+  }>({ sectionId: section.section_id, segmentId: null });
+  const [transcriptVisibility, setTranscriptVisibility] = useState<{
+    readonly sectionId: string;
+    readonly visible: boolean;
+  }>({ sectionId: section.section_id, visible: true });
+  const [dialoguePlayerResetNonce, setDialoguePlayerResetNonce] = useState(0);
+
+  const activeAudioSegmentId =
+    activeAudio.sectionId === section.section_id ? activeAudio.segmentId : null;
+  const isTranscriptVisible =
+    transcriptVisibility.sectionId === section.section_id
+      ? transcriptVisibility.visible
+      : true;
+  const isAudioSupported = speechAudioService.isSupported();
+
+  const handleActiveSegmentChange = useCallback(
+    (segmentId: string | null) => {
+      setActiveAudio({ sectionId: section.section_id, segmentId });
+    },
+    [section.section_id],
+  );
 
   const effectiveProductionDraft = productionDraft ?? localProductionDraft;
   const effectiveCheckedChecklistItems =
@@ -305,13 +341,55 @@ export function LessonSectionRenderer({
         </div>
       );
 
-    case 'dialogue':
+    case 'dialogue': {
+      const dialogueSegments: readonly SpeechSegment[] = section.turns.map(
+        (turn, index) => ({
+          id: `${section.section_id}-turn-${index}`,
+          text: turn.en,
+          speaker: turn.speaker,
+        }),
+      );
+
+      const handlePlaySingleTurn = (turnSegment: SpeechSegment) => {
+        setDialoguePlayerResetNonce((prev) => prev + 1);
+        speechAudioService.speakSegments(
+          [turnSegment],
+          { accent: 'en-US', rate: 1 },
+          {
+            onSegmentStart: (_, segmentId) => {
+              setActiveAudio({ sectionId: section.section_id, segmentId });
+            },
+            onEnd: () => {
+              setActiveAudio({
+                sectionId: section.section_id,
+                segmentId: null,
+              });
+            },
+            onError: () => {
+              setActiveAudio({
+                sectionId: section.section_id,
+                segmentId: null,
+              });
+            },
+          },
+        );
+      };
+
       return (
         <div className="space-y-4">
           <p className="text-ink-secondary ea-body break-words">
             {section.context_es}
           </p>
-          {section.audio_status === 'deferred_in_vertical_slice' ? (
+          <LessonAudioPlayer
+            key={section.section_id}
+            title={copy.dialogue.audioPlayerTitle}
+            segments={dialogueSegments}
+            speechAudioService={speechAudioService}
+            playbackSessionId={dialoguePlayerResetNonce}
+            onActiveSegmentChange={handleActiveSegmentChange}
+          />
+          {section.audio_status === 'deferred_in_vertical_slice' &&
+          !isAudioSupported ? (
             <div className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-secondary ea-caption">
               {copy.dialogue.audioDeferredNotice}
             </div>
@@ -328,36 +406,74 @@ export function LessonSectionRenderer({
             </button>
           </div>
           <div className="space-y-2.5">
-            {section.turns.map((turn, index) => (
-              <div
-                key={index}
-                className="space-y-1 rounded-control border border-border-subtle bg-surface-english p-3"
-              >
-                <p className="font-semibold text-ink-action ea-caption">
-                  {turn.speaker}
-                </p>
-                <p
-                  lang="en"
-                  className="font-example text-ink-primary ea-example break-words"
+            {section.turns.map((turn, index) => {
+              const turnSegment = dialogueSegments[index]!;
+              const isActiveTurn = activeAudioSegmentId === turnSegment.id;
+
+              return (
+                <div
+                  key={turnSegment.id}
+                  data-active-audio={isActiveTurn ? 'true' : undefined}
+                  className={`space-y-1.5 rounded-control border p-3 transition-colors ${
+                    isActiveTurn
+                      ? 'border-border-accent bg-surface-card shadow-card'
+                      : 'border-border-subtle bg-surface-english'
+                  }`}
                 >
-                  {turn.en}
-                </p>
-                {showTranslations ? (
-                  <p className="text-ink-secondary ea-caption break-words">
-                    {turn.es}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-semibold text-ink-action ea-caption">
+                        {turn.speaker}
+                      </p>
+                      {isActiveTurn ? (
+                        <span className="inline-flex items-center gap-1 rounded-pill border border-border-accent bg-surface-english px-2 py-0.5 ea-caption font-semibold text-ink-action">
+                          <VolumeIcon className="h-3.5 w-3.5" />
+                          <span>{es.audio.activeSegmentLabel}</span>
+                        </span>
+                      ) : null}
+                    </div>
+                    {isAudioSupported ? (
+                      <button
+                        type="button"
+                        aria-label={`${copy.dialogue.playTurnAriaPrefix} ${turn.speaker} (${index + 1})`}
+                        onClick={() => handlePlaySingleTurn(turnSegment)}
+                        className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-control border border-border-control bg-action-secondary px-3 py-1.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+                      >
+                        <VolumeIcon className="h-4 w-4 text-ink-action" />
+                        <span>{copy.dialogue.playTurnButton}</span>
+                      </button>
+                    ) : null}
+                  </div>
+                  <p
+                    lang="en"
+                    className="font-example text-ink-primary ea-example break-words"
+                  >
+                    {turn.en}
                   </p>
-                ) : null}
-              </div>
-            ))}
+                  {showTranslations ? (
+                    <p className="text-ink-secondary ea-caption break-words">
+                      {turn.es}
+                    </p>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
           <p className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-secondary ea-caption break-words">
             {section.guided_observation_es}
           </p>
         </div>
       );
+    }
 
     case 'reading': {
       const paragraphs = splitReadingParagraphs(section.passage_en);
+      const readingSegments: readonly SpeechSegment[] = paragraphs.map(
+        (paragraph, index) => ({
+          id: `${section.section_id}-paragraph-${index}`,
+          text: paragraph,
+        }),
+      );
 
       return (
         <div className="space-y-4">
@@ -385,6 +501,14 @@ export function LessonSectionRenderer({
             </ul>
           </div>
 
+          <LessonAudioPlayer
+            key={section.section_id}
+            title={copy.reading.audioPlayerTitle}
+            segments={readingSegments}
+            speechAudioService={speechAudioService}
+            onActiveSegmentChange={handleActiveSegmentChange}
+          />
+
           <article className="space-y-4 rounded-card border border-border-subtle bg-surface-english p-5">
             <h3
               lang="en"
@@ -392,16 +516,36 @@ export function LessonSectionRenderer({
             >
               {section.passage_title_en}
             </h3>
-            <div className="space-y-4">
-              {paragraphs.map((paragraph, index) => (
-                <p
-                  key={index}
-                  lang="en"
-                  className="whitespace-pre-line ea-english-example text-ink-primary ea-reading-width break-words"
-                >
-                  {paragraph}
-                </p>
-              ))}
+            <div className="space-y-3">
+              {paragraphs.map((paragraph, index) => {
+                const segmentId = readingSegments[index]!.id;
+                const isActiveParagraph = activeAudioSegmentId === segmentId;
+
+                return (
+                  <div
+                    key={segmentId}
+                    data-active-audio={isActiveParagraph ? 'true' : undefined}
+                    className={`space-y-1 rounded-control border p-3 transition-colors ${
+                      isActiveParagraph
+                        ? 'border-border-accent bg-surface-card shadow-card'
+                        : 'border-transparent'
+                    }`}
+                  >
+                    {isActiveParagraph ? (
+                      <span className="inline-flex items-center gap-1 rounded-pill border border-border-accent bg-surface-english px-2 py-0.5 ea-caption font-semibold text-ink-action">
+                        <VolumeIcon className="h-3.5 w-3.5" />
+                        <span>{es.audio.activeSegmentLabel}</span>
+                      </span>
+                    ) : null}
+                    <p
+                      lang="en"
+                      className="whitespace-pre-line ea-english-example text-ink-primary ea-reading-width break-words"
+                    >
+                      {paragraph}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </article>
 
@@ -436,6 +580,17 @@ export function LessonSectionRenderer({
 
     case 'listening': {
       const transcriptLines = parseTranscriptLines(section.transcript_en);
+      const listeningSegments: readonly SpeechSegment[] = transcriptLines.map(
+        (line, index) => ({
+          id: `${section.section_id}-line-${index}`,
+          text: line.text,
+          speaker: line.speaker,
+        }),
+      );
+      const suggestedRate = suggestSpeechRateFromWpm(
+        section.audio_metadata.planned_speech_rate_wpm,
+      );
+      const transcriptPanelId = `listening-transcript-${section.section_id}`;
 
       return (
         <div className="space-y-4">
@@ -466,30 +621,87 @@ export function LessonSectionRenderer({
             </p>
           )}
 
+          <LessonAudioPlayer
+            key={section.section_id}
+            title={copy.listening.audioPlayerTitle}
+            segments={listeningSegments}
+            defaultRate={suggestedRate}
+            speechAudioService={speechAudioService}
+            onActiveSegmentChange={handleActiveSegmentChange}
+          />
+
           <div className="space-y-3 rounded-card border border-border-subtle bg-surface-english p-4">
-            <p className="font-semibold text-ink-secondary ea-caption">
-              {copy.listening.transcriptLabel}
-            </p>
-            <div className="space-y-2.5">
-              {transcriptLines.map((line, index) => (
-                <div
-                  key={index}
-                  className="space-y-1 rounded-control border border-border-subtle bg-surface-card p-3"
-                >
-                  {line.speaker !== null ? (
-                    <p className="font-semibold text-ink-action ea-caption break-words">
-                      {line.speaker}
-                    </p>
-                  ) : null}
-                  <p
-                    lang="en"
-                    className="ea-english-example text-ink-primary ea-reading-width break-words"
-                  >
-                    {line.text}
-                  </p>
-                </div>
-              ))}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-semibold text-ink-secondary ea-caption">
+                {copy.listening.transcriptLabel}
+              </p>
+              <button
+                type="button"
+                aria-expanded={isTranscriptVisible}
+                aria-controls={transcriptPanelId}
+                onClick={() =>
+                  setTranscriptVisibility({
+                    sectionId: section.section_id,
+                    visible: !isTranscriptVisible,
+                  })
+                }
+                className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-3.5 py-2 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+              >
+                {isTranscriptVisible
+                  ? copy.listening.hideTranscriptButton
+                  : copy.listening.showTranscriptButton}
+              </button>
             </div>
+
+            {isTranscriptVisible ? (
+              <div id={transcriptPanelId} className="space-y-2.5">
+                {transcriptLines.map((line, index) => {
+                  const segmentId = listeningSegments[index]!.id;
+                  const isActiveLine = activeAudioSegmentId === segmentId;
+
+                  return (
+                    <div
+                      key={segmentId}
+                      data-active-audio={isActiveLine ? 'true' : undefined}
+                      className={`space-y-1 rounded-control border p-3 transition-colors ${
+                        isActiveLine
+                          ? 'border-border-accent bg-surface-card shadow-card'
+                          : 'border-border-subtle bg-surface-card'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        {line.speaker !== null ? (
+                          <p className="font-semibold text-ink-action ea-caption break-words">
+                            {line.speaker}
+                          </p>
+                        ) : (
+                          <span />
+                        )}
+                        {isActiveLine ? (
+                          <span className="inline-flex items-center gap-1 rounded-pill border border-border-accent bg-surface-english px-2 py-0.5 ea-caption font-semibold text-ink-action">
+                            <VolumeIcon className="h-3.5 w-3.5" />
+                            <span>{es.audio.activeSegmentLabel}</span>
+                          </span>
+                        ) : null}
+                      </div>
+                      <p
+                        lang="en"
+                        className="ea-english-example text-ink-primary ea-reading-width break-words"
+                      >
+                        {line.text}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p
+                id={transcriptPanelId}
+                className="rounded-control border border-border-subtle bg-surface-card p-3 text-ink-secondary ea-caption break-words"
+              >
+                {copy.listening.transcriptHiddenHint}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1 rounded-control border border-border-subtle border-l-4 border-l-border-accent bg-surface-subtle p-4">

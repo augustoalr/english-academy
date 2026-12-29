@@ -37,6 +37,10 @@ import {
   type SmartReviewService,
 } from './services/smartReviewService';
 import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from './services/speechAudioService';
+import {
   unitAssessmentService as defaultUnitAssessmentService,
   type UnitAssessmentService,
 } from './services/unitAssessmentService';
@@ -63,6 +67,7 @@ export interface AppProps {
   readonly vocabularyService?: VocabularyService;
   readonly contentReportService?: ContentReportService;
   readonly profileService?: ProfileService;
+  readonly speechAudioService?: SpeechAudioService;
   readonly navigation?: NavigationAdapter;
 }
 
@@ -79,6 +84,7 @@ export function App({
   vocabularyService = defaultVocabularyService,
   contentReportService = defaultContentReportService,
   profileService = defaultProfileService,
+  speechAudioService = defaultSpeechAudioService,
   navigation,
 }: AppProps) {
   const resolvedReadiness = readiness ?? authService.getReadiness();
@@ -101,6 +107,7 @@ export function App({
       vocabularyService={vocabularyService}
       contentReportService={contentReportService}
       profileService={profileService}
+      speechAudioService={speechAudioService}
       navigation={resolvedNavigation}
     />
   );
