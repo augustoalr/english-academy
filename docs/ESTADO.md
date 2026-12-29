@@ -5,7 +5,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 
 ## Ahora mismo
 - Recién liberada: **Fase 4 (`v0.4.0`)** validada por Augusto (`PASÓ`) y etiquetada como `v0.4.0` (`package.json` en `0.4.0`).
-- En curso (**decisión de producto Opción A aprobada por Augusto, modo automático con subagentes**): `T-24` (`[DELICADA]`) — Exigir acierto mínimo (`>= 80 %`) en servidor (`public.complete_lesson`) para completar lecciones y desbloquear la siguiente. Borrador de prompt en validación por subagente Revisor limpio.
+- En curso (**decisión de producto Opción A aprobada por Augusto, modo automático con subagentes**): `T-24` (`[DELICADA]`) — Exigir acierto mínimo (`>= 80 %`) en servidor (`public.complete_lesson`) para completar lecciones y desbloquear la siguiente. Prompt `APTO` a la 1.ª ronda en `docs/prompts/T-24.md`; en ejecución automática por subagente Coder.
 - Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
@@ -55,7 +55,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-24 Acierto mínimo (`>= 80 %`) en `complete_lesson` | Subagente Coder T-24 | `t-24-acierto-minimo-leccion` | local | — | 🔍 En revisión | 2026-12-29 | | | | `[DELICADA]` Borrador de prompt enviado a Revisor limpio (`R-02`/`R-20`) |
+| T-24 Acierto mínimo (`>= 80 %`) en `complete_lesson` | Subagente Coder T-24 | `t-24-acierto-minimo-leccion` | local | — | 🛠️ En curso | 2026-12-29 | | | | `[DELICADA]` Prompt `APTO` a la 1.ª ronda en `docs/prompts/T-24.md`; en ejecución por subagente Coder |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
