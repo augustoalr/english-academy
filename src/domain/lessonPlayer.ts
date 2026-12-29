@@ -27,6 +27,7 @@ export interface PriorExerciseAttemptSummary {
   readonly exerciseId: string;
   readonly exerciseVersionId: string;
   readonly isCorrect: boolean;
+  readonly hasEverBeenCorrect?: boolean;
   readonly outcome: AttemptOutcome;
   readonly score: number;
   readonly maxScore: number;
@@ -100,13 +101,17 @@ export function summarizePriorAttempts(
 ): Readonly<Record<string, PriorExerciseAttemptSummary>> {
   const grouped = new Map<
     string,
-    { latest: PriorAttemptRowInput; count: number }
+    { latest: PriorAttemptRowInput; count: number; hasEverBeenCorrect: boolean }
   >();
 
   for (const row of rows) {
     const existing = grouped.get(row.exercise_id);
     if (!existing) {
-      grouped.set(row.exercise_id, { latest: row, count: 1 });
+      grouped.set(row.exercise_id, {
+        latest: row,
+        count: 1,
+        hasEverBeenCorrect: row.is_correct,
+      });
       continue;
     }
 
@@ -115,6 +120,7 @@ export function summarizePriorAttempts(
     grouped.set(row.exercise_id, {
       latest: isNewer ? row : existing.latest,
       count: existing.count + 1,
+      hasEverBeenCorrect: existing.hasEverBeenCorrect || row.is_correct,
     });
   }
 
@@ -124,6 +130,7 @@ export function summarizePriorAttempts(
       exerciseId,
       exerciseVersionId: entry.latest.exercise_version_id,
       isCorrect: entry.latest.is_correct,
+      hasEverBeenCorrect: entry.hasEverBeenCorrect,
       outcome: entry.latest.outcome,
       score: entry.latest.score,
       maxScore: entry.latest.max_score,
