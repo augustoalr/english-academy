@@ -136,6 +136,13 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
 - [ ] Seleccionar un nivel sin ítems programados y comprobar el estado vacío con el botón **Ver todos los niveles** que restaura la vista global; si un nivel solo tiene próximos repasos (0 vencidos), verificar el aviso en la sección de vencidos manteniendo visibles los próximos repasos de ese nivel.
 - [ ] Resolver correctamente un ítem vencido en `A1` y, antes de recargar la cola, cambiar el filtro a `A2`: comprobar que el aviso de resultado completado de `A1` se limpia y se muestra inmediatamente el ejercicio activo de `A2`.
 
+### 4. Práctica de lección en bloque, corrección de errores y aviso tras 2 fallos (`T-25`)
+- [ ] En la sección **Práctica** de cualquier lección (`L01`–`L05`), comprobar que no hay botones individuales de *«Comprobar respuesta»* debajo de cada ejercicio y que al final aparece un único botón **Revisar respuestas**.
+- [ ] Pulsar **Revisar respuestas** dejando preguntas sin contestar: comprobar alerta accesible (`role="alert"`) indicando cuántos ejercicios faltan sin realizar llamadas al servidor.
+- [ ] Responder todos los ejercicios fallando más del `20 %` (por ejemplo acertando `2 de 6`): comprobar que los acertados quedan bloqueados con insignia **Acertada**, los fallados muestran feedback en español sin revelar la respuesta correcta y el botón pasa a **Revisar correcciones**.
+- [ ] Corregir solo los errores y volver a fallar una 2.ª vez seguida `< 80 %`: comprobar que aparece el aviso empático recomendando repasar con los botones **Repasar explicación** (vuelve al inicio de la lección) y **Reiniciar práctica desde cero** (limpia borradores y desbloquea todas las tarjetas), sin impedir seguir corrigiendo si el estudiante lo prefiere.
+- [ ] Corregir los ejercicios pendientes hasta alcanzar `>= 80 %` (`Práctica superada`) y confirmar que `/review` (`ReviewCenterView`) y `/units/:unitId/assessment` (`UnitAssessmentView`) conservan intacto su comportamiento habitual.
+
 ## Registro de pruebas manuales
 
 | Fecha | Tarea | Paso | Esperado | Lo que vi | Resultado |

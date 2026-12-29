@@ -609,6 +609,44 @@ export const es = {
           UNEXPECTED_ERROR:
             'Ocurrió un error al comprobar tu respuesta. Intenta de nuevo.',
         },
+        batch: {
+          exerciseNumberPrefix: 'Ejercicio',
+          lockedCorrectBadge: 'Acertada',
+          priorCorrectNote:
+            'Ya acertaste este ejercicio anteriormente. No necesitas repetirlo.',
+          missingExerciseNote: 'Responde este ejercicio antes de revisar.',
+          missingValidationPrefix: 'Aún te falta responder',
+          missingValidationSingular:
+            'ejercicio antes de revisar tus respuestas.',
+          missingValidationPlural:
+            'ejercicios antes de revisar tus respuestas.',
+          submitAllButton: 'Revisar respuestas',
+          submitCorrectionsButton: 'Revisar correcciones',
+          submittingButton: 'Revisando respuestas…',
+          allLockedMessage:
+            'Ya acertaste todos los ejercicios de esta práctica. Puedes avanzar al cierre de la lección o reiniciar la práctica desde cero.',
+          partialErrorNote:
+            'Guardamos los resultados que alcanzaron a enviarse. Puedes reintentar revisar los ejercicios pendientes.',
+          resultPrefix: 'Resultado de la práctica:',
+          resultOf: 'de',
+          resultCorrectSuffix: 'ejercicios acertados',
+          resultMinPrefix: 'mínimo',
+          passedBadge: 'Práctica superada',
+          passedDescription:
+            'Alcanzaste el mínimo del 80 % requerido para completar esta lección.',
+          passedWithRemainingNote:
+            'Si quieres, puedes corregir los ejercicios pendientes arriba o avanzar al cierre de la lección.',
+          firstFailBadge: 'Corrige tus errores',
+          firstFailDescription:
+            'Tus aciertos quedaron guardados. Corrige solo los ejercicios marcados arriba y pulsa «Revisar correcciones».',
+          secondFailBadge: 'Te recomendamos repasar',
+          secondFailTitle: 'Llevas 2 intentos seguidos por debajo del 80 %',
+          secondFailDescription:
+            'Te sugerimos volver a repasar la explicación de la lección o reiniciar esta práctica desde cero para afianzar el tema. Si prefieres, también puedes seguir corrigiendo los ejercicios pendientes arriba.',
+          goToExplanationButton: 'Repasar explicación',
+          restartPracticeButton: 'Reiniciar práctica desde cero',
+          retrySubmitButton: 'Reintentar revisión',
+        },
       },
       production: {
         selfAssessedBadge: 'Autoevaluación guiada',

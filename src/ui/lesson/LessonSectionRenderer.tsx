@@ -19,7 +19,7 @@ import {
 } from '../../domain/lessonProgress';
 import { es } from '../../i18n/es';
 import { StatusBadge } from '../components/StatusBadge';
-import { ExerciseRenderer } from './exercises/ExerciseRenderer';
+import { PracticeBatchSection } from './PracticeBatchSection';
 
 type LessonSection = PublicLessonContent['sections'][number];
 
@@ -74,6 +74,7 @@ export interface LessonSectionRendererProps {
   } | null;
   readonly onCompleteLesson: () => void;
   readonly onGoToPractice?: () => void;
+  readonly onGoToExplanation?: () => void;
   readonly onSubmitAttempt: (
     exerciseId: string,
     input: ExerciseSubmissionInput,
@@ -100,6 +101,7 @@ export function LessonSectionRenderer({
   completeError,
   onCompleteLesson,
   onGoToPractice,
+  onGoToExplanation,
   onSubmitAttempt,
   onNavigate,
 }: LessonSectionRendererProps) {
@@ -460,44 +462,15 @@ export function LessonSectionRenderer({
 
     case 'practice':
       return (
-        <div className="space-y-5">
-          <p className="font-semibold text-ink-secondary ea-caption">
-            {copy.practice.progressPrefix} {answeredExerciseIds.size}{' '}
-            {copy.practice.progressOf} {section.exercises.length}
-          </p>
-          {section.exercises.map((exercisePrompt) => {
-            const published = exercisesById[exercisePrompt.exercise_id];
-            if (!published) {
-              return (
-                <div
-                  key={exercisePrompt.exercise_id}
-                  className="rounded-control border border-border-subtle bg-surface-subtle p-4 text-ink-muted ea-caption"
-                >
-                  {copy.practice.exerciseUnavailable}
-                </div>
-              );
-            }
-
-            const priorAttempt =
-              priorAttemptsByExerciseId[exercisePrompt.exercise_id];
-
-            return (
-              <div
-                key={exercisePrompt.exercise_id}
-                className="rounded-card border border-border-subtle bg-surface-card p-5 shadow-card"
-              >
-                <ExerciseRenderer
-                  exerciseVersionId={published.exerciseVersionId}
-                  prompt={published.prompt}
-                  priorAttempt={priorAttempt}
-                  onSubmitAttempt={(input) =>
-                    onSubmitAttempt(exercisePrompt.exercise_id, input)
-                  }
-                />
-              </div>
-            );
-          })}
-        </div>
+        <PracticeBatchSection
+          key={section.section_id}
+          sectionExercises={section.exercises}
+          exercisesById={exercisesById}
+          priorAttemptsByExerciseId={priorAttemptsByExerciseId}
+          answeredExerciseIds={answeredExerciseIds}
+          onSubmitAttempt={onSubmitAttempt}
+          onGoToExplanation={onGoToExplanation}
+        />
       );
 
     case 'production':

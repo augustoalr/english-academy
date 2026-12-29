@@ -410,6 +410,7 @@ export function LessonPlayerView({
                 ? () => setActiveSectionIndex(practiceSectionIndex)
                 : undefined
             }
+            onGoToExplanation={() => setActiveSectionIndex(0)}
             onSubmitAttempt={handleSubmitAttempt}
             onNavigate={onNavigate}
           />
