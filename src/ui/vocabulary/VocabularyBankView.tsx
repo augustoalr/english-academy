@@ -10,6 +10,10 @@ import {
   type VocabularyPriorityFilter,
 } from '../../domain/vocabularyBank';
 import { es } from '../../i18n/es';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../services/speechAudioService';
 import type { VocabularyService } from '../../services/vocabularyService';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
@@ -20,6 +24,7 @@ import { VocabularyTermCard } from './VocabularyTermCard';
 
 export interface VocabularyBankViewProps {
   readonly vocabularyService: VocabularyService;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onNavigate: (to: string) => void;
 }
 
@@ -30,6 +35,7 @@ type VocabularyLoadState =
 
 export function VocabularyBankView({
   vocabularyService,
+  speechAudioService = defaultSpeechAudioService,
   onNavigate,
 }: VocabularyBankViewProps) {
   const [loadState, setLoadState] = useState<VocabularyLoadState>({
@@ -183,6 +189,7 @@ export function VocabularyBankView({
                 <VocabularyTermCard
                   key={entry.vocab_id}
                   entry={entry}
+                  speechAudioService={speechAudioService}
                   onNavigate={onNavigate}
                 />
               ))}

@@ -30,6 +30,7 @@ import {
 } from '../../services/speechAudioService';
 import { VolumeIcon } from '../components/Icons';
 import { LessonAudioPlayer } from '../components/LessonAudioPlayer';
+import { SpeakButton } from '../components/SpeakButton';
 import { StatusBadge } from '../components/StatusBadge';
 import { PracticeBatchSection } from './PracticeBatchSection';
 
@@ -242,14 +243,22 @@ export function LessonSectionRenderer({
                   key={vocabRef}
                   className="space-y-2 rounded-control border border-border-subtle bg-surface-card p-4"
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="flex flex-wrap items-baseline gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <span
                         lang="en"
-                        className="font-example font-bold text-ink-primary ea-example"
+                        className="font-example font-bold text-ink-primary ea-example break-words"
                       >
                         {item.us_form}
                       </span>
+                      <SpeakButton
+                        text={item.us_form}
+                        accent="en-US"
+                        label={es.audio.speakUsLabel}
+                        ariaLabel={`${es.audio.speakUsAriaPrefix} ${item.us_form}`}
+                        stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${item.us_form}`}
+                        speechAudioService={speechAudioService}
+                      />
                       <span className="text-ink-muted ea-caption">
                         {item.pronunciation_hint}
                       </span>
@@ -259,18 +268,38 @@ export function LessonSectionRenderer({
                     </span>
                   </div>
                   {item.uk_form ? (
-                    <p className="text-ink-muted ea-caption">
-                      {copy.vocabulary.ukLabel}{' '}
-                      <span lang="en">{item.uk_form}</span>
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2 text-ink-muted ea-caption">
+                      <p className="min-w-0 break-words">
+                        {copy.vocabulary.ukLabel}{' '}
+                        <span lang="en">{item.uk_form}</span>
+                      </p>
+                      <SpeakButton
+                        text={item.uk_form}
+                        accent="en-GB"
+                        label={es.audio.speakUkLabel}
+                        ariaLabel={`${es.audio.speakUkAriaPrefix} ${item.uk_form}`}
+                        stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${item.uk_form}`}
+                        speechAudioService={speechAudioService}
+                      />
+                    </div>
                   ) : null}
-                  <div className="rounded-control border border-border-subtle bg-surface-english p-3">
-                    <p
-                      lang="en"
-                      className="font-example text-ink-primary ea-body break-words"
-                    >
-                      {item.example_en}
-                    </p>
+                  <div className="space-y-1.5 rounded-control border border-border-subtle bg-surface-english p-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <p
+                        lang="en"
+                        className="min-w-0 flex-1 font-example text-ink-primary ea-body break-words"
+                      >
+                        {item.example_en}
+                      </p>
+                      <SpeakButton
+                        text={item.example_en}
+                        accent="en-US"
+                        label={es.audio.speakExampleLabel}
+                        ariaLabel={`${es.audio.speakExampleAriaPrefix} ${item.example_en}`}
+                        stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${item.example_en}`}
+                        speechAudioService={speechAudioService}
+                      />
+                    </div>
                     <p className="text-ink-secondary ea-caption break-words">
                       {item.example_translation_es}
                     </p>
@@ -321,12 +350,22 @@ export function LessonSectionRenderer({
                 key={index}
                 className="space-y-1.5 rounded-control border border-border-subtle bg-surface-english p-4"
               >
-                <p
-                  lang="en"
-                  className="font-example font-semibold text-ink-primary ea-example break-words"
-                >
-                  {item.en}
-                </p>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <p
+                    lang="en"
+                    className="min-w-0 flex-1 font-example font-semibold text-ink-primary ea-example break-words"
+                  >
+                    {item.en}
+                  </p>
+                  <SpeakButton
+                    text={item.en}
+                    accent="en-US"
+                    label={es.audio.speakExampleLabel}
+                    ariaLabel={`${es.audio.speakExampleAriaPrefix} ${item.en}`}
+                    stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${item.en}`}
+                    speechAudioService={speechAudioService}
+                  />
+                </div>
                 {showTranslations ? (
                   <p className="text-ink-secondary ea-body break-words">
                     {item.es}

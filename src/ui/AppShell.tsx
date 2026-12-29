@@ -407,6 +407,7 @@ export function AppShell({
             unitId={parsedRoute.unitId}
             userId={snapshot.user.id}
             catalogService={catalogService}
+            speechAudioService={speechAudioService}
             onNavigate={navigate}
           />
         );
@@ -459,6 +460,7 @@ export function AppShell({
         return (
           <VocabularyBankView
             vocabularyService={vocabularyService}
+            speechAudioService={speechAudioService}
             onNavigate={navigate}
           />
         );

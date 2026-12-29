@@ -214,4 +214,93 @@ describe('speechAudioService', () => {
     expect(started).toBe(false);
     expect(fake.speak).not.toHaveBeenCalled();
   });
+
+  it('invokes onCancel when stop() interrupts active playback and only once', () => {
+    const fake = createFakeSpeechHost();
+    const service = createSpeechAudioService(fake.host);
+
+    const onCancel = vi.fn();
+    const onEnd = vi.fn();
+
+    service.speakSegments(
+      [{ id: 'w1', text: 'Hello' }],
+      { accent: 'en-US', rate: 1 },
+      { onCancel, onEnd },
+    );
+
+    service.stop();
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onEnd).not.toHaveBeenCalled();
+
+    // A second stop() must not re-fire onCancel
+    service.stop();
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('invokes previous session onCancel when a second speakSegments() replaces playback', () => {
+    const fake = createFakeSpeechHost();
+    const service = createSpeechAudioService(fake.host);
+
+    const onCancelFirst = vi.fn();
+    const onEndFirst = vi.fn();
+    const onCancelSecond = vi.fn();
+    const onEndSecond = vi.fn();
+
+    service.speakSegments(
+      [{ id: 'us', text: 'apartment', accent: 'en-US' }],
+      { accent: 'en-US', rate: 1 },
+      { onCancel: onCancelFirst, onEnd: onEndFirst },
+    );
+
+    service.speakSegments(
+      [{ id: 'uk', text: 'flat', accent: 'en-GB' }],
+      { accent: 'en-GB', rate: 1 },
+      { onCancel: onCancelSecond, onEnd: onEndSecond },
+    );
+
+    expect(onCancelFirst).toHaveBeenCalledTimes(1);
+    expect(onEndFirst).not.toHaveBeenCalled();
+    expect(onCancelSecond).not.toHaveBeenCalled();
+
+    // Complete second utterance normally -> onEnd fires and subsequent stop() does NOT fire onCancelSecond
+    fake.spokenUtterances[1]?.onend?.();
+    expect(onEndSecond).toHaveBeenCalledTimes(1);
+    service.stop();
+    expect(onCancelSecond).not.toHaveBeenCalled();
+  });
+
+  it('does not invoke onCancel after normal onEnd or real onError', () => {
+    const fake = createFakeSpeechHost();
+    const service = createSpeechAudioService(fake.host);
+
+    const onCancelEnd = vi.fn();
+    const onEnd = vi.fn();
+
+    service.speakSegments(
+      [{ id: 's1', text: 'Good morning' }],
+      { accent: 'en-US', rate: 1 },
+      { onCancel: onCancelEnd, onEnd },
+    );
+
+    fake.spokenUtterances[0]?.onend?.();
+    expect(onEnd).toHaveBeenCalledTimes(1);
+
+    service.stop();
+    expect(onCancelEnd).not.toHaveBeenCalled();
+
+    const onCancelErr = vi.fn();
+    const onError = vi.fn();
+
+    service.speakSegments(
+      [{ id: 's2', text: 'Good evening' }],
+      { accent: 'en-US', rate: 1 },
+      { onCancel: onCancelErr, onError },
+    );
+
+    fake.spokenUtterances[1]?.onerror?.({ error: 'audio-busy' });
+    expect(onError).toHaveBeenCalledTimes(1);
+
+    service.stop();
+    expect(onCancelErr).not.toHaveBeenCalled();
+  });
 });

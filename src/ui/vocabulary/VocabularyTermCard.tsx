@@ -4,11 +4,17 @@ import type {
   VocabularyBankEntry,
 } from '../../domain/vocabularyBank';
 import { es } from '../../i18n/es';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../services/speechAudioService';
 import { ArrowRightIcon } from '../components/Icons';
+import { SpeakButton } from '../components/SpeakButton';
 import { StatusBadge, type StatusBadgeVariant } from '../components/StatusBadge';
 
 export interface VocabularyTermCardProps {
   readonly entry: VocabularyBankEntry;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onNavigate: (to: string) => void;
 }
 
@@ -25,6 +31,7 @@ function getPriorityVariant(priority: ReviewPriority): StatusBadgeVariant {
 
 export function VocabularyTermCard({
   entry,
+  speechAudioService = defaultSpeechAudioService,
   onNavigate,
 }: VocabularyTermCardProps) {
   const copy = es.vocabulary;
@@ -52,24 +59,44 @@ export function VocabularyTermCard({
         </div>
 
         <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-baseline gap-2">
-            <p className="min-w-0 break-words">
-              <span className="ea-caption font-semibold text-ink-action">
-                {`${copy.usLabel} `}
-              </span>
-              <span
-                lang="en"
-                className="ea-english-example font-bold text-ink-primary"
-              >
-                {entry.us_form}
-              </span>
-            </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <p className="min-w-0 break-words">
+                <span className="ea-caption font-semibold text-ink-action">
+                  {`${copy.usLabel} `}
+                </span>
+                <span
+                  lang="en"
+                  className="ea-english-example font-bold text-ink-primary"
+                >
+                  {entry.us_form}
+                </span>
+              </p>
+              <SpeakButton
+                text={entry.us_form}
+                accent="en-US"
+                label={es.audio.speakUsLabel}
+                ariaLabel={`${es.audio.speakUsAriaPrefix} ${entry.us_form}`}
+                stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${entry.us_form}`}
+                speechAudioService={speechAudioService}
+              />
+            </div>
 
             {entry.uk_form ? (
-              <span className="inline-flex max-w-full items-center gap-1 rounded-pill border border-border-subtle bg-surface-page px-2.5 py-0.5 ea-caption font-medium text-ink-secondary break-words">
-                <span>{copy.ukLabel}</span>
-                <span lang="en">{entry.uk_form}</span>
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex max-w-full items-center gap-1 rounded-pill border border-border-subtle bg-surface-page px-2.5 py-0.5 ea-caption font-medium text-ink-secondary break-words">
+                  <span>{copy.ukLabel}</span>
+                  <span lang="en">{entry.uk_form}</span>
+                </span>
+                <SpeakButton
+                  text={entry.uk_form}
+                  accent="en-GB"
+                  label={es.audio.speakUkLabel}
+                  ariaLabel={`${es.audio.speakUkAriaPrefix} ${entry.uk_form}`}
+                  stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${entry.uk_form}`}
+                  speechAudioService={speechAudioService}
+                />
+              </div>
             ) : null}
           </div>
 
@@ -90,13 +117,23 @@ export function VocabularyTermCard({
           {entry.meaning_es}
         </p>
 
-        <div className="space-y-1 rounded-control border border-border-subtle bg-surface-english px-3.5 py-3">
-          <p className="ea-caption text-ink-primary break-words">
-            <span className="font-semibold">{`${copy.exampleLabel} `}</span>
-            <span lang="en" className="ea-english-example text-ink-primary">
-              {entry.example_en}
-            </span>
-          </p>
+        <div className="space-y-1.5 rounded-control border border-border-subtle bg-surface-english px-3.5 py-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <p className="min-w-0 flex-1 ea-caption text-ink-primary break-words">
+              <span className="font-semibold">{`${copy.exampleLabel} `}</span>
+              <span lang="en" className="ea-english-example text-ink-primary">
+                {entry.example_en}
+              </span>
+            </p>
+            <SpeakButton
+              text={entry.example_en}
+              accent="en-US"
+              label={es.audio.speakExampleLabel}
+              ariaLabel={`${es.audio.speakExampleAriaPrefix} ${entry.example_en}`}
+              stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${entry.example_en}`}
+              speechAudioService={speechAudioService}
+            />
+          </div>
           <p className="ea-caption text-ink-secondary break-words">
             {entry.example_translation_es}
           </p>
