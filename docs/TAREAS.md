@@ -415,7 +415,7 @@ Alcance autorizado por Augusto (2026-12-29, Opción A): reemplazar la voz robót
   - [ ] `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-32
 - Marca: —
-- Estado: 🛠️
+- Estado: ✅ (`1336637`)
 
 ---
 
