@@ -393,7 +393,7 @@ Alcance autorizado por Augusto (2026-12-29, Opción A): reemplazar la voz robót
   - [ ] `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-30
 - Marca: —
-- Estado: 🛠️
+- Estado: ✅ (`2414a8d`)
 
 ## T-32 — Motor híbrido `speechAudioService` (MP3 neural + respaldo Web Speech) y `media-src 'self'`
 - Historia de usuario: Como estudiante quiero que la academia reproduzca automáticamente las voces neurales naturales con control de velocidad (`0.75x`, `1x`, `1.15x`), pausa y detención, manteniendo la voz del navegador solo como respaldo.
@@ -404,7 +404,7 @@ Alcance autorizado por Augusto (2026-12-29, Opción A): reemplazar la voz robót
   - [ ] `npm run verify` y `npm run verify:db` en verde sin romper tests existentes en `jsdom`.
 - Depende de: T-31
 - Marca: —
-- Estado: ⏳
+- Estado: 🛠️
 
 ## T-33 — Cobertura del 100 % del inglés en ejercicios, `/review` y evaluaciones + cierre `v0.6.0`
 - Historia de usuario: Como estudiante adulto quiero poder escuchar cualquier texto en inglés de la academia —incluidos enunciados y opciones de ejercicios, respuestas modelo, Centro de Repaso (`/review`) y evaluaciones de unidad— sin revelar respuestas secretas.
