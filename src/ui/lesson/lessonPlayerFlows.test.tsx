@@ -2763,4 +2763,213 @@ describe('LessonPlayerView flows', () => {
     ).toBeNull();
     expect(document.querySelectorAll('audio')).toHaveLength(0);
   });
+
+  it('plays US/UK vocabulary and example pronunciation and resets active button via onCancel (T-29)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L02');
+    const baseLesson = createSampleLoadedLesson();
+    const vocabAndExamplesLesson: LoadedLessonData = {
+      ...baseLesson,
+      lessonId: 'A1-U01-L02',
+      version: {
+        ...baseLesson.version,
+        lesson_id: 'A1-U01-L02',
+        content_json: {
+          ...baseLesson.version.content_json,
+          sections: [
+            {
+              section_id: 'S01',
+              cycle_stage: 'understand',
+              type: 'vocabulary',
+              title_es: 'Vocabulario clave',
+              vocab_refs: ['VOC-1', 'VOC-2'],
+              pronunciation_tip_es: 'Escucha la diferencia entre US y UK.',
+            },
+            {
+              section_id: 'S02',
+              cycle_stage: 'observe',
+              type: 'examples',
+              title_es: 'Ejemplos en contexto',
+              items: [
+                {
+                  en: 'Where is your apartment?',
+                  es: '¿Dónde está tu departamento?',
+                  note_es: 'Pregunta cotidiana.',
+                },
+              ],
+            },
+          ],
+        },
+      },
+      vocabularyById: {
+        'VOC-1': {
+          vocab_id: 'VOC-1',
+          lemma: 'apartment',
+          part_of_speech: 'noun',
+          meaning_es: 'departamento',
+          example_en: 'I live in a small apartment.',
+          example_translation_es: 'Vivo en un departamento pequeño.',
+          level: 'A1',
+          unit_id: 'A1-U01',
+          introduced_at: 'A1-U01-L02',
+          topic_tags: ['housing'],
+          register: 'neutral',
+          us_form: 'apartment',
+          uk_form: 'flat',
+          pronunciation_hint: 'uh-PART-muhnt',
+          audio_asset_id: null,
+          review_priority: 'high',
+        },
+        'VOC-2': {
+          vocab_id: 'VOC-2',
+          lemma: 'hello',
+          part_of_speech: 'interjection',
+          meaning_es: 'hola',
+          example_en: 'Hello, welcome to class.',
+          example_translation_es: 'Hola, bienvenido a clase.',
+          level: 'A1',
+          unit_id: 'A1-U01',
+          introduced_at: 'A1-U01-L01',
+          topic_tags: ['greetings'],
+          register: 'neutral',
+          us_form: 'hello',
+          uk_form: null,
+          pronunciation_hint: 'he-LOU',
+          audio_asset_id: null,
+          review_priority: 'high',
+        },
+      },
+      exercisesById: {},
+    };
+
+    let activeCallbacks: SpeechPlaybackCallbacks | undefined;
+    const speakSegmentsMock = vi.fn<SpeechAudioService['speakSegments']>(
+      (_segments, _options, callbacks) => {
+        const prevCancel = activeCallbacks?.onCancel;
+        activeCallbacks = callbacks;
+        prevCancel?.();
+        return true;
+      },
+    );
+    const stopMock = vi.fn(() => {
+      const prevCancel = activeCallbacks?.onCancel;
+      activeCallbacks = undefined;
+      prevCancel?.();
+    });
+    const supportedAudioService: SpeechAudioService = {
+      isSupported: () => true,
+      speakSegments: speakSegmentsMock,
+      pause: vi.fn(),
+      resume: vi.fn(),
+      stop: stopMock,
+    };
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () =>
+            createSuccessResult(vocabAndExamplesLesson),
+        }}
+        exerciseAttemptService={{
+          submitAttempt: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        lessonProgressService={{
+          completeLesson: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        speechAudioService={supportedAudioService}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Vocabulario clave' }),
+    ).toBeInTheDocument();
+
+    const usApartmentBtn = screen.getByRole('button', {
+      name: `${es.audio.speakUsAriaPrefix} apartment`,
+    });
+    const ukFlatBtn = screen.getByRole('button', {
+      name: `${es.audio.speakUkAriaPrefix} flat`,
+    });
+    const exampleApartmentBtn = screen.getByRole('button', {
+      name: `${es.audio.speakExampleAriaPrefix} I live in a small apartment.`,
+    });
+
+    // VOC-2 has no uk_form -> no UK button for hello
+    expect(
+      screen.queryByRole('button', {
+        name: new RegExp(`${es.audio.speakUkAriaPrefix} hello`),
+      }),
+    ).toBeNull();
+
+    // Play US -> active
+    fireEvent.click(usApartmentBtn);
+    expect(speakSegmentsMock).toHaveBeenNthCalledWith(
+      1,
+      [{ id: 'speak-en-US-apartment', text: 'apartment', accent: 'en-US' }],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(usApartmentBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Play UK -> resets US button via onCancel and activates UK button
+    fireEvent.click(ukFlatBtn);
+    expect(speakSegmentsMock).toHaveBeenNthCalledWith(
+      2,
+      [{ id: 'speak-en-GB-flat', text: 'flat', accent: 'en-GB' }],
+      { accent: 'en-GB', rate: 1 },
+      expect.any(Object),
+    );
+    expect(usApartmentBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(ukFlatBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Play vocabulary example -> en-US
+    fireEvent.click(exampleApartmentBtn);
+    expect(speakSegmentsMock).toHaveBeenNthCalledWith(
+      3,
+      [
+        {
+          id: 'speak-en-US-I live in a small apartment.',
+          text: 'I live in a small apartment.',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(ukFlatBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(exampleApartmentBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Navigate to examples section -> stops previous active button cleanly and plays example sentence
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.nextSection,
+      }),
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Ejemplos en contexto' }),
+    ).toBeInTheDocument();
+    expect(stopMock).toHaveBeenCalled();
+
+    const sectionExampleBtn = screen.getByRole('button', {
+      name: `${es.audio.speakExampleAriaPrefix} Where is your apartment?`,
+    });
+    fireEvent.click(sectionExampleBtn);
+    expect(speakSegmentsMock).toHaveBeenLastCalledWith(
+      [
+        {
+          id: 'speak-en-US-Where is your apartment?',
+          text: 'Where is your apartment?',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(sectionExampleBtn).toHaveAttribute('aria-pressed', 'true');
+  });
 });

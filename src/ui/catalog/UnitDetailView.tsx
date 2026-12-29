@@ -12,6 +12,10 @@ import type {
 } from '../../domain/catalog';
 import { es } from '../../i18n/es';
 import type { CatalogService } from '../../services/catalogService';
+import {
+  speechAudioService as defaultSpeechAudioService,
+  type SpeechAudioService,
+} from '../../services/speechAudioService';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import {
@@ -26,12 +30,14 @@ import {
 } from '../components/Icons';
 import { LoadingState } from '../components/LoadingState';
 import { ProgressBar } from '../components/ProgressBar';
+import { SpeakButton } from '../components/SpeakButton';
 import { StatusBadge } from '../components/StatusBadge';
 
 export interface UnitDetailViewProps {
   readonly unitId: string;
   readonly userId?: string;
   readonly catalogService: CatalogService;
+  readonly speechAudioService?: SpeechAudioService;
   readonly onNavigate: (to: string) => void;
 }
 
@@ -58,6 +64,7 @@ export function UnitDetailView({
   unitId,
   userId,
   catalogService,
+  speechAudioService = defaultSpeechAudioService,
   onNavigate,
 }: UnitDetailViewProps) {
   const [loadState, setLoadState] = useState<UnitLoadState>({
@@ -516,23 +523,45 @@ export function UnitDetailView({
                     className="flex min-w-0 flex-col justify-between gap-3 rounded-card border border-border-subtle bg-surface-page p-4"
                   >
                     <div className="min-w-0 space-y-2">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <p className="min-w-0 break-words">
-                          <span className="ea-caption font-semibold text-ink-action">
-                            {`${es.catalog.unitDetail.vocabularyUsLabel} `}
-                          </span>
-                          <span
-                            lang="en"
-                            className="ea-english-example font-semibold text-ink-primary"
-                          >
-                            {item.us_form}
-                          </span>
-                        </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
+                          <p className="min-w-0 break-words">
+                            <span className="ea-caption font-semibold text-ink-action">
+                              {`${es.catalog.unitDetail.vocabularyUsLabel} `}
+                            </span>
+                            <span
+                              lang="en"
+                              className="ea-english-example font-semibold text-ink-primary"
+                            >
+                              {item.us_form}
+                            </span>
+                          </p>
+                          <SpeakButton
+                            text={item.us_form}
+                            accent="en-US"
+                            label={es.audio.speakUsLabel}
+                            ariaLabel={`${es.audio.speakUsAriaPrefix} ${item.us_form}`}
+                            stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${item.us_form}`}
+                            speechAudioService={speechAudioService}
+                          />
+                        </div>
                         {item.uk_form ? (
-                          <span className="inline-flex max-w-full items-center gap-1 rounded-pill border border-border-subtle bg-surface-card px-2.5 py-0.5 ea-caption font-medium text-ink-secondary break-words">
-                            <span>{es.catalog.unitDetail.vocabularyUkLabel}</span>
-                            <span lang="en">{item.uk_form}</span>
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex max-w-full items-center gap-1 rounded-pill border border-border-subtle bg-surface-card px-2.5 py-0.5 ea-caption font-medium text-ink-secondary break-words">
+                              <span>
+                                {es.catalog.unitDetail.vocabularyUkLabel}
+                              </span>
+                              <span lang="en">{item.uk_form}</span>
+                            </span>
+                            <SpeakButton
+                              text={item.uk_form}
+                              accent="en-GB"
+                              label={es.audio.speakUkLabel}
+                              ariaLabel={`${es.audio.speakUkAriaPrefix} ${item.uk_form}`}
+                              stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${item.uk_form}`}
+                              speechAudioService={speechAudioService}
+                            />
+                          </div>
                         ) : null}
                       </div>
 
@@ -541,8 +570,8 @@ export function UnitDetailView({
                       </p>
                     </div>
 
-                    <div className="rounded-control border border-border-subtle bg-surface-english px-3.5 py-2.5">
-                      <p className="ea-caption text-ink-secondary break-words">
+                    <div className="flex flex-wrap items-start justify-between gap-2 rounded-control border border-border-subtle bg-surface-english px-3.5 py-2.5">
+                      <p className="min-w-0 flex-1 ea-caption text-ink-secondary break-words">
                         <span className="font-semibold text-ink-primary">
                           {`${es.catalog.unitDetail.vocabularyExampleLabel} `}
                         </span>
@@ -553,6 +582,14 @@ export function UnitDetailView({
                           {item.example_en}
                         </span>
                       </p>
+                      <SpeakButton
+                        text={item.example_en}
+                        accent="en-US"
+                        label={es.audio.speakExampleLabel}
+                        ariaLabel={`${es.audio.speakExampleAriaPrefix} ${item.example_en}`}
+                        stopAriaLabel={`${es.audio.stopSpeakingAriaPrefix} ${item.example_en}`}
+                        speechAudioService={speechAudioService}
+                      />
                     </div>
                   </li>
                 ))}

@@ -18,8 +18,13 @@ import type {
   CatalogUnitDetail,
   DashboardSnapshot,
 } from '../../domain/catalog';
+import { es } from '../../i18n/es';
 import type { AuthService } from '../../services/authService';
 import type { CatalogService } from '../../services/catalogService';
+import type {
+  SpeechAudioService,
+  SpeechPlaybackCallbacks,
+} from '../../services/speechAudioService';
 import { createMemoryNavigationAdapter } from '../router/historyRouter';
 
 afterEach(() => {
@@ -914,5 +919,122 @@ describe('Flujos de Dashboard y Catálogo A1-U01 (T-06)', () => {
       screen.getByRole('button', { name: 'Evaluación bloqueada' }),
     ).toBeDisabled();
     expect(a2Tab).toBeDefined();
+  });
+
+  it('reproduce pronunciación US, UK (cuando existe) y ejemplo en vocabulario clave de UnitDetailView (T-29)', async () => {
+    const navigation = createMemoryNavigationAdapter('/units/A1-U01');
+
+    const unitWithUkVocab: CatalogUnitDetail = {
+      ...SAMPLE_UNIT_DETAIL,
+      vocabularyBank: [
+        ...SAMPLE_UNIT_DETAIL.vocabularyBank,
+        {
+          vocab_id: 'v-2',
+          lemma: 'apartment',
+          part_of_speech: 'noun',
+          meaning_es: 'departamento o piso',
+          example_en: 'My apartment is near the park.',
+          example_translation_es: 'Mi departamento está cerca del parque.',
+          level: 'A1',
+          unit_id: 'A1-U01',
+          introduced_at: 'A1-U01-L02',
+          topic_tags: ['housing'],
+          register: 'neutral',
+          us_form: 'apartment',
+          uk_form: 'flat',
+          pronunciation_hint: 'uh-PART-muhnt',
+          audio_asset_id: null,
+          review_priority: 'high',
+        },
+      ],
+    };
+
+    let activeCallbacks: SpeechPlaybackCallbacks | undefined;
+    const speakSegments = vi.fn<SpeechAudioService['speakSegments']>(
+      (_segments, _options, callbacks) => {
+        const prevCancel = activeCallbacks?.onCancel;
+        activeCallbacks = callbacks;
+        prevCancel?.();
+        return true;
+      },
+    );
+    const speechService: SpeechAudioService = {
+      isSupported: () => true,
+      speakSegments,
+      pause: vi.fn(),
+      resume: vi.fn(),
+      stop: vi.fn(),
+    };
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthenticatedAuthService()}
+        catalogService={createMockCatalogService({
+          getUnitDetail: vi.fn(async () =>
+            createSuccessResult(unitWithUkVocab),
+          ),
+        })}
+        speechAudioService={speechService}
+        navigation={navigation}
+      />,
+    );
+
+    const toggleVocabBtn = await screen.findByRole('button', {
+      name: es.catalog.unitDetail.vocabularyToggleShow,
+    });
+    fireEvent.click(toggleVocabBtn);
+
+    const usBtn = screen.getByRole('button', {
+      name: `${es.audio.speakUsAriaPrefix} apartment`,
+    });
+    const ukBtn = screen.getByRole('button', {
+      name: `${es.audio.speakUkAriaPrefix} flat`,
+    });
+    const exampleBtn = screen.getByRole('button', {
+      name: `${es.audio.speakExampleAriaPrefix} My apartment is near the park.`,
+    });
+
+    // 'hello' tiene uk_form: null -> sin botón UK para hello
+    expect(
+      screen.queryByRole('button', {
+        name: new RegExp(`${es.audio.speakUkAriaPrefix} hello`),
+      }),
+    ).toBeNull();
+
+    fireEvent.click(usBtn);
+    expect(speakSegments).toHaveBeenNthCalledWith(
+      1,
+      [{ id: 'speak-en-US-apartment', text: 'apartment', accent: 'en-US' }],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(usBtn).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(ukBtn);
+    expect(speakSegments).toHaveBeenNthCalledWith(
+      2,
+      [{ id: 'speak-en-GB-flat', text: 'flat', accent: 'en-GB' }],
+      { accent: 'en-GB', rate: 1 },
+      expect.any(Object),
+    );
+    expect(usBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(ukBtn).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(exampleBtn);
+    expect(speakSegments).toHaveBeenNthCalledWith(
+      3,
+      [
+        {
+          id: 'speak-en-US-My apartment is near the park.',
+          text: 'My apartment is near the park.',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(ukBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(exampleBtn).toHaveAttribute('aria-pressed', 'true');
   });
 });

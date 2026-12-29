@@ -1427,6 +1427,14 @@ export const es = {
     activeSegmentLabel: 'Reproduciendo',
     segmentProgressPrefix: 'Fragmento',
     segmentProgressOf: 'de',
+    speakUsLabel: 'US',
+    speakUkLabel: 'UK',
+    speakExampleLabel: 'Escuchar',
+    stopSpeakingLabel: 'Detener',
+    speakUsAriaPrefix: 'Escuchar pronunciación estadounidense de',
+    speakUkAriaPrefix: 'Escuchar pronunciación británica de',
+    speakExampleAriaPrefix: 'Escuchar ejemplo en inglés:',
+    stopSpeakingAriaPrefix: 'Detener pronunciación de',
   },
   footer: {
     pilotNotice:

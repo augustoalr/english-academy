@@ -15,8 +15,13 @@ import {
 } from '../../domain/appStatus';
 import type { DashboardSnapshot, CatalogUnitDetail } from '../../domain/catalog';
 import type { VocabularyBankSnapshot } from '../../domain/vocabularyBank';
+import { es } from '../../i18n/es';
 import type { AuthService } from '../../services/authService';
 import type { CatalogService } from '../../services/catalogService';
+import type {
+  SpeechAudioService,
+  SpeechPlaybackCallbacks,
+} from '../../services/speechAudioService';
 import type { VocabularyService } from '../../services/vocabularyService';
 import { createMemoryNavigationAdapter } from '../router/historyRouter';
 
@@ -405,5 +410,135 @@ describe('Flujos de Banco de vocabulario (/vocabulary, T-20)', () => {
       await screen.findByText(/aún no hay vocabulario publicado/i),
     ).toBeInTheDocument();
     expect(getPublishedVocabularyBank).toHaveBeenCalledTimes(2);
+  });
+
+  it('reproduce pronunciación US, UK (solo cuando uk_form existe) y ejemplo en /vocabulary (T-29)', async () => {
+    const navigation = createMemoryNavigationAdapter('/vocabulary');
+
+    let activeCallbacks: SpeechPlaybackCallbacks | undefined;
+    const speakSegments = vi.fn<SpeechAudioService['speakSegments']>(
+      (_segments, _options, callbacks) => {
+        const prevCancel = activeCallbacks?.onCancel;
+        activeCallbacks = callbacks;
+        prevCancel?.();
+        return true;
+      },
+    );
+    const supportedAudioService: SpeechAudioService = {
+      isSupported: () => true,
+      speakSegments,
+      pause: vi.fn(),
+      resume: vi.fn(),
+      stop: vi.fn(),
+    };
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthService(true)}
+        catalogService={createCatalogService()}
+        vocabularyService={createVocabularyService()}
+        speechAudioService={supportedAudioService}
+        navigation={navigation}
+      />,
+    );
+
+    expect(
+      await screen.findByText('Mostrando 3 de 3 términos'),
+    ).toBeInTheDocument();
+
+    const usApartmentBtn = screen.getByRole('button', {
+      name: `${es.audio.speakUsAriaPrefix} apartment`,
+    });
+    const ukFlatBtn = screen.getByRole('button', {
+      name: `${es.audio.speakUkAriaPrefix} flat`,
+    });
+    const exampleApartmentBtn = screen.getByRole('button', {
+      name: `${es.audio.speakExampleAriaPrefix} I live in a quiet apartment.`,
+    });
+
+    // Solo apartment tiene uk_form -> exactamente 1 botón con prefijo UK en toda la vista
+    expect(
+      screen.getAllByRole('button', {
+        name: new RegExp(`^${es.audio.speakUkAriaPrefix}`),
+      }),
+    ).toHaveLength(1);
+
+    fireEvent.click(usApartmentBtn);
+    expect(speakSegments).toHaveBeenNthCalledWith(
+      1,
+      [{ id: 'speak-en-US-apartment', text: 'apartment', accent: 'en-US' }],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(usApartmentBtn).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(ukFlatBtn);
+    expect(speakSegments).toHaveBeenNthCalledWith(
+      2,
+      [{ id: 'speak-en-GB-flat', text: 'flat', accent: 'en-GB' }],
+      { accent: 'en-GB', rate: 1 },
+      expect.any(Object),
+    );
+    expect(usApartmentBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(ukFlatBtn).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(exampleApartmentBtn);
+    expect(speakSegments).toHaveBeenNthCalledWith(
+      3,
+      [
+        {
+          id: 'speak-en-US-I live in a quiet apartment.',
+          text: 'I live in a quiet apartment.',
+          accent: 'en-US',
+        },
+      ],
+      { accent: 'en-US', rate: 1 },
+      expect.any(Object),
+    );
+    expect(ukFlatBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(exampleApartmentBtn).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('oculta los botones de pronunciación en /vocabulary cuando speechSynthesis no está soportado (T-29)', async () => {
+    const navigation = createMemoryNavigationAdapter('/vocabulary');
+    const unsupportedAudioService: SpeechAudioService = {
+      isSupported: () => false,
+      speakSegments: vi.fn(() => false),
+      pause: vi.fn(),
+      resume: vi.fn(),
+      stop: vi.fn(),
+    };
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthService(true)}
+        catalogService={createCatalogService()}
+        vocabularyService={createVocabularyService()}
+        speechAudioService={unsupportedAudioService}
+        navigation={navigation}
+      />,
+    );
+
+    expect(
+      await screen.findByText('Mostrando 3 de 3 términos'),
+    ).toBeInTheDocument();
+
+    expect(
+      screen.queryByRole('button', {
+        name: new RegExp(es.audio.speakUsAriaPrefix),
+      }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('button', {
+        name: new RegExp(es.audio.speakUkAriaPrefix),
+      }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('button', {
+        name: new RegExp(es.audio.speakExampleAriaPrefix),
+      }),
+    ).toBeNull();
   });
 });

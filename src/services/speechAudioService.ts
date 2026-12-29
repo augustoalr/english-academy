@@ -12,6 +12,7 @@ export interface SpeechPlaybackCallbacks {
   readonly onSegmentStart?: (segmentIndex: number, segmentId: string) => void;
   readonly onEnd?: () => void;
   readonly onError?: () => void;
+  readonly onCancel?: () => void;
 }
 
 export interface SpeechPlaybackOptions {
@@ -120,6 +121,20 @@ export function createSpeechAudioService<
   TVoice extends SpeechVoiceDescriptor = SpeechVoiceDescriptor,
 >(env?: SpeechSynthesisHost<TVoice>): SpeechAudioService {
   let sessionToken = 0;
+  let activeOnCancel: (() => void) | null = null;
+
+  const notifyActiveCancel = (): void => {
+    const prevCancel = activeOnCancel;
+    activeOnCancel = null;
+    if (!prevCancel) {
+      return;
+    }
+    try {
+      prevCancel();
+    } catch {
+      // Never let a consumer onCancel callback break service control flow
+    }
+  };
 
   const getActiveHost = (): {
     readonly synthesis: SpeechSynthesisLike<TVoice>;
@@ -146,6 +161,7 @@ export function createSpeechAudioService<
 
   const stop = (): void => {
     sessionToken += 1;
+    notifyActiveCancel();
     const host = getActiveHost();
     if (!host) {
       return;
@@ -199,6 +215,11 @@ export function createSpeechAudioService<
 
     sessionToken += 1;
     const activeToken = sessionToken;
+    notifyActiveCancel();
+    if (activeToken !== sessionToken) {
+      return false;
+    }
+    activeOnCancel = callbacks?.onCancel ?? null;
 
     try {
       host.synthesis.cancel();
@@ -216,6 +237,7 @@ export function createSpeechAudioService<
 
       const segment = sanitizedSegments[index];
       if (!segment) {
+        activeOnCancel = null;
         callbacks?.onEnd?.();
         return true;
       }
@@ -250,10 +272,15 @@ export function createSpeechAudioService<
           return;
         }
         sessionToken += 1;
+        activeOnCancel = null;
         callbacks?.onError?.();
       };
 
       callbacks?.onSegmentStart?.(index, segment.id);
+
+      if (activeToken !== sessionToken) {
+        return false;
+      }
 
       try {
         host.synthesis.speak(utterance);
@@ -261,6 +288,7 @@ export function createSpeechAudioService<
       } catch {
         if (activeToken === sessionToken) {
           sessionToken += 1;
+          activeOnCancel = null;
           callbacks?.onError?.();
         }
         return false;
