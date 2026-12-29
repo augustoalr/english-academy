@@ -4,9 +4,11 @@ import type {
   ExerciseSubmissionInput,
   SubmitAttemptResponse,
 } from '../../domain/exerciseAttempt';
-import type {
-  LessonPlayerErrorCode,
-  LoadedLessonData,
+import {
+  countProductionChecklistItems,
+  evaluateProductionSectionGate,
+  type LessonPlayerErrorCode,
+  type LoadedLessonData,
 } from '../../domain/lessonPlayer';
 import {
   mapCompleteLessonResponseToSummary,
@@ -50,6 +52,8 @@ type ViewState =
     }
   | { readonly status: 'ready'; readonly data: LoadedLessonData };
 
+const EMPTY_NUMBER_SET: ReadonlySet<number> = new Set<number>();
+
 export function LessonPlayerView({
   lessonId,
   userId,
@@ -74,6 +78,10 @@ export function LessonPlayerView({
     readonly code: LessonProgressErrorCode;
     readonly retryable: boolean;
   } | null>(null);
+  const [productionDraftsBySectionId, setProductionDraftsBySectionId] =
+    useState<Readonly<Record<string, string>>>({});
+  const [productionChecksBySectionId, setProductionChecksBySectionId] =
+    useState<Readonly<Record<string, ReadonlySet<number>>>>({});
 
   const applyLoadedLesson = useCallback((loaded: LoadedLessonData) => {
     const priorCorrectIds = new Set<string>();
@@ -90,8 +98,39 @@ export function LessonPlayerView({
     setCorrectExerciseIds(priorCorrectIds);
     setLessonProgress(loaded.lessonProgress);
     setCompleteError(null);
+    setProductionDraftsBySectionId({});
+    setProductionChecksBySectionId({});
     setViewState({ status: 'ready', data: loaded });
   }, []);
+
+  const handleChangeProductionDraft = useCallback(
+    (sectionId: string, value: string) => {
+      setProductionDraftsBySectionId((prev) => ({
+        ...prev,
+        [sectionId]: value,
+      }));
+    },
+    [],
+  );
+
+  const handleToggleProductionCheck = useCallback(
+    (sectionId: string, itemIndex: number) => {
+      setProductionChecksBySectionId((prev) => {
+        const currentSet = prev[sectionId] ?? EMPTY_NUMBER_SET;
+        const nextSet = new Set(currentSet);
+        if (nextSet.has(itemIndex)) {
+          nextSet.delete(itemIndex);
+        } else {
+          nextSet.add(itemIndex);
+        }
+        return {
+          ...prev,
+          [sectionId]: nextSet,
+        };
+      });
+    },
+    [],
+  );
 
   const fetchLesson = useCallback(async () => {
     const result = await lessonPlayerService.getPublishedLesson(
@@ -261,6 +300,26 @@ export function LessonPlayerView({
   const { data } = viewState;
   const sections = data.version.content_json.sections;
   const currentSection = sections[activeSectionIndex] ?? sections[0]!;
+  const isLessonCompleted = lessonProgress?.status === 'completed';
+  const firstIncompleteProductionIndex = isLessonCompleted
+    ? -1
+    : sections.findIndex((sec) => {
+        if (sec.type !== 'production') {
+          return false;
+        }
+        const gate = evaluateProductionSectionGate({
+          draft: productionDraftsBySectionId[sec.section_id] ?? '',
+          checkedIndices:
+            productionChecksBySectionId[sec.section_id] ?? EMPTY_NUMBER_SET,
+          totalChecklistCount: countProductionChecklistItems(sec),
+        });
+        return !gate.isComplete;
+      });
+  const isNextBlockedByProduction =
+    firstIncompleteProductionIndex !== -1 &&
+    activeSectionIndex >= firstIncompleteProductionIndex;
+  const isNextDisabled =
+    activeSectionIndex >= sections.length - 1 || isNextBlockedByProduction;
   const practiceSectionIndex = sections.findIndex(
     (section) => section.type === 'practice',
   );
@@ -353,6 +412,9 @@ export function LessonPlayerView({
           <ol className="flex flex-wrap gap-1.5 lg:flex-col lg:gap-1.5">
             {sections.map((sec, index) => {
               const isCurrent = index === activeSectionIndex;
+              const isLockedByProduction =
+                firstIncompleteProductionIndex !== -1 &&
+                index > firstIncompleteProductionIndex;
               return (
                 <li
                   key={sec.section_id}
@@ -360,9 +422,19 @@ export function LessonPlayerView({
                 >
                   <button
                     type="button"
+                    disabled={isLockedByProduction}
+                    title={
+                      isLockedByProduction
+                        ? copy.production.lockedNextHint
+                        : undefined
+                    }
                     aria-current={isCurrent ? 'step' : undefined}
-                    onClick={() => setActiveSectionIndex(index)}
-                    className={`ea-touch-target inline-flex max-w-full cursor-pointer items-center justify-between gap-2 rounded-control border px-3 py-2 text-left ea-caption transition-colors lg:flex lg:w-full ${
+                    onClick={() => {
+                      if (!isLockedByProduction) {
+                        setActiveSectionIndex(index);
+                      }
+                    }}
+                    className={`ea-touch-target inline-flex max-w-full cursor-pointer items-center justify-between gap-2 rounded-control border px-3 py-2 text-left ea-caption transition-colors disabled:cursor-not-allowed disabled:opacity-50 lg:flex lg:w-full ${
                       isCurrent
                         ? 'border-action-primary bg-action-primary font-semibold text-ink-on-dark'
                         : 'border-border-subtle bg-surface-subtle text-ink-primary hover:bg-action-secondary-hover lg:border-transparent lg:bg-transparent lg:hover:bg-surface-subtle'
@@ -411,35 +483,62 @@ export function LessonPlayerView({
                 : undefined
             }
             onGoToExplanation={() => setActiveSectionIndex(0)}
+            productionDraft={
+              currentSection.type === 'production'
+                ? (productionDraftsBySectionId[currentSection.section_id] ?? '')
+                : undefined
+            }
+            productionCheckedItems={
+              currentSection.type === 'production'
+                ? (productionChecksBySectionId[currentSection.section_id] ??
+                  EMPTY_NUMBER_SET)
+                : undefined
+            }
+            onChangeProductionDraft={handleChangeProductionDraft}
+            onToggleProductionCheck={handleToggleProductionCheck}
             onSubmitAttempt={handleSubmitAttempt}
             onNavigate={onNavigate}
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-5">
-            <button
-              type="button"
-              disabled={activeSectionIndex === 0}
-              onClick={() =>
-                setActiveSectionIndex((prev) => Math.max(0, prev - 1))
-              }
-              className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-border-control bg-action-secondary px-4 py-2.5 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ArrowLeftIcon className="h-4 w-4" />
-              <span>{copy.previousSection}</span>
-            </button>
-            <button
-              type="button"
-              disabled={activeSectionIndex >= sections.length - 1}
-              onClick={() =>
-                setActiveSectionIndex((prev) =>
-                  Math.min(sections.length - 1, prev + 1),
-                )
-              }
-              className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-5 py-2.5 font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <span>{copy.nextSection}</span>
-              <ArrowRightIcon className="h-4 w-4" />
-            </button>
+          <div className="space-y-3 border-t border-border-subtle pt-5">
+            {isNextBlockedByProduction &&
+            activeSectionIndex < sections.length - 1 ? (
+              <p
+                role="status"
+                aria-live="polite"
+                className="rounded-control border border-border-warning bg-surface-warning px-3 py-2 text-ink-warning ea-caption break-words"
+              >
+                {copy.production.lockedNextHint}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                disabled={activeSectionIndex === 0}
+                onClick={() =>
+                  setActiveSectionIndex((prev) => Math.max(0, prev - 1))
+                }
+                className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-border-control bg-action-secondary px-4 py-2.5 font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ArrowLeftIcon className="h-4 w-4" />
+                <span>{copy.previousSection}</span>
+              </button>
+              <button
+                type="button"
+                disabled={isNextDisabled}
+                onClick={() => {
+                  if (!isNextDisabled) {
+                    setActiveSectionIndex((prev) =>
+                      Math.min(sections.length - 1, prev + 1),
+                    );
+                  }
+                }}
+                className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-5 py-2.5 font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <span>{copy.nextSection}</span>
+                <ArrowRightIcon className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </section>
       </div>

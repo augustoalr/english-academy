@@ -143,6 +143,13 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
 - [ ] Corregir solo los errores y volver a fallar una 2.ª vez seguida `< 80 %`: comprobar que aparece el aviso empático recomendando repasar con los botones **Repasar explicación** (vuelve al inicio de la lección) y **Reiniciar práctica desde cero** (limpia borradores y desbloquea todas las tarjetas), sin impedir seguir corrigiendo si el estudiante lo prefiere.
 - [ ] Corregir los ejercicios pendientes hasta alcanzar `>= 80 %` (`Práctica superada`) y confirmar que `/review` (`ReviewCenterView`) y `/units/:unitId/assessment` (`UnitAssessmentView`) conservan intacto su comportamiento habitual.
 
+### 5. Requisito mínimo en pantalla para Aplicación guiada (`T-26`)
+- [ ] En una lección aún no completada (`L01`–`L05`), entrar a la sección **Aplicación guiada** (`production`) y comprobar que aparece el bloque **Requisitos para avanzar** con insignia **Pendiente para continuar**, contadores en vivo y que tanto **Siguiente** como **Cierre y reflexión** en el índice lateral están deshabilitados.
+- [ ] Probar escribir solo espacios o un texto corto (`< 20` caracteres o `< 4` palabras) y confirmar que el bloqueo se mantiene; luego escribir un borrador válido sin marcar todas las casillas de autoevaluación y comprobar que sigue bloqueado.
+- [ ] Volver a una sección anterior (por ejemplo Vocabulario o Explicación) y regresar a **Aplicación guiada**: confirmar que el borrador escrito y las casillas marcadas se conservan intactos.
+- [ ] Marcar todas las casillas de autoevaluación/rúbrica: verificar que la insignia cambia a **Lista para continuar** y se habilitan **Siguiente** y **Cierre y reflexión**.
+- [ ] En una lección ya completada (`Repasar lección`), comprobar que la navegación por **Aplicación guiada** y **Cierre y reflexión** es 100 % libre sin exigir volver a escribir el borrador.
+
 ## Registro de pruebas manuales
 
 | Fecha | Tarea | Paso | Esperado | Lo que vi | Resultado |

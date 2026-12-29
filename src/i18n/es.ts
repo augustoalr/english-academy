@@ -652,6 +652,18 @@ export const es = {
         selfAssessedBadge: 'Autoevaluación guiada',
         selfAssessedNotice:
           'Esta práctica es personal y no tiene calificación automática de IA.',
+        gateTitle: 'Requisitos para avanzar',
+        gateReadyBadge: 'Lista para continuar',
+        gatePendingBadge: 'Pendiente para continuar',
+        gateDraftLabel: 'Borrador:',
+        gateCharsUnit: 'caracteres',
+        gateWordsUnit: 'palabras',
+        gateChecklistLabel: 'Autoevaluación:',
+        gateChecklistUnit: 'criterios marcados',
+        gateStatusDone: 'Cumplido',
+        gateStatusPending: 'Pendiente',
+        lockedNextHint:
+          'Completa el borrador mínimo y marca todas las casillas de autoevaluación en Aplicación guiada para habilitar Siguiente.',
         requiredElementsTitle: 'Elementos recomendados:',
         draftLabel: 'Tu borrador en inglés',
         draftPlaceholder: 'Escribe aquí tu respuesta para practicar...',

@@ -7,9 +7,11 @@ import type {
   ExerciseSubmissionInput,
   SubmitAttemptResponse,
 } from '../../domain/exerciseAttempt';
-import type {
-  PriorExerciseAttemptSummary,
-  PublishedLessonExercise,
+import {
+  countProductionChecklistItems,
+  evaluateProductionSectionGate,
+  type PriorExerciseAttemptSummary,
+  type PublishedLessonExercise,
 } from '../../domain/lessonPlayer';
 import {
   computeRequiredCorrectExercisesCount,
@@ -75,6 +77,13 @@ export interface LessonSectionRendererProps {
   readonly onCompleteLesson: () => void;
   readonly onGoToPractice?: () => void;
   readonly onGoToExplanation?: () => void;
+  readonly productionDraft?: string;
+  readonly productionCheckedItems?: ReadonlySet<number>;
+  readonly onChangeProductionDraft?: (sectionId: string, value: string) => void;
+  readonly onToggleProductionCheck?: (
+    sectionId: string,
+    itemIndex: number,
+  ) => void;
   readonly onSubmitAttempt: (
     exerciseId: string,
     input: ExerciseSubmissionInput,
@@ -102,15 +111,50 @@ export function LessonSectionRenderer({
   onCompleteLesson,
   onGoToPractice,
   onGoToExplanation,
+  productionDraft,
+  productionCheckedItems,
+  onChangeProductionDraft,
+  onToggleProductionCheck,
   onSubmitAttempt,
   onNavigate,
 }: LessonSectionRendererProps) {
   const [showTranslations, setShowTranslations] = useState(false);
-  const [productionDraft, setProductionDraft] = useState('');
+  const [localProductionDraft, setLocalProductionDraft] = useState('');
   const [showModelResponse, setShowModelResponse] = useState(false);
-  const [checkedChecklistItems, setCheckedChecklistItems] = useState<
+  const [localCheckedChecklistItems, setLocalCheckedChecklistItems] = useState<
     ReadonlySet<number>
   >(new Set());
+
+  const effectiveProductionDraft = productionDraft ?? localProductionDraft;
+  const effectiveCheckedChecklistItems =
+    productionCheckedItems ?? localCheckedChecklistItems;
+
+  const handleProductionDraftChange = (sectionId: string, value: string) => {
+    if (onChangeProductionDraft) {
+      onChangeProductionDraft(sectionId, value);
+      return;
+    }
+    setLocalProductionDraft(value);
+  };
+
+  const handleProductionCheckToggle = (
+    sectionId: string,
+    itemIndex: number,
+  ) => {
+    if (onToggleProductionCheck) {
+      onToggleProductionCheck(sectionId, itemIndex);
+      return;
+    }
+    setLocalCheckedChecklistItems((prev) => {
+      const next = new Set(prev);
+      if (next.has(itemIndex)) {
+        next.delete(itemIndex);
+      } else {
+        next.add(itemIndex);
+      }
+      return next;
+    });
+  };
 
   const copy = es.catalog.lessonPlayer;
 
@@ -473,7 +517,15 @@ export function LessonSectionRenderer({
         />
       );
 
-    case 'production':
+    case 'production': {
+      const isLessonCompleted = lessonProgress?.status === 'completed';
+      const totalChecklistCount = countProductionChecklistItems(section);
+      const productionGate = evaluateProductionSectionGate({
+        draft: effectiveProductionDraft,
+        checkedIndices: effectiveCheckedChecklistItems,
+        totalChecklistCount,
+      });
+
       return (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -485,6 +537,71 @@ export function LessonSectionRenderer({
           <p className="rounded-control border border-border-subtle bg-surface-subtle p-3 text-ink-secondary ea-caption">
             {copy.production.selfAssessedNotice}
           </p>
+          {!isLessonCompleted ? (
+            <div
+              className={`space-y-2 rounded-control border p-4 ${
+                productionGate.isComplete
+                  ? 'border-border-success bg-surface-success'
+                  : 'border-border-subtle bg-surface-subtle'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-semibold text-ink-primary ea-caption break-words">
+                  {copy.production.gateTitle}
+                </p>
+                <StatusBadge
+                  label={
+                    productionGate.isComplete
+                      ? copy.production.gateReadyBadge
+                      : copy.production.gatePendingBadge
+                  }
+                  variant={productionGate.isComplete ? 'success' : 'warning'}
+                />
+              </div>
+              <ul className="space-y-1 text-ink-secondary ea-caption">
+                <li className="flex flex-wrap items-baseline justify-between gap-2 break-words">
+                  <span>
+                    <span className="font-semibold text-ink-primary">
+                      {copy.production.gateDraftLabel}{' '}
+                    </span>
+                    {`${productionGate.charCount}/${productionGate.minChars} ${copy.production.gateCharsUnit} · ${productionGate.wordCount}/${productionGate.minWords} ${copy.production.gateWordsUnit}`}
+                  </span>
+                  <span
+                    className={`font-semibold ${
+                      productionGate.hasEnoughText
+                        ? 'text-ink-success'
+                        : 'text-ink-warning'
+                    }`}
+                  >
+                    {productionGate.hasEnoughText
+                      ? copy.production.gateStatusDone
+                      : copy.production.gateStatusPending}
+                  </span>
+                </li>
+                {productionGate.totalChecklistCount > 0 ? (
+                  <li className="flex flex-wrap items-baseline justify-between gap-2 break-words">
+                    <span>
+                      <span className="font-semibold text-ink-primary">
+                        {copy.production.gateChecklistLabel}{' '}
+                      </span>
+                      {`${productionGate.checkedCount}/${productionGate.totalChecklistCount} ${copy.production.gateChecklistUnit}`}
+                    </span>
+                    <span
+                      className={`font-semibold ${
+                        productionGate.hasAllChecklistChecked
+                          ? 'text-ink-success'
+                          : 'text-ink-warning'
+                      }`}
+                    >
+                      {productionGate.hasAllChecklistChecked
+                        ? copy.production.gateStatusDone
+                        : copy.production.gateStatusPending}
+                    </span>
+                  </li>
+                ) : null}
+              </ul>
+            </div>
+          ) : null}
           <p className="text-ink-primary ea-body break-words">
             {section.task_es}
           </p>
@@ -509,8 +626,13 @@ export function LessonSectionRenderer({
               id={`prod-draft-${section.section_id}`}
               rows={3}
               lang="en"
-              value={productionDraft}
-              onChange={(event) => setProductionDraft(event.target.value)}
+              value={effectiveProductionDraft}
+              onChange={(event) =>
+                handleProductionDraftChange(
+                  section.section_id,
+                  event.target.value,
+                )
+              }
               placeholder={copy.production.draftPlaceholder}
               className="w-full rounded-control border border-border-control bg-surface-card p-3 font-example text-ink-primary ea-body"
             />
@@ -550,24 +672,19 @@ export function LessonSectionRenderer({
               </p>
               <ul className="space-y-2">
                 {section.self_assessment_checklist_es.map((item, index) => {
-                  const isChecked = checkedChecklistItems.has(index);
+                  const isChecked = effectiveCheckedChecklistItems.has(index);
                   return (
                     <li key={index}>
                       <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-border-subtle bg-surface-card p-3">
                         <input
                           type="checkbox"
                           checked={isChecked}
-                          onChange={() => {
-                            setCheckedChecklistItems((prev) => {
-                              const next = new Set(prev);
-                              if (next.has(index)) {
-                                next.delete(index);
-                              } else {
-                                next.add(index);
-                              }
-                              return next;
-                            });
-                          }}
+                          onChange={() =>
+                            handleProductionCheckToggle(
+                              section.section_id,
+                              index,
+                            )
+                          }
                           className="h-4 w-4 shrink-0"
                         />
                         <span className="text-ink-primary ea-caption break-words">
@@ -590,24 +707,19 @@ export function LessonSectionRenderer({
                 {section.rubric_self_assessment.map((rubricItem, index) => {
                   const itemKey =
                     (section.self_assessment_checklist_es?.length ?? 0) + index;
-                  const isChecked = checkedChecklistItems.has(itemKey);
+                  const isChecked = effectiveCheckedChecklistItems.has(itemKey);
                   return (
                     <li key={index}>
                       <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-control border border-border-subtle bg-surface-card p-3">
                         <input
                           type="checkbox"
                           checked={isChecked}
-                          onChange={() => {
-                            setCheckedChecklistItems((prev) => {
-                              const next = new Set(prev);
-                              if (next.has(itemKey)) {
-                                next.delete(itemKey);
-                              } else {
-                                next.add(itemKey);
-                              }
-                              return next;
-                            });
-                          }}
+                          onChange={() =>
+                            handleProductionCheckToggle(
+                              section.section_id,
+                              itemKey,
+                            )
+                          }
                           className="mt-1 h-4 w-4 shrink-0"
                         />
                         {typeof rubricItem === 'string' ? (
@@ -633,6 +745,7 @@ export function LessonSectionRenderer({
           ) : null}
         </div>
       );
+    }
 
     case 'lesson_review': {
       const isCompleted = lessonProgress?.status === 'completed';
