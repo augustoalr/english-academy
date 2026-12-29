@@ -277,28 +277,6 @@ describe('LessonPlayerView flows', () => {
       )
       .mockResolvedValueOnce(
         createSuccessResult({
-          attempt_id: '30000000-0000-4000-8000-000000000003',
-          exercise_version_id: EX02_UUID,
-          exercise_id: 'EX02',
-          content_version: 1,
-          is_correct: false,
-          outcome: 'incorrect',
-          score: 0,
-          max_score: 10,
-          normalized_response: 'are',
-          feedback_es: 'Sigue intentando.',
-          explanation_es: 'Con I usamos am.',
-          example_en: 'I am a student.',
-          review_tags: {
-            skill_tags: ['writing'],
-            grammar_tags: ['to_be'],
-            vocabulary_tags: ['student'],
-          },
-          correct_answer_display: null,
-        }),
-      )
-      .mockResolvedValueOnce(
-        createSuccessResult({
           attempt_id: '30000000-0000-4000-8000-000000000004',
           exercise_version_id: EX03_UUID,
           exercise_id: 'EX03',
@@ -317,6 +295,28 @@ describe('LessonPlayerView flows', () => {
             vocabulary_tags: ['nice'],
           },
           correct_answer_display: 'Nice to meet you',
+        }),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000003',
+          exercise_version_id: EX02_UUID,
+          exercise_id: 'EX02',
+          content_version: 1,
+          is_correct: false,
+          outcome: 'incorrect',
+          score: 0,
+          max_score: 10,
+          normalized_response: 'are',
+          feedback_es: 'Sigue intentando.',
+          explanation_es: 'Con I usamos am.',
+          example_en: 'I am a student.',
+          review_tags: {
+            skill_tags: ['writing'],
+            grammar_tags: ['to_be'],
+            vocabulary_tags: ['student'],
+          },
+          correct_answer_display: null,
         }),
       );
 
@@ -351,56 +351,60 @@ describe('LessonPlayerView flows', () => {
     expect(
       screen.getByText('Completa con el verbo correcto.'),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', {
+        name: es.catalog.lessonPlayer.practice.submitButton,
+      }),
+    ).toBeNull();
 
     // 1. Multiple Choice
     fireEvent.click(screen.getByRole('radio', { name: 'Hello' }));
-    const submitButtons = screen.getAllByRole('button', {
-      name: es.catalog.lessonPlayer.practice.submitButton,
-    });
-    fireEvent.click(submitButtons[0]!);
 
-    expect(await screen.findByText('¡Excelente!')).toBeInTheDocument();
-    expect(screen.getByText('Correcto')).toBeInTheDocument();
-    expect(screen.getByText('Hello es el saludo estándar.')).toBeInTheDocument();
-
-    // 2. Fill in the blank (2 incorrect attempts -> almost then review_point)
+    // 2. Fill in the blank (1st incorrect attempt -> almost)
     const input = screen.getByLabelText(
       es.catalog.lessonPlayer.practice.fillBlankLabel,
     );
     fireEvent.change(input, { target: { value: 'is' } });
-    fireEvent.click(submitButtons[1]!);
 
+    // 3. Word ordering (100% by buttons)
+    fireEvent.click(screen.getByRole('button', { name: 'Nice' }));
+    fireEvent.click(screen.getByRole('button', { name: 'to' }));
+    fireEvent.click(screen.getByRole('button', { name: 'meet' }));
+    fireEvent.click(screen.getByRole('button', { name: 'you' }));
+
+    // Submit entire practice batch
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.submitAllButton,
+      }),
+    );
+
+    expect(await screen.findByText('¡Excelente!')).toBeInTheDocument();
+    expect(screen.getByText('Hello es el saludo estándar.')).toBeInTheDocument();
     expect(
-      await screen.findByText(
-        es.catalog.lessonPlayer.practice.feedbackTones.almost,
-      ),
+      screen.getByText(es.catalog.lessonPlayer.practice.feedbackTones.almost),
     ).toBeInTheDocument();
+    expect(screen.getByText('¡Orden perfecto!')).toBeInTheDocument();
+    expect(submitAttemptMock).toHaveBeenNthCalledWith(3, {
+      exerciseVersionId: EX03_UUID,
+      exerciseType: 'word_ordering',
+      response: { ordered_tokens: ['Nice', 'to', 'meet', 'you'] },
+    });
 
+    // 2nd incorrect attempt on EX02 -> review_point (without re-submitting EX01/EX03)
     fireEvent.change(input, { target: { value: 'are' } });
-    fireEvent.click(submitButtons[1]!);
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.submitCorrectionsButton,
+      }),
+    );
 
     expect(
       await screen.findByText(
         es.catalog.lessonPlayer.practice.feedbackTones.review_point,
       ),
     ).toBeInTheDocument();
-
-    // 3. Word ordering (100% by buttons)
-    expect(submitButtons[2]).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Nice' }));
-    fireEvent.click(screen.getByRole('button', { name: 'to' }));
-    fireEvent.click(screen.getByRole('button', { name: 'meet' }));
-    fireEvent.click(screen.getByRole('button', { name: 'you' }));
-
-    expect(submitButtons[2]).toBeEnabled();
-    fireEvent.click(submitButtons[2]!);
-
-    expect(await screen.findByText('¡Orden perfecto!')).toBeInTheDocument();
-    expect(submitAttemptMock).toHaveBeenLastCalledWith({
-      exerciseVersionId: EX03_UUID,
-      exerciseType: 'word_ordering',
-      response: { ordered_tokens: ['Nice', 'to', 'meet', 'you'] },
-    });
+    expect(submitAttemptMock).toHaveBeenCalledTimes(4);
   });
 
   it('shows error state with Retry button on network failure and recovers', async () => {
@@ -1053,17 +1057,18 @@ describe('LessonPlayerView flows', () => {
     ).toBeInTheDocument();
     expect(document.querySelectorAll('audio')).toHaveLength(0);
 
-    // 3. Practice section: all 5 new exercise types
+    // 3. Practice section: all 5 new exercise types in batch mode
     fireEvent.click(
       screen.getByRole('button', {
         name: es.catalog.lessonPlayer.nextSection,
       }),
     );
 
-    const submitButtons = screen.getAllByRole('button', {
-      name: es.catalog.lessonPlayer.practice.submitButton,
-    });
-    expect(submitButtons).toHaveLength(5);
+    expect(
+      screen.queryByRole('button', {
+        name: es.catalog.lessonPlayer.practice.submitButton,
+      }),
+    ).toBeNull();
 
     // 3a. Matching
     fireEvent.change(screen.getByLabelText('Where are you from?'), {
@@ -1071,15 +1076,6 @@ describe('LessonPlayerView flows', () => {
     });
     fireEvent.change(screen.getByLabelText('Nice to meet you.'), {
       target: { value: 'R1' },
-    });
-    fireEvent.click(submitButtons[0]!);
-    expect(
-      await screen.findByText('¡Emparejamiento correcto!'),
-    ).toBeInTheDocument();
-    expect(submitAttemptMock).toHaveBeenNthCalledWith(1, {
-      exerciseVersionId: EX_MATCH_UUID,
-      exerciseType: 'matching',
-      response: { pairs: { L1: 'R2', L2: 'R1' } },
     });
 
     // 3b. Sentence transformation
@@ -1089,15 +1085,6 @@ describe('LessonPlayerView flows', () => {
       ),
       { target: { value: "She isn't a designer." } },
     );
-    fireEvent.click(submitButtons[1]!);
-    expect(
-      await screen.findByText('¡Transformación correcta!'),
-    ).toBeInTheDocument();
-    expect(submitAttemptMock).toHaveBeenNthCalledWith(2, {
-      exerciseVersionId: EX_TRANS_UUID,
-      exerciseType: 'sentence_transformation',
-      response: { text: "She isn't a designer." },
-    });
 
     // 3c. Short answer
     fireEvent.change(
@@ -1106,15 +1093,6 @@ describe('LessonPlayerView flows', () => {
       ),
       { target: { value: "No, she isn't." } },
     );
-    fireEvent.click(submitButtons[2]!);
-    expect(
-      await screen.findByText('¡Respuesta corta correcta!'),
-    ).toBeInTheDocument();
-    expect(submitAttemptMock).toHaveBeenNthCalledWith(3, {
-      exerciseVersionId: EX_SHORT_UUID,
-      exerciseType: 'short_answer',
-      response: { text: "No, she isn't." },
-    });
 
     // 3d. Reading comprehension (correct -> shows evidence_span_display)
     expect(
@@ -1126,19 +1104,6 @@ describe('LessonPlayerView flows', () => {
     fireEvent.click(
       screen.getByRole('radio', { name: 'He is an architect.' }),
     );
-    fireEvent.click(submitButtons[3]!);
-    expect(
-      await screen.findByText('¡Comprensión lectora correcta!'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(es.catalog.lessonPlayer.practice.evidenceSpanLabel),
-    ).toBeInTheDocument();
-    expect(screen.getByText("“I'm an architect.”")).toBeInTheDocument();
-    expect(submitAttemptMock).toHaveBeenNthCalledWith(4, {
-      exerciseVersionId: EX_READ_UUID,
-      exerciseType: 'reading_comprehension',
-      response: { selected_option_id: 'b' },
-    });
 
     // 3e. True/False (incorrect -> does NOT add another evidence_span_display)
     expect(
@@ -1147,13 +1112,50 @@ describe('LessonPlayerView flows', () => {
       ),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: 'True (Verdadero)' }));
-    fireEvent.click(submitButtons[4]!);
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.submitAllButton,
+      }),
+    );
+
     expect(
-      await screen.findByText('Revisa el Post 2 sobre Mei.'),
+      await screen.findByText('¡Emparejamiento correcto!'),
     ).toBeInTheDocument();
+    expect(screen.getByText('¡Transformación correcta!')).toBeInTheDocument();
+    expect(screen.getByText('¡Respuesta corta correcta!')).toBeInTheDocument();
+    expect(
+      screen.getByText('¡Comprensión lectora correcta!'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(es.catalog.lessonPlayer.practice.evidenceSpanLabel),
+    ).toBeInTheDocument();
+    expect(screen.getByText("“I'm an architect.”")).toBeInTheDocument();
+    expect(screen.getByText('Revisa el Post 2 sobre Mei.')).toBeInTheDocument();
     expect(
       screen.getAllByText(es.catalog.lessonPlayer.practice.evidenceSpanLabel),
     ).toHaveLength(1);
+
+    expect(submitAttemptMock).toHaveBeenNthCalledWith(1, {
+      exerciseVersionId: EX_MATCH_UUID,
+      exerciseType: 'matching',
+      response: { pairs: { L1: 'R2', L2: 'R1' } },
+    });
+    expect(submitAttemptMock).toHaveBeenNthCalledWith(2, {
+      exerciseVersionId: EX_TRANS_UUID,
+      exerciseType: 'sentence_transformation',
+      response: { text: "She isn't a designer." },
+    });
+    expect(submitAttemptMock).toHaveBeenNthCalledWith(3, {
+      exerciseVersionId: EX_SHORT_UUID,
+      exerciseType: 'short_answer',
+      response: { text: "No, she isn't." },
+    });
+    expect(submitAttemptMock).toHaveBeenNthCalledWith(4, {
+      exerciseVersionId: EX_READ_UUID,
+      exerciseType: 'reading_comprehension',
+      response: { selected_option_id: 'b' },
+    });
     expect(submitAttemptMock).toHaveBeenNthCalledWith(5, {
       exerciseVersionId: EX_TF_UUID,
       exerciseType: 'true_false',
@@ -1413,17 +1415,19 @@ describe('LessonPlayerView flows', () => {
       screen.getByRole('heading', { name: 'Práctica guiada' }),
     ).toBeInTheDocument();
 
-    // Corregir EX02 en práctica -> actualiza contador de aciertos y limpia el error previo
+    // Corregir EX02 en práctica (EX01 y EX03 ya están bloqueadas como Acertada) -> actualiza contador y limpia error
     const input = screen.getByLabelText(
       es.catalog.lessonPlayer.practice.fillBlankLabel,
     );
     fireEvent.change(input, { target: { value: 'am' } });
-    const submitButtons = screen.getAllByRole('button', {
-      name: es.catalog.lessonPlayer.practice.submitButton,
-    });
-    fireEvent.click(submitButtons[1]!);
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.submitCorrectionsButton,
+      }),
+    );
 
     expect(await screen.findByText('¡Correcto con I am!')).toBeInTheDocument();
+    expect(submitAttemptMock).toHaveBeenCalledTimes(1);
 
     // Volver al cierre: contador ahora marca 3 de 3, error limpiado y finalización exitosa
     fireEvent.click(
@@ -1507,5 +1511,505 @@ describe('LessonPlayerView flows', () => {
         `${es.catalog.lessonPlayer.review.correctProgressCountPrefix} 0 ${es.catalog.lessonPlayer.review.progressCountOf} 3 (${es.catalog.lessonPlayer.review.minAccuracyRequirementPrefix} 3 · 80 % ${es.catalog.lessonPlayer.review.minAccuracyRequirementSuffix})`,
       ),
     ).toBeInTheDocument();
+  });
+
+  it('validates missing exercises locally before calling submitAttempt (T-25)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L01');
+    const submitAttemptMock = vi.fn<ExerciseAttemptService['submitAttempt']>();
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () =>
+            createSuccessResult(createSampleLoadedLesson()),
+        }}
+        exerciseAttemptService={{ submitAttempt: submitAttemptMock }}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: '¡Hola! Saludos' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.nextSection,
+      }),
+    );
+
+    // Responder solo el 1.er ejercicio y pulsar "Revisar respuestas"
+    fireEvent.click(screen.getByRole('radio', { name: 'Hello' }));
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.submitAllButton,
+      }),
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      `${es.catalog.lessonPlayer.practice.batch.missingValidationPrefix} 2 ${es.catalog.lessonPlayer.practice.batch.missingValidationPlural}`,
+    );
+    expect(submitAttemptMock).not.toHaveBeenCalled();
+  });
+
+  it('locks correct exercises and submits only failed exercises on correction round until passing >= 80 % (T-25)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L01');
+    const submitAttemptMock = vi
+      .fn<ExerciseAttemptService['submitAttempt']>()
+      // Ronda 1: EX01 correcto, EX02 incorrecto, EX03 incorrecto (1/3 < 80 %)
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000501',
+          exercise_version_id: EX01_UUID,
+          exercise_id: 'EX01',
+          content_version: 1,
+          is_correct: true,
+          outcome: 'correct',
+          score: 10,
+          max_score: 10,
+          normalized_response: 'a',
+          feedback_es: '¡Saludo correcto!',
+          explanation_es: 'Hello es el saludo estándar.',
+          example_en: 'Hello, I am Ana.',
+          review_tags: {
+            skill_tags: ['reading'],
+            grammar_tags: ['greetings'],
+            vocabulary_tags: ['hello'],
+          },
+          correct_answer_display: 'Hello',
+        }),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000502',
+          exercise_version_id: EX02_UUID,
+          exercise_id: 'EX02',
+          content_version: 1,
+          is_correct: false,
+          outcome: 'incorrect',
+          score: 0,
+          max_score: 10,
+          normalized_response: 'is',
+          feedback_es: 'Revisa el verbo para I.',
+          explanation_es: 'Con I usamos am.',
+          example_en: 'I am a student.',
+          review_tags: {
+            skill_tags: ['writing'],
+            grammar_tags: ['to_be'],
+            vocabulary_tags: ['student'],
+          },
+          correct_answer_display: null,
+        }),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000503',
+          exercise_version_id: EX03_UUID,
+          exercise_id: 'EX03',
+          content_version: 1,
+          is_correct: false,
+          outcome: 'incorrect',
+          score: 0,
+          max_score: 10,
+          normalized_response: 'you meet to Nice',
+          feedback_es: 'Revisa el orden de la frase.',
+          explanation_es: 'El orden natural es Nice to meet you.',
+          example_en: 'Nice to meet you, Ana.',
+          review_tags: {
+            skill_tags: ['writing'],
+            grammar_tags: ['greetings'],
+            vocabulary_tags: ['nice'],
+          },
+          correct_answer_display: null,
+        }),
+      )
+      // Ronda 2 (solo EX02 y EX03): ambos correctos (3/3 >= 80 %)
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000504',
+          exercise_version_id: EX02_UUID,
+          exercise_id: 'EX02',
+          content_version: 1,
+          is_correct: true,
+          outcome: 'correct',
+          score: 10,
+          max_score: 10,
+          normalized_response: 'am',
+          feedback_es: '¡Correcto con I am!',
+          explanation_es: 'Con I usamos am.',
+          example_en: 'I am a student.',
+          review_tags: {
+            skill_tags: ['writing'],
+            grammar_tags: ['to_be'],
+            vocabulary_tags: ['student'],
+          },
+          correct_answer_display: 'am',
+        }),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000505',
+          exercise_version_id: EX03_UUID,
+          exercise_id: 'EX03',
+          content_version: 1,
+          is_correct: true,
+          outcome: 'correct',
+          score: 10,
+          max_score: 10,
+          normalized_response: 'Nice to meet you',
+          feedback_es: '¡Orden perfecto!',
+          explanation_es: 'El orden natural es Nice to meet you.',
+          example_en: 'Nice to meet you, Ana.',
+          review_tags: {
+            skill_tags: ['writing'],
+            grammar_tags: ['greetings'],
+            vocabulary_tags: ['nice'],
+          },
+          correct_answer_display: 'Nice to meet you',
+        }),
+      );
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () =>
+            createSuccessResult(createSampleLoadedLesson()),
+        }}
+        exerciseAttemptService={{ submitAttempt: submitAttemptMock }}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: '¡Hola! Saludos' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.nextSection,
+      }),
+    );
+
+    // Ronda 1: responder los 3
+    fireEvent.click(screen.getByRole('radio', { name: 'Hello' }));
+    const fitbInput = screen.getByLabelText(
+      es.catalog.lessonPlayer.practice.fillBlankLabel,
+    );
+    fireEvent.change(fitbInput, { target: { value: 'is' } });
+    fireEvent.click(screen.getByRole('button', { name: 'you' }));
+    fireEvent.click(screen.getByRole('button', { name: 'meet' }));
+    fireEvent.click(screen.getByRole('button', { name: 'to' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nice' }));
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.submitAllButton,
+      }),
+    );
+
+    expect(
+      await screen.findByText(
+        es.catalog.lessonPlayer.practice.batch.firstFailBadge,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByText(
+        es.catalog.lessonPlayer.practice.batch.lockedCorrectBadge,
+      ),
+    ).toHaveLength(1);
+    expect(screen.getByRole('radio', { name: 'Hello' })).toBeDisabled();
+    expect(submitAttemptMock).toHaveBeenCalledTimes(3);
+
+    // Ronda 2: corregir solo EX02 y EX03
+    fireEvent.change(fitbInput, { target: { value: 'am' } });
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.wordOrderingClear,
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Nice' }));
+    fireEvent.click(screen.getByRole('button', { name: 'to' }));
+    fireEvent.click(screen.getByRole('button', { name: 'meet' }));
+    fireEvent.click(screen.getByRole('button', { name: 'you' }));
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.submitCorrectionsButton,
+      }),
+    );
+
+    expect(
+      await screen.findByText(
+        es.catalog.lessonPlayer.practice.batch.passedBadge,
+      ),
+    ).toBeInTheDocument();
+    expect(submitAttemptMock).toHaveBeenCalledTimes(5);
+    expect(submitAttemptMock).toHaveBeenNthCalledWith(4, {
+      exerciseVersionId: EX02_UUID,
+      exerciseType: 'fill_in_the_blank',
+      response: { text: 'am' },
+    });
+    expect(submitAttemptMock).toHaveBeenNthCalledWith(5, {
+      exerciseVersionId: EX03_UUID,
+      exerciseType: 'word_ordering',
+      response: { ordered_tokens: ['Nice', 'to', 'meet', 'you'] },
+    });
+  });
+
+  it('shows empathetic recommendation after 2 consecutive failed rounds (< 80 %) with restart and go-to-explanation actions (T-25 Option A)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L01');
+
+    const incorrectResult = (
+      attemptId: string,
+      exerciseVersionId: string,
+      exerciseId: string,
+    ) =>
+      createSuccessResult({
+        attempt_id: attemptId,
+        exercise_version_id: exerciseVersionId,
+        exercise_id: exerciseId,
+        content_version: 1,
+        is_correct: false,
+        outcome: 'incorrect' as const,
+        score: 0,
+        max_score: 10,
+        normalized_response: 'wrong',
+        feedback_es: 'Intenta de nuevo.',
+        explanation_es: 'Revisa la explicación de la lección.',
+        example_en: 'Hello, I am Ana.',
+        review_tags: {
+          skill_tags: ['reading'],
+          grammar_tags: ['greetings'],
+          vocabulary_tags: ['hello'],
+        },
+        correct_answer_display: null,
+      });
+
+    const submitAttemptMock = vi
+      .fn<ExerciseAttemptService['submitAttempt']>()
+      // Ronda 1: 3 fallos
+      .mockResolvedValueOnce(
+        incorrectResult(
+          '30000000-0000-4000-8000-000000000601',
+          EX01_UUID,
+          'EX01',
+        ),
+      )
+      .mockResolvedValueOnce(
+        incorrectResult(
+          '30000000-0000-4000-8000-000000000602',
+          EX02_UUID,
+          'EX02',
+        ),
+      )
+      .mockResolvedValueOnce(
+        incorrectResult(
+          '30000000-0000-4000-8000-000000000603',
+          EX03_UUID,
+          'EX03',
+        ),
+      )
+      // Ronda 2: 3 fallos -> 2 fallos seguidos (< 80 %)
+      .mockResolvedValueOnce(
+        incorrectResult(
+          '30000000-0000-4000-8000-000000000604',
+          EX01_UUID,
+          'EX01',
+        ),
+      )
+      .mockResolvedValueOnce(
+        incorrectResult(
+          '30000000-0000-4000-8000-000000000605',
+          EX02_UUID,
+          'EX02',
+        ),
+      )
+      .mockResolvedValueOnce(
+        incorrectResult(
+          '30000000-0000-4000-8000-000000000606',
+          EX03_UUID,
+          'EX03',
+        ),
+      );
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () =>
+            createSuccessResult(createSampleLoadedLesson()),
+        }}
+        exerciseAttemptService={{ submitAttempt: submitAttemptMock }}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: '¡Hola! Saludos' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.nextSection,
+      }),
+    );
+
+    // Completar los 3 ejercicios con respuestas incorrectas
+    fireEvent.click(screen.getByRole('radio', { name: 'Goodbye' }));
+    const fitbInput = screen.getByLabelText(
+      es.catalog.lessonPlayer.practice.fillBlankLabel,
+    );
+    fireEvent.change(fitbInput, { target: { value: 'is' } });
+    fireEvent.click(screen.getByRole('button', { name: 'you' }));
+    fireEvent.click(screen.getByRole('button', { name: 'meet' }));
+    fireEvent.click(screen.getByRole('button', { name: 'to' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nice' }));
+
+    // Ronda 1 fallida -> todavía NO muestra recomendación de reinicio
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.submitAllButton,
+      }),
+    );
+    expect(
+      await screen.findByText(
+        es.catalog.lessonPlayer.practice.batch.firstFailBadge,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        es.catalog.lessonPlayer.practice.batch.secondFailTitle,
+      ),
+    ).toBeNull();
+
+    // Ronda 2 fallida -> aparece aviso empático Opción A (sin bloquear)
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.submitAllButton,
+      }),
+    );
+    expect(
+      await screen.findByText(
+        es.catalog.lessonPlayer.practice.batch.secondFailTitle,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.submitAllButton,
+      }),
+    ).toBeEnabled();
+
+    // Probar "Repasar explicación" -> vuelve a sección 1 (Objetivos)
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.goToExplanationButton,
+      }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Objetivos de la lección' }),
+    ).toBeInTheDocument();
+
+    // Volver a práctica, repetir 2 fallos para probar "Reiniciar práctica desde cero"
+    submitAttemptMock
+      .mockResolvedValueOnce(
+        incorrectResult(
+          '30000000-0000-4000-8000-000000000607',
+          EX01_UUID,
+          'EX01',
+        ),
+      )
+      .mockResolvedValueOnce(
+        incorrectResult(
+          '30000000-0000-4000-8000-000000000608',
+          EX02_UUID,
+          'EX02',
+        ),
+      )
+      .mockResolvedValueOnce(
+        incorrectResult(
+          '30000000-0000-4000-8000-000000000609',
+          EX03_UUID,
+          'EX03',
+        ),
+      )
+      .mockResolvedValueOnce(
+        incorrectResult(
+          '30000000-0000-4000-8000-000000000610',
+          EX01_UUID,
+          'EX01',
+        ),
+      )
+      .mockResolvedValueOnce(
+        incorrectResult(
+          '30000000-0000-4000-8000-000000000611',
+          EX02_UUID,
+          'EX02',
+        ),
+      )
+      .mockResolvedValueOnce(
+        incorrectResult(
+          '30000000-0000-4000-8000-000000000612',
+          EX03_UUID,
+          'EX03',
+        ),
+      );
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.nextSection,
+      }),
+    );
+    fireEvent.click(screen.getByRole('radio', { name: 'Goodbye' }));
+    fireEvent.change(
+      screen.getByLabelText(es.catalog.lessonPlayer.practice.fillBlankLabel),
+      { target: { value: 'is' } },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'you' }));
+    fireEvent.click(screen.getByRole('button', { name: 'meet' }));
+    fireEvent.click(screen.getByRole('button', { name: 'to' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nice' }));
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.submitAllButton,
+      }),
+    );
+    expect(
+      await screen.findByText(
+        es.catalog.lessonPlayer.practice.batch.firstFailBadge,
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.submitAllButton,
+      }),
+    );
+    expect(
+      await screen.findByText(
+        es.catalog.lessonPlayer.practice.batch.secondFailTitle,
+      ),
+    ).toBeInTheDocument();
+
+    // Pulsar "Reiniciar práctica desde cero" limpia el estado y borradores
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.practice.batch.restartPracticeButton,
+      }),
+    );
+    expect(
+      screen.queryByText(
+        es.catalog.lessonPlayer.practice.batch.secondFailTitle,
+      ),
+    ).toBeNull();
+    expect(
+      screen.getByLabelText(es.catalog.lessonPlayer.practice.fillBlankLabel),
+    ).toHaveValue('');
+    expect(screen.getByRole('radio', { name: 'Goodbye' })).not.toBeChecked();
   });
 });
