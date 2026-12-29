@@ -1,13 +1,15 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-29 09:05 (+04:00) por Manager
+Última actualización: 2026-12-29 09:48 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
 - Recién liberada y etiquetada: **Fase 4 (`v0.4.0`)** validada por Augusto (`PASÓ`) y etiquetada como `v0.4.0` (`package.json` en `0.4.0`, commit `b0be098`).
 - Recién validadas por Augusto (`PASÓ`): `T-24` (`#68`, `5a00f6d`) y `T-25` (`#71`, `848f764`).
-- En curso (**decisión de producto Opción A aprobada por Augusto, modo automático con subagentes**): `T-26` — Requisito mínimo en pantalla para avanzar en *Aplicación guiada* (`production`: borrador `>= 20` caracteres y `>= 4` palabras + casillas de autoevaluación, conservando borrador al navegar atrás y repaso libre en lecciones completadas; 0 cambios BD). Prompt guardado en `docs/prompts/T-26.md`.
-- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
+- Recién fusionada y desplegada (`T-26`, `#74`, `a64934e` — **26/26 CI verde a la primera**): requisito mínimo en pantalla en *Aplicación guiada* (`production`: borrador `>= 20` caracteres limpios y `>= 4` palabras + casillas de autoevaluación, conservando borrador al navegar atrás y repaso libre en lecciones ya completadas; 0 cambios BD).
+- Pendiente del humano:
+  1. Probar `T-26` en `https://english-academy-9xa.pages.dev` (`PASÓ` / `FALLÓ`) y elegir el siguiente bloque de producto.
+  2. Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -58,7 +60,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 |---|---|---|---|---|---|---|---|---|---|---|
 | T-24 Acierto mínimo (`>= 80 %`) en `complete_lesson` | Subagente Coder T-24 | `t-24-acierto-minimo-leccion` | local | #68 | ✅ Fusionada | 2026-12-29 | `5a00f6d` | 1 | 0 | `[DELICADA]` Prompt `APTO` y PR `APROBADO` a la 1.ª ronda; aplicada en `english-academy-dev` (`DEPLOY OK`, 2 filas históricas intactas, 0 alertas nuevas) |
 | T-25 Práctica en bloque, corrección de errores y aviso 2 fallos | Subagente Coder T-25 | `t-25-practica-en-bloque` | local | #71 | ✅ Fusionada | 2026-12-29 | `848f764` | 1 | 0 | CI verde a la primera; `practiceSession.ts` + `PracticeBatchSection.tsx` (0 cambios BD, `PASÓ` validado por Augusto) |
-| T-26 Requisito mínimo en Aplicación guiada (`production`) | Subagente Coder T-26 | `t-26-produccion-guiada` | local | — | 🛠️ En curso | 2026-12-29 | | | | Prompt guardado en `docs/prompts/T-26.md`; 0 cambios BD (Opción A aprobada por Augusto) |
+| T-26 Requisito mínimo en Aplicación guiada (`production`) | Subagente Coder T-26 | `t-26-produccion-guiada` | local | #74 | ✅ Fusionada | 2026-12-29 | `a64934e` | 1 | 0 | CI verde a la primera; `evaluateProductionSectionGate`, estado elevado y repaso libre (0 cambios BD, Opción A) |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
@@ -78,4 +80,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 11
-- CI verde al primer intento: 25 / 25 · Lecciones anotadas: 25
+- CI verde al primer intento: 26 / 26 · Lecciones anotadas: 26

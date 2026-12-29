@@ -326,4 +326,4 @@ Decisión de producto aprobada por Augusto (2026-12-29, Opción A): impedir que 
   - [ ] `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-25
 - Marca: —
-- Estado: 🛠️
+- Estado: ✅ (`a64934e`)
