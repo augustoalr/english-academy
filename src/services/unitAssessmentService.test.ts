@@ -381,4 +381,180 @@ describe('unitAssessmentService', () => {
     const okRes = await service.submitUnitAssessment(validInput);
     expect(okRes).toEqual(createSuccessResult(okPayload));
   });
+
+  it('resuelve modo placement en getUnitAssessmentForUnit (desbloqueado, LEVEL_LOCKED, PLACEMENT_NOT_AVAILABLE) y despacha submit_level_placement_assessment (T-27)', async () => {
+    const levelRules = [
+      {
+        level_id: 'A2',
+        prerequisite_level_id: 'A1',
+        required_assessment_id: 'A1-U01-ASSESS',
+      },
+      {
+        level_id: 'B1',
+        prerequisite_level_id: 'A2',
+        required_assessment_id: 'A2-U01-ASSESS',
+      },
+    ];
+
+    // 1. Placement A1-U01-ASSESS (para desbloquear A2): desbloqueado aunque 0/5 lecciones completadas y resuelve placementTargetUnitId=A2-U01
+    const placementA1Tables = {
+      unit_assessments: createChainMock({
+        data: {
+          id: 'A1-U01-ASSESS',
+          unit_id: 'A1-U01',
+          current_published_version_id: VERSION_ID,
+          status: 'published',
+        },
+        error: null,
+      }),
+      assessment_versions: createChainMock({
+        data: SAMPLE_VERSION_ROW,
+        error: null,
+      }),
+      assessment_items: createChainMock({
+        data: [SAMPLE_ITEM_ROW],
+        error: null,
+      }),
+      lessons: createChainMock({ data: [{ id: 'A1-U01-L01' }], error: null }),
+      lesson_progress: createChainMock({ data: [], error: null }),
+      assessment_attempts: createChainMock({ data: [], error: null }),
+      level_prerequisites: createChainMock({ data: levelRules, error: null }),
+      units: createChainMock({
+        data: [{ id: 'A2-U01', sort_order: 1, level_id: 'A2' }],
+        error: null,
+      }),
+    };
+
+    const a1Service = createUnitAssessmentService(
+      createWrapper({
+        from: vi.fn(
+          (table: string) =>
+            placementA1Tables[table as keyof typeof placementA1Tables].builder,
+        ),
+      }),
+    );
+    const a1Placement = await a1Service.getUnitAssessmentForUnit(
+      'A1-U01',
+      USER_ID,
+      'placement',
+    );
+    expect(a1Placement.ok).toBe(true);
+    if (a1Placement.ok) {
+      expect(a1Placement.data.mode).toBe('placement');
+      expect(a1Placement.data.isUnlocked).toBe(true);
+      expect(a1Placement.data.placementTargetLevelId).toBe('A2');
+      expect(a1Placement.data.placementTargetUnitId).toBe('A2-U01');
+      expect(a1Placement.data.placementPrerequisiteLevelId).toBe('A1');
+      expect(a1Placement.data.placementLockReason).toBeNull();
+    }
+
+    // 2. Placement A2-U01-ASSESS sin aprobar A1 -> LEVEL_LOCKED
+    const placementA2Tables = {
+      ...placementA1Tables,
+      unit_assessments: createChainMock({
+        data: {
+          id: 'A2-U01-ASSESS',
+          unit_id: 'A2-U01',
+          current_published_version_id: VERSION_ID,
+          status: 'published',
+        },
+        error: null,
+      }),
+      assessment_versions: createChainMock({
+        data: { ...SAMPLE_VERSION_ROW, assessment_id: 'A2-U01-ASSESS' },
+        error: null,
+      }),
+      units: createChainMock({
+        data: [{ id: 'B1-U01', sort_order: 1, level_id: 'B1' }],
+        error: null,
+      }),
+    };
+    const a2Service = createUnitAssessmentService(
+      createWrapper({
+        from: vi.fn(
+          (table: string) =>
+            placementA2Tables[table as keyof typeof placementA2Tables].builder,
+        ),
+      }),
+    );
+    const a2PlacementLocked = await a2Service.getUnitAssessmentForUnit(
+      'A2-U01',
+      USER_ID,
+      'placement',
+    );
+    expect(a2PlacementLocked.ok).toBe(true);
+    if (a2PlacementLocked.ok) {
+      expect(a2PlacementLocked.data.isUnlocked).toBe(false);
+      expect(a2PlacementLocked.data.placementTargetLevelId).toBe('B1');
+      expect(a2PlacementLocked.data.placementPrerequisiteLevelId).toBe('A2');
+      expect(a2PlacementLocked.data.placementLockReason).toBe('LEVEL_LOCKED');
+    }
+
+    // 3. Placement B1-U01-ASSESS (sin regla en level_prerequisites) -> PLACEMENT_NOT_AVAILABLE
+    const placementB1Tables = {
+      ...placementA1Tables,
+      unit_assessments: createChainMock({
+        data: {
+          id: 'B1-U01-ASSESS',
+          unit_id: 'B1-U01',
+          current_published_version_id: VERSION_ID,
+          status: 'published',
+        },
+        error: null,
+      }),
+      assessment_versions: createChainMock({
+        data: { ...SAMPLE_VERSION_ROW, assessment_id: 'B1-U01-ASSESS' },
+        error: null,
+      }),
+    };
+    const b1Service = createUnitAssessmentService(
+      createWrapper({
+        from: vi.fn(
+          (table: string) =>
+            placementB1Tables[table as keyof typeof placementB1Tables].builder,
+        ),
+      }),
+    );
+    const b1PlacementUnavailable = await b1Service.getUnitAssessmentForUnit(
+      'B1-U01',
+      USER_ID,
+      'placement',
+    );
+    expect(b1PlacementUnavailable.ok).toBe(true);
+    if (b1PlacementUnavailable.ok) {
+      expect(b1PlacementUnavailable.data.isUnlocked).toBe(false);
+      expect(b1PlacementUnavailable.data.placementLockReason).toBe(
+        'PLACEMENT_NOT_AVAILABLE',
+      );
+    }
+
+    // 4. submitUnitAssessment con mode='placement' invoca submit_level_placement_assessment y mapea LEVEL_LOCKED / PLACEMENT_NOT_AVAILABLE
+    const rpc = vi.fn();
+    const submitService = createUnitAssessmentService(createWrapper({ rpc }));
+    const placementInput = {
+      assessmentVersionId: VERSION_ID,
+      responses: { 'A1-U01-ASSESS-Q01': { selected_option_id: 'b' } },
+      mode: 'placement' as const,
+    };
+
+    rpc.mockResolvedValueOnce({
+      data: null,
+      error: { code: 'P0001', hint: 'LEVEL_LOCKED' },
+    });
+    expect(await submitService.submitUnitAssessment(placementInput)).toEqual(
+      createErrorResult('LEVEL_LOCKED', false),
+    );
+    expect(rpc).toHaveBeenLastCalledWith('submit_level_placement_assessment', {
+      p_assessment_version_id: VERSION_ID,
+      p_responses: placementInput.responses,
+    });
+
+    rpc.mockResolvedValueOnce({
+      data: null,
+      error: { code: 'P0001', hint: 'PLACEMENT_NOT_AVAILABLE' },
+    });
+    expect(await submitService.submitUnitAssessment(placementInput)).toEqual(
+      createErrorResult('PLACEMENT_NOT_AVAILABLE', false),
+    );
+  });
 });

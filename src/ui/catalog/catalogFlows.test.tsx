@@ -743,4 +743,176 @@ describe('Flujos de Dashboard y Catálogo A1-U01 (T-06)', () => {
       expect(b1UnitNav).toHaveAttribute('aria-current', 'page');
     });
   });
+
+  it('muestra candado accesible en LevelSelectorBar, tarjeta Nivel bloqueado con examen de salto en Dashboard y banner de nivel bloqueado en UnitDetailView (T-27)', async () => {
+    const navigation = createMemoryNavigationAdapter('/');
+    const a1Unit = {
+      id: 'A1-U01',
+      levelId: 'A1' as const,
+      sortOrder: 1,
+      titleEn: 'Introductions',
+      titleEs: 'Presentaciones y saludos',
+      summaryEs: 'Saludos básicos.',
+      publishedLessonsCount: 5,
+      completedLessonsCount: 0,
+    };
+    const a2Unit = {
+      id: 'A2-U01',
+      levelId: 'A2' as const,
+      sortOrder: 1,
+      titleEn: 'Past Experiences',
+      titleEs: 'Experiencias pasadas',
+      summaryEs: 'Relata experiencias en pasado.',
+      publishedLessonsCount: 5,
+      completedLessonsCount: 0,
+    };
+    const b1Unit = {
+      id: 'B1-U01',
+      levelId: 'B1' as const,
+      sortOrder: 1,
+      titleEn: 'Life Experiences',
+      titleEs: 'Experiencias de vida',
+      summaryEs: 'Presente perfecto y logros.',
+      publishedLessonsCount: 5,
+      completedLessonsCount: 0,
+    };
+    const lockedA2Lesson: CatalogLessonSummary = {
+      ...SAMPLE_LESSON,
+      id: 'A2-U01-L01',
+      unitId: 'A2-U01',
+      titleEs: 'Primer viaje en pasado',
+      prerequisiteLessonIds: [],
+      isLocked: true,
+    };
+    const a2LockedDetail: CatalogUnitDetail = {
+      ...SAMPLE_UNIT_DETAIL,
+      id: 'A2-U01',
+      levelId: 'A2',
+      titleEs: 'Experiencias pasadas',
+      level: {
+        id: 'A2',
+        sortOrder: 2,
+        titleEn: 'A2 — Elementary',
+        titleEs: 'A2 — Elemental',
+      },
+      publishedLessonsCount: 1,
+      completedLessonsCount: 0,
+      lessons: [lockedA2Lesson],
+      isLevelLocked: true,
+      unlockPrerequisiteLevelId: 'A1',
+      unlockAssessmentUnitId: 'A1-U01',
+      canTakePlacementExam: true,
+    };
+
+    const lockedDashboard: DashboardSnapshot = {
+      currentLevel: SAMPLE_UNIT_DETAIL.level,
+      currentUnit: a1Unit,
+      recommendedLesson: SAMPLE_LESSON,
+      completedLessonsCount: 0,
+      publishedLessonsCount: 15,
+      dueReviewCount: 0,
+      units: [a1Unit, a2Unit, b1Unit],
+      levels: [
+        {
+          level: SAMPLE_UNIT_DETAIL.level,
+          units: [a1Unit],
+          publishedLessonsCount: 5,
+          completedLessonsCount: 0,
+          recommendedUnit: a1Unit,
+          recommendedLesson: SAMPLE_LESSON,
+          isLocked: false,
+          unlockPrerequisiteLevelId: null,
+          unlockAssessmentUnitId: null,
+          canTakePlacementExam: false,
+        },
+        {
+          level: a2LockedDetail.level,
+          units: [a2Unit],
+          publishedLessonsCount: 5,
+          completedLessonsCount: 0,
+          recommendedUnit: a2Unit,
+          recommendedLesson: lockedA2Lesson,
+          isLocked: true,
+          unlockPrerequisiteLevelId: 'A1',
+          unlockAssessmentUnitId: 'A1-U01',
+          canTakePlacementExam: true,
+        },
+        {
+          level: {
+            id: 'B1',
+            sortOrder: 3,
+            titleEn: 'B1 — Intermediate',
+            titleEs: 'B1 — Intermedio',
+          },
+          units: [b1Unit],
+          publishedLessonsCount: 5,
+          completedLessonsCount: 0,
+          recommendedUnit: b1Unit,
+          recommendedLesson: null,
+          isLocked: true,
+          unlockPrerequisiteLevelId: 'A2',
+          unlockAssessmentUnitId: 'A2-U01',
+          canTakePlacementExam: false,
+        },
+      ],
+    };
+
+    const catalogService = createMockCatalogService({
+      getDashboardSnapshot: vi.fn(async () =>
+        createSuccessResult(lockedDashboard),
+      ),
+      getUnitDetail: vi.fn(async () => createSuccessResult(a2LockedDetail)),
+    });
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthenticatedAuthService()}
+        catalogService={catalogService}
+        navigation={navigation}
+      />,
+    );
+
+    const a2Tab = await screen.findByRole('button', {
+      name: /A2 — Elemental.*nivel bloqueado/i,
+    });
+    const b1Tab = screen.getByRole('button', {
+      name: /B1 — Intermedio.*nivel bloqueado/i,
+    });
+
+    // Seleccionar B1 (con A2 bloqueado): sin botón de examen directo, ofrece volver a A2
+    fireEvent.click(b1Tab);
+    expect(
+      screen.getByRole('heading', { name: 'Nivel bloqueado' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Hacer examen para desbloquear B1/i }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Ir al nivel A2/i }));
+
+    // En A2 (con A1 desbloqueado): muestra CTA de examen de salto hacia /units/A1-U01/assessment?mode=placement
+    const placementBtn = screen.getByRole('button', {
+      name: /Hacer examen para desbloquear A2/i,
+    });
+    fireEvent.click(placementBtn);
+
+    await waitFor(() => {
+      expect(navigation.getLocation().pathname).toBe('/units/A1-U01/assessment');
+      expect(navigation.getLocation().search).toBe('?mode=placement');
+    });
+
+    // Al abrir /units/A2-U01 muestra banner de nivel bloqueado, aviso específico en L01 y evaluación bloqueada
+    navigation.push('/units/A2-U01');
+    expect(
+      await screen.findByRole('heading', { name: /El nivel A2 está bloqueado/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Desbloquea primero el nivel A2 aprobando la evaluación/i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bloqueada' })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Evaluación bloqueada' }),
+    ).toBeDisabled();
+    expect(a2Tab).toBeDefined();
+  });
 });

@@ -4,6 +4,9 @@ import {
 } from '../domain/appStatus';
 import {
   computeIsLessonLocked,
+  computeIsLevelUnlocked,
+  type CefrLevelId,
+  type LevelPrerequisiteRule,
   type UnitVocabularyItem,
 } from '../domain/catalog';
 import {
@@ -40,6 +43,32 @@ export interface LessonPlayerService {
 interface LessonPrerequisiteRow {
   readonly lesson_id: string;
   readonly prerequisite_lesson_id: string;
+}
+
+interface LevelPrerequisiteRow {
+  readonly level_id: CefrLevelId;
+  readonly prerequisite_level_id: CefrLevelId;
+  readonly required_assessment_id: string;
+}
+
+interface UnitLevelRow {
+  readonly id: string;
+  readonly level_id: CefrLevelId;
+}
+
+interface PassedAssessmentAttemptRow {
+  readonly assessment_id: string;
+  readonly unit_id: string;
+  readonly passed: boolean;
+}
+
+interface LessonIdRow {
+  readonly id: string;
+}
+
+interface CompletedProgressRow {
+  readonly lesson_id: string;
+  readonly status: string;
 }
 
 interface LessonRow {
@@ -88,6 +117,8 @@ const ATTEMPT_COLUMNS =
 const LESSON_PROGRESS_COLUMNS =
   'lesson_id, lesson_version_id, content_version, status, required_exercises_count, submitted_exercises_count, correct_exercises_count, started_at, last_activity_at, completed_at, completed_lesson_version_id, completed_content_version';
 const LESSON_PREREQUISITE_COLUMNS = 'lesson_id, prerequisite_lesson_id';
+const LEVEL_PREREQUISITE_COLUMNS =
+  'level_id, prerequisite_level_id, required_assessment_id';
 
 function extractErrorInfo(error: unknown): SupabaseLikeError {
   if (typeof error !== 'object' || error === null) {
@@ -227,6 +258,153 @@ export function createLessonPlayerService(
         )
       ) {
         return createErrorResult<LessonPlayerErrorCode>('LESSON_LOCKED', false);
+      }
+
+      if (!completedLessonIds.has(lesson.id)) {
+        const [unitLevelQuery, levelPrereqQuery] = await Promise.all([
+          client
+            .from('units')
+            .select('id, level_id')
+            .eq('id', lesson.unit_id)
+            .maybeSingle(),
+          client
+            .from('level_prerequisites')
+            .select(LEVEL_PREREQUISITE_COLUMNS),
+        ]);
+
+        if (unitLevelQuery.error) {
+          return mapLessonPlayerError(unitLevelQuery.error);
+        }
+        if (levelPrereqQuery.error) {
+          return mapLessonPlayerError(levelPrereqQuery.error);
+        }
+
+        const unitLevelRow = (unitLevelQuery.data ?? null) as UnitLevelRow | null;
+        const levelPrereqRows = Array.isArray(levelPrereqQuery.data)
+          ? (levelPrereqQuery.data as LevelPrerequisiteRow[])
+          : [];
+        const levelRules: LevelPrerequisiteRule[] = levelPrereqRows.map(
+          (row) => ({
+            levelId: row.level_id,
+            prerequisiteLevelId: row.prerequisite_level_id,
+            requiredAssessmentId: row.required_assessment_id,
+          }),
+        );
+
+        if (
+          unitLevelRow &&
+          levelRules.some((rule) => rule.levelId === unitLevelRow.level_id)
+        ) {
+          let attemptsLevelBuilder = client
+            .from('assessment_attempts')
+            .select('assessment_id, unit_id, passed')
+            .eq('passed', true);
+          if (hasUserId) {
+            attemptsLevelBuilder = attemptsLevelBuilder.eq('user_id', userId);
+          }
+
+          const [passedAttemptsQuery, levelUnitsQuery] = await Promise.all([
+            attemptsLevelBuilder,
+            client
+              .from('units')
+              .select('id, level_id')
+              .eq('level_id', unitLevelRow.level_id),
+          ]);
+
+          if (passedAttemptsQuery.error) {
+            return mapLessonPlayerError(passedAttemptsQuery.error);
+          }
+          if (levelUnitsQuery.error) {
+            return mapLessonPlayerError(levelUnitsQuery.error);
+          }
+
+          const passedAttemptRows = Array.isArray(passedAttemptsQuery.data)
+            ? (passedAttemptsQuery.data as PassedAssessmentAttemptRow[])
+            : [];
+          const levelUnitRows = Array.isArray(levelUnitsQuery.data)
+            ? (levelUnitsQuery.data as UnitLevelRow[])
+            : levelUnitsQuery.data
+              ? [levelUnitsQuery.data as UnitLevelRow]
+              : [];
+
+          const levelUnitIds = new Set<string>(
+            levelUnitRows.map((row) => row.id),
+          );
+          levelUnitIds.add(unitLevelRow.id);
+
+          const passedAssessmentIds = new Set<string>();
+          const historicalUnlockedLevelIds = new Set<CefrLevelId>();
+          for (const attemptRow of passedAttemptRows) {
+            if (attemptRow.passed) {
+              passedAssessmentIds.add(attemptRow.assessment_id);
+              if (levelUnitIds.has(attemptRow.unit_id)) {
+                historicalUnlockedLevelIds.add(unitLevelRow.level_id);
+              }
+            }
+          }
+
+          if (
+            !computeIsLevelUnlocked(
+              unitLevelRow.level_id,
+              levelRules,
+              passedAssessmentIds,
+              historicalUnlockedLevelIds,
+            )
+          ) {
+            const levelLessonsQuery = await client
+              .from('lessons')
+              .select('id')
+              .in('unit_id', Array.from(levelUnitIds));
+
+            if (levelLessonsQuery.error) {
+              return mapLessonPlayerError(levelLessonsQuery.error);
+            }
+
+            const levelLessonRows = Array.isArray(levelLessonsQuery.data)
+              ? (levelLessonsQuery.data as LessonIdRow[])
+              : [];
+            const levelLessonIds = levelLessonRows.map((row) => row.id);
+
+            if (levelLessonIds.length > 0) {
+              let completedLevelBuilder = client
+                .from('lesson_progress')
+                .select('lesson_id, status')
+                .eq('status', 'completed')
+                .in('lesson_id', levelLessonIds);
+              if (hasUserId) {
+                completedLevelBuilder = completedLevelBuilder.eq(
+                  'user_id',
+                  userId,
+                );
+              }
+              const completedLevelQuery = await completedLevelBuilder;
+              if (completedLevelQuery.error) {
+                return mapLessonPlayerError(completedLevelQuery.error);
+              }
+
+              const completedRows = Array.isArray(completedLevelQuery.data)
+                ? (completedLevelQuery.data as CompletedProgressRow[])
+                : [];
+              if (completedRows.some((row) => row.status === 'completed')) {
+                historicalUnlockedLevelIds.add(unitLevelRow.level_id);
+              }
+            }
+          }
+
+          if (
+            !computeIsLevelUnlocked(
+              unitLevelRow.level_id,
+              levelRules,
+              passedAssessmentIds,
+              historicalUnlockedLevelIds,
+            )
+          ) {
+            return createErrorResult<LessonPlayerErrorCode>(
+              'LESSON_LOCKED',
+              false,
+            );
+          }
+        }
       }
 
       const versionId = lesson.current_published_version_id;

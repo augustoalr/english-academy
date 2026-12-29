@@ -5,9 +5,11 @@ import {
   buildLoginPathWithReturn,
   buildUnitAssessmentPath,
   buildUnitPath,
+  buildUnitPlacementAssessmentPath,
   extractReturnPathFromSearch,
   hasSensitiveAuthParams,
   isKnownAppRoute,
+  isPlacementModeSearch,
   isPublicAuthRoute,
   isPublicLegalRoute,
   parseAppRoute,
@@ -242,5 +244,21 @@ describe('authRoutes y prevención de open-redirect', () => {
 
     expect(sanitizeReturnPath('/privacy')).toBe('/privacy');
     expect(sanitizeReturnPath('/terms')).toBe('/terms');
+  });
+
+  it('construye y detecta rutas de examen de salto de nivel (?mode=placement) preservando returnTo (T-27)', () => {
+    expect(buildUnitPlacementAssessmentPath('A1-U01')).toBe(
+      '/units/A1-U01/assessment?mode=placement',
+    );
+    expect(isPlacementModeSearch('?mode=placement')).toBe(true);
+    expect(isPlacementModeSearch('?foo=bar&mode=placement')).toBe(true);
+    expect(isPlacementModeSearch('?mode=standard')).toBe(false);
+    expect(isPlacementModeSearch('')).toBe(false);
+    expect(
+      sanitizeReturnPath('/units/A1-U01/assessment?mode=placement'),
+    ).toBe('/units/A1-U01/assessment?mode=placement');
+    expect(
+      buildLoginPathWithReturn('/units/A1-U01/assessment?mode=placement'),
+    ).toBe('/login?returnTo=%2Funits%2FA1-U01%2Fassessment%3Fmode%3Dplacement');
   });
 });

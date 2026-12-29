@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { trimExerciseWhitespace } from './answerNormalization';
 import type { ServiceResult } from './appStatus';
+import type { CefrLevelId } from './catalog';
 import {
   ExerciseDifficultySchema,
   findForbiddenPublicCurriculumKeys,
@@ -292,6 +293,8 @@ export const AssessmentResponsePayloadSchema = z.union([
   MatchingResponsePayloadSchema,
 ]);
 
+export const UnitAssessmentModeSchema = z.enum(['standard', 'placement']);
+
 export const SubmitUnitAssessmentRequestSchema = z
   .object({
     assessmentVersionId: z.string().uuid(),
@@ -305,6 +308,7 @@ export const SubmitUnitAssessmentRequestSchema = z
           });
         }
       }),
+    mode: UnitAssessmentModeSchema.optional(),
   })
   .strict();
 
@@ -396,6 +400,7 @@ export type AssessmentItemResult = z.infer<typeof AssessmentItemResultSchema>;
 export type AssessmentResponsePayload = z.infer<
   typeof AssessmentResponsePayloadSchema
 >;
+export type UnitAssessmentMode = z.infer<typeof UnitAssessmentModeSchema>;
 export type SubmitUnitAssessmentInput = z.infer<
   typeof SubmitUnitAssessmentRequestSchema
 >;
@@ -414,12 +419,19 @@ export interface UnitAssessmentWorkspace {
   readonly bestAttempt: AssessmentAttemptSummary | null;
   readonly latestAttempt: AssessmentAttemptSummary | null;
   readonly attemptsHistory: readonly AssessmentAttemptSummary[];
+  readonly mode?: UnitAssessmentMode;
+  readonly placementTargetLevelId?: CefrLevelId | null;
+  readonly placementTargetUnitId?: string | null;
+  readonly placementPrerequisiteLevelId?: CefrLevelId | null;
+  readonly placementLockReason?: 'LEVEL_LOCKED' | 'PLACEMENT_NOT_AVAILABLE' | null;
 }
 
 export type UnitAssessmentErrorCode =
   | 'UNAUTHENTICATED'
   | 'NOT_FOUND'
   | 'ASSESSMENT_LOCKED'
+  | 'LEVEL_LOCKED'
+  | 'PLACEMENT_NOT_AVAILABLE'
   | 'INVALID_RESPONSES'
   | 'NETWORK_ERROR'
   | 'BACKEND_NOT_CONFIGURED'

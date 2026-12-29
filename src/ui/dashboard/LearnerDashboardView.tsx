@@ -3,6 +3,7 @@ import type { AuthUser, UserProfile } from '../../domain/auth';
 import {
   buildLessonPath,
   buildUnitPath,
+  buildUnitPlacementAssessmentPath,
   REVIEW_ROUTE,
 } from '../../domain/authRoutes';
 import {
@@ -22,6 +23,7 @@ import {
   CheckCircleIcon,
   ClockIcon,
   GraduationCapIcon,
+  LockIcon,
   RefreshIcon,
   UserIcon,
 } from '../components/Icons';
@@ -127,6 +129,7 @@ export function LearnerDashboardView({
       : null;
 
   const isMultiLevel = resolvedLevels.length > 1;
+  const isActiveLevelLocked = activeLevelOverview?.isLocked === true;
   const activeLevel =
     activeLevelOverview?.level ?? readyData?.currentLevel ?? null;
   const currentUnit =
@@ -212,7 +215,98 @@ export function LearnerDashboardView({
           />
         ) : null}
 
-        {recommendedLesson && currentUnit ? (
+        {isActiveLevelLocked && activeLevel ? (
+          <div
+            aria-labelledby="level-locked-heading"
+            className="space-y-4 rounded-card border border-border-navy bg-surface-navy-elevated p-5 sm:p-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <LockIcon className="h-5 w-5 text-ink-on-dark-muted" />
+                <h2
+                  id="level-locked-heading"
+                  className="ea-heading font-bold text-ink-on-dark break-words"
+                >
+                  {es.catalog.dashboard.levelLockedCard.title}
+                </h2>
+              </div>
+              <StatusBadge
+                label={es.catalog.dashboard.levelLockedCard.badge}
+                variant="neutral"
+              />
+            </div>
+
+            <div className="min-w-0 space-y-2">
+              <p className="ea-subheading font-bold text-ink-on-dark break-words">
+                {activeLevel.titleEs}
+              </p>
+              {activeLevelOverview?.canTakePlacementExam &&
+              activeLevelOverview.unlockAssessmentUnitId ? (
+                <p className="ea-reading-width text-ink-on-dark-muted break-words">
+                  {`${es.catalog.dashboard.levelLockedCard.descriptionTwoPathsPrefix} ${activeLevel.id} ${es.catalog.dashboard.levelLockedCard.descriptionTwoPathsMiddle} ${activeLevelOverview.unlockPrerequisiteLevelId ?? 'A1'} ${es.catalog.dashboard.levelLockedCard.descriptionTwoPathsSuffix}`}
+                </p>
+              ) : (
+                <p className="ea-reading-width text-ink-on-dark-muted break-words">
+                  {`${es.catalog.dashboard.levelLockedCard.descriptionPrerequisiteLockedPrefix} ${activeLevel.id} ${es.catalog.dashboard.levelLockedCard.descriptionPrerequisiteLockedMiddle} ${activeLevelOverview?.unlockPrerequisiteLevelId ?? 'A1'}${es.catalog.dashboard.levelLockedCard.descriptionPrerequisiteLockedSuffix}`}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-1">
+              {activeLevelOverview?.canTakePlacementExam &&
+              activeLevelOverview.unlockAssessmentUnitId ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate(
+                        buildUnitPlacementAssessmentPath(
+                          activeLevelOverview.unlockAssessmentUnitId!,
+                        ),
+                      )
+                    }
+                    className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-on-dark px-5 py-2.5 font-semibold text-ink-on-dark-action transition-colors hover:bg-action-on-dark-hover"
+                  >
+                    <span>
+                      {`${es.catalog.dashboard.levelLockedCard.takePlacementButtonPrefix} ${activeLevel.id}`}
+                    </span>
+                    <ArrowRightIcon className="h-4 w-4" />
+                  </button>
+                  {activeLevelOverview.unlockPrerequisiteLevelId ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedLevelId(
+                          activeLevelOverview.unlockPrerequisiteLevelId!,
+                        )
+                      }
+                      className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-navy bg-surface-navy-pill px-4 py-2.5 font-semibold text-ink-on-dark transition-colors hover:bg-surface-navy"
+                    >
+                      {`${es.catalog.dashboard.levelLockedCard.goToPrerequisiteLevelPrefix} ${activeLevelOverview.unlockPrerequisiteLevelId}`}
+                    </button>
+                  ) : null}
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedLevelId(
+                      activeLevelOverview?.unlockPrerequisiteLevelId ??
+                        resolvedLevels[0]?.level.id ??
+                        'A1',
+                    )
+                  }
+                  className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-on-dark px-5 py-2.5 font-semibold text-ink-on-dark-action transition-colors hover:bg-action-on-dark-hover"
+                >
+                  <span>
+                    {`${es.catalog.dashboard.levelLockedCard.goToPrerequisiteLevelPrefix} ${activeLevelOverview?.unlockPrerequisiteLevelId ?? resolvedLevels[0]?.level.id ?? 'A1'}`}
+                  </span>
+                  <ArrowRightIcon className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        ) : recommendedLesson && currentUnit ? (
           <div
             aria-labelledby="continue-learning-heading"
             className="space-y-4 rounded-card border border-border-navy bg-surface-navy-elevated p-5 sm:p-6"

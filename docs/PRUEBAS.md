@@ -150,6 +150,14 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
 - [ ] Marcar todas las casillas de autoevaluación/rúbrica: verificar que la insignia cambia a **Lista para continuar** y se habilitan **Siguiente** y **Cierre y reflexión**.
 - [ ] En una lección ya completada (`Repasar lección`), comprobar que la navegación por **Aplicación guiada** y **Cierre y reflexión** es 100 % libre sin exigir volver a escribir el borrador.
 
+### 6. Bloqueo estricto por nivel y examen de salto de nivel (`T-27`)
+- [ ] Con una cuenta nueva (sin aprobar `A1-U01-ASSESS`), abrir `/` y comprobar que en el selector de nivel `A2` y `B1` muestran candado accesible (`sr-only`), mientras `A1` permanece desbloqueado.
+- [ ] Seleccionar `B1` en `/`: comprobar la tarjeta **Nivel bloqueado** indicando que primero debe desbloquear `A2`, sin mostrar botón de salto directo a `B1` y ofreciendo ir a `A2`.
+- [ ] Seleccionar `A2` en `/`: comprobar la tarjeta **Nivel bloqueado** con los dos caminos (cursar `A1` paso a paso o presentar examen de salto) y pulsar **Hacer examen para desbloquear A2** → navega a `/units/A1-U01/assessment?mode=placement`.
+- [ ] Abrir `/units/A2-U01` estando `A2` bloqueado: verificar el banner de nivel bloqueado, que `A2-U01-L01` muestra el aviso de nivel bloqueado (botón deshabilitado) y que la tarjeta de evaluación permanece bloqueada.
+- [ ] Navegar directamente a `/units/A2-U01/assessment?mode=placement` (con `A2` bloqueado) y `/units/B1-U01/assessment?mode=placement`: confirmar pantallas dedicadas **Primero desbloquea el nivel anterior** y **Esta evaluación no está disponible como examen de salto** sin mostrar barra de progreso de lecciones.
+- [ ] En `/units/A1-U01/assessment?mode=placement`, comprobar insignia **Examen para desbloquear el nivel A2**, reprobar primero con `< 80 %` (`A2` sigue bloqueado y no se revelan respuestas) y luego aprobar con `>= 80 %`: verificar el botón directo **Ir al nivel A2** navegando a `/units/A2-U01` ya desbloqueado y que `B1` ahora ofrece examen de salto desde `A2-U01`.
+
 ## Registro de pruebas manuales
 
 | Fecha | Tarea | Paso | Esperado | Lo que vi | Resultado |

@@ -9,6 +9,7 @@ import {
   type AssessmentAttemptSummary,
   type AssessmentDraftResponse,
   type UnitAssessmentErrorCode,
+  type UnitAssessmentMode,
   type UnitAssessmentWorkspace,
 } from '../../domain/unitAssessment';
 import { es } from '../../i18n/es';
@@ -37,6 +38,7 @@ import { GuidedProductiveTaskCard } from './GuidedProductiveTaskCard';
 export interface UnitAssessmentViewProps {
   readonly unitId: string;
   readonly userId: string;
+  readonly mode?: UnitAssessmentMode;
   readonly unitAssessmentService: UnitAssessmentService;
   readonly contentReportService?: ContentReportService;
   readonly onNavigate: (to: string) => void;
@@ -86,11 +88,13 @@ function selectBestAttempt(
 export function UnitAssessmentView({
   unitId,
   userId,
+  mode = 'standard',
   unitAssessmentService,
   contentReportService = defaultContentReportService,
   onNavigate,
 }: UnitAssessmentViewProps) {
   const copy = es.unitAssessment;
+  const isPlacementMode = mode === 'placement';
   const [viewState, setViewState] = useState<AssessmentViewState>({
     status: 'loading',
   });
@@ -135,14 +139,15 @@ export function UnitAssessmentView({
     const result = await unitAssessmentService.getUnitAssessmentForUnit(
       unitId,
       userId,
+      mode,
     );
     applyWorkspaceResult(result);
-  }, [applyWorkspaceResult, unitAssessmentService, unitId, userId]);
+  }, [applyWorkspaceResult, mode, unitAssessmentService, unitId, userId]);
 
   useEffect(() => {
     let active = true;
     void unitAssessmentService
-      .getUnitAssessmentForUnit(unitId, userId)
+      .getUnitAssessmentForUnit(unitId, userId, mode)
       .then((result) => {
         if (active) {
           applyWorkspaceResult(result);
@@ -151,7 +156,7 @@ export function UnitAssessmentView({
     return () => {
       active = false;
     };
-  }, [applyWorkspaceResult, unitAssessmentService, unitId, userId]);
+  }, [applyWorkspaceResult, mode, unitAssessmentService, unitId, userId]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -175,10 +180,18 @@ export function UnitAssessmentView({
     setSubmitErrorCode(null);
     setIsSubmitting(true);
 
-    const result = await unitAssessmentService.submitUnitAssessment({
-      assessmentVersionId: workspace.assessment.versionId,
-      responses: validation.payload,
-    });
+    const result = await unitAssessmentService.submitUnitAssessment(
+      isPlacementMode
+        ? {
+            assessmentVersionId: workspace.assessment.versionId,
+            responses: validation.payload,
+            mode: 'placement',
+          }
+        : {
+            assessmentVersionId: workspace.assessment.versionId,
+            responses: validation.payload,
+          },
+    );
 
     setIsSubmitting(false);
 
@@ -187,6 +200,20 @@ export function UnitAssessmentView({
         setViewState({
           status: 'locked',
           workspace: { ...workspace, isUnlocked: false },
+        });
+        return;
+      }
+      if (
+        result.error.code === 'LEVEL_LOCKED' ||
+        result.error.code === 'PLACEMENT_NOT_AVAILABLE'
+      ) {
+        setViewState({
+          status: 'locked',
+          workspace: {
+            ...workspace,
+            isUnlocked: false,
+            placementLockReason: result.error.code,
+          },
         });
         return;
       }
@@ -269,43 +296,101 @@ export function UnitAssessmentView({
       ) : null}
 
       {viewState.status === 'locked' ? (
-        <section
-          aria-labelledby="assessment-locked-heading"
-          className="space-y-5 rounded-panel border border-border-subtle bg-surface-card p-6 shadow-card sm:p-8"
-        >
-          <div className="flex flex-wrap items-center gap-2 text-ink-muted">
-            <LockIcon className="h-5 w-5" />
-            <StatusBadge label={copy.lockedBadge} variant="neutral" />
-          </div>
-          <div className="space-y-2">
-            <h1
-              id="assessment-locked-heading"
-              className="ea-display-title ea-reading-width font-bold tracking-tight text-ink-primary break-words"
-            >
-              {copy.lockedTitle}
-            </h1>
-            <p className="ea-reading-width text-ink-secondary break-words">
-              {copy.lockedDescription}
-            </p>
-          </div>
-          <ProgressBar
-            id="assessment-locked-progress"
-            label={copy.lockedProgressPrefix}
-            valueText={`${viewState.workspace.completedLessonsCount} ${copy.lockedProgressOf} ${viewState.workspace.publishedLessonsCount}`}
-            value={viewState.workspace.completedLessonsCount}
-            max={viewState.workspace.publishedLessonsCount}
-          />
-          <div>
-            <button
-              type="button"
-              onClick={() => onNavigate(buildUnitPath(unitId))}
-              className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-5 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
-            >
-              <ArrowLeftIcon className="h-4 w-4" />
-              <span>{copy.lockedActionLabel}</span>
-            </button>
-          </div>
-        </section>
+        isPlacementMode ? (
+          <section
+            aria-labelledby="assessment-locked-heading"
+            className="space-y-5 rounded-panel border border-border-subtle bg-surface-card p-6 shadow-card sm:p-8"
+          >
+            {(() => {
+              const isLevelLocked =
+                viewState.workspace.placementLockReason === 'LEVEL_LOCKED';
+              const targetLevel = viewState.workspace.placementTargetLevelId;
+              const prereqLevel =
+                viewState.workspace.placementPrerequisiteLevelId;
+
+              return (
+                <>
+                  <div className="flex flex-wrap items-center gap-2 text-ink-muted">
+                    <LockIcon className="h-5 w-5" />
+                    <StatusBadge
+                      label={
+                        isLevelLocked
+                          ? copy.placement.lockedLevelBadge
+                          : copy.placement.lockedNotAvailableBadge
+                      }
+                      variant="neutral"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <h1
+                      id="assessment-locked-heading"
+                      className="ea-display-title ea-reading-width font-bold tracking-tight text-ink-primary break-words"
+                    >
+                      {isLevelLocked
+                        ? copy.placement.lockedLevelTitle
+                        : copy.placement.lockedNotAvailableTitle}
+                    </h1>
+                    <p className="ea-reading-width text-ink-secondary break-words">
+                      {isLevelLocked
+                        ? targetLevel && prereqLevel
+                          ? `${copy.placement.lockedLevelDescriptionPrefix} ${targetLevel} ${copy.placement.lockedLevelDescriptionMiddle} ${prereqLevel}${copy.placement.lockedLevelDescriptionSuffix}`
+                          : copy.placement.lockedLevelDescriptionFallback
+                        : copy.placement.lockedNotAvailableDescription}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(PRIVATE_HOME_ROUTE)}
+                      className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-5 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
+                    >
+                      <ArrowLeftIcon className="h-4 w-4" />
+                      <span>{copy.placement.backToDashboardAction}</span>
+                    </button>
+                  </div>
+                </>
+              );
+            })()}
+          </section>
+        ) : (
+          <section
+            aria-labelledby="assessment-locked-heading"
+            className="space-y-5 rounded-panel border border-border-subtle bg-surface-card p-6 shadow-card sm:p-8"
+          >
+            <div className="flex flex-wrap items-center gap-2 text-ink-muted">
+              <LockIcon className="h-5 w-5" />
+              <StatusBadge label={copy.lockedBadge} variant="neutral" />
+            </div>
+            <div className="space-y-2">
+              <h1
+                id="assessment-locked-heading"
+                className="ea-display-title ea-reading-width font-bold tracking-tight text-ink-primary break-words"
+              >
+                {copy.lockedTitle}
+              </h1>
+              <p className="ea-reading-width text-ink-secondary break-words">
+                {copy.lockedDescription}
+              </p>
+            </div>
+            <ProgressBar
+              id="assessment-locked-progress"
+              label={copy.lockedProgressPrefix}
+              valueText={`${viewState.workspace.completedLessonsCount} ${copy.lockedProgressOf} ${viewState.workspace.publishedLessonsCount}`}
+              value={viewState.workspace.completedLessonsCount}
+              max={viewState.workspace.publishedLessonsCount}
+            />
+            <div>
+              <button
+                type="button"
+                onClick={() => onNavigate(buildUnitPath(unitId))}
+                className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-5 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
+              >
+                <ArrowLeftIcon className="h-4 w-4" />
+                <span>{copy.lockedActionLabel}</span>
+              </button>
+            </div>
+          </section>
+        )
       ) : null}
 
       {viewState.status === 'taking' || viewState.status === 'results' ? (
@@ -317,7 +402,13 @@ export function UnitAssessmentView({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="inline-flex max-w-full items-center gap-2 rounded-pill border border-border-subtle bg-surface-english px-3 py-1 ea-caption font-semibold text-ink-action break-words">
                 <GraduationCapIcon className="h-4 w-4" />
-                <span>{copy.headerEyebrow}</span>
+                <span>
+                  {isPlacementMode
+                    ? viewState.workspace.placementTargetLevelId
+                      ? `${copy.placement.headerEyebrowPrefix} ${viewState.workspace.placementTargetLevelId}`
+                      : copy.placement.headerEyebrowFallback
+                    : copy.headerEyebrow}
+                </span>
               </span>
               {viewState.status === 'taking' &&
               viewState.workspace.latestAttempt !== null ? (
@@ -366,6 +457,14 @@ export function UnitAssessmentView({
                 <span className="font-medium">{copy.noTimeLimitLabel}</span>
               ) : null}
             </div>
+
+            {isPlacementMode &&
+            viewState.workspace.placementTargetLevelId !== null &&
+            viewState.workspace.placementTargetLevelId !== undefined ? (
+              <div className="rounded-control border border-border-accent bg-surface-english p-4 ea-caption text-ink-primary break-words">
+                {`${copy.placement.honestNoticePrefix} ${viewState.workspace.assessment.passThresholdPercent} % ${copy.placement.honestNoticeMiddle} ${viewState.workspace.placementTargetLevelId} ${copy.placement.honestNoticeSuffix}`}
+              </div>
+            ) : null}
 
             <div className="space-y-2 rounded-control border border-border-subtle bg-surface-page p-4 ea-caption text-ink-secondary">
               <p className="break-words">
@@ -526,6 +625,23 @@ export function UnitAssessmentView({
               attemptsHistory={viewState.workspace.attemptsHistory}
               bestAttempt={viewState.workspace.bestAttempt}
               onRetake={handleRetake}
+              placementUnlockedLevelId={
+                isPlacementMode && viewState.activeAttempt.passed
+                  ? (viewState.workspace.placementTargetLevelId ?? null)
+                  : null
+              }
+              onGoToUnlockedLevel={
+                isPlacementMode && viewState.activeAttempt.passed
+                  ? () =>
+                      onNavigate(
+                        viewState.workspace.placementTargetUnitId
+                          ? buildUnitPath(
+                              viewState.workspace.placementTargetUnitId,
+                            )
+                          : PRIVATE_HOME_ROUTE,
+                      )
+                  : null
+              }
             />
           )}
 

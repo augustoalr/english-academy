@@ -877,4 +877,205 @@ describe('catalogService (T-06)', () => {
       await createCatalogService(leakedWrapper).getDashboardSnapshot('u-1');
     expect(leakedRes).toEqual(createErrorResult('UNEXPECTED_ERROR', false));
   });
+
+  it('calcula bloqueo por nivel, canTakePlacementExam, unlockAssessmentUnitId e invariante histórico en getDashboardSnapshot, getUnitDetail y getLessonSummary (T-27)', async () => {
+    const levelA2 = {
+      id: 'A2',
+      program_id: 'pilot-a1',
+      sort_order: 2,
+      title_en: 'A2 — Elementary',
+      title_es: 'A2 — Elemental',
+      status: 'published',
+    };
+    const levelB1 = {
+      id: 'B1',
+      program_id: 'pilot-a1',
+      sort_order: 3,
+      title_en: 'B1 — Intermediate',
+      title_es: 'B1 — Intermedio',
+      status: 'published',
+    };
+    const unitA2 = {
+      ...SAMPLE_UNIT,
+      id: 'A2-U01',
+      level_id: 'A2',
+      sort_order: 1,
+      title_es: 'Experiencias pasadas',
+    };
+    const unitB1 = {
+      ...SAMPLE_UNIT,
+      id: 'B1-U01',
+      level_id: 'B1',
+      sort_order: 1,
+      title_es: 'Experiencias de vida',
+    };
+    const lessonA2 = {
+      ...SAMPLE_LESSON,
+      id: 'A2-U01-L01',
+      unit_id: 'A2-U01',
+      current_published_version_id: 'lv-a2',
+    };
+    const lessonB1 = {
+      ...SAMPLE_LESSON,
+      id: 'B1-U01-L01',
+      unit_id: 'B1-U01',
+      current_published_version_id: 'lv-b1',
+    };
+    const versionA2 = {
+      ...SAMPLE_VERSION,
+      id: 'lv-a2',
+      lesson_id: 'A2-U01-L01',
+      title_es: 'Lección A2',
+    };
+    const versionB1 = {
+      ...SAMPLE_VERSION,
+      id: 'lv-b1',
+      lesson_id: 'B1-U01-L01',
+      title_es: 'Lección B1',
+    };
+    const levelPrereqs = [
+      {
+        level_id: 'A2',
+        prerequisite_level_id: 'A1',
+        required_assessment_id: 'A1-U01-ASSESS',
+      },
+      {
+        level_id: 'B1',
+        prerequisite_level_id: 'A2',
+        required_assessment_id: 'A2-U01-ASSESS',
+      },
+    ];
+    const unitAssessmentsLookup = [
+      { id: 'A1-U01-ASSESS', unit_id: 'A1-U01' },
+      { id: 'A2-U01-ASSESS', unit_id: 'A2-U01' },
+    ];
+
+    // 1. Usuario nuevo en Dashboard: A1 abierto, A2 bloqueado con placement disponible, B1 bloqueado sin placement directo
+    const { wrapper: dashLockedWrapper } = createFakeClient({
+      levels: { data: [SAMPLE_LEVEL, levelA2, levelB1], error: null },
+      units: { data: [SAMPLE_UNIT, unitA2, unitB1], error: null },
+      lessons: { data: [SAMPLE_LESSON, lessonA2, lessonB1], error: null },
+      lesson_versions: {
+        data: [SAMPLE_VERSION, versionA2, versionB1],
+        error: null,
+      },
+      level_prerequisites: { data: levelPrereqs, error: null },
+      unit_assessments: { data: unitAssessmentsLookup, error: null },
+      exercise_attempts: { data: [], error: null },
+      lesson_progress: { data: [], error: null },
+      assessment_attempts: { data: [], error: null },
+    });
+
+    const dashLockedRes =
+      await createCatalogService(dashLockedWrapper).getDashboardSnapshot(
+        'learner-new',
+      );
+    expect(dashLockedRes.ok).toBe(true);
+    if (dashLockedRes.ok) {
+      const a1 = dashLockedRes.data.levels?.find((l) => l.level.id === 'A1');
+      const a2 = dashLockedRes.data.levels?.find((l) => l.level.id === 'A2');
+      const b1 = dashLockedRes.data.levels?.find((l) => l.level.id === 'B1');
+      expect(a1?.isLocked).toBe(false);
+      expect(a2?.isLocked).toBe(true);
+      expect(a2?.unlockPrerequisiteLevelId).toBe('A1');
+      expect(a2?.unlockAssessmentUnitId).toBe('A1-U01');
+      expect(a2?.canTakePlacementExam).toBe(true);
+      expect(a2?.recommendedLesson?.isLocked).toBe(true);
+
+      expect(b1?.isLocked).toBe(true);
+      expect(b1?.unlockPrerequisiteLevelId).toBe('A2');
+      expect(b1?.unlockAssessmentUnitId).toBe('A2-U01');
+      expect(b1?.canTakePlacementExam).toBe(false);
+    }
+
+    // 2. Usuario que aprobó A1-U01-ASSESS: A2 desbloqueado y B1 ahora con placement habilitado (A2-U01)
+    const { wrapper: dashPassedA1Wrapper } = createFakeClient({
+      levels: { data: [SAMPLE_LEVEL, levelA2, levelB1], error: null },
+      units: { data: [SAMPLE_UNIT, unitA2, unitB1], error: null },
+      lessons: { data: [SAMPLE_LESSON, lessonA2, lessonB1], error: null },
+      lesson_versions: {
+        data: [SAMPLE_VERSION, versionA2, versionB1],
+        error: null,
+      },
+      level_prerequisites: { data: levelPrereqs, error: null },
+      unit_assessments: { data: unitAssessmentsLookup, error: null },
+      exercise_attempts: { data: [], error: null },
+      lesson_progress: { data: [], error: null },
+      assessment_attempts: {
+        data: [
+          {
+            id: 'att-a1-pass',
+            assessment_id: 'A1-U01-ASSESS',
+            unit_id: 'A1-U01',
+            attempt_number: 1,
+            earned_points: 9,
+            max_points: 10,
+            score_percent: 90,
+            pass_threshold_percent: 80,
+            passed: true,
+            submitted_at: '2026-12-29T10:00:00Z',
+          },
+        ],
+        error: null,
+      },
+    });
+
+    const dashPassedA1Res =
+      await createCatalogService(dashPassedA1Wrapper).getDashboardSnapshot(
+        'learner-a2',
+      );
+    expect(dashPassedA1Res.ok).toBe(true);
+    if (dashPassedA1Res.ok) {
+      const a2 = dashPassedA1Res.data.levels?.find((l) => l.level.id === 'A2');
+      const b1 = dashPassedA1Res.data.levels?.find((l) => l.level.id === 'B1');
+      expect(a2?.isLocked).toBe(false);
+      expect(a2?.recommendedLesson?.isLocked).toBe(false);
+      expect(b1?.isLocked).toBe(true);
+      expect(b1?.canTakePlacementExam).toBe(true);
+      expect(b1?.unlockAssessmentUnitId).toBe('A2-U01');
+    }
+
+    // 3. getUnitDetail para A2-U01 bloqueado marca isLevelLocked=true y lección L01 isLocked=true
+    const { wrapper: unitLockedWrapper } = createFakeClient({
+      units: { data: unitA2, error: null },
+      levels: { data: levelA2, error: null },
+      lessons: { data: [lessonA2], error: null },
+      lesson_versions: { data: [versionA2], error: null },
+      lesson_prerequisites: { data: [], error: null },
+      level_prerequisites: { data: levelPrereqs, error: null },
+      unit_assessments: { data: unitAssessmentsLookup, error: null },
+      exercise_attempts: { data: [], error: null },
+      lesson_progress: { data: [], error: null },
+      assessment_attempts: { data: [], error: null },
+    });
+    const unitLockedRes = await createCatalogService(
+      unitLockedWrapper,
+    ).getUnitDetail('A2-U01', 'learner-new');
+    expect(unitLockedRes.ok).toBe(true);
+    if (unitLockedRes.ok) {
+      expect(unitLockedRes.data.isLevelLocked).toBe(true);
+      expect(unitLockedRes.data.canTakePlacementExam).toBe(true);
+      expect(unitLockedRes.data.unlockAssessmentUnitId).toBe('A1-U01');
+      expect(unitLockedRes.data.lessons[0]?.isLocked).toBe(true);
+    }
+
+    // 4. getLessonSummary bloquea A2-U01-L01 cuando el nivel A2 está bloqueado
+    const { wrapper: summaryLockedWrapper } = createFakeClient({
+      lessons: { data: lessonA2, error: null },
+      lesson_versions: { data: versionA2, error: null },
+      lesson_prerequisites: { data: [], error: null },
+      level_prerequisites: { data: levelPrereqs, error: null },
+      units: { data: { id: 'A2-U01', level_id: 'A2' }, error: null },
+      exercise_attempts: { data: [], error: null },
+      lesson_progress: { data: [], error: null },
+      assessment_attempts: { data: [], error: null },
+    });
+    const summaryLockedRes = await createCatalogService(
+      summaryLockedWrapper,
+    ).getLessonSummary('A2-U01-L01', 'learner-new');
+    expect(summaryLockedRes.ok).toBe(true);
+    if (summaryLockedRes.ok) {
+      expect(summaryLockedRes.data.isLocked).toBe(true);
+    }
+  });
 });

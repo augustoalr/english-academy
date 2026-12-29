@@ -684,4 +684,184 @@ describe('Flujos UI de evaluación de unidad (T-17)', () => {
       screen.getByRole('button', { name: 'Enviar evaluación' }),
     ).toBeInTheDocument();
   });
+
+  it('soporta /units/:unitId/assessment?mode=placement en estados locked (LEVEL_LOCKED y PLACEMENT_NOT_AVAILABLE), taking y results con botón Ir al nivel A2 (T-27)', async () => {
+    // 1. Estado locked por LEVEL_LOCKED (sin barra de progreso de lecciones)
+    const lockedLevelNav = createMemoryNavigationAdapter(
+      '/units/A2-U01/assessment?mode=placement',
+    );
+    const lockedLevelWorkspace: UnitAssessmentWorkspace = {
+      ...SAMPLE_WORKSPACE,
+      isUnlocked: false,
+      mode: 'placement',
+      placementTargetLevelId: 'B1',
+      placementTargetUnitId: 'B1-U01',
+      placementPrerequisiteLevelId: 'A2',
+      placementLockReason: 'LEVEL_LOCKED',
+    };
+    const lockedLevelService: UnitAssessmentService = {
+      getUnitAssessmentForUnit: vi.fn(async () =>
+        createSuccessResult(lockedLevelWorkspace),
+      ),
+      submitUnitAssessment: vi.fn(),
+    };
+
+    const { unmount } = render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthService(true)}
+        catalogService={createCatalogService(SAMPLE_UNIT_DETAIL_UNLOCKED)}
+        unitAssessmentService={lockedLevelService}
+        navigation={lockedLevelNav}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Primero desbloquea el nivel anterior',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(lockedLevelService.getUnitAssessmentForUnit).toHaveBeenCalledWith(
+      'A2-U01',
+      TEST_USER.id,
+      'placement',
+    );
+    unmount();
+
+    // 2. Estado locked por PLACEMENT_NOT_AVAILABLE
+    const unavailableNav = createMemoryNavigationAdapter(
+      '/units/B1-U01/assessment?mode=placement',
+    );
+    const unavailableWorkspace: UnitAssessmentWorkspace = {
+      ...SAMPLE_WORKSPACE,
+      isUnlocked: false,
+      mode: 'placement',
+      placementTargetLevelId: null,
+      placementTargetUnitId: null,
+      placementPrerequisiteLevelId: null,
+      placementLockReason: 'PLACEMENT_NOT_AVAILABLE',
+    };
+    const unavailableService: UnitAssessmentService = {
+      getUnitAssessmentForUnit: vi.fn(async () =>
+        createSuccessResult(unavailableWorkspace),
+      ),
+      submitUnitAssessment: vi.fn(),
+    };
+
+    const { unmount: unmountUnavailable } = render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthService(true)}
+        catalogService={createCatalogService(SAMPLE_UNIT_DETAIL_UNLOCKED)}
+        unitAssessmentService={unavailableService}
+        navigation={unavailableNav}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Esta evaluación no está disponible como examen de salto',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    unmountUnavailable();
+
+    // 3. Flujo completo en placement: taking -> submit con mode='placement' -> results aprobado -> CTA Ir al nivel A2 -> /units/A2-U01
+    const placementNav = createMemoryNavigationAdapter(
+      '/units/A1-U01/assessment?mode=placement',
+    );
+    const placementWorkspace: UnitAssessmentWorkspace = {
+      ...SAMPLE_WORKSPACE,
+      completedLessonsCount: 0,
+      isUnlocked: true,
+      mode: 'placement',
+      placementTargetLevelId: 'A2',
+      placementTargetUnitId: 'A2-U01',
+      placementPrerequisiteLevelId: 'A1',
+      placementLockReason: null,
+    };
+    const passedResponse: SubmitUnitAssessmentResponse = {
+      attempt_id: '50000000-0000-4000-8000-000000000999',
+      assessment_id: 'A1-U01-ASSESS',
+      assessment_version_id: VERSION_ID,
+      unit_id: 'A1-U01',
+      content_version: 1,
+      attempt_number: 1,
+      earned_points: 5,
+      max_points: 5,
+      score_percent: 100,
+      pass_threshold_percent: 80,
+      passed: true,
+      submitted_at: '2026-12-29T12:00:00.000Z',
+      item_results: SAMPLE_WORKSPACE.assessment.items.map((item) => ({
+        item_id: item.itemId,
+        exercise_type: item.exerciseType,
+        outcome_ref: item.outcomeRef,
+        is_correct: true,
+        outcome: 'correct',
+        points_earned: 1,
+        max_points: 1,
+        normalized_response: 'ok',
+        feedback_es: 'Correcto.',
+        explanation_es: 'Explicación en español.',
+        example_en: 'Good night!',
+        correct_answer_display: 'Good night!',
+        evidence_span_display: null,
+      })),
+    };
+    const submitPlacement = vi.fn(async () =>
+      createSuccessResult(passedResponse),
+    );
+    const placementService: UnitAssessmentService = {
+      getUnitAssessmentForUnit: vi.fn(async () =>
+        createSuccessResult(placementWorkspace),
+      ),
+      submitUnitAssessment: submitPlacement,
+    };
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthService(true)}
+        catalogService={createCatalogService(SAMPLE_UNIT_DETAIL_UNLOCKED)}
+        unitAssessmentService={placementService}
+        navigation={placementNav}
+      />,
+    );
+
+    expect(
+      await screen.findByText('Examen para desbloquear el nivel A2'),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText('Good night! See you later!'));
+    fireEvent.change(screen.getByLabelText('Tu respuesta en inglés'), {
+      target: { value: "It's" },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'What' }));
+    fireEvent.click(screen.getByRole('button', { name: 'is' }));
+    fireEvent.click(screen.getByRole('button', { name: 'your' }));
+    fireEvent.click(screen.getByRole('button', { name: 'name?' }));
+    fireEvent.click(screen.getByLabelText('He is an engineer.'));
+    fireEvent.click(screen.getByLabelText('False (Falso)'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar evaluación' }));
+
+    await waitFor(() => {
+      expect(submitPlacement).toHaveBeenCalledWith(
+        expect.objectContaining({
+          assessmentVersionId: VERSION_ID,
+          mode: 'placement',
+        }),
+      );
+      expect(
+        screen.getByRole('button', { name: /Ir al nivel A2/i }),
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Ir al nivel A2/i }));
+    await waitFor(() => {
+      expect(placementNav.getLocation().pathname).toBe('/units/A2-U01');
+    });
+  });
 });

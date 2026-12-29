@@ -1,9 +1,14 @@
+import type { CefrLevelId } from '../../domain/catalog';
 import type {
   AssessmentAttemptSummary,
   AssessmentItemEntry,
 } from '../../domain/unitAssessment';
 import { es } from '../../i18n/es';
-import { CheckCircleIcon, RefreshIcon } from '../components/Icons';
+import {
+  ArrowRightIcon,
+  CheckCircleIcon,
+  RefreshIcon,
+} from '../components/Icons';
 import { ProgressBar } from '../components/ProgressBar';
 import { StatusBadge } from '../components/StatusBadge';
 import { EvidenceSpanCallout } from '../lesson/exercises/EvidenceSpanCallout';
@@ -15,6 +20,8 @@ export interface AssessmentResultsPanelProps {
   readonly attemptsHistory: readonly AssessmentAttemptSummary[];
   readonly bestAttempt: AssessmentAttemptSummary | null;
   readonly onRetake: () => void;
+  readonly placementUnlockedLevelId?: CefrLevelId | null;
+  readonly onGoToUnlockedLevel?: (() => void) | null;
 }
 
 function formatAttemptDate(iso: string): string {
@@ -39,9 +46,16 @@ export function AssessmentResultsPanel({
   attemptsHistory,
   bestAttempt,
   onRetake,
+  placementUnlockedLevelId = null,
+  onGoToUnlockedLevel = null,
 }: AssessmentResultsPanelProps) {
   const copy = es.unitAssessment.results;
+  const placementCopy = es.unitAssessment.placement;
   const itemById = new Map(items.map((entry) => [entry.itemId, entry]));
+  const showPlacementUnlockCta =
+    attempt.passed &&
+    placementUnlockedLevelId !== null &&
+    onGoToUnlockedLevel !== null;
 
   return (
     <div className="space-y-6">
@@ -99,11 +113,40 @@ export function AssessmentResultsPanel({
           {passThresholdNote}
         </p>
 
+        {showPlacementUnlockCta ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex flex-wrap items-center gap-2 rounded-control border border-border-success bg-surface-success p-4 ea-caption font-semibold text-ink-primary break-words"
+          >
+            <CheckCircleIcon className="h-5 w-5 shrink-0 text-ink-success" />
+            <span>
+              {`${placementCopy.passedUnlockBannerPrefix} ${placementUnlockedLevelId}${placementCopy.passedUnlockBannerSuffix}`}
+            </span>
+          </div>
+        ) : null}
+
         <div className="flex flex-wrap items-center gap-3">
+          {showPlacementUnlockCta ? (
+            <button
+              type="button"
+              onClick={onGoToUnlockedLevel}
+              className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-5 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
+            >
+              <span>
+                {`${placementCopy.goToUnlockedLevelPrefix} ${placementUnlockedLevelId}`}
+              </span>
+              <ArrowRightIcon className="h-4 w-4" />
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={onRetake}
-            className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-5 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
+            className={
+              showPlacementUnlockCta
+                ? 'ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-border-control bg-action-secondary px-5 py-2.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover'
+                : 'ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-5 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover'
+            }
           >
             <RefreshIcon className="h-4 w-4" />
             <span>{copy.retakeButton}</span>

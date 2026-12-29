@@ -23,6 +23,12 @@ export type CatalogErrorCode =
 
 export type CatalogResult<T> = ServiceResult<T, CatalogErrorCode>;
 
+export interface LevelPrerequisiteRule {
+  readonly levelId: CefrLevelId;
+  readonly prerequisiteLevelId: CefrLevelId;
+  readonly requiredAssessmentId: string;
+}
+
 export interface CatalogLevelSummary {
   readonly id: CefrLevelId;
   readonly sortOrder: number;
@@ -62,6 +68,10 @@ export interface CatalogUnitDetail extends CatalogUnitSummary {
   readonly learningOutcomes: readonly UnitLearningOutcome[];
   readonly vocabularyBank: readonly UnitVocabularyItem[];
   readonly lessons: readonly CatalogLessonSummary[];
+  readonly isLevelLocked?: boolean;
+  readonly unlockPrerequisiteLevelId?: CefrLevelId | null;
+  readonly unlockAssessmentUnitId?: string | null;
+  readonly canTakePlacementExam?: boolean;
 }
 
 export interface CatalogLevelDashboardOverview {
@@ -71,6 +81,10 @@ export interface CatalogLevelDashboardOverview {
   readonly completedLessonsCount: number;
   readonly recommendedUnit: CatalogUnitSummary | null;
   readonly recommendedLesson: CatalogLessonSummary | null;
+  readonly isLocked?: boolean;
+  readonly unlockPrerequisiteLevelId?: CefrLevelId | null;
+  readonly unlockAssessmentUnitId?: string | null;
+  readonly canTakePlacementExam?: boolean;
 }
 
 export interface DashboardRecentAssessment {
@@ -140,6 +154,29 @@ export function deriveCatalogLessonStatus(
     return 'not_started';
   }
   return 'in_progress';
+}
+
+/**
+ * Determina si un nivel CEFR está desbloqueado para el estudiante (espejo 1:1 de
+ * `private.is_level_unlocked`). Conserva el invariante histórico: si el usuario
+ * ya completó alguna lección o aprobó alguna evaluación dentro del nivel, sigue
+ * desbloqueado.
+ */
+export function computeIsLevelUnlocked(
+  levelId: CefrLevelId,
+  levelPrerequisites: readonly LevelPrerequisiteRule[],
+  passedAssessmentIds: ReadonlySet<string>,
+  historicalUnlockedLevelIds?: ReadonlySet<CefrLevelId>,
+): boolean {
+  if (historicalUnlockedLevelIds?.has(levelId)) {
+    return true;
+  }
+  const requiredRules = levelPrerequisites.filter(
+    (rule) => rule.levelId === levelId,
+  );
+  return requiredRules.every((rule) =>
+    passedAssessmentIds.has(rule.requiredAssessmentId),
+  );
 }
 
 /**
