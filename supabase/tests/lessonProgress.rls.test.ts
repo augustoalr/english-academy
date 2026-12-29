@@ -487,11 +487,49 @@ describe('T-08 Persistencia de progreso (lesson_progress) y finalización valida
     ]);
   });
 
-  it('3. completa la lección tras enviar los 6 ejercicios (mezcla aciertos/fallos), es idempotente y no regresa tras fallo posterior', async () => {
+  it('3. exige >= 80 % de aciertos (rechaza 4/6 y completa con 5/6), es idempotente y no regresa tras fallo posterior', async () => {
     await createAuthUser(db, LEARNER_A_ID, 'Estudiante A');
 
+    // 4/6 aciertos (66.7 % < 80 %) -> rechazado con INSUFFICIENT_CORRECT_EXERCISES y sigue in_progress
     await submitAllSixSeededExercises(db, LEARNER_A_ID, {
       includeIncorrect: true,
+    });
+
+    await expectPgError(
+      () =>
+        asAuthenticated(db, LEARNER_A_ID, (tx) =>
+          tx.query('select public.complete_lesson($1::uuid)', [LESSON_V1_ID]),
+        ),
+      'P0001',
+      'INSUFFICIENT_CORRECT_EXERCISES',
+    );
+
+    const beforeCorrection = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
+      tx.query<{
+        status: string;
+        submitted_exercises_count: number;
+        correct_exercises_count: number;
+        completed_at: Date | null;
+      }>(
+        `
+          select status, submitted_exercises_count, correct_exercises_count, completed_at
+          from public.lesson_progress
+          where lesson_id = 'A1-U01-L01'
+        `,
+      ),
+    );
+    expect(beforeCorrection.rows).toEqual([
+      {
+        status: 'in_progress',
+        submitted_exercises_count: 6,
+        correct_exercises_count: 4,
+        completed_at: null,
+      },
+    ]);
+
+    // Corregir EX02 para llegar a 5/6 aciertos (83.3 % >= 80 %) -> completa con éxito
+    await submitAttemptAsLearner(db, LEARNER_A_ID, EX02_VERSION_ID, {
+      selected_option_id: 'c',
     });
 
     const firstComplete = await completeLessonAsLearner(
@@ -505,7 +543,7 @@ describe('T-08 Persistencia de progreso (lesson_progress) y finalización valida
     expect(firstComplete.status).toBe('completed');
     expect(firstComplete.required_exercises_count).toBe(6);
     expect(firstComplete.submitted_exercises_count).toBe(6);
-    expect(firstComplete.correct_exercises_count).toBe(4);
+    expect(firstComplete.correct_exercises_count).toBe(5);
     expect(firstComplete.completed_lesson_version_id).toBe(LESSON_V1_ID);
     expect(firstComplete.completed_content_version).toBe(1);
     expect(firstComplete.already_completed).toBe(false);
@@ -555,7 +593,7 @@ describe('T-08 Persistencia de progreso (lesson_progress) y finalización valida
     expect(saved.status).toBe('completed');
     expect(saved.required_exercises_count).toBe(6);
     expect(saved.submitted_exercises_count).toBe(6);
-    expect(saved.correct_exercises_count).toBe(4);
+    expect(saved.correct_exercises_count).toBe(5);
     expect(saved.completed_at.toISOString()).toBe(
       new Date(firstComplete.completed_at).toISOString(),
     );

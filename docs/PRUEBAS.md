@@ -60,10 +60,11 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
 - [ ] Confirmar que cada respuesta muestra feedback claro en español (`Correcto`, `Casi — intenta de nuevo` o `Repasa este punto`), explicación y ejemplo en inglés sin depender solo del color.
 - [ ] Verificar en **DevTools → Network** que ninguna respuesta de catálogo ni de evaluación contiene `answer_spec`, `correct_option_id`, `expected_answer`, `accepted_answers`, `expected_token_order` ni llamadas a `exercise_answer_keys`.
 
-### 4. Persistencia de progreso y finalización validada (`T-08`)
-- [ ] Antes de enviar los 6 ejercicios obligatorios, ir a la sección final (`S09`) e intentar pulsar **Finalizar lección**: comprobar que el servidor rechaza la finalización prematura con mensaje claro en español.
-- [ ] Enviar respuestas para los **6 ejercicios obligatorios** y volver a pulsar **Finalizar lección**: comprobar confirmación de **Lección completada**.
-- [ ] Cerrar sesión y volver a iniciar sesión con la misma cuenta: verificar en `/` que aparece **"Contenido publicado completado: 1 de 1 lección"** y que `A1-U01-L01` sigue accesible mediante **Repasar lección**.
+### 4. Persistencia de progreso y finalización validada (`T-08`, `T-24`)
+- [ ] Antes de enviar los 6 ejercicios obligatorios, ir a la sección final (`S09`) e intentar pulsar **Finalizar lección**: comprobar que el servidor rechaza la finalización prematura con mensaje claro en español (`INCOMPLETE_REQUIRED_EXERCISES`) y botón **Ir a la sección de práctica**.
+- [ ] Enviar los **6 ejercicios obligatorios** con menos del `80 %` de aciertos (por ejemplo `4 de 6`) y pulsar **Finalizar lección**: comprobar en la tarjeta de cierre el contador de aciertos requeridos (`mínimo 5 · 80 % para completar`), el aviso claro del servidor (`INSUFFICIENT_CORRECT_EXERCISES`), el botón **Ir a la sección de práctica** y que la lección siguiente (`L02`) sigue bloqueada.
+- [ ] Corregir al menos un ejercicio fallado para alcanzar `>= 80 %` (`5 de 6` o `6 de 6` ejercicios distintos acertados) y volver a pulsar **Finalizar lección**: comprobar confirmación de **Lección completada** y desbloqueo de la siguiente lección.
+- [ ] Cerrar sesión y volver a iniciar sesión con la misma cuenta: verificar en `/` que aparece **"Contenido publicado completado"** actualizado y que `A1-U01-L01` sigue accesible mediante **Repasar lección**.
 
 ### 5. Centro de Repaso / Smart Review determinista (`/review`, `T-09`)
 - [ ] Tras fallar un ejercicio o completar `A1-U01-L01`, comprobar que el Dashboard muestra el contador real de repasos vencidos y abrir `/review`.

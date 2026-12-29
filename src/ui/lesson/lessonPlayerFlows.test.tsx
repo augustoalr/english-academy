@@ -1251,4 +1251,261 @@ describe('LessonPlayerView flows', () => {
     fireEvent.click(checkboxes[1]!);
     expect(checkboxes[1]).toBeChecked();
   });
+
+  it('shows minimum 80 % accuracy requirement, handles INSUFFICIENT_CORRECT_EXERCISES with go-to-practice, and completes after answering correctly (T-24)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L01');
+    const baseLesson = createSampleLoadedLesson();
+    const loadedLesson: LoadedLessonData = {
+      ...baseLesson,
+      priorAttemptsByExerciseId: {
+        EX01: {
+          exerciseId: 'EX01',
+          exerciseVersionId: EX01_UUID,
+          isCorrect: false,
+          hasEverBeenCorrect: true,
+          outcome: 'incorrect',
+          score: 0,
+          maxScore: 10,
+          feedbackEs: 'Segundo intento incorrecto.',
+          submittedAt: '2026-12-29T01:05:00.000Z',
+          attemptsCount: 2,
+        },
+        EX02: {
+          exerciseId: 'EX02',
+          exerciseVersionId: EX02_UUID,
+          isCorrect: false,
+          hasEverBeenCorrect: false,
+          outcome: 'incorrect',
+          score: 0,
+          maxScore: 10,
+          feedbackEs: 'Revisa el verbo.',
+          submittedAt: '2026-12-29T01:06:00.000Z',
+          attemptsCount: 1,
+        },
+        EX03: {
+          exerciseId: 'EX03',
+          exerciseVersionId: EX03_UUID,
+          isCorrect: true,
+          hasEverBeenCorrect: true,
+          outcome: 'correct',
+          score: 10,
+          maxScore: 10,
+          feedbackEs: '¡Orden perfecto!',
+          submittedAt: '2026-12-29T01:07:00.000Z',
+          attemptsCount: 1,
+        },
+      },
+      lessonProgress: {
+        lessonId: 'A1-U01-L01',
+        lessonVersionId: VERSION_UUID,
+        contentVersion: 1,
+        status: 'in_progress',
+        requiredExercisesCount: 3,
+        submittedExercisesCount: 3,
+        correctExercisesCount: 2,
+        startedAt: '2026-12-29T01:00:00.000Z',
+        lastActivityAt: '2026-12-29T01:07:00.000Z',
+        completedAt: null,
+        completedLessonVersionId: null,
+        completedContentVersion: null,
+      },
+    };
+
+    const submitAttemptMock = vi
+      .fn<ExerciseAttemptService['submitAttempt']>()
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          attempt_id: '30000000-0000-4000-8000-000000000099',
+          exercise_version_id: EX02_UUID,
+          exercise_id: 'EX02',
+          content_version: 1,
+          is_correct: true,
+          outcome: 'correct',
+          score: 10,
+          max_score: 10,
+          normalized_response: 'am',
+          feedback_es: '¡Correcto con I am!',
+          explanation_es: 'Con I usamos am.',
+          example_en: 'I am a student.',
+          review_tags: {
+            skill_tags: ['writing'],
+            grammar_tags: ['to_be'],
+            vocabulary_tags: ['student'],
+          },
+          correct_answer_display: 'am',
+        }),
+      );
+
+    const completeLessonMock = vi
+      .fn<LessonProgressService['completeLesson']>()
+      .mockResolvedValueOnce(
+        createErrorResult('INSUFFICIENT_CORRECT_EXERCISES', false),
+      )
+      .mockResolvedValueOnce(
+        createSuccessResult({
+          lesson_id: 'A1-U01-L01',
+          lesson_version_id: VERSION_UUID,
+          content_version: 1,
+          status: 'completed',
+          required_exercises_count: 3,
+          submitted_exercises_count: 3,
+          correct_exercises_count: 3,
+          started_at: '2026-12-29T01:00:00.000Z',
+          completed_at: '2026-12-29T01:10:00.000Z',
+          completed_lesson_version_id: VERSION_UUID,
+          completed_content_version: 1,
+          already_completed: false,
+        }),
+      );
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () => createSuccessResult(loadedLesson),
+        }}
+        exerciseAttemptService={{ submitAttempt: submitAttemptMock }}
+        lessonProgressService={{ completeLesson: completeLessonMock }}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: '¡Hola! Saludos' }),
+    ).toBeInTheDocument();
+
+    // Ir al cierre y comprobar contador de enviados + línea de aciertos mínimos (80 %)
+    fireEvent.click(
+      screen.getByRole('button', { name: /3\. Cierre y reflexión/i }),
+    );
+    expect(
+      screen.getByText(
+        `${es.catalog.lessonPlayer.review.progressCountPrefix} 3 ${es.catalog.lessonPlayer.review.progressCountOf} 3`,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        `${es.catalog.lessonPlayer.review.correctProgressCountPrefix} 2 ${es.catalog.lessonPlayer.review.progressCountOf} 3 (${es.catalog.lessonPlayer.review.minAccuracyRequirementPrefix} 3 · 80 % ${es.catalog.lessonPlayer.review.minAccuracyRequirementSuffix})`,
+      ),
+    ).toBeInTheDocument();
+
+    // Intentar finalizar con 2/3 (< 80 %) -> alerta + botón Ir a la sección de práctica
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.review.completeButton,
+      }),
+    );
+
+    expect(
+      await screen.findByRole('alert'),
+    ).toHaveTextContent(
+      es.catalog.lessonPlayer.review.completeErrors
+        .INSUFFICIENT_CORRECT_EXERCISES,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.review.goToPracticeButton,
+      }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Práctica guiada' }),
+    ).toBeInTheDocument();
+
+    // Corregir EX02 en práctica -> actualiza contador de aciertos y limpia el error previo
+    const input = screen.getByLabelText(
+      es.catalog.lessonPlayer.practice.fillBlankLabel,
+    );
+    fireEvent.change(input, { target: { value: 'am' } });
+    const submitButtons = screen.getAllByRole('button', {
+      name: es.catalog.lessonPlayer.practice.submitButton,
+    });
+    fireEvent.click(submitButtons[1]!);
+
+    expect(await screen.findByText('¡Correcto con I am!')).toBeInTheDocument();
+
+    // Volver al cierre: contador ahora marca 3 de 3, error limpiado y finalización exitosa
+    fireEvent.click(
+      screen.getByRole('button', { name: /3\. Cierre y reflexión/i }),
+    );
+    expect(
+      screen.queryByText(
+        es.catalog.lessonPlayer.review.completeErrors
+          .INSUFFICIENT_CORRECT_EXERCISES,
+      ),
+    ).toBeNull();
+    expect(
+      screen.getByText(
+        `${es.catalog.lessonPlayer.review.correctProgressCountPrefix} 3 ${es.catalog.lessonPlayer.review.progressCountOf} 3 (${es.catalog.lessonPlayer.review.minAccuracyRequirementPrefix} 3 · 80 % ${es.catalog.lessonPlayer.review.minAccuracyRequirementSuffix})`,
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: es.catalog.lessonPlayer.review.completeButton,
+      }),
+    );
+
+    expect(
+      await screen.findByText(es.catalog.lessonPlayer.review.completedBadge),
+    ).toBeInTheDocument();
+    expect(completeLessonMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not inherit v1 correctExercisesCount when lessonProgress belongs to a retired version (T-24)', async () => {
+    const { adapter } = createMemoryNavigation('/lessons/A1-U01-L01');
+    const baseLesson = createSampleLoadedLesson();
+    const v2Lesson: LoadedLessonData = {
+      ...baseLesson,
+      version: {
+        ...baseLesson.version,
+        id: '10000000-0000-4000-8000-000000000199',
+        version_number: 2,
+      },
+      priorAttemptsByExerciseId: {},
+      lessonProgress: {
+        lessonId: 'A1-U01-L01',
+        lessonVersionId: VERSION_UUID,
+        contentVersion: 1,
+        status: 'in_progress',
+        requiredExercisesCount: 3,
+        submittedExercisesCount: 3,
+        correctExercisesCount: 3,
+        startedAt: '2026-12-20T01:00:00.000Z',
+        lastActivityAt: '2026-12-20T01:07:00.000Z',
+        completedAt: null,
+        completedLessonVersionId: null,
+        completedContentVersion: null,
+      },
+    };
+
+    render(
+      <App
+        authService={createAuthenticatedAuthService()}
+        catalogService={createCatalogServiceStub()}
+        lessonPlayerService={{
+          getPublishedLesson: async () => createSuccessResult(v2Lesson),
+        }}
+        exerciseAttemptService={{
+          submitAttempt: async () =>
+            createErrorResult('UNEXPECTED_ERROR', false),
+        }}
+        navigation={adapter}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: '¡Hola! Saludos' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /3\. Cierre y reflexión/i }),
+    );
+    expect(
+      screen.getByText(
+        `${es.catalog.lessonPlayer.review.correctProgressCountPrefix} 0 ${es.catalog.lessonPlayer.review.progressCountOf} 3 (${es.catalog.lessonPlayer.review.minAccuracyRequirementPrefix} 3 · 80 % ${es.catalog.lessonPlayer.review.minAccuracyRequirementSuffix})`,
+      ),
+    ).toBeInTheDocument();
+  });
 });

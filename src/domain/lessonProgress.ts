@@ -9,6 +9,55 @@ const IsoTimestampStringSchema = z
     message: 'Marca de tiempo ISO inválida.',
   });
 
+export const LESSON_PASS_THRESHOLD_PERCENT = 80;
+
+export function computeRequiredCorrectExercisesCount(
+  requiredExercisesCount: number,
+  thresholdPercent = LESSON_PASS_THRESHOLD_PERCENT,
+): number {
+  if (
+    !Number.isFinite(requiredExercisesCount) ||
+    !Number.isFinite(thresholdPercent) ||
+    requiredExercisesCount <= 0 ||
+    thresholdPercent <= 0
+  ) {
+    return 0;
+  }
+
+  const normalizedRequired = Math.trunc(requiredExercisesCount);
+  if (normalizedRequired <= 0) {
+    return 0;
+  }
+
+  return Math.ceil((normalizedRequired * thresholdPercent) / 100);
+}
+
+export function hasMetLessonAccuracyThreshold(
+  correctCount: number,
+  requiredCount: number,
+  thresholdPercent = LESSON_PASS_THRESHOLD_PERCENT,
+): boolean {
+  if (
+    !Number.isFinite(correctCount) ||
+    !Number.isFinite(requiredCount) ||
+    !Number.isFinite(thresholdPercent) ||
+    requiredCount <= 0 ||
+    correctCount < 0 ||
+    thresholdPercent <= 0
+  ) {
+    return false;
+  }
+
+  const normalizedRequired = Math.trunc(requiredCount);
+  if (normalizedRequired <= 0) {
+    return false;
+  }
+
+  return (
+    Math.trunc(correctCount) * 100 >= normalizedRequired * thresholdPercent
+  );
+}
+
 export const LessonProgressStatusSchema = z.enum(['in_progress', 'completed']);
 
 export const CompleteLessonInputSchema = z.string().uuid();
@@ -137,6 +186,7 @@ export type LessonProgressErrorCode =
   | 'LESSON_NOT_AVAILABLE'
   | 'LESSON_LOCKED'
   | 'INCOMPLETE_REQUIRED_EXERCISES'
+  | 'INSUFFICIENT_CORRECT_EXERCISES'
   | 'NETWORK_ERROR'
   | 'BACKEND_NOT_CONFIGURED'
   | 'INVALID_CONFIG'

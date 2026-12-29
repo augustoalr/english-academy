@@ -103,6 +103,13 @@ function mapCompleteLessonRpcError(error: unknown): {
     return { code: 'INCOMPLETE_REQUIRED_EXERCISES', retryable: false };
   }
 
+  if (
+    info.code === 'P0001' &&
+    info.hint === 'INSUFFICIENT_CORRECT_EXERCISES'
+  ) {
+    return { code: 'INSUFFICIENT_CORRECT_EXERCISES', retryable: false };
+  }
+
   if (info.code === 'P0002') {
     return { code: 'LESSON_NOT_AVAILABLE', retryable: false };
   }

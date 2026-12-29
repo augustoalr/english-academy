@@ -203,7 +203,7 @@ describe('createLessonProgressService (T-08)', () => {
     );
   });
 
-  it('distingue P0001+LESSON_LOCKED, P0001+INCOMPLETE_REQUIRED_EXERCISES y otros P0001 (T-15)', async () => {
+  it('distingue P0001+LESSON_LOCKED, P0001+INCOMPLETE_REQUIRED_EXERCISES, P0001+INSUFFICIENT_CORRECT_EXERCISES y otros P0001 (T-15/T-24)', async () => {
     const rpcMock = vi
       .fn()
       .mockResolvedValueOnce({
@@ -226,6 +226,14 @@ describe('createLessonProgressService (T-08)', () => {
         data: null,
         error: {
           code: 'P0001',
+          hint: 'INSUFFICIENT_CORRECT_EXERCISES',
+          message: 'Minimum accuracy threshold not met',
+        },
+      })
+      .mockResolvedValueOnce({
+        data: null,
+        error: {
+          code: 'P0001',
           message: 'Some other business error',
         },
       });
@@ -239,6 +247,9 @@ describe('createLessonProgressService (T-08)', () => {
     );
     expect(await service.completeLesson(LESSON_VERSION_UUID)).toEqual(
       createErrorResult('INCOMPLETE_REQUIRED_EXERCISES', false),
+    );
+    expect(await service.completeLesson(LESSON_VERSION_UUID)).toEqual(
+      createErrorResult('INSUFFICIENT_CORRECT_EXERCISES', false),
     );
     expect(await service.completeLesson(LESSON_VERSION_UUID)).toEqual(
       createErrorResult('UNEXPECTED_ERROR', false),

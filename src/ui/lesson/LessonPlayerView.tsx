@@ -64,6 +64,9 @@ export function LessonPlayerView({
   const [answeredExerciseIds, setAnsweredExerciseIds] = useState<
     ReadonlySet<string>
   >(new Set());
+  const [correctExerciseIds, setCorrectExerciseIds] = useState<
+    ReadonlySet<string>
+  >(new Set());
   const [lessonProgress, setLessonProgress] =
     useState<LessonProgressSummary | null>(null);
   const [isCompleting, setIsCompleting] = useState(false);
@@ -71,6 +74,24 @@ export function LessonPlayerView({
     readonly code: LessonProgressErrorCode;
     readonly retryable: boolean;
   } | null>(null);
+
+  const applyLoadedLesson = useCallback((loaded: LoadedLessonData) => {
+    const priorCorrectIds = new Set<string>();
+    for (const attempt of Object.values(loaded.priorAttemptsByExerciseId)) {
+      if (attempt.hasEverBeenCorrect ?? attempt.isCorrect) {
+        priorCorrectIds.add(attempt.exerciseId);
+      }
+    }
+
+    setActiveSectionIndex(0);
+    setAnsweredExerciseIds(
+      new Set(Object.keys(loaded.priorAttemptsByExerciseId)),
+    );
+    setCorrectExerciseIds(priorCorrectIds);
+    setLessonProgress(loaded.lessonProgress);
+    setCompleteError(null);
+    setViewState({ status: 'ready', data: loaded });
+  }, []);
 
   const fetchLesson = useCallback(async () => {
     const result = await lessonPlayerService.getPublishedLesson(
@@ -86,14 +107,8 @@ export function LessonPlayerView({
       return;
     }
 
-    setActiveSectionIndex(0);
-    setAnsweredExerciseIds(
-      new Set(Object.keys(result.data.priorAttemptsByExerciseId)),
-    );
-    setLessonProgress(result.data.lessonProgress);
-    setCompleteError(null);
-    setViewState({ status: 'ready', data: result.data });
-  }, [lessonId, lessonPlayerService, userId]);
+    applyLoadedLesson(result.data);
+  }, [applyLoadedLesson, lessonId, lessonPlayerService, userId]);
 
   const handleRetry = () => {
     setViewState({ status: 'loading' });
@@ -115,19 +130,13 @@ export function LessonPlayerView({
           return;
         }
 
-        setActiveSectionIndex(0);
-        setAnsweredExerciseIds(
-          new Set(Object.keys(result.data.priorAttemptsByExerciseId)),
-        );
-        setLessonProgress(result.data.lessonProgress);
-        setCompleteError(null);
-        setViewState({ status: 'ready', data: result.data });
+        applyLoadedLesson(result.data);
       });
 
     return () => {
       isMounted = false;
     };
-  }, [lessonId, lessonPlayerService, userId]);
+  }, [applyLoadedLesson, lessonId, lessonPlayerService, userId]);
 
   const handleSubmitAttempt = async (
     exerciseId: string,
@@ -147,8 +156,18 @@ export function LessonPlayerView({
       next.add(exerciseId);
       return next;
     });
+    if (result.data.is_correct) {
+      setCorrectExerciseIds((prev) => {
+        const next = new Set(prev);
+        next.add(exerciseId);
+        return next;
+      });
+    }
     setCompleteError((prev) =>
-      prev?.code === 'INCOMPLETE_REQUIRED_EXERCISES' ? null : prev,
+      prev?.code === 'INCOMPLETE_REQUIRED_EXERCISES' ||
+      prev?.code === 'INSUFFICIENT_CORRECT_EXERCISES'
+        ? null
+        : prev,
     );
 
     return { ok: true, data: result.data };
@@ -253,6 +272,11 @@ export function LessonPlayerView({
     answeredExerciseIds.size,
     lessonProgress?.submittedExercisesCount ?? 0,
   );
+  const correctExercisesCount =
+    lessonProgress !== null &&
+    lessonProgress.lessonVersionId === data.version.id
+      ? Math.max(correctExerciseIds.size, lessonProgress.correctExercisesCount)
+      : correctExerciseIds.size;
   const copy = es.catalog.lessonPlayer;
   const sectionProgressText = `${copy.sectionProgressPrefix} ${activeSectionIndex + 1} ${copy.sectionProgressOf} ${sections.length}`;
 
@@ -375,6 +399,7 @@ export function LessonPlayerView({
             lessonProgress={lessonProgress}
             requiredExercisesCount={requiredExercisesCount}
             submittedExercisesCount={submittedExercisesCount}
+            correctExercisesCount={correctExercisesCount}
             isCompleting={isCompleting}
             completeError={completeError}
             onCompleteLesson={() => {

@@ -11,9 +11,11 @@ import type {
   PriorExerciseAttemptSummary,
   PublishedLessonExercise,
 } from '../../domain/lessonPlayer';
-import type {
-  LessonProgressErrorCode,
-  LessonProgressSummary,
+import {
+  computeRequiredCorrectExercisesCount,
+  LESSON_PASS_THRESHOLD_PERCENT,
+  type LessonProgressErrorCode,
+  type LessonProgressSummary,
 } from '../../domain/lessonProgress';
 import { es } from '../../i18n/es';
 import { StatusBadge } from '../components/StatusBadge';
@@ -64,6 +66,7 @@ export interface LessonSectionRendererProps {
   readonly lessonProgress: LessonProgressSummary | null;
   readonly requiredExercisesCount: number;
   readonly submittedExercisesCount: number;
+  readonly correctExercisesCount?: number;
   readonly isCompleting: boolean;
   readonly completeError: {
     readonly code: LessonProgressErrorCode;
@@ -92,6 +95,7 @@ export function LessonSectionRenderer({
   lessonProgress,
   requiredExercisesCount,
   submittedExercisesCount,
+  correctExercisesCount,
   isCompleting,
   completeError,
   onCompleteLesson,
@@ -665,6 +669,13 @@ export function LessonSectionRenderer({
       const displayedRequired = isCompleted
         ? lessonProgress.requiredExercisesCount
         : requiredExercisesCount;
+      const displayedCorrect = isCompleted
+        ? lessonProgress.correctExercisesCount
+        : (correctExercisesCount ?? lessonProgress?.correctExercisesCount ?? 0);
+      const minRequiredCorrect = computeRequiredCorrectExercisesCount(
+        displayedRequired,
+        LESSON_PASS_THRESHOLD_PERCENT,
+      );
 
       return (
         <div className="space-y-4">
@@ -731,6 +742,14 @@ export function LessonSectionRenderer({
               {`${copy.review.progressCountPrefix} ${displayedSubmitted} ${copy.review.progressCountOf} ${displayedRequired}`}
             </p>
 
+            {!isCompleted ? (
+              <p className="text-ink-secondary ea-caption break-words">
+                {minRequiredCorrect > 0
+                  ? `${copy.review.correctProgressCountPrefix} ${displayedCorrect} ${copy.review.progressCountOf} ${displayedRequired} (${copy.review.minAccuracyRequirementPrefix} ${minRequiredCorrect} · ${LESSON_PASS_THRESHOLD_PERCENT} % ${copy.review.minAccuracyRequirementSuffix})`
+                  : `${copy.review.correctProgressCountPrefix} ${displayedCorrect} ${copy.review.progressCountOf} ${displayedRequired}`}
+              </p>
+            ) : null}
+
             {isCompleted ? (
               <div
                 role="status"
@@ -768,7 +787,10 @@ export function LessonSectionRenderer({
                       {copy.review.completeErrors[completeError.code]}
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      {completeError.code === 'INCOMPLETE_REQUIRED_EXERCISES' &&
+                      {(completeError.code ===
+                        'INCOMPLETE_REQUIRED_EXERCISES' ||
+                        completeError.code ===
+                          'INSUFFICIENT_CORRECT_EXERCISES') &&
                       onGoToPractice ? (
                         <button
                           type="button"

@@ -633,6 +633,9 @@ export const es = {
         progressTitle: 'Cierre de la lección',
         progressCountPrefix: 'Ejercicios obligatorios enviados:',
         progressCountOf: 'de',
+        correctProgressCountPrefix: 'Ejercicios acertados:',
+        minAccuracyRequirementPrefix: 'mínimo',
+        minAccuracyRequirementSuffix: 'para completar',
         completeButton: 'Finalizar lección',
         completingButton: 'Finalizando lección…',
         completedBadge: 'Lección completada',
@@ -651,6 +654,8 @@ export const es = {
             'Esta lección está bloqueada. Completa primero la lección anterior.',
           INCOMPLETE_REQUIRED_EXERCISES:
             'Aún faltan ejercicios obligatorios por enviar antes de finalizar la lección.',
+          INSUFFICIENT_CORRECT_EXERCISES:
+            'Necesitas acertar al menos el 80 % de los ejercicios obligatorios antes de finalizar la lección.',
           NETWORK_ERROR:
             'No pudimos conectar con el servidor para guardar tu finalización. Puedes reintentar.',
           BACKEND_NOT_CONFIGURED:
