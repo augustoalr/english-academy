@@ -488,14 +488,14 @@ Alcance autorizado por Augusto (2026-12-30, Opción 2 + Opción A tras validar `
 - Objetivo: Crear `docs/curriculum/pilot_A1_U03.json` (5 lecciones, 15–16 vocablos US/UK, 30 ejercicios, 9 `review_items`, evaluación `A1-U03-ASSESS` y 40 claves aisladas) y registrarlo en `supabase/tests/curriculumPackages.test.ts`.
 - Depende de: T-38
 - Marca: —
-- Estado: 🛠️
+- Estado: ✅ (`17ccfba`)
 
 ## T-40 — Paquetes curriculares `A2-U03` (*Salud y estilo de vida*) y `B1-U03` (*Trabajo y trayectoria profesional*)
 - Historia de usuario: Como estudiante A2 o B1 quiero una tercera unidad completa en mi nivel (`A2-U03` sobre salud/consejos y `B1-U03` sobre trabajo/carrera profesional) validada automáticamente.
 - Objetivo: Crear `docs/curriculum/pilot_A2_U03.json` y `docs/curriculum/pilot_B1_U03.json` (10 lecciones, 30–32 vocablos US/UK, 60 ejercicios, 18 `review_items`, evaluaciones `A2-U03-ASSESS` / `B1-U03-ASSESS` y 80 claves aisladas) y registrarlos en `supabase/tests/curriculumPackages.test.ts`.
 - Depende de: T-39
 - Marca: —
-- Estado: ⏳
+- Estado: 🛠️
 
 ## T-41 — Semilla BD de `A1-U03`, `A2-U03`, `B1-U03` + `unit_prerequisites` y `level_prerequisites` `[DELICADA]`
 - Historia de usuario: Como dueño del producto quiero publicar en Supabase las 3 terceras unidades con desbloqueo secuencial (`U03 ← U02-ASSESS`) y cierre de nivel actualizado (`A2 ← A1-U03-ASSESS`, `B1 ← A2-U03-ASSESS`) preservando el progreso histórico.
