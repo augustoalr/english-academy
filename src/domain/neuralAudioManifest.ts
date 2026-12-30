@@ -1179,19 +1179,87 @@ export const NEURAL_AUDIO_CLIP_IDS: ReadonlySet<string> = new Set([
   'ffd6dd6c9e67e501',
 ]);
 
+function hasUnsafeBasePathChars(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 0x20 || code === 0x7f) {
+      return true;
+    }
+  }
+  return /[\s\\?#]/.test(value);
+}
+
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 0x2f) {
+    end -= 1;
+  }
+  return value.slice(0, end);
+}
+
+export function resolveConfiguredNeuralAudioBasePath(
+  rawBaseUrl?: string,
+): string {
+  const candidate =
+    rawBaseUrl !== undefined ? rawBaseUrl : import.meta.env?.VITE_AUDIO_BASE_URL;
+  if (typeof candidate !== 'string') {
+    return NEURAL_AUDIO_BASE_PATH;
+  }
+
+  const trimmed = candidate.trim();
+  if (trimmed.length === 0 || hasUnsafeBasePathChars(trimmed)) {
+    return NEURAL_AUDIO_BASE_PATH;
+  }
+
+  if (trimmed.startsWith('/')) {
+    if (trimmed.startsWith('//')) {
+      return NEURAL_AUDIO_BASE_PATH;
+    }
+    const withoutTrailing = stripTrailingSlashes(trimmed);
+    return withoutTrailing.length === 0 ? '/' : withoutTrailing;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return NEURAL_AUDIO_BASE_PATH;
+  }
+
+  if (
+    parsed.username.length > 0 ||
+    parsed.password.length > 0 ||
+    parsed.search.length > 0 ||
+    parsed.hash.length > 0
+  ) {
+    return NEURAL_AUDIO_BASE_PATH;
+  }
+
+  const isAllowedHttps = parsed.protocol === 'https:';
+  const isAllowedLocalHttp =
+    parsed.protocol === 'http:' &&
+    (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');
+
+  if (!isAllowedHttps && !isAllowedLocalHttp) {
+    return NEURAL_AUDIO_BASE_PATH;
+  }
+
+  return stripTrailingSlashes(parsed.toString());
+}
+
 function normalizeBasePath(basePath: string): string {
   const trimmed = basePath.trim();
   if (trimmed.length === 0) {
     return NEURAL_AUDIO_BASE_PATH;
   }
-  return trimmed.endsWith('/') ? trimmed.slice(0, -1) : trimmed;
+  return stripTrailingSlashes(trimmed);
 }
 
 export function resolveNeuralAudioUrl(
   text: string,
   accent: SpeechAccent = 'en-US',
   voiceVariant: SpeechVoiceVariant = 'default',
-  basePath: string = NEURAL_AUDIO_BASE_PATH,
+  basePath: string = resolveConfiguredNeuralAudioBasePath(),
 ): string | null {
   const clipId = computeSpeechAudioClipId(text, accent, voiceVariant);
   if (clipId.length === 0) {

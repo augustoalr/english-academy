@@ -56,6 +56,7 @@ En **Settings → Environment variables**, define las variables para **Productio
 | `NODE_VERSION` | `22` | `22` |
 | `VITE_SUPABASE_URL` | URL del proyecto `english-academy-dev` | URL del proyecto Supabase de producción |
 | `VITE_SUPABASE_ANON_KEY` | Anon key de `english-academy-dev` | Anon key del proyecto Supabase de producción |
+| `VITE_AUDIO_BASE_URL` | `https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev/audio` (opcional; fallback `/audio`) | `https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev/audio` |
 
 > **Regla de seguridad no negociable (`SECURITY.md`, R-11):**
 > **JAMÁS** agregues `SUPABASE_SERVICE_ROLE_KEY` ni ningún secreto privado en Cloudflare Pages, en variables `VITE_*` ni en git. Todo lo que lleva prefijo `VITE_` se incrusta en el JavaScript público del navegador.
@@ -72,10 +73,11 @@ En el proyecto Supabase correspondiente, abre **Authentication → URL Configura
 
 > **Por qué es obligatorio:** `src/services/supabaseClient.ts` utiliza el flujo `pkce` de Supabase Auth. Si una URL no está incluida en *Redirect URLs*, la confirmación de correo de registro y el enlace de recuperación de contraseña (`/reset-password`) serán rechazados por Supabase.
 
-### Paso 5 — Enrutamiento SPA y cabeceras de seguridad incluidos en el repo
+### Paso 5 — Enrutamiento SPA, cabeceras de seguridad y CDN de audio (Cloudflare R2)
 Durante `npm run build`, Vite copia automáticamente los archivos de `public/` a `dist/`:
 - `public/_redirects`: define `/* /index.html 200` para que recargar o abrir directamente rutas SPA (`/`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/units/:unitId`, `/lessons/:lessonId`, `/review`, `/admin`) no devuelva `404`. Cloudflare Pages sirve primero los archivos estáticos reales (`/assets/*`) y aplica `_redirects` solo cuando no existe archivo físico.
-- `public/_headers`: aplica cabeceras de seguridad (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security` y `Content-Security-Policy` restrictiva con `script-src 'self'` y `connect-src 'self' https://*.supabase.co wss://*.supabase.co`), cacheo inmutable para `/assets/*` y `Cache-Control: no-cache` para `/index.html`.
+- `public/_headers`: aplica cabeceras de seguridad (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security` y `Content-Security-Policy` restrictiva con `script-src 'self'`, `media-src 'self' https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev` y `connect-src 'self' https://*.supabase.co wss://*.supabase.co`), cacheo inmutable para `/assets/*` y `/audio/*`, y `Cache-Control: no-cache` para `/index.html`.
+- **Cloudflare R2 (`english-academy-audio`):** los MP3 neurales pre-generados (Kokoro-82M) no se almacenan en Git (`public/audio/*.mp3` está en `.gitignore`). Se alojan en el bucket público de **Cloudflare R2** `english-academy-audio` bajo el prefijo `https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev/audio` con `Content-Type: audio/mpeg` y `Cache-Control: public, max-age=31536000, immutable`. El cliente lee `VITE_AUDIO_BASE_URL` mediante `resolveConfiguredNeuralAudioBasePath` (`src/domain/neuralAudioManifest.ts`), validando que solo se acepten URLs `https://` seguras (sin credenciales/query/hash), `http://localhost` / `http://127.0.0.1` o rutas relativas `/...`, con respaldo seguro a `/audio`.
 
 ---
 
@@ -132,6 +134,9 @@ La única fuente de verdad del esquema de base de datos es la carpeta `supabase/
   - Hasta **500 builds/mes** (suficiente para previews de PR y deploys de `main`).
   - **Ancho de banda y solicitudes ilimitadas** para archivos estáticos.
   - Despliegues de preview automáticos por PR y rollback instantáneo incluidos.
+- **Cloudflare R2 (Free):**
+  - Hasta **10 GB/mes** de almacenamiento gratuito (el corpus actual de 1,167 MP3 ocupa ~25 MB, < 0.3 % de la cuota).
+  - **0 egress** (sin costo por transferencia de salida hacia estudiantes), 10 millones de lecturas Clase B y 1 millón de escrituras Clase A gratuitas al mes.
 - **Supabase (Free):**
   - Hasta **500 MB** de base de datos PostgreSQL y límite mensual de tráfico/egress.
   - **Pausa automática tras 7 días de inactividad:** si un proyecto de pruebas o piloto no recibe tráfico durante una semana, Supabase lo pausa. Puedes reactivarlo en **Supabase Dashboard → Restore project** (tarda unos minutos). Antes de invitar a estudiantes reales de forma continua, evalúa actualizar a Supabase Pro para evitar pausas inesperadas y contar con backups diarios.
