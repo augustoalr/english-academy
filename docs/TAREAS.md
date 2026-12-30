@@ -464,7 +464,7 @@ Alcance autorizado por Augusto (2026-12-30, Opción 1 tras validar `PASÓ` y eti
   - [ ] `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-36
 - Marca: —
-- Estado: 🛠️
+- Estado: ✅ (`5c08bdd`)
 
 ---
 
