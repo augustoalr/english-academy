@@ -1,13 +1,11 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-30 13:50 (+04:00) por Manager
+Última actualización: 2026-12-30 14:52 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- **Fase 7 (`v0.7.0`) validada `PASÓ` por Augusto** en `https://english-academy-9xa.pages.dev` (etiqueta SemVer `v0.7.0` pendiente de autorización explícita).
-- **Fase 8 (`v0.8.0` — Opción A: Cloudflare R2 + terceras unidades `A1-U03`, `A2-U03`, `B1-U03`) en recta final:**
-  - **`T-38` ✅ (`2181deb`)**, **`T-39` ✅ (`17ccfba`)**, **`T-40` ✅ (`09ae67e`)** y **`T-41` `[DELICADA]` ✅ (`65b74cb`, PR #110, Revisor `APROBADO` a la 1.ª ronda, desplegada `DEPLOY OK` en Supabase `english-academy-dev`: 9 unidades / 45 lecciones / 270 ejercicios / 81 repasos / 9 evaluaciones, 0 alertas nuevas; `41 / 41` CI verde a la primera).**
-  - En ejecución: **`T-42`** (generación incremental de audios MP3 neurales Kokoro-82M para `U03`, subida a Cloudflare R2 y cierre documental `v0.8.0`).
+- **Fase 8 (`v0.8.0` — Cloudflare R2 + terceras unidades `A1-U03`, `A2-U03`, `B1-U03`) completada en `main` y Supabase `english-academy-dev` (`T-38` `2181deb`, `T-39` `17ccfba`, `T-40` `09ae67e`, `T-41` `65b74cb` `DEPLOY OK`, `T-42` `1feca4b`; `42 / 42` CI verde a la primera).**
+- **Único paso operativo pendiente antes de la prueba funcional de `v0.8.0`:** subir los **539 nuevos MP3 de `U03`** (`11.57 MB`, ya generados en `%TEMP%\english_academy_audio_out`) al bucket Cloudflare R2 `english-academy-audio` (donde ya viven los 1,167 de `U01`–`U02`) mediante `npx wrangler login` (1 clic OAuth de Augusto, 0 secretos en el chat).
 - Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
@@ -95,7 +93,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 | T-39 Paquete `A1-U03` (*Familia y relaciones*) | Subagente Coder T-39 | `t-39-paquete-a1-u03` | local | #106 | ✅ Fusionada | 2026-12-30 | `17ccfba` | 1 | 0 | CI verde a la primera; `pilot_A1_U03.json` (5 lecciones, 16 vocablos con 4 UK limpias, 40 claves aisladas, `48 / 48` tests) |
 | T-40 Paquetes `A2-U03` (*Salud y estilo de vida*) y `B1-U03` (*Trabajo y trayectoria*) | Subagente Coder T-40 | `t-40-paquetes-a2-b1-u03` | local | #108 | ✅ Fusionada | 2026-12-30 | `09ae67e` | 1 | 0 | CI verde a la primera; `pilot_A2_U03.json` + `pilot_B1_U03.json` (10 lecciones, 80 claves aisladas, `64 / 64` tests en `curriculumPackages.test.ts`) |
 | T-41 Semilla BD `U03` (A1–B1) + `unit_prerequisites` / `level_prerequisites` `[DELICADA]` | Subagente Coder T-41 | `t-41-semilla-u03-prerequisites` | local | #110 | ✅ Fusionada | 2026-12-30 | `65b74cb` | 1 | 1 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; desplegada en `english-academy-dev` (`DEPLOY OK`, 9 unidades / 45 lecciones / 270 ejercicios, 0 alertas nuevas) |
-| T-42 Audios MP3 neurales `U03` en R2 y cierre documental `v0.8.0` | Subagente Coder T-42 | `t-42-audio-u03-r2-v080` | local | — | 🛠️ En curso | 2026-12-30 | — | 0 | 0 | Generación incremental Kokoro-82M (`--only-new`) + `neuralAudioManifest.ts` + cierre `v0.8.0` |
+| T-42 Audios MP3 neurales `U03` en R2 y cierre documental `v0.8.0` | Subagente Coder T-42 | `t-42-audio-u03-r2-v080` | local | #112 | ✅ Fusionada | 2026-12-30 | `1feca4b` | 1 | 0 | CI verde a la primera; **539 nuevos MP3** (`11.57 MB`) generados en `%TEMP%\english_academy_audio_out` (pendientes de subida R2 vía `wrangler`), **1,706** hashes totales, 0 MP3 en Git y cierre `v0.8.0` |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
@@ -115,4 +113,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 14
-- CI verde al primer intento: 41 / 41 · Lecciones anotadas: 41
+- CI verde al primer intento: 42 / 42 · Lecciones anotadas: 42
