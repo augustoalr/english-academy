@@ -453,7 +453,7 @@ Alcance autorizado por Augusto (2026-12-30, Opción 1 tras validar `PASÓ` y eti
   - [ ] `npm run verify` y `npm run verify:db` en verde y veredicto `APROBADO` del Revisor independiente.
 - Depende de: T-35
 - Marca: `[DELICADA]`
-- Estado: 🛠️
+- Estado: ✅ (`ba43e47`)
 
 ## T-37 — Audios MP3 neurales (`Kokoro-82M`) para `U02` (A1–B1) y cierre documental `v0.7.0`
 - Historia de usuario: Como estudiante quiero escuchar con la misma voz neural natural US/UK (y 2 voces en diálogos) el 100 % del inglés de las nuevas unidades `A1-U02`, `A2-U02` y `B1-U02`.
@@ -464,7 +464,7 @@ Alcance autorizado por Augusto (2026-12-30, Opción 1 tras validar `PASÓ` y eti
   - [ ] `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-36
 - Marca: —
-- Estado: ⏳
+- Estado: 🛠️
 
 ---
 
