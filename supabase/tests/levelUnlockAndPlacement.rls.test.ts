@@ -14,14 +14,15 @@ const LEARNER_A_ID = '11111111-1111-4111-8111-111111111111';
 const LEARNER_HISTORICAL_ID = '22222222-2222-4222-8222-222222222222';
 const ADMIN_ID = '33333333-3333-4333-8333-333333333333';
 
-const A1_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000000101';
-const A2_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000020101';
+const A1_U01_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000000101';
+const A1_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000120101';
+const A2_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000220101';
 const B1_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000030101';
 
 const A2_L01_VERSION_ID = '10000000-0000-4000-8000-000000020101';
 const B1_L01_VERSION_ID = '10000000-0000-4000-8000-000000030101';
 
-const A1_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
+const A1_U01_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
   'A1-U01-ASSESS-Q01': { selected_option_id: 'b' },
   'A1-U01-ASSESS-Q02': { selected_option_id: 'c' },
   'A1-U01-ASSESS-Q03': { selected_option_id: 'b' },
@@ -36,28 +37,43 @@ const A1_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
   'A1-U01-ASSESS-Q10': { selected_option_id: 'false' },
 };
 
+const A1_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
+  'A1-U02-ASSESS-Q01': { selected_option_id: 'b' },
+  'A1-U02-ASSESS-Q02': { selected_option_id: 'c' },
+  'A1-U02-ASSESS-Q03': { selected_option_id: 'b' },
+  'A1-U02-ASSESS-Q04': { text: 'Japanese' },
+  'A1-U02-ASSESS-Q05': { text: 'fifty' },
+  'A1-U02-ASSESS-Q06': { text: 'Their' },
+  'A1-U02-ASSESS-Q07': { ordered_tokens: ['How', 'old', 'are', 'you?'] },
+  'A1-U02-ASSESS-Q08': {
+    ordered_tokens: ['What', 'is', 'your', 'email', 'address?'],
+  },
+  'A1-U02-ASSESS-Q09': { selected_option_id: 'b' },
+  'A1-U02-ASSESS-Q10': { selected_option_id: 'false' },
+};
+
 const A1_ASSESS_FAIL_70_RESPONSES: Record<string, unknown> = {
   ...A1_ASSESS_PERFECT_RESPONSES,
-  'A1-U01-ASSESS-Q01': { selected_option_id: 'a' },
-  'A1-U01-ASSESS-Q09': { selected_option_id: 'a' },
-  'A1-U01-ASSESS-Q10': { selected_option_id: 'true' },
+  'A1-U02-ASSESS-Q01': { selected_option_id: 'a' },
+  'A1-U02-ASSESS-Q09': { selected_option_id: 'a' },
+  'A1-U02-ASSESS-Q10': { selected_option_id: 'true' },
 };
 
 const A2_ASSESS_PASS_90_RESPONSES: Record<string, unknown> = {
-  'A2-U01-ASSESS-Q01': { selected_option_id: 'c' },
-  'A2-U01-ASSESS-Q02': { selected_option_id: 'b' },
-  'A2-U01-ASSESS-Q03': { selected_option_id: 'b' },
-  'A2-U01-ASSESS-Q04': { text: "There weren't" },
-  'A2-U01-ASSESS-Q05': { text: 'took' },
-  'A2-U01-ASSESS-Q06': { text: 'meet' },
-  'A2-U01-ASSESS-Q07': {
-    ordered_tokens: ['Did', 'you', 'enjoy', 'the', 'exhibition?'],
+  'A2-U02-ASSESS-Q01': { selected_option_id: 'b' },
+  'A2-U02-ASSESS-Q02': { selected_option_id: 'c' },
+  'A2-U02-ASSESS-Q03': { selected_option_id: 'b' },
+  'A2-U02-ASSESS-Q04': { text: 'on' },
+  'A2-U02-ASSESS-Q05': { text: 'drove' },
+  'A2-U02-ASSESS-Q06': { text: 'under' },
+  'A2-U02-ASSESS-Q07': {
+    ordered_tokens: ['What', 'time', 'is', 'check-out?'],
   },
-  'A2-U01-ASSESS-Q08': {
-    ordered_tokens: ['The', 'museum', "wasn't", 'very', 'crowded.'],
+  'A2-U02-ASSESS-Q08': {
+    ordered_tokens: ['Are', 'you', 'going', 'to', 'book', 'a', 'hotel?'],
   },
-  'A2-U01-ASSESS-Q09': { selected_option_id: 'b' },
-  'A2-U01-ASSESS-Q10': { selected_option_id: 'true' },
+  'A2-U02-ASSESS-Q09': { selected_option_id: 'b' },
+  'A2-U02-ASSESS-Q10': { selected_option_id: 'true' },
 };
 
 const B1_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
@@ -215,7 +231,7 @@ describe('T-27 — Bloqueo estricto por nivel y examen de salto de nivel en serv
     await db.close();
   });
 
-  it('1. migración 100 % idempotente y semilla de public.level_prerequisites (A2 <- A1-U01-ASSESS, B1 <- A2-U01-ASSESS)', async () => {
+  it('1. migración 100 % idempotente y semilla de public.level_prerequisites (A2 <- A1-U02-ASSESS, B1 <- A2-U02-ASSESS)', async () => {
     const t27Sql = readFileSync(
       path.join(MIGRATIONS_DIR, T27_MIGRATION_FILE),
       'utf8',
@@ -238,12 +254,12 @@ describe('T-27 — Bloqueo estricto por nivel y examen de salto de nivel en serv
       {
         level_id: 'A2',
         prerequisite_level_id: 'A1',
-        required_assessment_id: 'A1-U01-ASSESS',
+        required_assessment_id: 'A1-U02-ASSESS',
       },
       {
         level_id: 'B1',
         prerequisite_level_id: 'A2',
-        required_assessment_id: 'A2-U01-ASSESS',
+        required_assessment_id: 'A2-U02-ASSESS',
       },
     ]);
   });
@@ -400,7 +416,7 @@ describe('T-27 — Bloqueo estricto por nivel y examen de salto de nivel en serv
       'LEVEL_LOCKED',
     );
 
-    // Vector 3a: placement sobre B1-U01-ASSESS (no desbloquea ningún nivel) -> PLACEMENT_NOT_AVAILABLE
+    // Vector 3a: placement sobre B1-U01-ASSESS y A1-U01-ASSESS (ya no desbloquean nivel) -> PLACEMENT_NOT_AVAILABLE
     await expectPgError(
       () =>
         asAuthenticated(db, LEARNER_A_ID, (tx) =>
@@ -412,8 +428,22 @@ describe('T-27 — Bloqueo estricto por nivel y examen de salto de nivel en serv
       'P0001',
       'PLACEMENT_NOT_AVAILABLE',
     );
+    await expectPgError(
+      () =>
+        asAuthenticated(db, LEARNER_A_ID, (tx) =>
+          tx.query(
+            'select public.submit_level_placement_assessment($1::uuid, $2::jsonb)',
+            [
+              A1_U01_ASSESS_VERSION_ID,
+              JSON.stringify(A1_U01_ASSESS_PERFECT_RESPONSES),
+            ],
+          ),
+        ),
+      'P0001',
+      'PLACEMENT_NOT_AVAILABLE',
+    );
 
-    // Vector 3b: submit_unit_assessment estándar sobre A1-U01-ASSESS con 0/5 lecciones sigue en ASSESSMENT_LOCKED
+    // Vector 3b: submit_unit_assessment estándar sobre A1-U02-ASSESS con 0/5 lecciones sigue en ASSESSMENT_LOCKED
     await expectPgError(
       () =>
         asAuthenticated(db, LEARNER_A_ID, (tx) =>
@@ -426,7 +456,7 @@ describe('T-27 — Bloqueo estricto por nivel y examen de salto de nivel en serv
       'ASSESSMENT_LOCKED',
     );
 
-    // Vector 3c: reprobar A1-U01-ASSESS en placement (7/10 = 70 %) guarda intento passed=false, 0 fugas y mantiene A2 bloqueado
+    // Vector 3c: reprobar A1-U02-ASSESS en placement (7/10 = 70 %) guarda intento passed=false, 0 fugas y mantiene A2 bloqueado
     const failRaw = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
       tx.query<{ res: unknown }>(
         'select public.submit_level_placement_assessment($1::uuid, $2::jsonb) as res',
@@ -442,9 +472,9 @@ describe('T-27 — Bloqueo estricto por nivel y examen de salto de nivel en serv
     expect(parsedFail.attempt_number).toBe(1);
 
     for (const failedId of [
-      'A1-U01-ASSESS-Q01',
-      'A1-U01-ASSESS-Q09',
-      'A1-U01-ASSESS-Q10',
+      'A1-U02-ASSESS-Q01',
+      'A1-U02-ASSESS-Q09',
+      'A1-U02-ASSESS-Q10',
     ]) {
       const failedItem = parsedFail.item_results.find(
         (item) => item.item_id === failedId,

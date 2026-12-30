@@ -550,55 +550,81 @@ export function LearnerDashboardView({
             </div>
 
             <ul className="space-y-3">
-              {visibleUnits.map((unit) => (
-                <li
-                  key={unit.id}
-                  className="ea-card-interactive flex flex-wrap items-center justify-between gap-4 rounded-card border border-border-subtle bg-surface-page p-5"
-                >
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <span className="inline-flex items-center rounded-pill border border-border-subtle bg-surface-english px-3 py-0.5 ea-caption font-semibold text-ink-action">
-                      {`${unit.levelId} · ${unit.id}`}
-                    </span>
-                    <p className="ea-subheading font-bold text-ink-primary break-words">
-                      {unit.titleEs}
-                    </p>
-                    <p
-                      lang="en"
-                      className="ea-english-example text-ink-secondary break-words"
-                    >
-                      {unit.titleEn}
-                    </p>
-                    <p className="ea-caption text-ink-secondary break-words">
-                      {unit.summaryEs}
-                    </p>
-                    <ProgressBar
-                      id={`dashboard-unit-progress-${unit.id}`}
-                      label={es.catalog.dashboard.unitProgressBarLabel}
-                      valueText={`${unit.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${unit.publishedLessonsCount} ${
-                        unit.publishedLessonsCount === 1
-                          ? es.catalog.dashboard.lessonSingular
-                          : es.catalog.dashboard.lessonPlural
-                      }`}
-                      value={unit.completedLessonsCount}
-                      max={unit.publishedLessonsCount}
-                      variant={
-                        unit.publishedLessonsCount > 0 &&
-                        unit.completedLessonsCount >= unit.publishedLessonsCount
-                          ? 'success'
-                          : 'primary'
-                      }
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(buildUnitPath(unit.id))}
-                    className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-border-control bg-action-secondary px-4 py-2.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+              {visibleUnits.map((unit) => {
+                const isUnitLocked =
+                  !isActiveLevelLocked && unit.isLocked === true;
+                return (
+                  <li
+                    key={unit.id}
+                    className="ea-card-interactive flex flex-wrap items-center justify-between gap-4 rounded-card border border-border-subtle bg-surface-page p-5"
                   >
-                    <span>{es.catalog.dashboard.openUnitLabel}</span>
-                    <ArrowRightIcon className="h-4 w-4" />
-                  </button>
-                </li>
-              ))}
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center rounded-pill border border-border-subtle bg-surface-english px-3 py-0.5 ea-caption font-semibold text-ink-action">
+                          {`${unit.levelId} · ${unit.id}`}
+                        </span>
+                        {isUnitLocked ? (
+                          <span className="inline-flex items-center gap-1.5 text-ink-muted">
+                            <LockIcon className="h-4 w-4" />
+                            <StatusBadge
+                              label={es.catalog.dashboard.unitLockedBadge}
+                              variant="neutral"
+                            />
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="ea-subheading font-bold text-ink-primary break-words">
+                        {unit.titleEs}
+                      </p>
+                      <p
+                        lang="en"
+                        className="ea-english-example text-ink-secondary break-words"
+                      >
+                        {unit.titleEn}
+                      </p>
+                      <p className="ea-caption text-ink-secondary break-words">
+                        {unit.summaryEs}
+                      </p>
+                      {isUnitLocked ? (
+                        <p className="inline-flex flex-wrap items-center gap-1.5 ea-caption font-medium text-ink-muted break-words">
+                          <LockIcon className="h-3.5 w-3.5" />
+                          <span>
+                            {unit.unlockPrerequisiteUnitId
+                              ? `${es.catalog.dashboard.unitLockedHintPrefix} ${unit.unlockPrerequisiteUnitId} ${es.catalog.dashboard.unitLockedHintSuffix}`
+                              : es.catalog.dashboard.unitLockedHintFallback}
+                          </span>
+                        </p>
+                      ) : null}
+                      <ProgressBar
+                        id={`dashboard-unit-progress-${unit.id}`}
+                        label={es.catalog.dashboard.unitProgressBarLabel}
+                        valueText={`${unit.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${unit.publishedLessonsCount} ${
+                          unit.publishedLessonsCount === 1
+                            ? es.catalog.dashboard.lessonSingular
+                            : es.catalog.dashboard.lessonPlural
+                        }`}
+                        value={unit.completedLessonsCount}
+                        max={unit.publishedLessonsCount}
+                        variant={
+                          unit.publishedLessonsCount > 0 &&
+                          unit.completedLessonsCount >=
+                            unit.publishedLessonsCount
+                            ? 'success'
+                            : 'primary'
+                        }
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(buildUnitPath(unit.id))}
+                      className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border border-border-control bg-action-secondary px-4 py-2.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+                    >
+                      <span>{es.catalog.dashboard.openUnitLabel}</span>
+                      <ArrowRightIcon className="h-4 w-4" />
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </section>
 

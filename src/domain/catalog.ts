@@ -29,6 +29,12 @@ export interface LevelPrerequisiteRule {
   readonly requiredAssessmentId: string;
 }
 
+export interface UnitPrerequisiteRule {
+  readonly unitId: string;
+  readonly prerequisiteUnitId: string;
+  readonly requiredAssessmentId: string;
+}
+
 export interface CatalogLevelSummary {
   readonly id: CefrLevelId;
   readonly sortOrder: number;
@@ -61,6 +67,9 @@ export interface CatalogUnitSummary {
   readonly summaryEs: string;
   readonly publishedLessonsCount: number;
   readonly completedLessonsCount: number;
+  readonly isLocked?: boolean;
+  readonly unlockPrerequisiteUnitId?: string | null;
+  readonly unlockRequiredAssessmentId?: string | null;
 }
 
 export interface CatalogUnitDetail extends CatalogUnitSummary {
@@ -174,6 +183,31 @@ export function computeIsLevelUnlocked(
   const requiredRules = levelPrerequisites.filter(
     (rule) => rule.levelId === levelId,
   );
+  return requiredRules.every((rule) =>
+    passedAssessmentIds.has(rule.requiredAssessmentId),
+  );
+}
+
+/**
+ * Determina si una unidad está desbloqueada para el estudiante (espejo 1:1 de
+ * `private.is_unit_unlocked`). Conserva el invariante histórico: si el usuario
+ * ya completó alguna lección o aprobó alguna evaluación dentro de la unidad,
+ * sigue desbloqueada aunque cambien los prerrequisitos.
+ */
+export function computeIsUnitUnlocked(
+  unitId: string,
+  isLevelUnlocked: boolean,
+  unitRules: readonly UnitPrerequisiteRule[],
+  passedAssessmentIds: ReadonlySet<string>,
+  historicalUnlockedUnitIds?: ReadonlySet<string>,
+): boolean {
+  if (historicalUnlockedUnitIds?.has(unitId)) {
+    return true;
+  }
+  if (!isLevelUnlocked) {
+    return false;
+  }
+  const requiredRules = unitRules.filter((rule) => rule.unitId === unitId);
   return requiredRules.every((rule) =>
     passedAssessmentIds.has(rule.requiredAssessmentId),
   );

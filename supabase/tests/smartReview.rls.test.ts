@@ -803,7 +803,7 @@ describe('T-09 Smart Review determinista (review_items, user_review_schedule y s
         'select id from public.review_items order by id',
       ),
     );
-    expect(itemsForLearner.rows).toHaveLength(27);
+    expect(itemsForLearner.rows).toHaveLength(54);
     expect(itemsForLearner.rows.map((r) => r.id)).not.toContain(
       'REV-A1-U01-L01-DRAFT',
     );
@@ -828,7 +828,7 @@ describe('T-09 Smart Review determinista (review_items, user_review_schedule y s
         'select id from public.review_items order by id',
       ),
     );
-    expect(itemsForAdmin.rows).toHaveLength(28);
+    expect(itemsForAdmin.rows).toHaveLength(55);
     expect(
       itemsForAdmin.rows
         .map((r) => r.id)

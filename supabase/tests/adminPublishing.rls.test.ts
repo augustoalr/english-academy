@@ -526,13 +526,13 @@ describe('T-10 Publicación administrativa inmutable (audit_logs y RPCs admin)',
       );
     }
 
-    // 0 mutaciones en lesson_versions (siguen las 15 sembradas de A1/A2/B1-U01) y 0 filas en audit_logs
+    // 0 mutaciones en lesson_versions (siguen las 30 sembradas de A1/A2/B1-U01 y U02) y 0 filas en audit_logs
     const counts = await db.query<{ lv_count: number; log_count: number }>(`
       select
         (select count(*)::int from public.lesson_versions) as lv_count,
         (select count(*)::int from public.audit_logs) as log_count
     `);
-    expect(counts.rows[0]).toEqual({ lv_count: 15, log_count: 0 });
+    expect(counts.rows[0]).toEqual({ lv_count: 30, log_count: 0 });
 
     // Aunque exista un registro en audit_logs creado por admin, roles no-admin ven 0 filas
     await createDraftAsAdmin(db, ADMIN_ID, { lessonId: LESSON_ID });
