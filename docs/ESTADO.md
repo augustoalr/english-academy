@@ -1,13 +1,13 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-30 13:07 (+04:00) por Manager
+Última actualización: 2026-12-30 13:50 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
 - **Fase 7 (`v0.7.0`) validada `PASÓ` por Augusto** en `https://english-academy-9xa.pages.dev` (etiqueta SemVer `v0.7.0` pendiente de autorización explícita).
-- **Fase 8 (`v0.8.0` — Opción A: Cloudflare R2 + terceras unidades `A1-U03`, `A2-U03`, `B1-U03`) en curso:**
-  - **`T-38` ✅ (`2181deb`)**, **`T-39` ✅ (`17ccfba`)** y **`T-40` ✅ (`09ae67e`, PR #108, `64 / 64` tests en `curriculumPackages.test.ts`, `40 / 40` CI verde a la primera).**
-  - En ejecución: **`T-41` `[DELICADA]`** (prompt v2 `APTO` por Revisor independiente; semilla BD `A1/A2/B1-U03` + `unit_prerequisites` y `level_prerequisites`).
+- **Fase 8 (`v0.8.0` — Opción A: Cloudflare R2 + terceras unidades `A1-U03`, `A2-U03`, `B1-U03`) en recta final:**
+  - **`T-38` ✅ (`2181deb`)**, **`T-39` ✅ (`17ccfba`)**, **`T-40` ✅ (`09ae67e`)** y **`T-41` `[DELICADA]` ✅ (`65b74cb`, PR #110, Revisor `APROBADO` a la 1.ª ronda, desplegada `DEPLOY OK` en Supabase `english-academy-dev`: 9 unidades / 45 lecciones / 270 ejercicios / 81 repasos / 9 evaluaciones, 0 alertas nuevas; `41 / 41` CI verde a la primera).**
+  - En ejecución: **`T-42`** (generación incremental de audios MP3 neurales Kokoro-82M para `U03`, subida a Cloudflare R2 y cierre documental `v0.8.0`).
 - Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
@@ -94,8 +94,8 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 | T-38 Migración de audios neurales a Cloudflare R2 y limpieza de Git | Subagente Coder T-38 | `t-38-audio-r2-cdn` | local | #104 | ✅ Fusionada | 2026-12-30 | `2181deb` | 1 | 0 | CI verde a la primera; `VITE_AUDIO_BASE_URL` validada, CSP `media-src` R2 exacto y 1,167 MP3 (24.53 MB) eliminados de Git |
 | T-39 Paquete `A1-U03` (*Familia y relaciones*) | Subagente Coder T-39 | `t-39-paquete-a1-u03` | local | #106 | ✅ Fusionada | 2026-12-30 | `17ccfba` | 1 | 0 | CI verde a la primera; `pilot_A1_U03.json` (5 lecciones, 16 vocablos con 4 UK limpias, 40 claves aisladas, `48 / 48` tests) |
 | T-40 Paquetes `A2-U03` (*Salud y estilo de vida*) y `B1-U03` (*Trabajo y trayectoria*) | Subagente Coder T-40 | `t-40-paquetes-a2-b1-u03` | local | #108 | ✅ Fusionada | 2026-12-30 | `09ae67e` | 1 | 0 | CI verde a la primera; `pilot_A2_U03.json` + `pilot_B1_U03.json` (10 lecciones, 80 claves aisladas, `64 / 64` tests en `curriculumPackages.test.ts`) |
-| T-41 Semilla BD `U03` (A1–B1) + `unit_prerequisites` / `level_prerequisites` `[DELICADA]` | Subagente Coder T-41 | `t-41-semilla-u03-prerequisites` | local | — | 🛠️ En curso | 2026-12-30 | — | 0 | 1 | `[DELICADA]` Prompt v2 `APTO` tras 1 bloqueo atrapado por Revisor (`PLACEMENT_NOT_AVAILABLE`) |
-| T-42 Audios MP3 neurales `U03` en R2 y cierre documental `v0.8.0` | — | — | — | — | ⏳ Pendiente | — | — | 0 | 0 | Generación incremental Kokoro-82M + subida a R2 + `CHANGELOG.md` `v0.8.0` |
+| T-41 Semilla BD `U03` (A1–B1) + `unit_prerequisites` / `level_prerequisites` `[DELICADA]` | Subagente Coder T-41 | `t-41-semilla-u03-prerequisites` | local | #110 | ✅ Fusionada | 2026-12-30 | `65b74cb` | 1 | 1 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; desplegada en `english-academy-dev` (`DEPLOY OK`, 9 unidades / 45 lecciones / 270 ejercicios, 0 alertas nuevas) |
+| T-42 Audios MP3 neurales `U03` en R2 y cierre documental `v0.8.0` | Subagente Coder T-42 | `t-42-audio-u03-r2-v080` | local | — | 🛠️ En curso | 2026-12-30 | — | 0 | 0 | Generación incremental Kokoro-82M (`--only-new`) + `neuralAudioManifest.ts` + cierre `v0.8.0` |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
@@ -115,4 +115,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 14
-- CI verde al primer intento: 40 / 40 · Lecciones anotadas: 40
+- CI verde al primer intento: 41 / 41 · Lecciones anotadas: 41

@@ -502,14 +502,14 @@ Alcance autorizado por Augusto (2026-12-30, Opción 2 + Opción A tras validar `
 - Objetivo: Crear migraciones idempotentes (prefijos UUID `13`, `23`, `33`), actualizar `unit_prerequisites` y `level_prerequisites`, actualizar suites PGlite, pasar Revisor independiente antes y después y desplegar en `english-academy-dev`.
 - Depende de: T-40
 - Marca: `[DELICADA]`
-- Estado: 🛠️
+- Estado: ✅ (`65b74cb`)
 
 ## T-42 — Audios MP3 neurales (`Kokoro-82M`) `U03` en Cloudflare R2 y cierre documental `v0.8.0`
 - Historia de usuario: Como estudiante quiero escuchar con voz neural natural US/UK (desde Cloudflare R2) el 100 % del inglés de `A1-U03`, `A2-U03` y `B1-U03`.
 - Objetivo: Ampliar `scripts/generate_neural_audio.py` para los 9 paquetes piloto (`U01`–`U03`), generar los nuevos MP3 neurales en carpeta temporal, subirlos al bucket R2 `english-academy-audio`, actualizar `src/domain/neuralAudioManifest.ts` y cerrar `CHANGELOG.md` (`v0.8.0`), `docs/PRUEBAS.md`, `docs/ARQUITECTURA.md` y `src/test/releaseDocs.test.ts`.
 - Depende de: T-41
 - Marca: —
-- Estado: ⏳
+- Estado: 🛠️
 
 ---
 
