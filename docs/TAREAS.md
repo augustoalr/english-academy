@@ -442,7 +442,7 @@ Alcance autorizado por Augusto (2026-12-30, Opción 1 tras validar `PASÓ` y eti
   - [ ] `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-34
 - Marca: —
-- Estado: 🛠️
+- Estado: ✅ (`9a3d821`)
 
 ## T-36 — Semilla BD de `A1-U02`, `A2-U02`, `B1-U02` + desbloqueo de unidades (`unit_prerequisites`) `[DELICADA]`
 - Historia de usuario: Como dueño del producto quiero publicar en Supabase las 3 nuevas unidades con bloqueo secuencial en servidor (`U02` se desbloquea al aprobar `U01-ASSESS`, y saltar de nivel exige aprobar la unidad de cierre `U02-ASSESS` o su examen de salto) preservando cuentas históricas.
@@ -453,7 +453,7 @@ Alcance autorizado por Augusto (2026-12-30, Opción 1 tras validar `PASÓ` y eti
   - [ ] `npm run verify` y `npm run verify:db` en verde y veredicto `APROBADO` del Revisor independiente.
 - Depende de: T-35
 - Marca: `[DELICADA]`
-- Estado: ⏳
+- Estado: 🛠️
 
 ## T-37 — Audios MP3 neurales (`Kokoro-82M`) para `U02` (A1–B1) y cierre documental `v0.7.0`
 - Historia de usuario: Como estudiante quiero escuchar con la misma voz neural natural US/UK (y 2 voces en diálogos) el 100 % del inglés de las nuevas unidades `A1-U02`, `A2-U02` y `B1-U02`.
