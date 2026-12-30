@@ -1,11 +1,13 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-30 09:20 (+04:00) por Manager
+Última actualización: 2026-12-30 12:00 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- **Fase 7 (`v0.7.0` — Opción 1: segundas unidades `A1-U02`, `A2-U02` y `B1-U02`, bloqueo entre unidades `unit_prerequisites` y 1,167 audios MP3 neurales Kokoro-82M) completada en `main` y Supabase `english-academy-dev` (`T-34` `d54cb81`, `T-35` `9a3d821`, `T-36` `ba43e47` `DEPLOY OK`, `T-37` `5c08bdd`, `37 / 37` CI verde a la primera).**
-- Esperando validación funcional (`PASÓ` / `FALLÓ`) de Augusto en `https://english-academy-9xa.pages.dev`, autorización para publicar la etiqueta SemVer **`v0.7.0`** y elección de siguiente prioridad.
+- **Fase 7 (`v0.7.0`) validada `PASÓ` por Augusto** en `https://english-academy-9xa.pages.dev` (etiqueta SemVer `v0.7.0` pendiente de autorización explícita).
+- **Fase 8 (`v0.8.0` — Opción A: migración de audios MP3 neurales a Cloudflare R2 gratis + terceras unidades `A1-U03`, `A2-U03` y `B1-U03`) en curso:**
+  - Bucket público Cloudflare R2 `english-academy-audio` creado (`https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev`), **1,167 / 1,167 MP3 actuales migrados y verificados (`HTTP 200`, `audio/mpeg`, caché inmutable)** y `VITE_AUDIO_BASE_URL` configurada en Cloudflare Pages (`production` y `preview`).
+  - En ejecución: **`T-38`** (integración R2 en app, CSP `media-src`, limpieza de 24.53 MB de MP3 en Git y actualización de `generate_neural_audio.py`).
 - Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
@@ -83,7 +85,17 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 | T-34 Paquete `A1-U02` (*Información personal*) + validador JSON | Subagente Coder T-34 | `t-34-paquete-a1-u02` | local | #95 | ✅ Fusionada | 2026-12-30 | `d54cb81` | 1 | 0 | CI verde a la primera; `pilot_A1_U02.json` (5 lecciones, 16 vocablos US/UK, 40 claves aisladas) + `curriculumPackages.test.ts` (24 tests) |
 | T-35 Paquetes `A2-U02` (*Viajes*) y `B1-U02` (*Futuro*) | Subagente Coder T-35 | `t-35-paquetes-a2-b1-u02` | local | #97 | ✅ Fusionada | 2026-12-30 | `9a3d821` | 1 | 0 | CI verde a la primera; `pilot_A2_U02.json` + `pilot_B1_U02.json` (10 lecciones, 80 claves aisladas, `40 / 40` tests en `curriculumPackages.test.ts`) |
 | T-36 Semilla BD `U02` (A1–B1) + `unit_prerequisites` `[DELICADA]` | Subagente Coder T-36 | `t-36-semilla-u02-unit-unlock` | local | #99 | ✅ Fusionada | 2026-12-30 | `ba43e47` | 1 | 4 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; desplegada en `english-academy-dev` (`DEPLOY OK`, 6 unidades / 30 lecciones / 180 ejercicios, 0 alertas seguridad nuevas) |
-| T-37 Audios MP3 neurales (`Kokoro-82M`) `U02` y cierre `v0.7.0` | Subagente Coder T-37 | `t-37-audio-u02-cierre-v070` | local | #101 | ✅ Fusionada | 2026-12-30 | `5c08bdd` | 1 | 0 | CI verde a la primera; **609 nuevos MP3** (**1,167 totales**, `24.53 MB`, 0 huérfanos) + cierre documental `v0.7.0` (pendiente validación `PASÓ` y autorización de etiqueta) |
+| T-37 Audios MP3 neurales (`Kokoro-82M`) `U02` y cierre `v0.7.0` | Subagente Coder T-37 | `t-37-audio-u02-cierre-v070` | local | #101 | ✅ Fusionada | 2026-12-30 | `5c08bdd` | 1 | 0 | CI verde a la primera; **609 nuevos MP3** (**1,167 totales**, `24.53 MB`, 0 huérfanos) + cierre documental `v0.7.0` (validada `PASÓ` por Augusto) |
+
+## Tabla de tareas (Fase 8 — Audio CDN en Cloudflare R2 + terceras unidades `A1-U03`, `A2-U03`, `B1-U03` `v0.8.0`)
+
+| Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T-38 Migración de audios neurales a Cloudflare R2 y limpieza de Git | Subagente Coder T-38 | `t-38-audio-r2-cdn` | local | — | 🛠️ En curso | 2026-12-30 | — | 0 | 0 | 1,167 MP3 ya replicados en R2 (`pub-123d063e30094d9ebb415d999adbe92b.r2.dev`) y `VITE_AUDIO_BASE_URL` en Cloudflare Pages |
+| T-39 Paquete `A1-U03` (*Familia y relaciones*) | — | — | — | — | ⏳ Pendiente | — | — | 0 | 0 | Validado en `curriculumPackages.test.ts` |
+| T-40 Paquetes `A2-U03` (*Salud y estilo de vida*) y `B1-U03` (*Trabajo y trayectoria*) | — | — | — | — | ⏳ Pendiente | — | — | 0 | 0 | Validados en `curriculumPackages.test.ts` |
+| T-41 Semilla BD `U03` (A1–B1) + `unit_prerequisites` / `level_prerequisites` `[DELICADA]` | — | — | — | — | ⏳ Pendiente | — | — | 0 | 0 | `[DELICADA]` Revisor obligatorio antes y después |
+| T-42 Audios MP3 neurales `U03` en R2 y cierre documental `v0.8.0` | — | — | — | — | ⏳ Pendiente | — | — | 0 | 0 | Generación incremental Kokoro-82M + subida a R2 + `CHANGELOG.md` `v0.8.0` |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
