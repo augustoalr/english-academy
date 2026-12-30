@@ -126,7 +126,15 @@ const EXPECTED_PILOT_PACKAGES = [
   'pilot_A1_U01.json',
   'pilot_A1_U02.json',
   'pilot_A2_U01.json',
+  'pilot_A2_U02.json',
   'pilot_B1_U01.json',
+  'pilot_B1_U02.json',
+] as const;
+
+const U02_PILOT_PACKAGES = [
+  'pilot_A1_U02.json',
+  'pilot_A2_U02.json',
+  'pilot_B1_U02.json',
 ] as const;
 
 const ALL_EVALUABLE_EXERCISE_TYPES = [
@@ -183,7 +191,7 @@ function isExactStringSetEqual(
 }
 
 describe('Inventario de paquetes curriculares pilot_*.json', () => {
-  it('incluye todos los paquetes piloto esperados (A1-U01, A1-U02, A2-U01, B1-U01)', () => {
+  it('incluye todos los paquetes piloto esperados (A1-U01, A1-U02, A2-U01, A2-U02, B1-U01, B1-U02)', () => {
     for (const expectedFile of EXPECTED_PILOT_PACKAGES) {
       expect(discoveredPilotFiles).toContain(expectedFile);
     }
@@ -550,132 +558,157 @@ describe.each(discoveredPilotFiles)(
   },
 );
 
-describe('Criterios pedagógicos específicos de pilot_A1_U02.json (T-34)', () => {
-  const pkg = loadCurriculumPackage('pilot_A1_U02.json');
+describe.each(U02_PILOT_PACKAGES)(
+  'Criterios pedagógicos específicos de la unidad U02 (%s)',
+  (fileName) => {
+    const pkg = loadCurriculumPackage(fileName);
 
-  it('cubre los 8 tipos evaluables, incluye >= 3 variantes UK reales y referencia el 100 % del vocabulario', () => {
-    const coveredTypes = new Set<string>();
-    const referencedVocabIds = new Set<string>();
+    it('incluye 4 learning_outcomes, cubre los 8 tipos evaluables, respeta puntos (2 en matching, 1 en el resto), incluye >= 3 variantes UK reales y referencia el 100 % del vocabulario', () => {
+      expect(pkg.unit.learning_outcomes).toHaveLength(4);
 
-    for (const lesson of pkg.lessons) {
-      for (const section of lesson.sections) {
-        if (section.type === 'practice') {
-          const practiceSection = section as RawPracticeSection;
-          for (const exercise of practiceSection.exercises) {
-            if (typeof exercise.type === 'string') {
-              coveredTypes.add(exercise.type);
+      const coveredTypes = new Set<string>();
+      const referencedVocabIds = new Set<string>();
+
+      for (const lesson of pkg.lessons) {
+        for (const section of lesson.sections) {
+          if (section.type === 'practice') {
+            const practiceSection = section as RawPracticeSection;
+            for (const exercise of practiceSection.exercises) {
+              if (typeof exercise.type === 'string') {
+                coveredTypes.add(exercise.type);
+                const expectedPoints = exercise.type === 'matching' ? 2 : 1;
+                expect(exercise.points).toBe(expectedPoints);
+              }
+            }
+          }
+          if (section.type === 'vocabulary') {
+            const vocabSection = section as RawVocabularySection;
+            for (const vocabRef of vocabSection.vocab_refs) {
+              referencedVocabIds.add(vocabRef);
             }
           }
         }
-        if (section.type === 'vocabulary') {
-          const vocabSection = section as RawVocabularySection;
-          for (const vocabRef of vocabSection.vocab_refs) {
-            referencedVocabIds.add(vocabRef);
-          }
+      }
+
+      for (const assessmentItem of pkg.unit_assessment.items) {
+        const expectedPoints = assessmentItem.type === 'matching' ? 2 : 1;
+        expect(assessmentItem.points).toBe(expectedPoints);
+      }
+
+      for (const expectedType of ALL_EVALUABLE_EXERCISE_TYPES) {
+        expect(coveredTypes.has(expectedType)).toBe(true);
+      }
+
+      const ukVariantItems = pkg.unit.unit_vocabulary_bank.filter(
+        (item) => item.uk_form !== null && item.uk_form.trim().length > 0,
+      );
+      expect(ukVariantItems.length).toBeGreaterThanOrEqual(3);
+
+      if (fileName !== 'pilot_A1_U02.json') {
+        for (const item of ukVariantItems) {
+          expect(item.uk_form).not.toMatch(/[()]/);
         }
       }
-    }
 
-    for (const expectedType of ALL_EVALUABLE_EXERCISE_TYPES) {
-      expect(coveredTypes.has(expectedType)).toBe(true);
-    }
-
-    const ukVariantItems = pkg.unit.unit_vocabulary_bank.filter(
-      (item) => item.uk_form !== null && item.uk_form.trim().length > 0,
-    );
-    expect(ukVariantItems.length).toBeGreaterThanOrEqual(3);
-
-    expect(pkg.unit.unit_vocabulary_bank.length).toBeGreaterThanOrEqual(15);
-    expect(pkg.unit.unit_vocabulary_bank.length).toBeLessThanOrEqual(16);
-    for (const item of pkg.unit.unit_vocabulary_bank) {
-      expect(referencedVocabIds.has(item.vocab_id)).toBe(true);
-    }
-  });
-
-  it('incluye reading + listening en L04, rubric_self_assessment en L05, evidence_span en lectura y feedback para todos los distractores', () => {
-    expect(pkg.lessons[0]!.prerequisites).toEqual([]);
-
-    const lesson4 = pkg.lessons[3]!;
-    const lesson4Types = new Set(lesson4.sections.map((section) => section.type));
-    expect(lesson4Types.has('reading')).toBe(true);
-    expect(lesson4Types.has('listening')).toBe(true);
-
-    const lesson5 = pkg.lessons[4]!;
-    const lesson5Production = lesson5.sections.find(
-      (section) => section.type === 'production',
-    ) as RawProductionSection | undefined;
-    expect(lesson5Production).toBeDefined();
-    expect(lesson5Production?.rubric_self_assessment?.length).toBeGreaterThan(
-      0,
-    );
-
-    const allPrompts: Array<Record<string, unknown>> = [];
-    for (const lesson of pkg.lessons) {
-      for (const section of lesson.sections) {
-        if (section.type === 'practice') {
-          allPrompts.push(...(section as RawPracticeSection).exercises);
-        }
+      expect(pkg.unit.unit_vocabulary_bank.length).toBeGreaterThanOrEqual(15);
+      expect(pkg.unit.unit_vocabulary_bank.length).toBeLessThanOrEqual(16);
+      for (const item of pkg.unit.unit_vocabulary_bank) {
+        expect(referencedVocabIds.has(item.vocab_id)).toBe(true);
       }
-    }
-    allPrompts.push(...pkg.unit_assessment.items);
+    });
 
-    for (const prompt of allPrompts) {
-      const exerciseId = String(prompt.exercise_id);
-      const parsedKey = ServerAnswerKeySchema.parse(
-        pkg.server_only_answer_keys[exerciseId],
+    it('incluye reading + listening en L04, rubric_self_assessment en L05, evidence_span en lectura y feedback para todos los distractores', () => {
+      expect(pkg.lessons[0]!.prerequisites).toEqual([]);
+
+      const lesson4 = pkg.lessons[3]!;
+      const lesson4Types = new Set(
+        lesson4.sections.map((section) => section.type),
+      );
+      expect(lesson4Types.has('reading')).toBe(true);
+      expect(lesson4Types.has('listening')).toBe(true);
+
+      const lesson5 = pkg.lessons[4]!;
+      const lesson5Production = lesson5.sections.find(
+        (section) => section.type === 'production',
+      ) as RawProductionSection | undefined;
+      expect(lesson5Production).toBeDefined();
+      expect(lesson5Production?.rubric_self_assessment?.length).toBeGreaterThan(
+        0,
       );
 
-      if (
-        parsedKey.exercise_type === 'multiple_choice' ||
-        parsedKey.exercise_type === 'reading_comprehension' ||
-        parsedKey.exercise_type === 'true_false'
-      ) {
-        const options = prompt.options as Array<{ id: string }>;
-        const distractorIds = options
-          .map((option) => option.id)
-          .filter((id) => id !== parsedKey.correct_option_id);
-
-        expect(parsedKey.feedback_by_distractor).toBeDefined();
-        for (const distractorId of distractorIds) {
-          expect(parsedKey.feedback_by_distractor?.[distractorId]).toBeTruthy();
-        }
-      }
-
-      if (
-        parsedKey.exercise_type === 'reading_comprehension' ||
-        parsedKey.exercise_type === 'true_false' ||
-        exerciseId.startsWith('A1-U02-L04-')
-      ) {
-        expect(parsedKey.evidence_span).toBeTruthy();
-      }
-    }
-  });
-
-  it('mantiene descripciones anti-spoiler en los 9 ítems de Smart Review (sin revelar la respuesta esperada)', () => {
-    for (const lesson of pkg.lessons) {
-      for (const section of lesson.sections) {
-        if (section.type !== 'lesson_review') {
-          continue;
-        }
-        const reviewSection = section as RawLessonReviewSection;
-        for (const reviewItem of reviewSection.smart_review_seed_items) {
-          const parsedKey = ServerAnswerKeySchema.parse(
-            pkg.server_only_answer_keys[reviewItem.linked_exercise_id],
-          );
-          if ('expected_answer' in parsedKey) {
-            const answerToken = parsedKey.expected_answer.trim().toLowerCase();
-            const rationaleLower = reviewItem.rationale_es.toLowerCase();
-            const escapedAnswer = answerToken.replace(
-              /[.*+?^${}()|[\]\\]/g,
-              '\\$&',
-            );
-            const wholeTokenPattern = new RegExp(
-              `(^|[^a-z0-9])${escapedAnswer}($|[^a-z0-9])`,
-            );
-            expect(wholeTokenPattern.test(rationaleLower)).toBe(false);
+      const allPrompts: Array<Record<string, unknown>> = [];
+      for (const lesson of pkg.lessons) {
+        for (const section of lesson.sections) {
+          if (section.type === 'practice') {
+            allPrompts.push(...(section as RawPracticeSection).exercises);
           }
         }
       }
-    }
-  });
-});
+      allPrompts.push(...pkg.unit_assessment.items);
+
+      const lesson4Prefix = `${pkg.unit.id}-L04-`;
+      for (const prompt of allPrompts) {
+        const exerciseId = String(prompt.exercise_id);
+        const parsedKey = ServerAnswerKeySchema.parse(
+          pkg.server_only_answer_keys[exerciseId],
+        );
+
+        if (
+          parsedKey.exercise_type === 'multiple_choice' ||
+          parsedKey.exercise_type === 'reading_comprehension' ||
+          parsedKey.exercise_type === 'true_false'
+        ) {
+          const options = prompt.options as Array<{ id: string }>;
+          const distractorIds = options
+            .map((option) => option.id)
+            .filter((id) => id !== parsedKey.correct_option_id);
+
+          expect(parsedKey.feedback_by_distractor).toBeDefined();
+          for (const distractorId of distractorIds) {
+            expect(
+              parsedKey.feedback_by_distractor?.[distractorId],
+            ).toBeTruthy();
+          }
+        }
+
+        if (
+          parsedKey.exercise_type === 'reading_comprehension' ||
+          parsedKey.exercise_type === 'true_false' ||
+          exerciseId.startsWith(lesson4Prefix)
+        ) {
+          expect(parsedKey.evidence_span).toBeTruthy();
+        }
+      }
+    });
+
+    it('mantiene descripciones anti-spoiler en los 9 ítems de Smart Review (sin revelar la respuesta esperada)', () => {
+      for (const lesson of pkg.lessons) {
+        for (const section of lesson.sections) {
+          if (section.type !== 'lesson_review') {
+            continue;
+          }
+          const reviewSection = section as RawLessonReviewSection;
+          for (const reviewItem of reviewSection.smart_review_seed_items) {
+            const parsedKey = ServerAnswerKeySchema.parse(
+              pkg.server_only_answer_keys[reviewItem.linked_exercise_id],
+            );
+            if ('expected_answer' in parsedKey) {
+              const answerToken = parsedKey.expected_answer
+                .trim()
+                .toLowerCase();
+              const rationaleLower = reviewItem.rationale_es.toLowerCase();
+              const escapedAnswer = answerToken.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                '\\$&',
+              );
+              const wholeTokenPattern = new RegExp(
+                `(^|[^a-z0-9])${escapedAnswer}($|[^a-z0-9])`,
+              );
+              expect(wholeTokenPattern.test(rationaleLower)).toBe(false);
+            }
+          }
+        }
+      }
+    });
+  },
+);
