@@ -1,12 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-30 07:56 (+04:00) por Manager
+Última actualización: 2026-12-30 09:20 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Recién fusionada y desplegada en Supabase `english-academy-dev`: `T-36` `[DELICADA]` (`ba43e47`, PR #99, `APROBADO` 1.ª ronda, `DEPLOY OK` con 0 alertas de seguridad nuevas) — 6 unidades, 30 lecciones, 180 ejercicios/claves, 54 `review_items`, 6 evaluaciones, `public.unit_prerequisites` y UI de unidad bloqueada.
-- **En curso — Fase 7 (`v0.7.0`, último paso antes de prueba funcional de Augusto):** `T-37` — Audios MP3 neurales Kokoro-82M para `A1-U02`, `A2-U02` y `B1-U02` + cierre documental `v0.7.0`. Prompt guardado en `docs/prompts/T-37.md`.
-- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos; probar `v0.7.0` al cerrar `T-37`.
+- **Fase 7 (`v0.7.0` — Opción 1: segundas unidades `A1-U02`, `A2-U02` y `B1-U02`, bloqueo entre unidades `unit_prerequisites` y 1,167 audios MP3 neurales Kokoro-82M) completada en `main` y Supabase `english-academy-dev` (`T-34` `d54cb81`, `T-35` `9a3d821`, `T-36` `ba43e47` `DEPLOY OK`, `T-37` `5c08bdd`, `37 / 37` CI verde a la primera).**
+- Esperando validación funcional (`PASÓ` / `FALLÓ`) de Augusto en `https://english-academy-9xa.pages.dev`, autorización para publicar la etiqueta SemVer **`v0.7.0`** y elección de siguiente prioridad.
+- Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
 
@@ -83,7 +83,7 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 | T-34 Paquete `A1-U02` (*Información personal*) + validador JSON | Subagente Coder T-34 | `t-34-paquete-a1-u02` | local | #95 | ✅ Fusionada | 2026-12-30 | `d54cb81` | 1 | 0 | CI verde a la primera; `pilot_A1_U02.json` (5 lecciones, 16 vocablos US/UK, 40 claves aisladas) + `curriculumPackages.test.ts` (24 tests) |
 | T-35 Paquetes `A2-U02` (*Viajes*) y `B1-U02` (*Futuro*) | Subagente Coder T-35 | `t-35-paquetes-a2-b1-u02` | local | #97 | ✅ Fusionada | 2026-12-30 | `9a3d821` | 1 | 0 | CI verde a la primera; `pilot_A2_U02.json` + `pilot_B1_U02.json` (10 lecciones, 80 claves aisladas, `40 / 40` tests en `curriculumPackages.test.ts`) |
 | T-36 Semilla BD `U02` (A1–B1) + `unit_prerequisites` `[DELICADA]` | Subagente Coder T-36 | `t-36-semilla-u02-unit-unlock` | local | #99 | ✅ Fusionada | 2026-12-30 | `ba43e47` | 1 | 4 | `[DELICADA]` Revisor `APROBADO` a la 1.ª ronda; desplegada en `english-academy-dev` (`DEPLOY OK`, 6 unidades / 30 lecciones / 180 ejercicios, 0 alertas seguridad nuevas) |
-| T-37 Audios MP3 neurales (`Kokoro-82M`) `U02` y cierre `v0.7.0` | Subagente Coder T-37 | `t-37-audio-u02-cierre-v070` | local | — | 🛠️ En curso | 2026-12-30 | | | | Prompt guardado en `docs/prompts/T-37.md`; MP3 incrementales para `A1/A2/B1-U02` + `CHANGELOG.md` `v0.7.0` |
+| T-37 Audios MP3 neurales (`Kokoro-82M`) `U02` y cierre `v0.7.0` | Subagente Coder T-37 | `t-37-audio-u02-cierre-v070` | local | #101 | ✅ Fusionada | 2026-12-30 | `5c08bdd` | 1 | 0 | CI verde a la primera; **609 nuevos MP3** (**1,167 totales**, `24.53 MB`, 0 huérfanos) + cierre documental `v0.7.0` (pendiente validación `PASÓ` y autorización de etiqueta) |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
@@ -103,4 +103,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 13
-- CI verde al primer intento: 36 / 36 · Lecciones anotadas: 36
+- CI verde al primer intento: 37 / 37 · Lecciones anotadas: 37
