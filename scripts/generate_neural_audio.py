@@ -16,6 +16,7 @@ Reglas de seguridad y arquitectura:
 
 Uso típico (usando un virtualenv temporal fuera del repositorio):
     python scripts/generate_neural_audio.py
+    python scripts/generate_neural_audio.py --only-new --skip-existing
     python scripts/generate_neural_audio.py --output-dir C:\temp\audio_out --skip-existing
     python scripts/generate_neural_audio.py --dry-run
 """
@@ -40,10 +41,13 @@ CURRICULUM_DIR = REPO_ROOT / "docs" / "curriculum"
 CURRICULUM_FILES = (
     "pilot_A1_U01.json",
     "pilot_A1_U02.json",
+    "pilot_A1_U03.json",
     "pilot_A2_U01.json",
     "pilot_A2_U02.json",
+    "pilot_A2_U03.json",
     "pilot_B1_U01.json",
     "pilot_B1_U02.json",
+    "pilot_B1_U03.json",
 )
 DEFAULT_OUTPUT_AUDIO_DIR = (
     Path(tempfile.gettempdir()) / "english_academy_audio_out"
@@ -218,7 +222,7 @@ def _extract_exercise_public_texts(
 
 
 def collect_public_curriculum_clips() -> dict[str, AudioClipSpec]:
-    """Extrae todos los textos públicos en inglés de los 6 paquetes piloto."""
+    """Extrae todos los textos públicos en inglés de los 9 paquetes piloto."""
     clips_by_id: dict[str, AudioClipSpec] = {}
 
     def add_clip(
@@ -647,6 +651,31 @@ def synthesize_corpus(
     return generated, skipped
 
 
+MANIFEST_CLIP_ID_RE = re.compile(r"^\s*'([0-9a-f]{16})',?\s*$")
+
+
+def load_existing_manifest_clip_ids(
+    manifest_path: Path = MANIFEST_TS_PATH,
+) -> set[str]:
+    """Lee los hashes FNV-1a 64-bit ya presentes en `src/domain/neuralAudioManifest.ts`."""
+    if not manifest_path.is_file():
+        return set()
+
+    existing_ids: set[str] = set()
+    in_clip_set = False
+    for line in manifest_path.read_text(encoding="utf-8").splitlines():
+        if "NEURAL_AUDIO_CLIP_IDS" in line and "new Set([" in line:
+            in_clip_set = True
+            continue
+        if in_clip_set:
+            if line.strip().startswith("]);"):
+                break
+            match = MANIFEST_CLIP_ID_RE.match(line)
+            if match:
+                existing_ids.add(match.group(1))
+    return existing_ids
+
+
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Genera el corpus de audios MP3 neurales (Kokoro-82M) y el manifiesto estático."
@@ -658,6 +687,14 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         help=(
             "Directorio de salida para los archivos MP3 generados "
             f"(por defecto fuera del repositorio: {DEFAULT_OUTPUT_AUDIO_DIR})."
+        ),
+    )
+    parser.add_argument(
+        "--only-new",
+        action="store_true",
+        help=(
+            "Lee los hashes ya presentes en src/domain/neuralAudioManifest.ts y sintetiza "
+            "únicamente los clips nuevos que no existan en el manifiesto previo."
         ),
     )
     parser.add_argument(
@@ -683,6 +720,15 @@ def main(argv: list[str] | None = None) -> int:
     sorted_clip_ids = sorted(clips_by_id.keys())
     sorted_clips = [clips_by_id[clip_id] for clip_id in sorted_clip_ids]
 
+    if args.only_new:
+        existing_manifest_ids = load_existing_manifest_clip_ids()
+        clips_to_synthesize = [
+            clip for clip in sorted_clips if clip.clip_id not in existing_manifest_ids
+        ]
+    else:
+        existing_manifest_ids = set()
+        clips_to_synthesize = sorted_clips
+
     breakdown: dict[tuple[str, str], int] = {}
     for clip in sorted_clips:
         key = (clip.accent, clip.voice_variant)
@@ -691,6 +737,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[corpus] Total de clips únicos públicos: {len(sorted_clips)}")
     for (accent, variant), count in sorted(breakdown.items()):
         print(f"  - {accent} / {variant}: {count}")
+    if args.only_new:
+        print(
+            f"[corpus] Modo --only-new: {len(existing_manifest_ids)} hashes previos en manifiesto, "
+            f"{len(clips_to_synthesize)} clips nuevos por sintetizar."
+        )
     print(f"[corpus] Directorio de salida MP3: {output_dir}")
 
     if args.dry_run:
@@ -698,23 +749,29 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     generated, skipped = synthesize_corpus(
-        sorted_clips,
+        clips_to_synthesize,
         output_dir=output_dir,
         skip_existing=args.skip_existing,
     )
     removed = cleanup_orphan_mp3s(output_dir, set(sorted_clip_ids))
     write_manifest_ts(sorted_clip_ids)
 
+    target_clip_ids = (
+        [clip.clip_id for clip in clips_to_synthesize]
+        if args.only_new
+        else sorted_clip_ids
+    )
     total_bytes = sum(
         (output_dir / f"{clip_id}.mp3").stat().st_size
-        for clip_id in sorted_clip_ids
+        for clip_id in target_clip_ids
     )
     total_mb = total_bytes / (1024 * 1024)
 
     print(
-        f"[corpus] Listo: {len(sorted_clips)} MP3 válidos en {output_dir} "
-        f"(generados={generated}, omitidos={skipped}, huérfanos eliminados={removed}), "
-        f"tamaño total={total_mb:.2f} MB ({total_bytes} bytes)."
+        f"[corpus] Listo: {len(target_clip_ids)} MP3 válidos verificados en {output_dir} "
+        f"(manifiesto total={len(sorted_clips)}, generados={generated}, omitidos={skipped}, "
+        f"huérfanos eliminados={removed}), "
+        f"tamaño={total_mb:.2f} MB ({total_bytes} bytes)."
     )
     print(f"[corpus] Manifiesto actualizado: {MANIFEST_TS_PATH}")
     return 0
