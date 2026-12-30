@@ -481,14 +481,14 @@ Alcance autorizado por Augusto (2026-12-30, Opción 2 + Opción A tras validar `
   - [ ] `public/audio/` queda sin MP3 trackeados en Git (`public/audio/*.mp3` en `.gitignore`) y `npm run verify` + `npm run verify:db` pasan en verde.
 - Depende de: T-37 (`v0.7.0`)
 - Marca: —
-- Estado: 🛠️
+- Estado: ✅ (`2181deb`)
 
 ## T-39 — Paquete curricular `A1-U03` (*Familia y relaciones*)
 - Historia de usuario: Como estudiante A1 quiero una tercera unidad completa sobre familia y relaciones (`have/has` + nota UK `have got`, posesivo `'s`/`s'`, adjetivos y `this/that`) validada automáticamente.
 - Objetivo: Crear `docs/curriculum/pilot_A1_U03.json` (5 lecciones, 15–16 vocablos US/UK, 30 ejercicios, 9 `review_items`, evaluación `A1-U03-ASSESS` y 40 claves aisladas) y registrarlo en `supabase/tests/curriculumPackages.test.ts`.
 - Depende de: T-38
 - Marca: —
-- Estado: ⏳
+- Estado: 🛠️
 
 ## T-40 — Paquetes curriculares `A2-U03` (*Salud y estilo de vida*) y `B1-U03` (*Trabajo y trayectoria profesional*)
 - Historia de usuario: Como estudiante A2 o B1 quiero una tercera unidad completa en mi nivel (`A2-U03` sobre salud/consejos y `B1-U03` sobre trabajo/carrera profesional) validada automáticamente.

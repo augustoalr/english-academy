@@ -1,13 +1,13 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-30 12:00 (+04:00) por Manager
+Última actualización: 2026-12-30 12:22 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
 - **Fase 7 (`v0.7.0`) validada `PASÓ` por Augusto** en `https://english-academy-9xa.pages.dev` (etiqueta SemVer `v0.7.0` pendiente de autorización explícita).
-- **Fase 8 (`v0.8.0` — Opción A: migración de audios MP3 neurales a Cloudflare R2 gratis + terceras unidades `A1-U03`, `A2-U03` y `B1-U03`) en curso:**
-  - Bucket público Cloudflare R2 `english-academy-audio` creado (`https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev`), **1,167 / 1,167 MP3 actuales migrados y verificados (`HTTP 200`, `audio/mpeg`, caché inmutable)** y `VITE_AUDIO_BASE_URL` configurada en Cloudflare Pages (`production` y `preview`).
-  - En ejecución: **`T-38`** (integración R2 en app, CSP `media-src`, limpieza de 24.53 MB de MP3 en Git y actualización de `generate_neural_audio.py`).
+- **Fase 8 (`v0.8.0` — Opción A: Cloudflare R2 + terceras unidades `A1-U03`, `A2-U03`, `B1-U03`) en curso:**
+  - **`T-38` ✅ Fusionada (`2181deb`, PR #104, CI verde a la primera):** 1,167 MP3 servidos desde Cloudflare R2 (`https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev/audio`), 24.53 MB eliminados de Git y CSP `media-src` acotada al origen R2 exacto.
+  - En ejecución: **`T-39`** (paquete curricular `docs/curriculum/pilot_A1_U03.json` — *Family & Relationships* — validado en `curriculumPackages.test.ts`).
 - Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
@@ -91,8 +91,8 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-38 Migración de audios neurales a Cloudflare R2 y limpieza de Git | Subagente Coder T-38 | `t-38-audio-r2-cdn` | local | — | 🛠️ En curso | 2026-12-30 | — | 0 | 0 | 1,167 MP3 ya replicados en R2 (`pub-123d063e30094d9ebb415d999adbe92b.r2.dev`) y `VITE_AUDIO_BASE_URL` en Cloudflare Pages |
-| T-39 Paquete `A1-U03` (*Familia y relaciones*) | — | — | — | — | ⏳ Pendiente | — | — | 0 | 0 | Validado en `curriculumPackages.test.ts` |
+| T-38 Migración de audios neurales a Cloudflare R2 y limpieza de Git | Subagente Coder T-38 | `t-38-audio-r2-cdn` | local | #104 | ✅ Fusionada | 2026-12-30 | `2181deb` | 1 | 0 | CI verde a la primera; `VITE_AUDIO_BASE_URL` validada, CSP `media-src` R2 exacto y 1,167 MP3 (24.53 MB) eliminados de Git |
+| T-39 Paquete `A1-U03` (*Familia y relaciones*) | Subagente Coder T-39 | `t-39-paquete-a1-u03` | local | — | 🛠️ En curso | 2026-12-30 | — | 0 | 0 | Validado en `curriculumPackages.test.ts` |
 | T-40 Paquetes `A2-U03` (*Salud y estilo de vida*) y `B1-U03` (*Trabajo y trayectoria*) | — | — | — | — | ⏳ Pendiente | — | — | 0 | 0 | Validados en `curriculumPackages.test.ts` |
 | T-41 Semilla BD `U03` (A1–B1) + `unit_prerequisites` / `level_prerequisites` `[DELICADA]` | — | — | — | — | ⏳ Pendiente | — | — | 0 | 0 | `[DELICADA]` Revisor obligatorio antes y después |
 | T-42 Audios MP3 neurales `U03` en R2 y cierre documental `v0.8.0` | — | — | — | — | ⏳ Pendiente | — | — | 0 | 0 | Generación incremental Kokoro-82M + subida a R2 + `CHANGELOG.md` `v0.8.0` |
@@ -115,4 +115,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 13
-- CI verde al primer intento: 37 / 37 · Lecciones anotadas: 37
+- CI verde al primer intento: 38 / 38 · Lecciones anotadas: 38
