@@ -725,6 +725,10 @@ describe('T-15: Semilla completa A1-U01 (L02–L05), Smart Review y desbloqueo s
       { lesson_id: 'A1-U02-L03', prerequisite_lesson_id: 'A1-U02-L02' },
       { lesson_id: 'A1-U02-L04', prerequisite_lesson_id: 'A1-U02-L03' },
       { lesson_id: 'A1-U02-L05', prerequisite_lesson_id: 'A1-U02-L04' },
+      { lesson_id: 'A1-U03-L02', prerequisite_lesson_id: 'A1-U03-L01' },
+      { lesson_id: 'A1-U03-L03', prerequisite_lesson_id: 'A1-U03-L02' },
+      { lesson_id: 'A1-U03-L04', prerequisite_lesson_id: 'A1-U03-L03' },
+      { lesson_id: 'A1-U03-L05', prerequisite_lesson_id: 'A1-U03-L04' },
       { lesson_id: 'A2-U01-L02', prerequisite_lesson_id: 'A2-U01-L01' },
       { lesson_id: 'A2-U01-L03', prerequisite_lesson_id: 'A2-U01-L02' },
       { lesson_id: 'A2-U01-L04', prerequisite_lesson_id: 'A2-U01-L03' },
@@ -733,6 +737,10 @@ describe('T-15: Semilla completa A1-U01 (L02–L05), Smart Review y desbloqueo s
       { lesson_id: 'A2-U02-L03', prerequisite_lesson_id: 'A2-U02-L02' },
       { lesson_id: 'A2-U02-L04', prerequisite_lesson_id: 'A2-U02-L03' },
       { lesson_id: 'A2-U02-L05', prerequisite_lesson_id: 'A2-U02-L04' },
+      { lesson_id: 'A2-U03-L02', prerequisite_lesson_id: 'A2-U03-L01' },
+      { lesson_id: 'A2-U03-L03', prerequisite_lesson_id: 'A2-U03-L02' },
+      { lesson_id: 'A2-U03-L04', prerequisite_lesson_id: 'A2-U03-L03' },
+      { lesson_id: 'A2-U03-L05', prerequisite_lesson_id: 'A2-U03-L04' },
       { lesson_id: 'B1-U01-L02', prerequisite_lesson_id: 'B1-U01-L01' },
       { lesson_id: 'B1-U01-L03', prerequisite_lesson_id: 'B1-U01-L02' },
       { lesson_id: 'B1-U01-L04', prerequisite_lesson_id: 'B1-U01-L03' },
@@ -741,15 +749,19 @@ describe('T-15: Semilla completa A1-U01 (L02–L05), Smart Review y desbloqueo s
       { lesson_id: 'B1-U02-L03', prerequisite_lesson_id: 'B1-U02-L02' },
       { lesson_id: 'B1-U02-L04', prerequisite_lesson_id: 'B1-U02-L03' },
       { lesson_id: 'B1-U02-L05', prerequisite_lesson_id: 'B1-U02-L04' },
+      { lesson_id: 'B1-U03-L02', prerequisite_lesson_id: 'B1-U03-L01' },
+      { lesson_id: 'B1-U03-L03', prerequisite_lesson_id: 'B1-U03-L02' },
+      { lesson_id: 'B1-U03-L04', prerequisite_lesson_id: 'B1-U03-L03' },
+      { lesson_id: 'B1-U03-L05', prerequisite_lesson_id: 'B1-U03-L04' },
     ]);
 
-    // Admin sí ve los 26 enlaces (24 publicados + 2 con extremo borrador)
+    // Admin sí ve los 38 enlaces (36 publicados + 2 con extremo borrador)
     const adminRows = await asAuthenticated(db, ADMIN_USER_ID, (tx) =>
       tx.query<{ lesson_id: string; prerequisite_lesson_id: string }>(
         'select lesson_id, prerequisite_lesson_id from public.lesson_prerequisites order by lesson_id, prerequisite_lesson_id',
       ),
     );
-    expect(adminRows.rows).toHaveLength(26);
+    expect(adminRows.rows).toHaveLength(38);
 
     // Ni estudiante ni admin pueden hacer INSERT/UPDATE/DELETE directo en lesson_prerequisites (42501)
     for (const userId of [LEARNER_A_ID, ADMIN_USER_ID]) {

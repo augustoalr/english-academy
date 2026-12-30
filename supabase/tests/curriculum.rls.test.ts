@@ -360,7 +360,7 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       true_false: 0,
     });
 
-    // 90 claves aisladas en public.exercise_answer_keys (A1/A2/B1-U01)
+    // 270 claves aisladas en public.exercise_answer_keys (A1/A2/B1-U01..U03)
     const akRes = await db.query<{
       exercise_version_id: string;
       exercise_type: string;
@@ -371,7 +371,7 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       join public.exercise_versions as ev on ev.id = ak.exercise_version_id
       order by ev.exercise_id
     `);
-    expect(akRes.rows).toHaveLength(180);
+    expect(akRes.rows).toHaveLength(270);
     for (const row of akRes.rows) {
       const parsedKey = ServerAnswerKeySchema.parse(row.answer_spec);
       expect(parsedKey.exercise_type).toBe(row.exercise_type);
@@ -393,7 +393,7 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
     const countAfterReseed = await db.query<{ count: string }>(
       'select count(*)::text as count from public.exercise_answer_keys',
     );
-    expect(countAfterReseed.rows[0]?.count).toBe('180');
+    expect(countAfterReseed.rows[0]?.count).toBe('270');
   });
 
   it('3. estudiante (learner) lee solo contenido publicado sin claves ni borradores, no ve EX07 de v2 draft ni versiones publicadas de lección draft, y recibe 42501 en escrituras y answer_keys', async () => {
@@ -506,10 +506,13 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
     expect(learnerView.unitIds).toEqual([
       'A1-U01',
       'A1-U02',
+      'A1-U03',
       'A2-U01',
       'A2-U02',
+      'A2-U03',
       'B1-U01',
       'B1-U02',
+      'B1-U03',
     ]);
     expect(learnerView.lessonIds).toEqual([
       'A1-U01-L01',
@@ -522,6 +525,11 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       'A1-U02-L03',
       'A1-U02-L04',
       'A1-U02-L05',
+      'A1-U03-L01',
+      'A1-U03-L02',
+      'A1-U03-L03',
+      'A1-U03-L04',
+      'A1-U03-L05',
       'A2-U01-L01',
       'A2-U01-L02',
       'A2-U01-L03',
@@ -532,6 +540,11 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       'A2-U02-L03',
       'A2-U02-L04',
       'A2-U02-L05',
+      'A2-U03-L01',
+      'A2-U03-L02',
+      'A2-U03-L03',
+      'A2-U03-L04',
+      'A2-U03-L05',
       'B1-U01-L01',
       'B1-U01-L02',
       'B1-U01-L03',
@@ -542,6 +555,11 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       'B1-U02-L03',
       'B1-U02-L04',
       'B1-U02-L05',
+      'B1-U03-L01',
+      'B1-U03-L02',
+      'B1-U03-L03',
+      'B1-U03-L04',
+      'B1-U03-L05',
     ]);
     expect(
       learnerView.lessonVersions.map((lv) => ({
@@ -560,6 +578,11 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       { lesson_id: 'A1-U02-L03', version_number: 1, status: 'published' },
       { lesson_id: 'A1-U02-L04', version_number: 1, status: 'published' },
       { lesson_id: 'A1-U02-L05', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U03-L01', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U03-L02', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U03-L03', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U03-L04', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U03-L05', version_number: 1, status: 'published' },
       { lesson_id: 'A2-U01-L01', version_number: 1, status: 'published' },
       { lesson_id: 'A2-U01-L02', version_number: 1, status: 'published' },
       { lesson_id: 'A2-U01-L03', version_number: 1, status: 'published' },
@@ -570,6 +593,11 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       { lesson_id: 'A2-U02-L03', version_number: 1, status: 'published' },
       { lesson_id: 'A2-U02-L04', version_number: 1, status: 'published' },
       { lesson_id: 'A2-U02-L05', version_number: 1, status: 'published' },
+      { lesson_id: 'A2-U03-L01', version_number: 1, status: 'published' },
+      { lesson_id: 'A2-U03-L02', version_number: 1, status: 'published' },
+      { lesson_id: 'A2-U03-L03', version_number: 1, status: 'published' },
+      { lesson_id: 'A2-U03-L04', version_number: 1, status: 'published' },
+      { lesson_id: 'A2-U03-L05', version_number: 1, status: 'published' },
       { lesson_id: 'B1-U01-L01', version_number: 1, status: 'published' },
       { lesson_id: 'B1-U01-L02', version_number: 1, status: 'published' },
       { lesson_id: 'B1-U01-L03', version_number: 1, status: 'published' },
@@ -580,15 +608,20 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       { lesson_id: 'B1-U02-L03', version_number: 1, status: 'published' },
       { lesson_id: 'B1-U02-L04', version_number: 1, status: 'published' },
       { lesson_id: 'B1-U02-L05', version_number: 1, status: 'published' },
+      { lesson_id: 'B1-U03-L01', version_number: 1, status: 'published' },
+      { lesson_id: 'B1-U03-L02', version_number: 1, status: 'published' },
+      { lesson_id: 'B1-U03-L03', version_number: 1, status: 'published' },
+      { lesson_id: 'B1-U03-L04', version_number: 1, status: 'published' },
+      { lesson_id: 'B1-U03-L05', version_number: 1, status: 'published' },
     ]);
     for (const lv of learnerView.lessonVersions) {
       expect(findForbiddenPublicCurriculumKeys(lv.content_json)).toEqual([]);
     }
 
-    expect(learnerView.exerciseIds).toHaveLength(180);
+    expect(learnerView.exerciseIds).toHaveLength(270);
     expect(learnerView.exerciseIds).not.toContain('A1-U01-L01-EX07');
     expect(learnerView.exerciseIds).not.toContain('A1-U01-L99-EX01');
-    expect(learnerView.exerciseVersions).toHaveLength(180);
+    expect(learnerView.exerciseVersions).toHaveLength(270);
     for (const ev of learnerView.exerciseVersions) {
       expect(ev.status).toBe('published');
       expect(findForbiddenPublicCurriculumKeys(ev.prompt_payload)).toEqual([]);
@@ -792,6 +825,11 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       { id: 'A1-U02-L03', status: 'published' },
       { id: 'A1-U02-L04', status: 'published' },
       { id: 'A1-U02-L05', status: 'published' },
+      { id: 'A1-U03-L01', status: 'published' },
+      { id: 'A1-U03-L02', status: 'published' },
+      { id: 'A1-U03-L03', status: 'published' },
+      { id: 'A1-U03-L04', status: 'published' },
+      { id: 'A1-U03-L05', status: 'published' },
       { id: 'A2-U01-L01', status: 'published' },
       { id: 'A2-U01-L02', status: 'published' },
       { id: 'A2-U01-L03', status: 'published' },
@@ -802,6 +840,11 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       { id: 'A2-U02-L03', status: 'published' },
       { id: 'A2-U02-L04', status: 'published' },
       { id: 'A2-U02-L05', status: 'published' },
+      { id: 'A2-U03-L01', status: 'published' },
+      { id: 'A2-U03-L02', status: 'published' },
+      { id: 'A2-U03-L03', status: 'published' },
+      { id: 'A2-U03-L04', status: 'published' },
+      { id: 'A2-U03-L05', status: 'published' },
       { id: 'B1-U01-L01', status: 'published' },
       { id: 'B1-U01-L02', status: 'published' },
       { id: 'B1-U01-L03', status: 'published' },
@@ -812,6 +855,11 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       { id: 'B1-U02-L03', status: 'published' },
       { id: 'B1-U02-L04', status: 'published' },
       { id: 'B1-U02-L05', status: 'published' },
+      { id: 'B1-U03-L01', status: 'published' },
+      { id: 'B1-U03-L02', status: 'published' },
+      { id: 'B1-U03-L03', status: 'published' },
+      { id: 'B1-U03-L04', status: 'published' },
+      { id: 'B1-U03-L05', status: 'published' },
     ]);
     expect(adminView.lessonVersions).toEqual([
       { lesson_id: 'A1-U01-L01', version_number: 1, status: 'published' },
@@ -825,6 +873,11 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       { lesson_id: 'A1-U02-L03', version_number: 1, status: 'published' },
       { lesson_id: 'A1-U02-L04', version_number: 1, status: 'published' },
       { lesson_id: 'A1-U02-L05', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U03-L01', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U03-L02', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U03-L03', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U03-L04', version_number: 1, status: 'published' },
+      { lesson_id: 'A1-U03-L05', version_number: 1, status: 'published' },
       { lesson_id: 'A2-U01-L01', version_number: 1, status: 'published' },
       { lesson_id: 'A2-U01-L02', version_number: 1, status: 'published' },
       { lesson_id: 'A2-U01-L03', version_number: 1, status: 'published' },
@@ -835,6 +888,11 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       { lesson_id: 'A2-U02-L03', version_number: 1, status: 'published' },
       { lesson_id: 'A2-U02-L04', version_number: 1, status: 'published' },
       { lesson_id: 'A2-U02-L05', version_number: 1, status: 'published' },
+      { lesson_id: 'A2-U03-L01', version_number: 1, status: 'published' },
+      { lesson_id: 'A2-U03-L02', version_number: 1, status: 'published' },
+      { lesson_id: 'A2-U03-L03', version_number: 1, status: 'published' },
+      { lesson_id: 'A2-U03-L04', version_number: 1, status: 'published' },
+      { lesson_id: 'A2-U03-L05', version_number: 1, status: 'published' },
       { lesson_id: 'B1-U01-L01', version_number: 1, status: 'published' },
       { lesson_id: 'B1-U01-L02', version_number: 1, status: 'published' },
       { lesson_id: 'B1-U01-L03', version_number: 1, status: 'published' },
@@ -845,9 +903,14 @@ describe('T-04 Esquema de currículo, versiones inmutables, RLS y semilla A1-U01
       { lesson_id: 'B1-U02-L03', version_number: 1, status: 'published' },
       { lesson_id: 'B1-U02-L04', version_number: 1, status: 'published' },
       { lesson_id: 'B1-U02-L05', version_number: 1, status: 'published' },
+      { lesson_id: 'B1-U03-L01', version_number: 1, status: 'published' },
+      { lesson_id: 'B1-U03-L02', version_number: 1, status: 'published' },
+      { lesson_id: 'B1-U03-L03', version_number: 1, status: 'published' },
+      { lesson_id: 'B1-U03-L04', version_number: 1, status: 'published' },
+      { lesson_id: 'B1-U03-L05', version_number: 1, status: 'published' },
     ]);
     expect(adminView.exerciseIds).toContain('A1-U01-L01-EX07');
-    expect(adminView.exerciseVersions).toHaveLength(181);
+    expect(adminView.exerciseVersions).toHaveLength(271);
 
     // Admin vía cliente NO puede leer exercise_answer_keys (42501)
     await expectPgErrorCode(

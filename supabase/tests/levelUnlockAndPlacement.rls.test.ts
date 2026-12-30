@@ -15,8 +15,8 @@ const LEARNER_HISTORICAL_ID = '22222222-2222-4222-8222-222222222222';
 const ADMIN_ID = '33333333-3333-4333-8333-333333333333';
 
 const A1_U01_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000000101';
-const A1_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000120101';
-const A2_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000220101';
+const A1_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000130101';
+const A2_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000230101';
 const B1_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000030101';
 
 const A2_L01_VERSION_ID = '10000000-0000-4000-8000-000000020101';
@@ -38,42 +38,54 @@ const A1_U01_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
 };
 
 const A1_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
-  'A1-U02-ASSESS-Q01': { selected_option_id: 'b' },
-  'A1-U02-ASSESS-Q02': { selected_option_id: 'c' },
-  'A1-U02-ASSESS-Q03': { selected_option_id: 'b' },
-  'A1-U02-ASSESS-Q04': { text: 'Japanese' },
-  'A1-U02-ASSESS-Q05': { text: 'fifty' },
-  'A1-U02-ASSESS-Q06': { text: 'Their' },
-  'A1-U02-ASSESS-Q07': { ordered_tokens: ['How', 'old', 'are', 'you?'] },
-  'A1-U02-ASSESS-Q08': {
-    ordered_tokens: ['What', 'is', 'your', 'email', 'address?'],
+  'A1-U03-ASSESS-Q01': { selected_option_id: 'b' },
+  'A1-U03-ASSESS-Q02': { selected_option_id: 'c' },
+  'A1-U03-ASSESS-Q03': { selected_option_id: 'c' },
+  'A1-U03-ASSESS-Q04': { text: "parents'" },
+  'A1-U03-ASSESS-Q05': { text: 'aunt' },
+  'A1-U03-ASSESS-Q06': { text: 'This' },
+  'A1-U03-ASSESS-Q07': {
+    ordered_tokens: ['Do', 'you', 'have', 'a', 'big', 'family?'],
   },
-  'A1-U02-ASSESS-Q09': { selected_option_id: 'b' },
-  'A1-U02-ASSESS-Q10': { selected_option_id: 'false' },
+  'A1-U03-ASSESS-Q08': {
+    ordered_tokens: ['My', "mom's", 'sister', 'is', 'very', 'friendly.'],
+  },
+  'A1-U03-ASSESS-Q09': { selected_option_id: 'c' },
+  'A1-U03-ASSESS-Q10': { selected_option_id: 'false' },
 };
 
 const A1_ASSESS_FAIL_70_RESPONSES: Record<string, unknown> = {
   ...A1_ASSESS_PERFECT_RESPONSES,
-  'A1-U02-ASSESS-Q01': { selected_option_id: 'a' },
-  'A1-U02-ASSESS-Q09': { selected_option_id: 'a' },
-  'A1-U02-ASSESS-Q10': { selected_option_id: 'true' },
+  'A1-U03-ASSESS-Q01': { selected_option_id: 'a' },
+  'A1-U03-ASSESS-Q09': { selected_option_id: 'a' },
+  'A1-U03-ASSESS-Q10': { selected_option_id: 'true' },
 };
 
 const A2_ASSESS_PASS_90_RESPONSES: Record<string, unknown> = {
-  'A2-U02-ASSESS-Q01': { selected_option_id: 'b' },
-  'A2-U02-ASSESS-Q02': { selected_option_id: 'c' },
-  'A2-U02-ASSESS-Q03': { selected_option_id: 'b' },
-  'A2-U02-ASSESS-Q04': { text: 'on' },
-  'A2-U02-ASSESS-Q05': { text: 'drove' },
-  'A2-U02-ASSESS-Q06': { text: 'under' },
-  'A2-U02-ASSESS-Q07': {
-    ordered_tokens: ['What', 'time', 'is', 'check-out?'],
+  'A2-U03-ASSESS-Q01': { selected_option_id: 'b' },
+  'A2-U03-ASSESS-Q02': { selected_option_id: 'b' },
+  'A2-U03-ASSESS-Q03': { selected_option_id: 'b' },
+  'A2-U03-ASSESS-Q04': { text: 'should' },
+  'A2-U03-ASSESS-Q05': { text: "don't have to" },
+  'A2-U03-ASSESS-Q06': { text: 'pharmacy' },
+  'A2-U03-ASSESS-Q07': {
+    ordered_tokens: ['Should', 'I', 'see', 'a', 'doctor?'],
   },
-  'A2-U02-ASSESS-Q08': {
-    ordered_tokens: ['Are', 'you', 'going', 'to', 'book', 'a', 'hotel?'],
+  'A2-U03-ASSESS-Q08': {
+    ordered_tokens: [
+      'I',
+      'have',
+      'to',
+      'take',
+      'this',
+      'medicine',
+      'twice',
+      'a',
+      'day.',
+    ],
   },
-  'A2-U02-ASSESS-Q09': { selected_option_id: 'b' },
-  'A2-U02-ASSESS-Q10': { selected_option_id: 'true' },
+  'A2-U03-ASSESS-Q09': { selected_option_id: 'b' },
+  'A2-U03-ASSESS-Q10': { selected_option_id: 'true' },
 };
 
 const B1_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
@@ -231,7 +243,7 @@ describe('T-27 — Bloqueo estricto por nivel y examen de salto de nivel en serv
     await db.close();
   });
 
-  it('1. migración 100 % idempotente y semilla de public.level_prerequisites (A2 <- A1-U02-ASSESS, B1 <- A2-U02-ASSESS)', async () => {
+  it('1. migración 100 % idempotente y semilla de public.level_prerequisites (A2 <- A1-U03-ASSESS, B1 <- A2-U03-ASSESS)', async () => {
     const t27Sql = readFileSync(
       path.join(MIGRATIONS_DIR, T27_MIGRATION_FILE),
       'utf8',
@@ -254,12 +266,12 @@ describe('T-27 — Bloqueo estricto por nivel y examen de salto de nivel en serv
       {
         level_id: 'A2',
         prerequisite_level_id: 'A1',
-        required_assessment_id: 'A1-U02-ASSESS',
+        required_assessment_id: 'A1-U03-ASSESS',
       },
       {
         level_id: 'B1',
         prerequisite_level_id: 'A2',
-        required_assessment_id: 'A2-U02-ASSESS',
+        required_assessment_id: 'A2-U03-ASSESS',
       },
     ]);
   });
@@ -472,9 +484,9 @@ describe('T-27 — Bloqueo estricto por nivel y examen de salto de nivel en serv
     expect(parsedFail.attempt_number).toBe(1);
 
     for (const failedId of [
-      'A1-U02-ASSESS-Q01',
-      'A1-U02-ASSESS-Q09',
-      'A1-U02-ASSESS-Q10',
+      'A1-U03-ASSESS-Q01',
+      'A1-U03-ASSESS-Q09',
+      'A1-U03-ASSESS-Q10',
     ]) {
       const failedItem = parsedFail.item_results.find(
         (item) => item.item_id === failedId,
