@@ -25,41 +25,53 @@ const B1_MIGRATION_FILE = '20261228000200_seed_b1_u01_full.sql';
 const LEARNER_ID = '11111111-1111-4111-8111-111111111111';
 const ADMIN_ID = '33333333-3333-4333-8333-333333333333';
 
-const A1_U02_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000120101';
+const A1_U03_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000130101';
 const A2_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000020101';
-const A2_U02_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000220101';
+const A2_U03_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000230101';
 const B1_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000030101';
 
-const A1_U02_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
-  'A1-U02-ASSESS-Q01': { selected_option_id: 'b' },
-  'A1-U02-ASSESS-Q02': { selected_option_id: 'c' },
-  'A1-U02-ASSESS-Q03': { selected_option_id: 'b' },
-  'A1-U02-ASSESS-Q04': { text: 'Japanese' },
-  'A1-U02-ASSESS-Q05': { text: 'fifty' },
-  'A1-U02-ASSESS-Q06': { text: 'Their' },
-  'A1-U02-ASSESS-Q07': { ordered_tokens: ['How', 'old', 'are', 'you?'] },
-  'A1-U02-ASSESS-Q08': {
-    ordered_tokens: ['What', 'is', 'your', 'email', 'address?'],
+const A1_U03_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
+  'A1-U03-ASSESS-Q01': { selected_option_id: 'b' },
+  'A1-U03-ASSESS-Q02': { selected_option_id: 'c' },
+  'A1-U03-ASSESS-Q03': { selected_option_id: 'c' },
+  'A1-U03-ASSESS-Q04': { text: "parents'" },
+  'A1-U03-ASSESS-Q05': { text: 'aunt' },
+  'A1-U03-ASSESS-Q06': { text: 'This' },
+  'A1-U03-ASSESS-Q07': {
+    ordered_tokens: ['Do', 'you', 'have', 'a', 'big', 'family?'],
   },
-  'A1-U02-ASSESS-Q09': { selected_option_id: 'b' },
-  'A1-U02-ASSESS-Q10': { selected_option_id: 'false' },
+  'A1-U03-ASSESS-Q08': {
+    ordered_tokens: ['My', "mom's", 'sister', 'is', 'very', 'friendly.'],
+  },
+  'A1-U03-ASSESS-Q09': { selected_option_id: 'c' },
+  'A1-U03-ASSESS-Q10': { selected_option_id: 'false' },
 };
 
-const A2_U02_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
-  'A2-U02-ASSESS-Q01': { selected_option_id: 'b' },
-  'A2-U02-ASSESS-Q02': { selected_option_id: 'c' },
-  'A2-U02-ASSESS-Q03': { selected_option_id: 'b' },
-  'A2-U02-ASSESS-Q04': { text: 'on' },
-  'A2-U02-ASSESS-Q05': { text: 'drove' },
-  'A2-U02-ASSESS-Q06': { text: 'under' },
-  'A2-U02-ASSESS-Q07': {
-    ordered_tokens: ['What', 'time', 'is', 'check-out?'],
+const A2_U03_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
+  'A2-U03-ASSESS-Q01': { selected_option_id: 'b' },
+  'A2-U03-ASSESS-Q02': { selected_option_id: 'b' },
+  'A2-U03-ASSESS-Q03': { selected_option_id: 'b' },
+  'A2-U03-ASSESS-Q04': { text: 'should' },
+  'A2-U03-ASSESS-Q05': { text: "don't have to" },
+  'A2-U03-ASSESS-Q06': { text: 'pharmacy' },
+  'A2-U03-ASSESS-Q07': {
+    ordered_tokens: ['Should', 'I', 'see', 'a', 'doctor?'],
   },
-  'A2-U02-ASSESS-Q08': {
-    ordered_tokens: ['Are', 'you', 'going', 'to', 'book', 'a', 'hotel?'],
+  'A2-U03-ASSESS-Q08': {
+    ordered_tokens: [
+      'I',
+      'have',
+      'to',
+      'take',
+      'this',
+      'medicine',
+      'twice',
+      'a',
+      'day.',
+    ],
   },
-  'A2-U02-ASSESS-Q09': { selected_option_id: 'b' },
-  'A2-U02-ASSESS-Q10': { selected_option_id: 'false' },
+  'A2-U03-ASSESS-Q09': { selected_option_id: 'b' },
+  'A2-U03-ASSESS-Q10': { selected_option_id: 'false' },
 };
 
 const A2_LESSON_VERSIONS = [
@@ -621,18 +633,18 @@ describe('T-18: Semilla completa de A2-U01 y B1-U01, idempotencia, aislamiento R
     `);
     expect(globalCounts.rows[0]).toEqual({
       levels: 3,
-      units: 6,
-      lessons: 30,
-      lesson_versions: 30,
-      exercises: 180,
-      exercise_versions: 180,
-      exercise_answer_keys: 180,
-      lesson_prerequisites: 24,
-      review_items: 54,
-      unit_assessments: 6,
-      assessment_versions: 6,
-      assessment_items: 60,
-      assessment_answer_keys: 60,
+      units: 9,
+      lessons: 45,
+      lesson_versions: 45,
+      exercises: 270,
+      exercise_versions: 270,
+      exercise_answer_keys: 270,
+      lesson_prerequisites: 36,
+      review_items: 81,
+      unit_assessments: 9,
+      assessment_versions: 9,
+      assessment_items: 90,
+      assessment_answer_keys: 90,
     });
   });
 
@@ -670,13 +682,13 @@ describe('T-18: Semilla completa de A2-U01 y B1-U01, idempotencia, aislamiento R
       'LESSON_LOCKED',
     );
 
-    // Desbloquear A2 vía examen de salto (A1-U02-ASSESS >= 80 %)
+    // Desbloquear A2 vía examen de salto (A1-U03-ASSESS >= 80 %)
     const placementA1Res = await asAuthenticated(db, LEARNER_ID, (tx) =>
       tx.query<{ res: unknown }>(
         'select public.submit_level_placement_assessment($1::uuid, $2::jsonb) as res',
         [
-          A1_U02_ASSESS_VERSION_ID,
-          JSON.stringify(A1_U02_ASSESS_PERFECT_RESPONSES),
+          A1_U03_ASSESS_VERSION_ID,
+          JSON.stringify(A1_U03_ASSESS_PERFECT_RESPONSES),
         ],
       ),
     );
@@ -745,13 +757,13 @@ describe('T-18: Semilla completa de A2-U01 y B1-U01, idempotencia, aislamiento R
       'ASSESSMENT_LOCKED',
     );
 
-    // Desbloquear B1 vía examen de salto (A2-U02-ASSESS >= 80 %)
+    // Desbloquear B1 vía examen de salto (A2-U03-ASSESS >= 80 %)
     const placementA2Res = await asAuthenticated(db, LEARNER_ID, (tx) =>
       tx.query<{ res: unknown }>(
         'select public.submit_level_placement_assessment($1::uuid, $2::jsonb) as res',
         [
-          A2_U02_ASSESS_VERSION_ID,
-          JSON.stringify(A2_U02_ASSESS_PERFECT_RESPONSES),
+          A2_U03_ASSESS_VERSION_ID,
+          JSON.stringify(A2_U03_ASSESS_PERFECT_RESPONSES),
         ],
       ),
     );
@@ -849,13 +861,13 @@ describe('T-18: Semilla completa de A2-U01 y B1-U01, idempotencia, aislamiento R
   it('4. calificación real end-to-end en A2 y B1: matching de 2 puntos tras desbloquear L02 y aprobación de A2-U01-ASSESS y B1-U01-ASSESS sin fugas', async () => {
     await createAuthUser(db, LEARNER_ID, 'Estudiante Avanzado');
 
-    // Desbloquear A2 aprobando A1-U02-ASSESS vía examen de salto antes de enviar A2-U01-L01-EX03
+    // Desbloquear A2 aprobando A1-U03-ASSESS vía examen de salto antes de enviar A2-U01-L01-EX03
     const unlockA2 = await asAuthenticated(db, LEARNER_ID, (tx) =>
       tx.query<{ res: unknown }>(
         'select public.submit_level_placement_assessment($1::uuid, $2::jsonb) as res',
         [
-          A1_U02_ASSESS_VERSION_ID,
-          JSON.stringify(A1_U02_ASSESS_PERFECT_RESPONSES),
+          A1_U03_ASSESS_VERSION_ID,
+          JSON.stringify(A1_U03_ASSESS_PERFECT_RESPONSES),
         ],
       ),
     );

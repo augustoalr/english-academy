@@ -360,7 +360,7 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
         (select count(*)::int from public.assessment_items) as ai,
         (select count(*)::int from public.assessment_answer_keys) as aak
     `);
-    expect(countsRes.rows[0]).toEqual({ ua: 6, av: 6, ai: 60, aak: 60 });
+    expect(countsRes.rows[0]).toEqual({ ua: 9, av: 9, ai: 90, aak: 90 });
   });
 
   it('2. activa RLS en las 5 tablas, revoca privilegios a anon/authenticated en answer_keys y funciones privadas, y bloquea SELECT directo a answer_keys incluso para admin', async () => {
@@ -498,10 +498,13 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
     expect(learnerAssess.rows.map((r) => r.id)).toEqual([
       'A1-U01-ASSESS',
       'A1-U02-ASSESS',
+      'A1-U03-ASSESS',
       'A2-U01-ASSESS',
       'A2-U02-ASSESS',
+      'A2-U03-ASSESS',
       'B1-U01-ASSESS',
       'B1-U02-ASSESS',
+      'B1-U03-ASSESS',
     ]);
 
     const learnerVersions = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
@@ -516,7 +519,7 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
     const learnerItems = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
       tx.query<{ id: string }>('select id from public.assessment_items'),
     );
-    expect(learnerItems.rows).toHaveLength(60);
+    expect(learnerItems.rows).toHaveLength(90);
 
     // Admin sí ve los borradores (orden determinista por assessment_id y version_number)
     const adminVersions = await asAuthenticated(db, ADMIN_USER_ID, (tx) =>

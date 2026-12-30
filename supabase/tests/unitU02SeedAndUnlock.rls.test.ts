@@ -32,6 +32,7 @@ const ADMIN_ID = '33333333-3333-4333-8333-333333333333';
 
 const A1_U01_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000000101';
 const A1_U02_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000120101';
+const A1_U03_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000130101';
 const A2_U02_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000220101';
 const B1_U02_ASSESS_VERSION_ID = '30000000-0000-4000-8000-000000320101';
 
@@ -74,6 +75,23 @@ const A1_U02_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
   },
   'A1-U02-ASSESS-Q09': { selected_option_id: 'b' },
   'A1-U02-ASSESS-Q10': { selected_option_id: 'false' },
+};
+
+const A1_U03_ASSESS_PERFECT_RESPONSES: Record<string, unknown> = {
+  'A1-U03-ASSESS-Q01': { selected_option_id: 'b' },
+  'A1-U03-ASSESS-Q02': { selected_option_id: 'c' },
+  'A1-U03-ASSESS-Q03': { selected_option_id: 'c' },
+  'A1-U03-ASSESS-Q04': { text: "parents'" },
+  'A1-U03-ASSESS-Q05': { text: 'aunt' },
+  'A1-U03-ASSESS-Q06': { text: 'This' },
+  'A1-U03-ASSESS-Q07': {
+    ordered_tokens: ['Do', 'you', 'have', 'a', 'big', 'family?'],
+  },
+  'A1-U03-ASSESS-Q08': {
+    ordered_tokens: ['My', "mom's", 'sister', 'is', 'very', 'friendly.'],
+  },
+  'A1-U03-ASSESS-Q09': { selected_option_id: 'c' },
+  'A1-U03-ASSESS-Q10': { selected_option_id: 'false' },
 };
 
 const SUPABASE_ENV_SHIM_SQL = `
@@ -504,16 +522,16 @@ describe('T-36 — Semilla BD A1/A2/B1-U02, public.unit_prerequisites y desbloqu
     `);
     expect(globalCounts.rows[0]).toEqual({
       levels: 3,
-      units: 6,
-      lessons: 30,
-      exercises: 180,
-      exercise_answer_keys: 180,
-      lesson_prerequisites: 24,
-      review_items: 54,
-      unit_assessments: 6,
-      assessment_items: 60,
-      assessment_answer_keys: 60,
-      unit_prerequisites: 3,
+      units: 9,
+      lessons: 45,
+      exercises: 270,
+      exercise_answer_keys: 270,
+      lesson_prerequisites: 36,
+      review_items: 81,
+      unit_assessments: 9,
+      assessment_items: 90,
+      assessment_answer_keys: 90,
+      unit_prerequisites: 6,
       level_prerequisites: 2,
     });
   });
@@ -639,15 +657,15 @@ describe('T-36 — Semilla BD A1/A2/B1-U02, public.unit_prerequisites y desbloqu
     );
   });
 
-  it('3. Vector 3: placement de A1-U02-ASSESS funciona desde día 1 (0 lecciones) y desbloquea A2-U01 y A1-U02, manteniendo A2-U02 y B1 bloqueados', async () => {
+  it('3. Vector 3: placement de A1-U03-ASSESS funciona desde día 1 (0 lecciones) y desbloquea A2-U01 y A1-U03, manteniendo A2-U02 y B1 bloqueados', async () => {
     await createAuthUser(db, LEARNER_A_ID, 'Estudiante Placement');
 
     const placementRaw = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
       tx.query<{ res: unknown }>(
         'select public.submit_level_placement_assessment($1::uuid, $2::jsonb) as res',
         [
-          A1_U02_ASSESS_VERSION_ID,
-          JSON.stringify(A1_U02_ASSESS_PERFECT_RESPONSES),
+          A1_U03_ASSESS_VERSION_ID,
+          JSON.stringify(A1_U03_ASSESS_PERFECT_RESPONSES),
         ],
       ),
     );
@@ -657,18 +675,18 @@ describe('T-36 — Semilla BD A1/A2/B1-U02, public.unit_prerequisites y desbloqu
     expect(parsedPlacement.passed).toBe(true);
     expect(parsedPlacement.score_percent).toBe(100);
 
-    // A1-U02-L01 queda desbloqueada (passed=true en A1-U02) y A2-U01-L01 queda desbloqueada
-    const a1U02Res = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
+    // A1-U03-L01 queda desbloqueada (passed=true en A1-U03) y A2-U01-L01 queda desbloqueada
+    const a1U03Res = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
       tx.query<{ res: unknown }>(
         'select public.submit_exercise_attempt($1::uuid, $2::jsonb) as res',
         [
-          '20000000-0000-4000-8000-000000120101',
-          JSON.stringify({ selected_option_id: 'c' }),
+          '20000000-0000-4000-8000-000000130101',
+          JSON.stringify({ selected_option_id: 'b' }),
         ],
       ),
     );
     expect(
-      SubmitAttemptResponseSchema.parse(a1U02Res.rows[0]?.res).is_correct,
+      SubmitAttemptResponseSchema.parse(a1U03Res.rows[0]?.res).is_correct,
     ).toBe(true);
 
     const a2U01Res = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
@@ -748,7 +766,7 @@ describe('T-36 — Semilla BD A1/A2/B1-U02, public.unit_prerequisites y desbloqu
       '42501',
     );
 
-    // authenticated lee las 3 reglas publicadas pero 42501 en INSERT/UPDATE/DELETE
+    // authenticated lee las 6 reglas publicadas pero 42501 en INSERT/UPDATE/DELETE
     const learnerRules = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
       tx.query<{
         unit_id: string;
@@ -765,14 +783,29 @@ describe('T-36 — Semilla BD A1/A2/B1-U02, public.unit_prerequisites y desbloqu
         required_assessment_id: 'A1-U01-ASSESS',
       },
       {
+        unit_id: 'A1-U03',
+        prerequisite_unit_id: 'A1-U02',
+        required_assessment_id: 'A1-U02-ASSESS',
+      },
+      {
         unit_id: 'A2-U02',
         prerequisite_unit_id: 'A2-U01',
         required_assessment_id: 'A2-U01-ASSESS',
       },
       {
+        unit_id: 'A2-U03',
+        prerequisite_unit_id: 'A2-U02',
+        required_assessment_id: 'A2-U02-ASSESS',
+      },
+      {
         unit_id: 'B1-U02',
         prerequisite_unit_id: 'B1-U01',
         required_assessment_id: 'B1-U01-ASSESS',
+      },
+      {
+        unit_id: 'B1-U03',
+        prerequisite_unit_id: 'B1-U02',
+        required_assessment_id: 'B1-U02-ASSESS',
       },
     ]);
 
@@ -817,7 +850,7 @@ describe('T-36 — Semilla BD A1/A2/B1-U02, public.unit_prerequisites y desbloqu
       '23503',
     );
 
-    // Visibilidad borrador: pasar A1-U02 a draft oculta la regla a learner pero admin la sigue viendo
+    // Visibilidad borrador: pasar A1-U02 a draft oculta tanto A1-U02 como A1-U03 a learner pero admin sigue viendo las 6 filas
     await db.query("update public.units set status = 'draft' where id = 'A1-U02'");
 
     const learnerAfterDraft = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
@@ -827,7 +860,9 @@ describe('T-36 — Semilla BD A1/A2/B1-U02, public.unit_prerequisites y desbloqu
     );
     expect(learnerAfterDraft.rows.map((r) => r.unit_id)).toEqual([
       'A2-U02',
+      'A2-U03',
       'B1-U02',
+      'B1-U03',
     ]);
 
     const adminAfterDraft = await asAuthenticated(db, ADMIN_ID, (tx) =>
@@ -837,8 +872,11 @@ describe('T-36 — Semilla BD A1/A2/B1-U02, public.unit_prerequisites y desbloqu
     );
     expect(adminAfterDraft.rows.map((r) => r.unit_id)).toEqual([
       'A1-U02',
+      'A1-U03',
       'A2-U02',
+      'A2-U03',
       'B1-U02',
+      'B1-U03',
     ]);
 
     // Vector 6: aislamiento de las 120 claves nuevas en exercise_answer_keys y assessment_answer_keys
