@@ -495,14 +495,14 @@ Alcance autorizado por Augusto (2026-12-30, Opción 2 + Opción A tras validar `
 - Objetivo: Crear `docs/curriculum/pilot_A2_U03.json` y `docs/curriculum/pilot_B1_U03.json` (10 lecciones, 30–32 vocablos US/UK, 60 ejercicios, 18 `review_items`, evaluaciones `A2-U03-ASSESS` / `B1-U03-ASSESS` y 80 claves aisladas) y registrarlos en `supabase/tests/curriculumPackages.test.ts`.
 - Depende de: T-39
 - Marca: —
-- Estado: 🛠️
+- Estado: ✅ (`09ae67e`)
 
 ## T-41 — Semilla BD de `A1-U03`, `A2-U03`, `B1-U03` + `unit_prerequisites` y `level_prerequisites` `[DELICADA]`
 - Historia de usuario: Como dueño del producto quiero publicar en Supabase las 3 terceras unidades con desbloqueo secuencial (`U03 ← U02-ASSESS`) y cierre de nivel actualizado (`A2 ← A1-U03-ASSESS`, `B1 ← A2-U03-ASSESS`) preservando el progreso histórico.
 - Objetivo: Crear migraciones idempotentes (prefijos UUID `13`, `23`, `33`), actualizar `unit_prerequisites` y `level_prerequisites`, actualizar suites PGlite, pasar Revisor independiente antes y después y desplegar en `english-academy-dev`.
 - Depende de: T-40
 - Marca: `[DELICADA]`
-- Estado: ⏳
+- Estado: 🛠️
 
 ## T-42 — Audios MP3 neurales (`Kokoro-82M`) `U03` en Cloudflare R2 y cierre documental `v0.8.0`
 - Historia de usuario: Como estudiante quiero escuchar con voz neural natural US/UK (desde Cloudflare R2) el 100 % del inglés de `A1-U03`, `A2-U03` y `B1-U03`.
