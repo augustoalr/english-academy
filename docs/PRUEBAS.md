@@ -196,6 +196,21 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
   - En **Tarea productiva guiada**, desplegar **Mostrar respuesta modelo** y comprobar el botón **Escuchar respuesta modelo**.
   - Tras enviar la evaluación, comprobar en el desglose de resultados (`AssessmentResultsPanel`) el botón de audio en `example_en` (y en respuesta esperada únicamente en ítems acertados, nunca en los fallados).
 
+## Guía de prueba funcional de Fase 7 (`v0.7.0`: Unidades `A1-U02`, `A2-U02` y `B1-U02`, bloqueo entre unidades y audio neural completo)
+
+### 1. Catálogo ampliado (6 unidades, 30 lecciones) y bloqueo secuencial entre unidades (`T-34`, `T-35`, `T-36`)
+- [ ] En el Dashboard (`/`), comprobar al recorrer los niveles `A1`, `A2` y `B1` que cada nivel muestra sus **2 unidades publicadas**: `A1-U01` + `A1-U02` (*Información personal*), `A2-U01` + `A2-U02` (*Viajes y vacaciones*) y `B1-U01` + `B1-U02` (*Perspectivas futuras*), con avance global calculado sobre las **30 lecciones publicadas** (sin promesas CEFR oficiales).
+- [ ] Con una cuenta que aún no ha aprobado `A1-U01-ASSESS`, comprobar que `A1-U02` aparece en `/` con la insignia **Unidad bloqueada**.
+- [ ] Abrir `/units/A1-U02` estando bloqueada: verificar el banner de **Unidad bloqueada** con acceso directo a la unidad/evaluación previa (`A1-U01`), las lecciones `A1-U02-L01`–`L05` bloqueadas y la evaluación `A1-U02-ASSESS` bloqueada.
+- [ ] Navegar directamente a `/lessons/A1-U02-L01` estando `A1-U02` bloqueada y confirmar la pantalla de lección bloqueada (`LESSON_LOCKED`) sin permitir enviar respuestas ni filtrar claves privadas en **DevTools → Network**.
+- [ ] Aprobar `A1-U01-ASSESS` con `>= 80 %`: verificar que `A1-U02` se desbloquea automáticamente (`A1-U02-L01` abierta, `L02`–`L05` en orden secuencial intra-unidad), mientras que el nivel `A2` requiere ahora `A1-U02-ASSESS` (o superar el examen de salto `/units/A1-U02/assessment?mode=placement`, disponible desde día 1 para cualquier cuenta con `A1` abierto).
+- [ ] Comprobar que lo mismo aplica entre `A2-U01` → `A2-U02` → `B1` (`A2-U02-ASSESS`) y entre `B1-U01` → `B1-U02` (`B1-U01-ASSESS`), y que `/vocabulary` incluye los nuevos términos US/UK de `U02` (`surname`, `holiday`, `timetable`, etc.) sin scroll horizontal en móvil (`360 px`).
+
+### 2. Audio neural Kokoro-82M en `A1-U02`, `A2-U02` y `B1-U02` (`T-37`)
+- [ ] Abrir **DevTools → Network** y reproducir diálogos (`dialogue`), escuchas (`listening`) y lecturas (`reading`) en lecciones de `A1-U02`, `A2-U02` y `B1-U02`: confirmar peticiones first-party a `/audio/<16hex>.mp3` (`200`, `Cache-Control: public, max-age=31536000, immutable`, 0 llamadas a terceros) y alternancia automática de voz entre hablantes distintos (`Lucas`, `Daniel`, `Natalia`, etc.).
+- [ ] En vocabulario de unidad y `/vocabulary`, probar pronunciación `en-US` y `en-GB` en términos nuevos de `U02` (p. ej. `last name` / `surname`, `vacation` / `holiday`, `schedule` / `timetable`) verificando voces neurales diferenciadas y ausencia de notas editoriales en español leídas en inglés.
+- [ ] En las evaluaciones `A1-U02-ASSESS`, `A2-U02-ASSESS` y `B1-U02-ASSESS`, comprobar el reproductor `<LessonAudioPlayer>` sobre la lectura de referencia, los `<SpeakButton>` de opciones/enunciados y respuesta modelo, y confirmar en **DevTools → Network** 0 exposición de `answer_spec` ni `server_only_answer_keys`.
+
 ## Registro de pruebas manuales
 
 | Fecha | Tarea | Paso | Esperado | Lo que vi | Resultado |

@@ -38,8 +38,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CURRICULUM_DIR = REPO_ROOT / "docs" / "curriculum"
 CURRICULUM_FILES = (
     "pilot_A1_U01.json",
+    "pilot_A1_U02.json",
     "pilot_A2_U01.json",
+    "pilot_A2_U02.json",
     "pilot_B1_U01.json",
+    "pilot_B1_U02.json",
 )
 OUTPUT_AUDIO_DIR = REPO_ROOT / "public" / "audio"
 MANIFEST_TS_PATH = REPO_ROOT / "src" / "domain" / "neuralAudioManifest.ts"
@@ -61,7 +64,7 @@ LINE_SPLIT_RE = re.compile(r"\r?\n")
 BLANK_RUN_RE = re.compile(r"_{2,}")
 IPA_PAREN_RE = re.compile(r"\s*\(/[^)]+/\)")
 SPANISH_EDITORIAL_PAREN_RE = re.compile(
-    r"\s*\([^)]*(?:variante|propio|común|ambos|pasado|ambas|suele|educación|estándar|válidas|regiones)[^)]*\)",
+    r"\s*\([^)]*(?:variante|propio|común|ambos|pasado|ambas|suele|educación|estándar|válidas|regiones|frecuente|contexto)[^)]*\)",
     re.IGNORECASE,
 )
 
@@ -212,7 +215,7 @@ def _extract_exercise_public_texts(
 
 
 def collect_public_curriculum_clips() -> dict[str, AudioClipSpec]:
-    """Extrae todos los textos públicos en inglés de los 3 paquetes piloto."""
+    """Extrae todos los textos públicos en inglés de los 6 paquetes piloto."""
     clips_by_id: dict[str, AudioClipSpec] = {}
 
     def add_clip(

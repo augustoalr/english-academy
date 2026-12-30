@@ -17,12 +17,12 @@ const PUBLIC_AUDIO_DIR = resolve(REPO_ROOT, 'public', 'audio');
 const CLIP_ID_PATTERN = /^[0-9a-f]{16}$/;
 const MIN_MP3_BYTES = 500;
 const MAX_MP3_BYTES = 350_000;
-const MAX_TOTAL_AUDIO_BYTES = 25 * 1024 * 1024;
+const MAX_TOTAL_AUDIO_BYTES = 40 * 1024 * 1024;
 
-describe('neuralAudioManifest and public/audio corpus integrity (T-31)', () => {
-  it('contains at least 450 unique 16-char lowercase hex clip IDs', () => {
+describe('neuralAudioManifest and public/audio corpus integrity (T-31, T-37)', () => {
+  it('contains at least 950 unique 16-char lowercase hex clip IDs', () => {
     expect(NEURAL_AUDIO_BASE_PATH).toBe('/audio');
-    expect(NEURAL_AUDIO_CLIP_IDS.size).toBeGreaterThanOrEqual(450);
+    expect(NEURAL_AUDIO_CLIP_IDS.size).toBeGreaterThanOrEqual(950);
 
     for (const clipId of NEURAL_AUDIO_CLIP_IDS) {
       expect(clipId).toMatch(CLIP_ID_PATTERN);
@@ -102,7 +102,7 @@ describe('neuralAudioManifest and public/audio corpus integrity (T-31)', () => {
       `/audio/${b1ExampleId}.mp3`,
     );
 
-    // Variante UK (en-GB) real de vocabulario
+    // Variante UK (en-GB) real de vocabulario (U01)
     const ukVariant = 'exciting / boring (film)';
     const ukVariantId = computeSpeechAudioClipId(ukVariant, 'en-GB', 'default');
     expect(resolveNeuralAudioUrl(ukVariant, 'en-GB', 'default')).toBe(
@@ -111,6 +111,81 @@ describe('neuralAudioManifest and public/audio corpus integrity (T-31)', () => {
     expect(resolveNeuralAudioUrl(ukVariant, 'en-GB', 'alt')).toBe(
       `/audio/${ukVariantId}.mp3`,
     );
+
+    // Frases públicas, turnos alternos ('alt') y variantes en-GB de U02 (T-37)
+    const a1U02Example = "I'm from Colombia. I'm Colombian.";
+    const a1U02ExampleId = computeSpeechAudioClipId(
+      a1U02Example,
+      'en-US',
+      'default',
+    );
+    expect(resolveNeuralAudioUrl(a1U02Example, 'en-US', 'default')).toBe(
+      `/audio/${a1U02ExampleId}.mp3`,
+    );
+
+    const a1U02AltTurn = "Yes, I am. I'm Brazilian. I'm from Curitiba.";
+    const a1U02AltTurnId = computeSpeechAudioClipId(
+      a1U02AltTurn,
+      'en-US',
+      'alt',
+    );
+    expect(resolveNeuralAudioUrl(a1U02AltTurn, 'en-US', 'alt')).toBe(
+      `/audio/${a1U02AltTurnId}.mp3`,
+    );
+
+    const a2U02Example =
+      'I usually travel to Madrid by train, not by plane.';
+    const a2U02ExampleId = computeSpeechAudioClipId(
+      a2U02Example,
+      'en-US',
+      'default',
+    );
+    expect(resolveNeuralAudioUrl(a2U02Example, 'en-US', 'default')).toBe(
+      `/audio/${a2U02ExampleId}.mp3`,
+    );
+
+    const a2U02AltTurn =
+      "Hello. I'd like a round-trip ticket to Boston, please.";
+    const a2U02AltTurnId = computeSpeechAudioClipId(
+      a2U02AltTurn,
+      'en-US',
+      'alt',
+    );
+    expect(resolveNeuralAudioUrl(a2U02AltTurn, 'en-US', 'alt')).toBe(
+      `/audio/${a2U02AltTurnId}.mp3`,
+    );
+
+    const b1U02Example =
+      "The flight leaves at 7:15, and I'm meeting the team at 10:00.";
+    const b1U02ExampleId = computeSpeechAudioClipId(
+      b1U02Example,
+      'en-US',
+      'default',
+    );
+    expect(resolveNeuralAudioUrl(b1U02Example, 'en-US', 'default')).toBe(
+      `/audio/${b1U02ExampleId}.mp3`,
+    );
+
+    const b1U02AltTurn =
+      "Yes! My flight leaves at 7:15 on Tuesday, and I'm meeting the local coordinator at 11:00.";
+    const b1U02AltTurnId = computeSpeechAudioClipId(
+      b1U02AltTurn,
+      'en-US',
+      'alt',
+    );
+    expect(resolveNeuralAudioUrl(b1U02AltTurn, 'en-US', 'alt')).toBe(
+      `/audio/${b1U02AltTurnId}.mp3`,
+    );
+
+    for (const ukU02Term of ['surname', 'holiday', 'timetable']) {
+      const ukU02Id = computeSpeechAudioClipId(ukU02Term, 'en-GB', 'default');
+      expect(resolveNeuralAudioUrl(ukU02Term, 'en-GB', 'default')).toBe(
+        `/audio/${ukU02Id}.mp3`,
+      );
+      expect(resolveNeuralAudioUrl(ukU02Term, 'en-GB', 'alt')).toBe(
+        `/audio/${ukU02Id}.mp3`,
+      );
+    }
 
     // BasePath personalizado normaliza barra final
     expect(
