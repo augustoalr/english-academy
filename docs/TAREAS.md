@@ -468,6 +468,51 @@ Alcance autorizado por Augusto (2026-12-30, Opción 1 tras validar `PASÓ` y eti
 
 ---
 
+# Fase 8 — Audio CDN en Cloudflare R2 + Terceras unidades `A1-U03`, `A2-U03` y `B1-U03` (`v0.8.0`)
+
+Alcance autorizado por Augusto (2026-12-30, Opción 2 + Opción A tras validar `PASÓ` en `v0.7.0`): mover los audios MP3 neurales pre-generados a **Cloudflare R2** (capa gratuita 10 GB/mes + 0 egress) para aligerar el repositorio Git y escalar limpiamente, y publicar las terceras unidades del temario maestro (`01_MASTER_SYLLABUS.md`) —**`A1-U03`** (*Familia y relaciones*), **`A2-U03`** (*Salud y estilo de vida*) y **`B1-U03`** (*Trabajo y trayectoria profesional*)— con 15 lecciones nuevas, 90 ejercicios, 27 ítems de *Smart Review*, 3 evaluaciones de unidad y audios MP3 neurales servidos desde R2.
+
+## T-38 — Migración de audios MP3 neurales a Cloudflare R2 (`VITE_AUDIO_BASE_URL`, CSP y limpieza de Git)
+- Historia de usuario: Como dueño del producto quiero servir los audios MP3 neurales desde Cloudflare R2 (gratis hasta 10 GB) y sacar los binarios MP3 de Git para que el repositorio siga ligero al crecer en unidades.
+- Objetivo: Configurar `VITE_AUDIO_BASE_URL` con validación segura en `neuralAudioManifest.ts` y `scripts/generate_neural_audio.py`, autorizar el origen R2 exacto en `media-src` (`public/_headers`), eliminar los 1,167 MP3 trackeados en `public/audio/` (ya verificados en R2), añadir `public/audio/*.mp3` a `.gitignore` y actualizar `neuralAudioManifest.test.ts`, `cloudflareDeployConfig.test.ts`, `.env.example`, `docs/DEPLOY.md` y `docs/ARQUITECTURA.md`.
+- Criterios de aceptación:
+  - [ ] `resolveConfiguredNeuralAudioBasePath` lee `VITE_AUDIO_BASE_URL` con validación segura (`https://` o ruta relativa `/...`, fallback `'/audio'`) y `scripts/generate_neural_audio.py` preserva esa lógica y escribe por defecto fuera del repo.
+  - [ ] `public/_headers` incluye `media-src 'self' https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev` y `cloudflareDeployConfig.test.ts` lo verifica.
+  - [ ] `public/audio/` queda sin MP3 trackeados en Git (`public/audio/*.mp3` en `.gitignore`) y `npm run verify` + `npm run verify:db` pasan en verde.
+- Depende de: T-37 (`v0.7.0`)
+- Marca: —
+- Estado: 🛠️
+
+## T-39 — Paquete curricular `A1-U03` (*Familia y relaciones*)
+- Historia de usuario: Como estudiante A1 quiero una tercera unidad completa sobre familia y relaciones (`have/has` + nota UK `have got`, posesivo `'s`/`s'`, adjetivos y `this/that`) validada automáticamente.
+- Objetivo: Crear `docs/curriculum/pilot_A1_U03.json` (5 lecciones, 15–16 vocablos US/UK, 30 ejercicios, 9 `review_items`, evaluación `A1-U03-ASSESS` y 40 claves aisladas) y registrarlo en `supabase/tests/curriculumPackages.test.ts`.
+- Depende de: T-38
+- Marca: —
+- Estado: ⏳
+
+## T-40 — Paquetes curriculares `A2-U03` (*Salud y estilo de vida*) y `B1-U03` (*Trabajo y trayectoria profesional*)
+- Historia de usuario: Como estudiante A2 o B1 quiero una tercera unidad completa en mi nivel (`A2-U03` sobre salud/consejos y `B1-U03` sobre trabajo/carrera profesional) validada automáticamente.
+- Objetivo: Crear `docs/curriculum/pilot_A2_U03.json` y `docs/curriculum/pilot_B1_U03.json` (10 lecciones, 30–32 vocablos US/UK, 60 ejercicios, 18 `review_items`, evaluaciones `A2-U03-ASSESS` / `B1-U03-ASSESS` y 80 claves aisladas) y registrarlos en `supabase/tests/curriculumPackages.test.ts`.
+- Depende de: T-39
+- Marca: —
+- Estado: ⏳
+
+## T-41 — Semilla BD de `A1-U03`, `A2-U03`, `B1-U03` + `unit_prerequisites` y `level_prerequisites` `[DELICADA]`
+- Historia de usuario: Como dueño del producto quiero publicar en Supabase las 3 terceras unidades con desbloqueo secuencial (`U03 ← U02-ASSESS`) y cierre de nivel actualizado (`A2 ← A1-U03-ASSESS`, `B1 ← A2-U03-ASSESS`) preservando el progreso histórico.
+- Objetivo: Crear migraciones idempotentes (prefijos UUID `13`, `23`, `33`), actualizar `unit_prerequisites` y `level_prerequisites`, actualizar suites PGlite, pasar Revisor independiente antes y después y desplegar en `english-academy-dev`.
+- Depende de: T-40
+- Marca: `[DELICADA]`
+- Estado: ⏳
+
+## T-42 — Audios MP3 neurales (`Kokoro-82M`) `U03` en Cloudflare R2 y cierre documental `v0.8.0`
+- Historia de usuario: Como estudiante quiero escuchar con voz neural natural US/UK (desde Cloudflare R2) el 100 % del inglés de `A1-U03`, `A2-U03` y `B1-U03`.
+- Objetivo: Ampliar `scripts/generate_neural_audio.py` para los 9 paquetes piloto (`U01`–`U03`), generar los nuevos MP3 neurales en carpeta temporal, subirlos al bucket R2 `english-academy-audio`, actualizar `src/domain/neuralAudioManifest.ts` y cerrar `CHANGELOG.md` (`v0.8.0`), `docs/PRUEBAS.md`, `docs/ARQUITECTURA.md` y `src/test/releaseDocs.test.ts`.
+- Depende de: T-41
+- Marca: —
+- Estado: ⏳
+
+---
+
 # Backlog de mejoras a futuro (fuera de Fase 5)
 - **Sección extra de prácticas con videos/canciones de YouTube:** laboratorio opcional de completar letras escuchando videos embebidos de YouTube (respetando CSP, licencias y créditos), separado del tronco principal de lecciones.
 - **Ampliación de unidades (`A1-U02`, `A2-U02`, `B1-U02`):** añadir nuevas unidades por nivel para profundizar la progresión antes de escalar al catálogo completo de 180 lecciones.
