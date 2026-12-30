@@ -432,7 +432,7 @@ Alcance autorizado por Augusto (2026-12-30, Opción 1 tras validar `PASÓ` y eti
   - [ ] `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-33 (`v0.6.0`)
 - Marca: —
-- Estado: 🛠️
+- Estado: ✅ (`d54cb81`)
 
 ## T-35 — Paquetes curriculares `A2-U02` (*Viajes y vacaciones*) y `B1-U02` (*Perspectivas futuras*)
 - Historia de usuario: Como estudiante A2 o B1 quiero una segunda unidad completa en mi nivel (`A2-U02` sobre viajes/vacaciones y `B1-U02` sobre metas, planes futuros y cláusulas temporales) con la misma calidad académica y seguridad que las unidades `U01`.
@@ -442,7 +442,7 @@ Alcance autorizado por Augusto (2026-12-30, Opción 1 tras validar `PASÓ` y eti
   - [ ] `npm run verify` y `npm run verify:db` en verde.
 - Depende de: T-34
 - Marca: —
-- Estado: ⏳
+- Estado: 🛠️
 
 ## T-36 — Semilla BD de `A1-U02`, `A2-U02`, `B1-U02` + desbloqueo de unidades (`unit_prerequisites`) `[DELICADA]`
 - Historia de usuario: Como dueño del producto quiero publicar en Supabase las 3 nuevas unidades con bloqueo secuencial en servidor (`U02` se desbloquea al aprobar `U01-ASSESS`, y saltar de nivel exige aprobar la unidad de cierre `U02-ASSESS` o su examen de salto) preservando cuentas históricas.
