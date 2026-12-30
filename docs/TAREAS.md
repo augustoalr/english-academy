@@ -509,7 +509,7 @@ Alcance autorizado por Augusto (2026-12-30, Opción 2 + Opción A tras validar `
 - Objetivo: Ampliar `scripts/generate_neural_audio.py` para los 9 paquetes piloto (`U01`–`U03`), generar los nuevos MP3 neurales en carpeta temporal, subirlos al bucket R2 `english-academy-audio`, actualizar `src/domain/neuralAudioManifest.ts` y cerrar `CHANGELOG.md` (`v0.8.0`), `docs/PRUEBAS.md`, `docs/ARQUITECTURA.md` y `src/test/releaseDocs.test.ts`.
 - Depende de: T-41
 - Marca: —
-- Estado: 🛠️
+- Estado: ✅ (`1feca4b`)
 
 ---
 
