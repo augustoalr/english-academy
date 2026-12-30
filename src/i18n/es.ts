@@ -455,6 +455,11 @@ export const es = {
       unitsListTitle: 'Unidades publicadas',
       unitProgressBarLabel: 'Avance de contenido de la unidad',
       openUnitLabel: 'Abrir unidad',
+      unitLockedBadge: 'Unidad bloqueada',
+      unitLockedHintPrefix: 'Aprueba la evaluación de la unidad',
+      unitLockedHintSuffix: '(mínimo 80 %) para desbloquear esta unidad.',
+      unitLockedHintFallback:
+        'Aprueba la evaluación de la unidad anterior (mínimo 80 %) para desbloquear esta unidad.',
       recentAssessments: {
         title: 'Resultados recientes de evaluaciones',
         honestThresholdNote:
@@ -488,6 +493,24 @@ export const es = {
         'aprobando la evaluación del nivel anterior.',
       levelLockedLessonFallbackHint:
         'Desbloquea primero este nivel aprobando la evaluación del nivel anterior.',
+      unitLockedLessonHintPrefix: 'Aprueba primero la evaluación de',
+      unitLockedLessonHintSuffix:
+        'para desbloquear las lecciones de esta unidad.',
+      unitLockedLessonFallbackHint:
+        'Aprueba primero la evaluación de la unidad anterior para desbloquear esta unidad.',
+      unitLockedBanner: {
+        badge: 'Unidad bloqueada',
+        titlePrefix: 'La unidad',
+        titleSuffix: 'está bloqueada',
+        descriptionPrefix: 'Completa las lecciones de la unidad',
+        descriptionSuffix:
+          'y aprueba su evaluación final (mínimo 80 %) para desbloquear esta unidad.',
+        descriptionFallback:
+          'Completa la unidad anterior y aprueba su evaluación final (mínimo 80 %) para desbloquear esta unidad.',
+        goToAssessmentPrefix: 'Ir a la evaluación de',
+        goToUnitPrefix: 'Ver unidad',
+        backToDashboardButton: 'Volver al panel',
+      },
       levelLockedBanner: {
         badge: 'Nivel bloqueado',
         titlePrefix: 'El nivel',
@@ -523,6 +546,11 @@ export const es = {
         levelLockedNotePrefix: 'Desbloquea primero el nivel',
         levelLockedNoteSuffix:
           'para habilitar las lecciones y la evaluación de esta unidad.',
+        unitLockedNotePrefix:
+          'Desbloquea primero esta unidad aprobando la evaluación de',
+        unitLockedNoteSuffix: 'y completando sus lecciones.',
+        unitLockedNoteFallback:
+          'Desbloquea primero esta unidad aprobando la evaluación de la unidad anterior.',
         unlockedNote:
           'Has completado todas las lecciones publicadas de esta unidad. Ya puedes realizar la evaluación y repetirla cuantas veces necesites.',
       },

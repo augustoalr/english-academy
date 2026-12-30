@@ -16,6 +16,7 @@ import {
 import type {
   CatalogLessonSummary,
   CatalogUnitDetail,
+  CatalogUnitSummary,
   DashboardSnapshot,
 } from '../../domain/catalog';
 import { es } from '../../i18n/es';
@@ -1103,5 +1104,115 @@ describe('Flujos de Dashboard y Catálogo A1-U01 (T-06)', () => {
       { accent: 'en-US', rate: 1 },
       expect.any(Object),
     );
+  });
+
+  it('muestra insignia de unidad bloqueada en el Dashboard y banner + navegación en UnitDetailView para A1-U02 (T-36)', async () => {
+    const navigation = createMemoryNavigationAdapter('/');
+
+    const lockedUnitSummary: CatalogUnitSummary = {
+      id: 'A1-U02',
+      levelId: 'A1',
+      sortOrder: 2,
+      titleEn: 'Personal Information & Numbers',
+      titleEs: 'Información personal y números',
+      summaryEs: 'Países, nacionalidades, edad y formularios.',
+      publishedLessonsCount: 5,
+      completedLessonsCount: 0,
+      isLocked: true,
+      unlockPrerequisiteUnitId: 'A1-U01',
+      unlockRequiredAssessmentId: 'A1-U01-ASSESS',
+    };
+
+    const baseLevel = SAMPLE_DASHBOARD.currentLevel!;
+    const baseUnit = SAMPLE_DASHBOARD.currentUnit!;
+
+    const lockedUnitDetail: CatalogUnitDetail = {
+      ...lockedUnitSummary,
+      level: baseLevel,
+      isLevelLocked: false,
+      learningOutcomes: SAMPLE_UNIT_DETAIL.learningOutcomes,
+      vocabularyBank: SAMPLE_UNIT_DETAIL.vocabularyBank,
+      lessons: [
+        {
+          ...SAMPLE_LESSON,
+          id: 'A1-U02-L01',
+          unitId: 'A1-U02',
+          titleEn: 'Countries & Nationalities',
+          titleEs: 'Países y nacionalidades',
+          prerequisiteLessonIds: [],
+          isLocked: true,
+        },
+      ],
+    };
+
+    const dashboardWithLockedUnit: DashboardSnapshot = {
+      ...SAMPLE_DASHBOARD,
+      units: [baseUnit, lockedUnitSummary],
+      levels: [
+        {
+          level: baseLevel,
+          units: [baseUnit, lockedUnitSummary],
+          publishedLessonsCount: 6,
+          completedLessonsCount: 0,
+          recommendedUnit: baseUnit,
+          recommendedLesson: SAMPLE_LESSON,
+          isLocked: false,
+        },
+      ],
+    };
+
+    render(
+      <App
+        readiness={CONFIGURED_READINESS}
+        authService={createAuthenticatedAuthService()}
+        catalogService={createMockCatalogService({
+          getDashboardSnapshot: vi.fn(async () =>
+            createSuccessResult(dashboardWithLockedUnit),
+          ),
+          getUnitDetail: vi.fn(async () =>
+            createSuccessResult(lockedUnitDetail),
+          ),
+        })}
+        navigation={navigation}
+      />,
+    );
+
+    // En Dashboard: A1-U02 muestra insignia Unidad bloqueada y aviso de aprobar evaluación de A1-U01
+    expect(await screen.findByText('Unidad bloqueada')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Aprueba la evaluación de la unidad A1-U01 \(mínimo 80 %\)/i,
+      ),
+    ).toBeInTheDocument();
+
+    // Al abrir /units/A1-U02 muestra banner de unidad bloqueada, aviso específico en L01 y evaluación bloqueada
+    navigation.push('/units/A1-U02');
+    expect(
+      await screen.findByRole('heading', {
+        name: /La unidad A1-U02 está bloqueada/i,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Aprueba primero la evaluación de A1-U01 para desbloquear las lecciones de esta unidad\./i,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bloqueada' })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Evaluación bloqueada' }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText(
+        /Desbloquea primero esta unidad aprobando la evaluación de A1-U01/i,
+      ),
+    ).toBeInTheDocument();
+
+    // Botón directo hacia la evaluación de A1-U01
+    fireEvent.click(
+      screen.getByRole('button', { name: /Ir a la evaluación de A1-U01/i }),
+    );
+    await waitFor(() => {
+      expect(navigation.getLocation().pathname).toBe('/units/A1-U01/assessment');
+    });
   });
 });

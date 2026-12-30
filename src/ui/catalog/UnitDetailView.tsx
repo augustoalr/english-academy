@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   buildLessonPath,
   buildUnitAssessmentPath,
+  buildUnitPath,
   buildUnitPlacementAssessmentPath,
   PRIVATE_HOME_ROUTE,
 } from '../../domain/authRoutes';
@@ -263,6 +264,78 @@ export function UnitDetailView({
                 )}
               </div>
             </section>
+          ) : loadState.data.isLocked === true ? (
+            <section
+              aria-labelledby="unit-locked-banner-heading"
+              className="space-y-4 rounded-card border border-border-warning bg-surface-warning p-6 shadow-card"
+            >
+              <div className="flex flex-wrap items-center gap-2 text-ink-primary">
+                <LockIcon className="h-5 w-5" />
+                <StatusBadge
+                  label={es.catalog.unitDetail.unitLockedBanner.badge}
+                  variant="warning"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <h2
+                  id="unit-locked-banner-heading"
+                  className="ea-heading font-bold text-ink-primary break-words"
+                >
+                  {`${es.catalog.unitDetail.unitLockedBanner.titlePrefix} ${loadState.data.id} ${es.catalog.unitDetail.unitLockedBanner.titleSuffix}`}
+                </h2>
+                <p className="ea-reading-width text-ink-secondary break-words">
+                  {loadState.data.unlockPrerequisiteUnitId
+                    ? `${es.catalog.unitDetail.unitLockedBanner.descriptionPrefix} ${loadState.data.unlockPrerequisiteUnitId} ${es.catalog.unitDetail.unitLockedBanner.descriptionSuffix}`
+                    : es.catalog.unitDetail.unitLockedBanner.descriptionFallback}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {loadState.data.unlockPrerequisiteUnitId ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onNavigate(
+                          buildUnitAssessmentPath(
+                            loadState.data.unlockPrerequisiteUnitId!,
+                          ),
+                        )
+                      }
+                      className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-5 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
+                    >
+                      <span>
+                        {`${es.catalog.unitDetail.unitLockedBanner.goToAssessmentPrefix} ${loadState.data.unlockPrerequisiteUnitId}`}
+                      </span>
+                      <ArrowRightIcon className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onNavigate(
+                          buildUnitPath(
+                            loadState.data.unlockPrerequisiteUnitId!,
+                          ),
+                        )
+                      }
+                      className="ea-touch-target inline-flex cursor-pointer items-center justify-center rounded-control border border-border-control bg-action-secondary px-4 py-2.5 ea-caption font-semibold text-ink-primary transition-colors hover:bg-action-secondary-hover"
+                    >
+                      {`${es.catalog.unitDetail.unitLockedBanner.goToUnitPrefix} ${loadState.data.unlockPrerequisiteUnitId}`}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(PRIVATE_HOME_ROUTE)}
+                    className="ea-touch-target inline-flex cursor-pointer items-center justify-center gap-2 rounded-control bg-action-primary px-5 py-2.5 ea-caption font-semibold text-ink-on-dark transition-colors hover:bg-action-primary-hover"
+                  >
+                    <ArrowLeftIcon className="h-4 w-4" />
+                    <span>
+                      {es.catalog.unitDetail.unitLockedBanner.backToDashboardButton}
+                    </span>
+                  </button>
+                )}
+              </div>
+            </section>
           ) : null}
 
           <section
@@ -397,7 +470,11 @@ export function UnitDetailView({
                                   ? `${es.catalog.unitDetail.lockedPrerequisitePrefix} ${lesson.prerequisiteLessonIds.join(', ')} ${es.catalog.unitDetail.lockedPrerequisiteSuffix}`
                                   : loadState.data.isLevelLocked === true
                                     ? `${es.catalog.unitDetail.levelLockedLessonHintPrefix} ${loadState.data.levelId} ${es.catalog.unitDetail.levelLockedLessonHintSuffix}`
-                                    : es.catalog.unitDetail.lockedPrerequisiteHint}
+                                    : loadState.data.isLocked === true
+                                      ? loadState.data.unlockPrerequisiteUnitId
+                                        ? `${es.catalog.unitDetail.unitLockedLessonHintPrefix} ${loadState.data.unlockPrerequisiteUnitId} ${es.catalog.unitDetail.unitLockedLessonHintSuffix}`
+                                        : es.catalog.unitDetail.unitLockedLessonFallbackHint
+                                      : es.catalog.unitDetail.lockedPrerequisiteHint}
                               </span>
                             </p>
                           ) : null}
@@ -443,8 +520,10 @@ export function UnitDetailView({
           >
             {(() => {
               const isLevelLocked = loadState.data.isLevelLocked === true;
+              const isUnitLocked = loadState.data.isLocked === true;
               const isAssessmentUnlocked =
                 !isLevelLocked &&
+                !isUnitLocked &&
                 loadState.data.publishedLessonsCount > 0 &&
                 loadState.data.completedLessonsCount >=
                   loadState.data.publishedLessonsCount;
@@ -487,7 +566,11 @@ export function UnitDetailView({
                           ? assessCard.unlockedNote
                           : isLevelLocked
                             ? `${assessCard.levelLockedNotePrefix} ${loadState.data.levelId} ${assessCard.levelLockedNoteSuffix}`
-                            : `${assessCard.lockedProgressPrefix} ${loadState.data.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${loadState.data.publishedLessonsCount}.`}
+                            : isUnitLocked
+                              ? loadState.data.unlockPrerequisiteUnitId
+                                ? `${assessCard.unitLockedNotePrefix} ${loadState.data.unlockPrerequisiteUnitId} ${assessCard.unitLockedNoteSuffix}`
+                                : assessCard.unitLockedNoteFallback
+                              : `${assessCard.lockedProgressPrefix} ${loadState.data.completedLessonsCount} ${es.catalog.dashboard.completedLessonsOf} ${loadState.data.publishedLessonsCount}.`}
                       </p>
                     </div>
                   </div>

@@ -556,4 +556,83 @@ describe('lessonPlayerService', () => {
       expect(unlockedResult.data.lessonId).toBe('A2-U01-L01');
     }
   });
+
+  it('devuelve LESSON_LOCKED si la unidad está bloqueada en unit_prerequisites y permite abrir tras aprobar la evaluación de la unidad anterior (T-36)', async () => {
+    const u02LessonRow = {
+      id: 'A1-U02-L01',
+      unit_id: 'A1-U02',
+      sort_order: 1,
+      current_published_version_id: VERSION_UUID,
+      status: 'published',
+    };
+    const u02UnitRow = {
+      ...createValidUnitRow(),
+      id: 'A1-U02',
+      level_id: 'A1',
+    };
+    const unitPrereqs = [
+      {
+        unit_id: 'A1-U02',
+        prerequisite_unit_id: 'A1-U01',
+        required_assessment_id: 'A1-U01-ASSESS',
+      },
+    ];
+
+    // 1. Unidad A1-U02 bloqueada (sin filas en level_prerequisites para A1): no consulta lesson_versions
+    const lockedQueriedTables: string[] = [];
+    const lockedProvider = createMockClientProvider(
+      {
+        lessons: { data: u02LessonRow, error: null },
+        lesson_prerequisites: { data: [], error: null },
+        lesson_progress: { data: [], error: null },
+        units: { data: u02UnitRow, error: null },
+        level_prerequisites: { data: [], error: null },
+        unit_prerequisites: { data: unitPrereqs, error: null },
+        assessment_attempts: { data: [], error: null },
+      },
+      lockedQueriedTables,
+    );
+
+    const lockedResult = await createLessonPlayerService(
+      lockedProvider,
+    ).getPublishedLesson('A1-U02-L01', 'learner-1');
+    expect(lockedResult).toEqual(createErrorResult('LESSON_LOCKED', false));
+    expect(lockedQueriedTables).toContain('unit_prerequisites');
+    expect(lockedQueriedTables).not.toContain('lesson_versions');
+
+    // 2. Unidad A1-U02 desbloqueada tras aprobar A1-U01-ASSESS
+    const unlockedProvider = createMockClientProvider({
+      lessons: { data: u02LessonRow, error: null },
+      lesson_prerequisites: { data: [], error: null },
+      lesson_progress: { data: [], error: null },
+      units: { data: u02UnitRow, error: null },
+      level_prerequisites: { data: [], error: null },
+      unit_prerequisites: { data: unitPrereqs, error: null },
+      assessment_attempts: {
+        data: [
+          {
+            assessment_id: 'A1-U01-ASSESS',
+            unit_id: 'A1-U01',
+            passed: true,
+          },
+        ],
+        error: null,
+      },
+      lesson_versions: {
+        data: { ...createValidLessonVersionRow(), lesson_id: 'A1-U02-L01' },
+        error: null,
+      },
+      exercises: { data: [], error: null },
+      exercise_versions: { data: [], error: null },
+      exercise_attempts: { data: [], error: null },
+    });
+
+    const unlockedResult = await createLessonPlayerService(
+      unlockedProvider,
+    ).getPublishedLesson('A1-U02-L01', 'learner-1');
+    expect(unlockedResult.ok).toBe(true);
+    if (unlockedResult.ok) {
+      expect(unlockedResult.data.lessonId).toBe('A1-U02-L01');
+    }
+  });
 });

@@ -6,6 +6,7 @@ import {
 import {
   computeIsLessonLocked,
   computeIsLevelUnlocked,
+  computeIsUnitUnlocked,
   deriveCatalogLessonStatus,
   hasForbiddenCurriculumKeys,
   type CatalogErrorCode,
@@ -19,6 +20,7 @@ import {
   type DashboardRecentAssessment,
   type DashboardSnapshot,
   type LevelPrerequisiteRule,
+  type UnitPrerequisiteRule,
 } from '../domain/catalog';
 import { PublicUnitSchema } from '../domain/curriculumSchema';
 import {
@@ -102,6 +104,12 @@ interface LevelPrerequisiteRow {
   readonly required_assessment_id: string;
 }
 
+interface UnitPrerequisiteRow {
+  readonly unit_id: string;
+  readonly prerequisite_unit_id: string;
+  readonly required_assessment_id: string;
+}
+
 interface UnitAssessmentLookupRow {
   readonly id: string;
   readonly unit_id: string;
@@ -171,6 +179,8 @@ const LESSON_PREREQUISITE_SELECT_COLUMNS =
   'lesson_id, prerequisite_lesson_id';
 const LEVEL_PREREQUISITE_SELECT_COLUMNS =
   'level_id, prerequisite_level_id, required_assessment_id';
+const UNIT_PREREQUISITE_SELECT_COLUMNS =
+  'unit_id, prerequisite_unit_id, required_assessment_id';
 const UNIT_ASSESSMENT_LOOKUP_COLUMNS = 'id, unit_id';
 const PASSED_ASSESSMENT_ATTEMPT_COLUMNS = 'assessment_id, unit_id, passed';
 const ASSESSMENT_ATTEMPT_SELECT_COLUMNS =
@@ -471,6 +481,31 @@ async function fetchLevelPrerequisites(
   );
 }
 
+async function fetchUnitPrerequisites(
+  client: SupabaseClient,
+): Promise<CatalogResult<readonly UnitPrerequisiteRule[]>> {
+  const { data, error } = await client
+    .from('unit_prerequisites')
+    .select(UNIT_PREREQUISITE_SELECT_COLUMNS);
+
+  if (error) {
+    return mapCatalogError(error);
+  }
+
+  const rows = Array.isArray(data) ? (data as UnitPrerequisiteRow[]) : [];
+  if (hasForbiddenCurriculumKeys(rows)) {
+    return createErrorResult<CatalogErrorCode>('UNEXPECTED_ERROR', false);
+  }
+
+  return createSuccessResult(
+    rows.map((row) => ({
+      unitId: row.unit_id,
+      prerequisiteUnitId: row.prerequisite_unit_id,
+      requiredAssessmentId: row.required_assessment_id,
+    })),
+  );
+}
+
 async function fetchUnitAssessmentsLookup(
   client: SupabaseClient,
   assessmentIds: readonly string[],
@@ -508,6 +543,51 @@ interface LevelUnlockMetadata {
   readonly unlockPrerequisiteLevelId: CefrLevelId | null;
   readonly unlockAssessmentUnitId: string | null;
   readonly canTakePlacementExam: boolean;
+}
+
+interface UnitUnlockMetadata {
+  readonly isLocked: boolean;
+  readonly unlockPrerequisiteUnitId: string | null;
+  readonly unlockRequiredAssessmentId: string | null;
+}
+
+function resolveUnitUnlockMetadata(
+  unitId: string,
+  isLevelUnlocked: boolean,
+  unitPrerequisites: readonly UnitPrerequisiteRule[],
+  passedAssessmentIds: ReadonlySet<string>,
+  historicalUnlockedUnitIds: ReadonlySet<string>,
+): UnitUnlockMetadata {
+  const isUnlocked = computeIsUnitUnlocked(
+    unitId,
+    isLevelUnlocked,
+    unitPrerequisites,
+    passedAssessmentIds,
+    historicalUnlockedUnitIds,
+  );
+  if (isUnlocked) {
+    return {
+      isLocked: false,
+      unlockPrerequisiteUnitId: null,
+      unlockRequiredAssessmentId: null,
+    };
+  }
+
+  const rulesForUnit = unitPrerequisites.filter(
+    (rule) => rule.unitId === unitId,
+  );
+  const pendingRule =
+    rulesForUnit.find(
+      (rule) => !passedAssessmentIds.has(rule.requiredAssessmentId),
+    ) ??
+    rulesForUnit[0] ??
+    null;
+
+  return {
+    isLocked: true,
+    unlockPrerequisiteUnitId: pendingRule?.prerequisiteUnitId ?? null,
+    unlockRequiredAssessmentId: pendingRule?.requiredAssessmentId ?? null,
+  };
 }
 
 function resolveLevelUnlockMetadata(
@@ -568,10 +648,13 @@ async function fetchUserLevelUnlockState(
   userId: string,
   targetLevelIds: readonly CefrLevelId[],
   initialHistoricalLevelIds: ReadonlySet<CefrLevelId> = new Set(),
+  targetUnitIds: readonly string[] = [],
+  initialHistoricalUnitIds: ReadonlySet<string> = new Set(),
 ): Promise<
   CatalogResult<{
     readonly passedAssessmentIds: ReadonlySet<string>;
     readonly historicalUnlockedLevelIds: ReadonlySet<CefrLevelId>;
+    readonly historicalUnlockedUnitIds: ReadonlySet<string>;
   }>
 > {
   const uniqueLevelIds = Array.from(new Set(targetLevelIds));
@@ -605,10 +688,12 @@ async function fetchUserLevelUnlockState(
 
   const passedAssessmentIds = new Set<string>();
   const passedUnitIds = new Set<string>();
+  const historicalUnlockedUnitIds = new Set<string>(initialHistoricalUnitIds);
   for (const row of attemptRows) {
     if (row.passed) {
       passedAssessmentIds.add(row.assessment_id);
       passedUnitIds.add(row.unit_id);
+      historicalUnlockedUnitIds.add(row.unit_id);
     }
   }
 
@@ -619,14 +704,16 @@ async function fetchUserLevelUnlockState(
     ? (levelUnitsRes.data as UnitLevelIdRow[])
     : [];
   const unitLevelById = new Map<string, CefrLevelId>();
+  const unitIdSet = new Set<string>(targetUnitIds);
   for (const row of unitRows) {
     unitLevelById.set(row.id, row.level_id);
+    unitIdSet.add(row.id);
     if (passedUnitIds.has(row.id)) {
       historicalUnlockedLevelIds.add(row.level_id);
     }
   }
 
-  const unitIds = unitRows.map((row) => row.id);
+  const unitIds = Array.from(unitIdSet);
   if (unitIds.length > 0) {
     const levelLessonsRes = await client
       .from('lessons')
@@ -641,7 +728,9 @@ async function fetchUserLevelUnlockState(
       ? (levelLessonsRes.data as LessonUnitIdRow[])
       : [];
     const lessonLevelById = new Map<string, CefrLevelId>();
+    const lessonUnitById = new Map<string, string>();
     for (const lessonRow of levelLessonRows) {
+      lessonUnitById.set(lessonRow.id, lessonRow.unit_id);
       const levelId = unitLevelById.get(lessonRow.unit_id);
       if (levelId) {
         lessonLevelById.set(lessonRow.id, levelId);
@@ -670,6 +759,10 @@ async function fetchUserLevelUnlockState(
           if (levelId) {
             historicalUnlockedLevelIds.add(levelId);
           }
+          const unitId = lessonUnitById.get(progressRow.lesson_id);
+          if (unitId) {
+            historicalUnlockedUnitIds.add(unitId);
+          }
         }
       }
     }
@@ -678,6 +771,7 @@ async function fetchUserLevelUnlockState(
   return createSuccessResult({
     passedAssessmentIds,
     historicalUnlockedLevelIds,
+    historicalUnlockedUnitIds,
   });
 }
 
@@ -724,9 +818,14 @@ function selectRecommendedForUnits(
   }
 
   const firstUnlockedIncomplete =
-    orderedLessons.find(
-      (lesson) => !lesson.isLocked && lesson.status !== 'completed',
-    ) ?? null;
+    orderedLessons.find((lesson) => {
+      const unit = unitById.get(lesson.unitId);
+      return (
+        unit?.isLocked !== true &&
+        !lesson.isLocked &&
+        lesson.status !== 'completed'
+      );
+    }) ?? null;
   const completedLessons = orderedLessons.filter(
     (lesson) => lesson.status === 'completed',
   );
@@ -734,11 +833,22 @@ function selectRecommendedForUnits(
     completedLessons.length > 0
       ? completedLessons[completedLessons.length - 1]!
       : null;
+  const firstUnlockedUnit =
+    targetUnits.find((unit) => unit.isLocked !== true) ??
+    targetUnits[0] ??
+    null;
+  const firstLessonOfUnlockedUnit = firstUnlockedUnit
+    ? ((lessonsByUnit.get(firstUnlockedUnit.id) ?? [])[0] ?? null)
+    : null;
   const recommendedLesson =
-    firstUnlockedIncomplete ?? lastCompleted ?? orderedLessons[0] ?? null;
+    firstUnlockedIncomplete ??
+    lastCompleted ??
+    firstLessonOfUnlockedUnit ??
+    orderedLessons[0] ??
+    null;
   const recommendedUnit = recommendedLesson
-    ? (unitById.get(recommendedLesson.unitId) ?? targetUnits[0] ?? null)
-    : (targetUnits[0] ?? null);
+    ? (unitById.get(recommendedLesson.unitId) ?? firstUnlockedUnit)
+    : firstUnlockedUnit;
 
   return {
     recommendedUnit,
@@ -814,12 +924,14 @@ export function createCatalogService(
         const [
           prerequisitesResult,
           levelPrerequisitesResult,
+          unitPrerequisitesResult,
           attemptsResult,
           dueReviewResult,
           assessmentAttemptsResult,
         ] = await Promise.all([
           fetchPrerequisitesForLessons(client, lessonIds),
           fetchLevelPrerequisites(client),
+          fetchUnitPrerequisites(client),
           fetchAttemptsForLessons(client, lessonIds, userId),
           fetchDueReviewCount(client, userId),
           fetchRecentAssessmentAttempts(client, userId),
@@ -829,6 +941,9 @@ export function createCatalogService(
         }
         if (!levelPrerequisitesResult.ok) {
           return levelPrerequisitesResult;
+        }
+        if (!unitPrerequisitesResult.ok) {
+          return unitPrerequisitesResult;
         }
         if (!attemptsResult.ok) {
           return attemptsResult;
@@ -842,6 +957,7 @@ export function createCatalogService(
 
         const prerequisitesByLesson = prerequisitesResult.data;
         const levelPrerequisites = levelPrerequisitesResult.data;
+        const unitPrerequisites = unitPrerequisitesResult.data;
         const progressLessonIds = collectProgressQueryLessonIds(
           lessonIds,
           prerequisitesByLesson,
@@ -874,9 +990,11 @@ export function createCatalogService(
 
         const passedAssessmentIds = new Set<string>();
         const historicalUnlockedLevelIds = new Set<CefrLevelId>();
+        const historicalUnlockedUnitIds = new Set<string>();
         for (const attempt of assessmentAttemptRows) {
           if (attempt.passed) {
             passedAssessmentIds.add(attempt.assessment_id);
+            historicalUnlockedUnitIds.add(attempt.unit_id);
             const attemptLevelId = unitLevelById.get(attempt.unit_id);
             if (attemptLevelId) {
               historicalUnlockedLevelIds.add(attemptLevelId);
@@ -885,6 +1003,7 @@ export function createCatalogService(
         }
         for (const lesson of lessonRows) {
           if (completedLessonIds.has(lesson.id)) {
+            historicalUnlockedUnitIds.add(lesson.unit_id);
             const lessonLevelId = unitLevelById.get(lesson.unit_id);
             if (lessonLevelId) {
               historicalUnlockedLevelIds.add(lessonLevelId);
@@ -902,6 +1021,23 @@ export function createCatalogService(
               passedAssessmentIds,
               historicalUnlockedLevelIds,
               assessmentUnitById,
+            ),
+          );
+        }
+
+        const unitUnlockById = new Map<string, UnitUnlockMetadata>();
+        for (const unitRow of unitRows) {
+          const isUnitLevelUnlocked = !(
+            levelUnlockById.get(unitRow.level_id)?.isLocked ?? false
+          );
+          unitUnlockById.set(
+            unitRow.id,
+            resolveUnitUnlockMetadata(
+              unitRow.id,
+              isUnitLevelUnlocked,
+              unitPrerequisites,
+              passedAssessmentIds,
+              historicalUnlockedUnitIds,
             ),
           );
         }
@@ -924,6 +1060,8 @@ export function createCatalogService(
           const isLessonLevelLocked = lessonLevelId
             ? (levelUnlockById.get(lessonLevelId)?.isLocked ?? false)
             : false;
+          const isLessonUnitLocked =
+            unitUnlockById.get(lesson.unit_id)?.isLocked ?? false;
           const summary = buildLessonSummary(
             lesson,
             version,
@@ -931,7 +1069,7 @@ export function createCatalogService(
             prerequisitesByLesson.get(lesson.id) ?? [],
             completedLessonIds,
             progressByLesson.get(lesson.id),
-            isLessonLevelLocked,
+            isLessonLevelLocked || isLessonUnitLocked,
           );
           const list = lessonsByUnit.get(lesson.unit_id) ?? [];
           list.push(summary);
@@ -958,6 +1096,7 @@ export function createCatalogService(
             const unitCompletedCount = unitLessons.filter(
               (lesson) => lesson.status === 'completed',
             ).length;
+            const unitUnlock = unitUnlockById.get(unit.id);
             return {
               id: unit.id,
               levelId: unit.level_id,
@@ -967,6 +1106,11 @@ export function createCatalogService(
               summaryEs: unit.summary_es,
               publishedLessonsCount: unitLessons.length,
               completedLessonsCount: unitCompletedCount,
+              isLocked: unitUnlock?.isLocked ?? false,
+              unlockPrerequisiteUnitId:
+                unitUnlock?.unlockPrerequisiteUnitId ?? null,
+              unlockRequiredAssessmentId:
+                unitUnlock?.unlockRequiredAssessmentId ?? null,
             };
           })
           .sort((a, b) => {
@@ -1175,10 +1319,12 @@ export function createCatalogService(
         const [
           prerequisitesResult,
           levelPrerequisitesResult,
+          unitPrerequisitesResult,
           attemptsResult,
         ] = await Promise.all([
           fetchPrerequisitesForLessons(client, lessonIds),
           fetchLevelPrerequisites(client),
+          fetchUnitPrerequisites(client),
           fetchAttemptsForLessons(client, lessonIds, userId),
         ]);
         if (!prerequisitesResult.ok) {
@@ -1187,11 +1333,15 @@ export function createCatalogService(
         if (!levelPrerequisitesResult.ok) {
           return levelPrerequisitesResult;
         }
+        if (!unitPrerequisitesResult.ok) {
+          return unitPrerequisitesResult;
+        }
         if (!attemptsResult.ok) {
           return attemptsResult;
         }
         const prerequisitesByLesson = prerequisitesResult.data;
         const levelPrerequisites = levelPrerequisitesResult.data;
+        const unitPrerequisites = unitPrerequisitesResult.data;
         const progressLessonIds = collectProgressQueryLessonIds(
           lessonIds,
           prerequisitesByLesson,
@@ -1211,37 +1361,62 @@ export function createCatalogService(
         const relevantLevelRules = levelPrerequisites.filter(
           (rule) => rule.levelId === unit.level_id,
         );
+        const relevantUnitRules = unitPrerequisites.filter(
+          (rule) => rule.unitId === unit.id,
+        );
         let unlockMeta: LevelUnlockMetadata = {
           isLocked: false,
           unlockPrerequisiteLevelId: null,
           unlockAssessmentUnitId: null,
           canTakePlacementExam: false,
         };
-        if (relevantLevelRules.length > 0) {
-          const assessmentUnitLookupResult = await fetchUnitAssessmentsLookup(
-            client,
-            relevantLevelRules.map((rule) => rule.requiredAssessmentId),
-          );
+        let unitUnlockMeta: UnitUnlockMetadata = {
+          isLocked: false,
+          unlockPrerequisiteUnitId: null,
+          unlockRequiredAssessmentId: null,
+        };
+        if (relevantLevelRules.length > 0 || relevantUnitRules.length > 0) {
+          const assessmentUnitLookupResult =
+            relevantLevelRules.length > 0
+              ? await fetchUnitAssessmentsLookup(
+                  client,
+                  relevantLevelRules.map((rule) => rule.requiredAssessmentId),
+                )
+              : createSuccessResult(new Map<string, string>());
           if (!assessmentUnitLookupResult.ok) {
             return assessmentUnitLookupResult;
           }
 
+          const hasCompletedLessonInUnit = lessonIds.some((id) =>
+            completedLessonIds.has(id),
+          );
           let passedAssessmentIds: ReadonlySet<string> = new Set();
           let historicalUnlockedLevelIds: ReadonlySet<CefrLevelId> =
-            lessonIds.some((id) => completedLessonIds.has(id))
+            hasCompletedLessonInUnit
               ? new Set<CefrLevelId>([unit.level_id])
               : new Set<CefrLevelId>();
+          let historicalUnlockedUnitIds: ReadonlySet<string> =
+            hasCompletedLessonInUnit
+              ? new Set<string>([unit.id])
+              : new Set<string>();
 
           if (typeof userId === 'string' && userId.length > 0) {
-            const levelsToInspect: CefrLevelId[] = [
-              unit.level_id,
-              ...relevantLevelRules.map((rule) => rule.prerequisiteLevelId),
-            ];
+            const levelsToInspect: CefrLevelId[] =
+              relevantLevelRules.length > 0
+                ? [
+                    unit.level_id,
+                    ...relevantLevelRules.map(
+                      (rule) => rule.prerequisiteLevelId,
+                    ),
+                  ]
+                : [];
             const unlockStateResult = await fetchUserLevelUnlockState(
               client,
               userId,
               levelsToInspect,
               historicalUnlockedLevelIds,
+              [unit.id],
+              historicalUnlockedUnitIds,
             );
             if (!unlockStateResult.ok) {
               return unlockStateResult;
@@ -1249,14 +1424,26 @@ export function createCatalogService(
             passedAssessmentIds = unlockStateResult.data.passedAssessmentIds;
             historicalUnlockedLevelIds =
               unlockStateResult.data.historicalUnlockedLevelIds;
+            historicalUnlockedUnitIds =
+              unlockStateResult.data.historicalUnlockedUnitIds;
           }
 
-          unlockMeta = resolveLevelUnlockMetadata(
-            unit.level_id,
-            levelPrerequisites,
+          if (relevantLevelRules.length > 0) {
+            unlockMeta = resolveLevelUnlockMetadata(
+              unit.level_id,
+              levelPrerequisites,
+              passedAssessmentIds,
+              historicalUnlockedLevelIds,
+              assessmentUnitLookupResult.data,
+            );
+          }
+
+          unitUnlockMeta = resolveUnitUnlockMetadata(
+            unit.id,
+            !unlockMeta.isLocked,
+            unitPrerequisites,
             passedAssessmentIds,
-            historicalUnlockedLevelIds,
-            assessmentUnitLookupResult.data,
+            historicalUnlockedUnitIds,
           );
         }
 
@@ -1282,7 +1469,7 @@ export function createCatalogService(
               prerequisitesByLesson.get(lesson.id) ?? [],
               completedLessonIds,
               progressByLesson.get(lesson.id),
-              unlockMeta.isLocked,
+              unlockMeta.isLocked || unitUnlockMeta.isLocked,
             ),
           );
         }
@@ -1300,6 +1487,9 @@ export function createCatalogService(
           summaryEs: unit.summary_es,
           publishedLessonsCount: lessons.length,
           completedLessonsCount,
+          isLocked: unitUnlockMeta.isLocked,
+          unlockPrerequisiteUnitId: unitUnlockMeta.unlockPrerequisiteUnitId,
+          unlockRequiredAssessmentId: unitUnlockMeta.unlockRequiredAssessmentId,
           level: mapLevelRow(levelRow),
           learningOutcomes: unit.learning_outcomes,
           vocabularyBank: unit.vocabulary_bank,
@@ -1342,6 +1532,7 @@ export function createCatalogService(
           versionRes,
           prerequisitesResult,
           levelPrerequisitesResult,
+          unitPrerequisitesResult,
           attemptsResult,
         ] = await Promise.all([
           client
@@ -1352,16 +1543,19 @@ export function createCatalogService(
             .maybeSingle(),
           fetchPrerequisitesForLessons(client, [lesson.id]),
           fetchLevelPrerequisites(client),
+          fetchUnitPrerequisites(client),
           fetchAttemptsForLessons(client, [lesson.id], userId),
         ]);
 
         if (versionRes.error) return mapCatalogError(versionRes.error);
         if (!prerequisitesResult.ok) return prerequisitesResult;
         if (!levelPrerequisitesResult.ok) return levelPrerequisitesResult;
+        if (!unitPrerequisitesResult.ok) return unitPrerequisitesResult;
         if (!attemptsResult.ok) return attemptsResult;
 
         const prerequisitesByLesson = prerequisitesResult.data;
         const levelPrerequisites = levelPrerequisitesResult.data;
+        const unitPrerequisites = unitPrerequisitesResult.data;
         const progressLessonIds = collectProgressQueryLessonIds(
           [lesson.id],
           prerequisitesByLesson,
@@ -1386,35 +1580,48 @@ export function createCatalogService(
           progressResult.data,
         );
 
-        let isLevelLocked = false;
+        let isUnitOrLevelLocked = false;
+        const relevantUnitRules = unitPrerequisites.filter(
+          (rule) => rule.unitId === lesson.unit_id,
+        );
         if (
-          levelPrerequisites.length > 0 &&
+          (levelPrerequisites.length > 0 || relevantUnitRules.length > 0) &&
           !completedLessonIds.has(lesson.id)
         ) {
-          const unitRes = await client
-            .from('units')
-            .select('id, level_id')
-            .eq('id', lesson.unit_id)
-            .maybeSingle();
+          let unitRow: UnitLevelIdRow | null = null;
+          if (levelPrerequisites.length > 0) {
+            const unitRes = await client
+              .from('units')
+              .select('id, level_id')
+              .eq('id', lesson.unit_id)
+              .maybeSingle();
 
-          if (unitRes.error) {
-            return mapCatalogError(unitRes.error);
+            if (unitRes.error) {
+              return mapCatalogError(unitRes.error);
+            }
+            unitRow = unitRes.data as UnitLevelIdRow | null;
           }
 
-          const unitRow = unitRes.data as UnitLevelIdRow | null;
-          if (
-            unitRow &&
-            levelPrerequisites.some((rule) => rule.levelId === unitRow.level_id)
-          ) {
+          const hasRelevantLevelRule =
+            unitRow !== null &&
+            levelPrerequisites.some(
+              (rule) => rule.levelId === unitRow!.level_id,
+            );
+
+          if (hasRelevantLevelRule || relevantUnitRules.length > 0) {
             let passedAssessmentIds: ReadonlySet<string> = new Set();
             let historicalUnlockedLevelIds: ReadonlySet<CefrLevelId> =
               new Set();
+            let historicalUnlockedUnitIds: ReadonlySet<string> = new Set();
 
             if (typeof userId === 'string' && userId.length > 0) {
               const unlockStateResult = await fetchUserLevelUnlockState(
                 client,
                 userId,
-                [unitRow.level_id],
+                hasRelevantLevelRule && unitRow ? [unitRow.level_id] : [],
+                new Set<CefrLevelId>(),
+                [lesson.unit_id],
+                new Set<string>(),
               );
               if (!unlockStateResult.ok) {
                 return unlockStateResult;
@@ -1422,14 +1629,29 @@ export function createCatalogService(
               passedAssessmentIds = unlockStateResult.data.passedAssessmentIds;
               historicalUnlockedLevelIds =
                 unlockStateResult.data.historicalUnlockedLevelIds;
+              historicalUnlockedUnitIds =
+                unlockStateResult.data.historicalUnlockedUnitIds;
             }
 
-            isLevelLocked = !computeIsLevelUnlocked(
-              unitRow.level_id,
-              levelPrerequisites,
+            const isLevelUnlocked =
+              hasRelevantLevelRule && unitRow
+                ? computeIsLevelUnlocked(
+                    unitRow.level_id,
+                    levelPrerequisites,
+                    passedAssessmentIds,
+                    historicalUnlockedLevelIds,
+                  )
+                : true;
+
+            const isUnitUnlocked = computeIsUnitUnlocked(
+              lesson.unit_id,
+              isLevelUnlocked,
+              unitPrerequisites,
               passedAssessmentIds,
-              historicalUnlockedLevelIds,
+              historicalUnlockedUnitIds,
             );
+
+            isUnitOrLevelLocked = !isUnitUnlocked;
           }
         }
 
@@ -1441,7 +1663,7 @@ export function createCatalogService(
             prerequisitesByLesson.get(lesson.id) ?? [],
             completedLessonIds,
             progressResult.data.get(lesson.id),
-            isLevelLocked,
+            isUnitOrLevelLocked,
           ),
         );
       } catch (error) {

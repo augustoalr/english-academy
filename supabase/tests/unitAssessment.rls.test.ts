@@ -360,7 +360,7 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
         (select count(*)::int from public.assessment_items) as ai,
         (select count(*)::int from public.assessment_answer_keys) as aak
     `);
-    expect(countsRes.rows[0]).toEqual({ ua: 3, av: 3, ai: 30, aak: 30 });
+    expect(countsRes.rows[0]).toEqual({ ua: 6, av: 6, ai: 60, aak: 60 });
   });
 
   it('2. activa RLS en las 5 tablas, revoca privilegios a anon/authenticated en answer_keys y funciones privadas, y bloquea SELECT directo a answer_keys incluso para admin', async () => {
@@ -497,8 +497,11 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
     );
     expect(learnerAssess.rows.map((r) => r.id)).toEqual([
       'A1-U01-ASSESS',
+      'A1-U02-ASSESS',
       'A2-U01-ASSESS',
+      'A2-U02-ASSESS',
       'B1-U01-ASSESS',
+      'B1-U02-ASSESS',
     ]);
 
     const learnerVersions = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
@@ -513,7 +516,7 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
     const learnerItems = await asAuthenticated(db, LEARNER_A_ID, (tx) =>
       tx.query<{ id: string }>('select id from public.assessment_items'),
     );
-    expect(learnerItems.rows).toHaveLength(30);
+    expect(learnerItems.rows).toHaveLength(60);
 
     // Admin sí ve los borradores (orden determinista por assessment_id y version_number)
     const adminVersions = await asAuthenticated(db, ADMIN_USER_ID, (tx) =>
@@ -638,7 +641,7 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
     // Crear unidad extra para probar FK compuesta (assessment_id, unit_id)
     await db.query(
       `insert into public.units (id, level_id, sort_order, title_en, title_es, summary_es, learning_outcomes, vocabulary_bank, status)
-       values ('A1-U02', 'A1', 2, 'Unit 2', 'Unidad 2', 'Resumen', '[]'::jsonb, '[]'::jsonb, 'published')`,
+       values ('A1-U99', 'A1', 99, 'Unit 99', 'Unidad 99', 'Resumen', '[]'::jsonb, '[]'::jsonb, 'published')`,
     );
 
     // Probar las 11 claves prohibidas en blueprint_json (raíz y anidada)
@@ -759,7 +762,7 @@ describe('T-17: Evaluación de unidad A1-U01-ASSESS (esquema, RLS, inmutabilidad
               passed, raw_responses, item_results
             )
             values (
-              $1::uuid, 'A1-U02', 'A1-U01-ASSESS', $2::uuid, 1,
+              $1::uuid, 'A1-U99', 'A1-U01-ASSESS', $2::uuid, 1,
               1, 8, 10, 80, 80, true, '{}'::jsonb, '[]'::jsonb
             )
           `,

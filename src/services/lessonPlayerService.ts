@@ -5,8 +5,10 @@ import {
 import {
   computeIsLessonLocked,
   computeIsLevelUnlocked,
+  computeIsUnitUnlocked,
   type CefrLevelId,
   type LevelPrerequisiteRule,
+  type UnitPrerequisiteRule,
   type UnitVocabularyItem,
 } from '../domain/catalog';
 import {
@@ -51,6 +53,12 @@ interface LevelPrerequisiteRow {
   readonly required_assessment_id: string;
 }
 
+interface UnitPrerequisiteRow {
+  readonly unit_id: string;
+  readonly prerequisite_unit_id: string;
+  readonly required_assessment_id: string;
+}
+
 interface UnitLevelRow {
   readonly id: string;
   readonly level_id: CefrLevelId;
@@ -64,6 +72,7 @@ interface PassedAssessmentAttemptRow {
 
 interface LessonIdRow {
   readonly id: string;
+  readonly unit_id?: string;
 }
 
 interface CompletedProgressRow {
@@ -119,6 +128,8 @@ const LESSON_PROGRESS_COLUMNS =
 const LESSON_PREREQUISITE_COLUMNS = 'lesson_id, prerequisite_lesson_id';
 const LEVEL_PREREQUISITE_COLUMNS =
   'level_id, prerequisite_level_id, required_assessment_id';
+const UNIT_PREREQUISITE_COLUMNS =
+  'unit_id, prerequisite_unit_id, required_assessment_id';
 
 function extractErrorInfo(error: unknown): SupabaseLikeError {
   if (typeof error !== 'object' || error === null) {
@@ -261,16 +272,20 @@ export function createLessonPlayerService(
       }
 
       if (!completedLessonIds.has(lesson.id)) {
-        const [unitLevelQuery, levelPrereqQuery] = await Promise.all([
-          client
-            .from('units')
-            .select('id, level_id')
-            .eq('id', lesson.unit_id)
-            .maybeSingle(),
-          client
-            .from('level_prerequisites')
-            .select(LEVEL_PREREQUISITE_COLUMNS),
-        ]);
+        const [unitLevelQuery, levelPrereqQuery, unitPrereqQuery] =
+          await Promise.all([
+            client
+              .from('units')
+              .select('id, level_id')
+              .eq('id', lesson.unit_id)
+              .maybeSingle(),
+            client
+              .from('level_prerequisites')
+              .select(LEVEL_PREREQUISITE_COLUMNS),
+            client
+              .from('unit_prerequisites')
+              .select(UNIT_PREREQUISITE_COLUMNS),
+          ]);
 
         if (unitLevelQuery.error) {
           return mapLessonPlayerError(unitLevelQuery.error);
@@ -278,10 +293,16 @@ export function createLessonPlayerService(
         if (levelPrereqQuery.error) {
           return mapLessonPlayerError(levelPrereqQuery.error);
         }
+        if (unitPrereqQuery.error) {
+          return mapLessonPlayerError(unitPrereqQuery.error);
+        }
 
         const unitLevelRow = (unitLevelQuery.data ?? null) as UnitLevelRow | null;
         const levelPrereqRows = Array.isArray(levelPrereqQuery.data)
           ? (levelPrereqQuery.data as LevelPrerequisiteRow[])
+          : [];
+        const unitPrereqRows = Array.isArray(unitPrereqQuery.data)
+          ? (unitPrereqQuery.data as UnitPrerequisiteRow[])
           : [];
         const levelRules: LevelPrerequisiteRule[] = levelPrereqRows.map(
           (row) => ({
@@ -290,11 +311,20 @@ export function createLessonPlayerService(
             requiredAssessmentId: row.required_assessment_id,
           }),
         );
+        const unitRules: UnitPrerequisiteRule[] = unitPrereqRows.map((row) => ({
+          unitId: row.unit_id,
+          prerequisiteUnitId: row.prerequisite_unit_id,
+          requiredAssessmentId: row.required_assessment_id,
+        }));
 
-        if (
-          unitLevelRow &&
-          levelRules.some((rule) => rule.levelId === unitLevelRow.level_id)
-        ) {
+        const hasLevelRule =
+          unitLevelRow !== null &&
+          levelRules.some((rule) => rule.levelId === unitLevelRow.level_id);
+        const hasUnitRule = unitRules.some(
+          (rule) => rule.unitId === lesson.unit_id,
+        );
+
+        if (hasLevelRule || hasUnitRule) {
           let attemptsLevelBuilder = client
             .from('assessment_attempts')
             .select('assessment_id, unit_id, passed')
@@ -305,10 +335,12 @@ export function createLessonPlayerService(
 
           const [passedAttemptsQuery, levelUnitsQuery] = await Promise.all([
             attemptsLevelBuilder,
-            client
-              .from('units')
-              .select('id, level_id')
-              .eq('level_id', unitLevelRow.level_id),
+            hasLevelRule && unitLevelRow
+              ? client
+                  .from('units')
+                  .select('id, level_id')
+                  .eq('level_id', unitLevelRow.level_id)
+              : Promise.resolve({ data: [], error: null }),
           ]);
 
           if (passedAttemptsQuery.error) {
@@ -330,31 +362,49 @@ export function createLessonPlayerService(
           const levelUnitIds = new Set<string>(
             levelUnitRows.map((row) => row.id),
           );
-          levelUnitIds.add(unitLevelRow.id);
+          levelUnitIds.add(lesson.unit_id);
 
           const passedAssessmentIds = new Set<string>();
           const historicalUnlockedLevelIds = new Set<CefrLevelId>();
+          const historicalUnlockedUnitIds = new Set<string>();
           for (const attemptRow of passedAttemptRows) {
             if (attemptRow.passed) {
               passedAssessmentIds.add(attemptRow.assessment_id);
-              if (levelUnitIds.has(attemptRow.unit_id)) {
+              if (attemptRow.unit_id === lesson.unit_id) {
+                historicalUnlockedUnitIds.add(lesson.unit_id);
+              }
+              if (unitLevelRow && levelUnitIds.has(attemptRow.unit_id)) {
                 historicalUnlockedLevelIds.add(unitLevelRow.level_id);
               }
             }
           }
 
-          if (
-            !computeIsLevelUnlocked(
-              unitLevelRow.level_id,
-              levelRules,
-              passedAssessmentIds,
-              historicalUnlockedLevelIds,
-            )
-          ) {
+          let isLevelUnlocked =
+            hasLevelRule && unitLevelRow
+              ? computeIsLevelUnlocked(
+                  unitLevelRow.level_id,
+                  levelRules,
+                  passedAssessmentIds,
+                  historicalUnlockedLevelIds,
+                )
+              : true;
+          let isUnitUnlocked = computeIsUnitUnlocked(
+            lesson.unit_id,
+            isLevelUnlocked,
+            unitRules,
+            passedAssessmentIds,
+            historicalUnlockedUnitIds,
+          );
+
+          if (!isLevelUnlocked || !isUnitUnlocked) {
+            const unitsToInspect =
+              hasLevelRule && !isLevelUnlocked
+                ? Array.from(levelUnitIds)
+                : [lesson.unit_id];
             const levelLessonsQuery = await client
               .from('lessons')
-              .select('id')
-              .in('unit_id', Array.from(levelUnitIds));
+              .select('id, unit_id')
+              .in('unit_id', unitsToInspect);
 
             if (levelLessonsQuery.error) {
               return mapLessonPlayerError(levelLessonsQuery.error);
@@ -363,6 +413,10 @@ export function createLessonPlayerService(
             const levelLessonRows = Array.isArray(levelLessonsQuery.data)
               ? (levelLessonsQuery.data as LessonIdRow[])
               : [];
+            const lessonUnitById = new Map<string, string>();
+            for (const row of levelLessonRows) {
+              lessonUnitById.set(row.id, row.unit_id ?? lesson.unit_id);
+            }
             const levelLessonIds = levelLessonRows.map((row) => row.id);
 
             if (levelLessonIds.length > 0) {
@@ -385,20 +439,39 @@ export function createLessonPlayerService(
               const completedRows = Array.isArray(completedLevelQuery.data)
                 ? (completedLevelQuery.data as CompletedProgressRow[])
                 : [];
-              if (completedRows.some((row) => row.status === 'completed')) {
-                historicalUnlockedLevelIds.add(unitLevelRow.level_id);
+              for (const row of completedRows) {
+                if (row.status === 'completed') {
+                  const rowUnitId =
+                    lessonUnitById.get(row.lesson_id) ?? lesson.unit_id;
+                  if (rowUnitId === lesson.unit_id) {
+                    historicalUnlockedUnitIds.add(lesson.unit_id);
+                  }
+                  if (unitLevelRow && levelUnitIds.has(rowUnitId)) {
+                    historicalUnlockedLevelIds.add(unitLevelRow.level_id);
+                  }
+                }
               }
             }
+
+            isLevelUnlocked =
+              hasLevelRule && unitLevelRow
+                ? computeIsLevelUnlocked(
+                    unitLevelRow.level_id,
+                    levelRules,
+                    passedAssessmentIds,
+                    historicalUnlockedLevelIds,
+                  )
+                : true;
+            isUnitUnlocked = computeIsUnitUnlocked(
+              lesson.unit_id,
+              isLevelUnlocked,
+              unitRules,
+              passedAssessmentIds,
+              historicalUnlockedUnitIds,
+            );
           }
 
-          if (
-            !computeIsLevelUnlocked(
-              unitLevelRow.level_id,
-              levelRules,
-              passedAssessmentIds,
-              historicalUnlockedLevelIds,
-            )
-          ) {
+          if (!isUnitUnlocked) {
             return createErrorResult<LessonPlayerErrorCode>(
               'LESSON_LOCKED',
               false,
