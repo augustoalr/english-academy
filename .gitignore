@@ -16,6 +16,10 @@ coverage/
 # Supabase local temporal
 .supabase/
 
+# Python local (scripts auxiliares)
+__pycache__/
+*.py[cod]
+
 # Logs
 *.log
 npm-debug.log*
