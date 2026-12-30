@@ -128,15 +128,19 @@ const EXPECTED_PILOT_PACKAGES = [
   'pilot_A1_U03.json',
   'pilot_A2_U01.json',
   'pilot_A2_U02.json',
+  'pilot_A2_U03.json',
   'pilot_B1_U01.json',
   'pilot_B1_U02.json',
+  'pilot_B1_U03.json',
 ] as const;
 
 const STRICT_PEDAGOGICAL_PILOT_PACKAGES = [
   'pilot_A1_U02.json',
   'pilot_A1_U03.json',
   'pilot_A2_U02.json',
+  'pilot_A2_U03.json',
   'pilot_B1_U02.json',
+  'pilot_B1_U03.json',
 ] as const;
 
 const ALL_EVALUABLE_EXERCISE_TYPES = [
@@ -193,7 +197,7 @@ function isExactStringSetEqual(
 }
 
 describe('Inventario de paquetes curriculares pilot_*.json', () => {
-  it('incluye todos los paquetes piloto esperados (A1-U01, A1-U02, A1-U03, A2-U01, A2-U02, B1-U01, B1-U02)', () => {
+  it('incluye todos los paquetes piloto esperados (A1-U01..U03, A2-U01..U03, B1-U01..U03)', () => {
     for (const expectedFile of EXPECTED_PILOT_PACKAGES) {
       expect(discoveredPilotFiles).toContain(expectedFile);
     }
