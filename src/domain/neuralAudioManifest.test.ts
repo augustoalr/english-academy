@@ -19,10 +19,10 @@ const CLIP_ID_PATTERN = /^[0-9a-f]{16}$/;
 const R2_AUDIO_BASE_URL =
   'https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev/audio';
 
-describe('neuralAudioManifest and R2 CDN configuration (T-31, T-37, T-38)', () => {
-  it('contains at least 1167 unique 16-char lowercase hex clip IDs', () => {
+describe('neuralAudioManifest and R2 CDN configuration (T-31, T-37, T-38, T-42)', () => {
+  it('contains at least 1706 unique 16-char lowercase hex clip IDs', () => {
     expect(NEURAL_AUDIO_BASE_PATH).toBe('/audio');
-    expect(NEURAL_AUDIO_CLIP_IDS.size).toBeGreaterThanOrEqual(1167);
+    expect(NEURAL_AUDIO_CLIP_IDS.size).toBeGreaterThanOrEqual(1706);
 
     for (const clipId of NEURAL_AUDIO_CLIP_IDS) {
       expect(clipId).toMatch(CLIP_ID_PATTERN);
@@ -226,6 +226,88 @@ describe('neuralAudioManifest and R2 CDN configuration (T-31, T-37, T-38)', () =
       );
       expect(resolveNeuralAudioUrl(ukU02Term, 'en-GB', 'alt')).toBe(
         `/audio/${ukU02Id}.mp3`,
+      );
+    }
+
+    // Frases públicas, turnos alternos ('alt') y variantes en-GB de U03 (T-42)
+    const a1U03Example = 'I have an older sister and a younger brother.';
+    const a1U03ExampleId = computeSpeechAudioClipId(
+      a1U03Example,
+      'en-US',
+      'default',
+    );
+    expect(resolveNeuralAudioUrl(a1U03Example, 'en-US', 'default')).toBe(
+      `/audio/${a1U03ExampleId}.mp3`,
+    );
+
+    const a1U03AltTurn =
+      'Not really. I have one older sister, Sofia. What about you? Do you have any brothers or sisters?';
+    const a1U03AltTurnId = computeSpeechAudioClipId(
+      a1U03AltTurn,
+      'en-US',
+      'alt',
+    );
+    expect(resolveNeuralAudioUrl(a1U03AltTurn, 'en-US', 'alt')).toBe(
+      `/audio/${a1U03AltTurnId}.mp3`,
+    );
+
+    const a2U03Example = "What's wrong? You look really tired today.";
+    const a2U03ExampleId = computeSpeechAudioClipId(
+      a2U03Example,
+      'en-US',
+      'default',
+    );
+    expect(resolveNeuralAudioUrl(a2U03Example, 'en-US', 'default')).toBe(
+      `/audio/${a2U03ExampleId}.mp3`,
+    );
+
+    const a2U03AltTurn =
+      "I don't feel well today. I have a headache and a dry cough.";
+    const a2U03AltTurnId = computeSpeechAudioClipId(
+      a2U03AltTurn,
+      'en-US',
+      'alt',
+    );
+    expect(resolveNeuralAudioUrl(a2U03AltTurn, 'en-US', 'alt')).toBe(
+      `/audio/${a2U03AltTurnId}.mp3`,
+    );
+
+    const b1U03Example =
+      'I have worked in customer operations for five years.';
+    const b1U03ExampleId = computeSpeechAudioClipId(
+      b1U03Example,
+      'en-US',
+      'default',
+    );
+    expect(resolveNeuralAudioUrl(b1U03Example, 'en-US', 'default')).toBe(
+      `/audio/${b1U03ExampleId}.mp3`,
+    );
+
+    const b1U03AltTurn =
+      "Thank you! I've been working in freelance operations for three years, and I'm excited to join a permanent team where I can grow.";
+    const b1U03AltTurnId = computeSpeechAudioClipId(
+      b1U03AltTurn,
+      'en-US',
+      'alt',
+    );
+    expect(resolveNeuralAudioUrl(b1U03AltTurn, 'en-US', 'alt')).toBe(
+      `/audio/${b1U03AltTurnId}.mp3`,
+    );
+
+    for (const ukU03Term of [
+      'mum',
+      'flatmate',
+      'chemist',
+      'plaster',
+      'CV',
+      'pay rise',
+    ]) {
+      const ukU03Id = computeSpeechAudioClipId(ukU03Term, 'en-GB', 'default');
+      expect(resolveNeuralAudioUrl(ukU03Term, 'en-GB', 'default')).toBe(
+        `/audio/${ukU03Id}.mp3`,
+      );
+      expect(resolveNeuralAudioUrl(ukU03Term, 'en-GB', 'alt')).toBe(
+        `/audio/${ukU03Id}.mp3`,
       );
     }
 

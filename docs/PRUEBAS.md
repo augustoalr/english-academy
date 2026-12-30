@@ -211,6 +211,19 @@ Ejecutar este recorrido de extremo a extremo sobre un despliegue de **Cloudflare
 - [ ] En vocabulario de unidad y `/vocabulary`, probar pronunciación `en-US` y `en-GB` en términos nuevos de `U02` (p. ej. `last name` / `surname`, `vacation` / `holiday`, `schedule` / `timetable`) verificando voces neurales diferenciadas y ausencia de notas editoriales en español leídas en inglés.
 - [ ] En las evaluaciones `A1-U02-ASSESS`, `A2-U02-ASSESS` y `B1-U02-ASSESS`, comprobar el reproductor `<LessonAudioPlayer>` sobre la lectura de referencia, los `<SpeakButton>` de opciones/enunciados y respuesta modelo, y confirmar en **DevTools → Network** 0 exposición de `answer_spec` ni `server_only_answer_keys`.
 
+## Guía de prueba funcional de Fase 8 (`v0.8.0`: Audio en Cloudflare R2 y terceras unidades `A1-U03`, `A2-U03` y `B1-U03`)
+
+### 1. Catálogo ampliado (9 unidades, 45 lecciones) y progresión `U02 → U03` y nivel `A2`/`B1` (`T-39`, `T-40`, `T-41`)
+- [ ] En el Dashboard (`/`), comprobar al recorrer `A1`, `A2` y `B1` que cada nivel muestra sus **3 unidades publicadas**: `A1-U03` (*Familia y relaciones*), `A2-U03` (*Salud y estilo de vida*) y `B1-U03` (*Trabajo y carrera profesional*), con avance global calculado sobre las **45 lecciones publicadas** (sin promesas CEFR oficiales).
+- [ ] Con una cuenta que aún no ha aprobado `A1-U02-ASSESS`, comprobar que `A1-U03` aparece en `/` con insignia **Unidad bloqueada**, que `/units/A1-U03` muestra el banner de unidad bloqueada apuntando a `A1-U02` y que `/lessons/A1-U03-L01` queda bloqueada (`LESSON_LOCKED`).
+- [ ] Aprobar `A1-U02-ASSESS` con `>= 80 %`: verificar que `A1-U03` se desbloquea automáticamente (`A1-U03-L01` abierta, `L02`–`L05` en orden secuencial), mientras que el nivel `A2` permanece bloqueado hasta aprobar `A1-U03-ASSESS` (o superar el examen de salto `/units/A1-U03/assessment?mode=placement`).
+- [ ] Comprobar que lo mismo aplica entre `A2-U02` → `A2-U03` → `B1` (`A2-U03-ASSESS`) y entre `B1-U02` → `B1-U03` (`B1-U02-ASSESS`), y confirmar en **DevTools → Network** 0 exposición de claves privadas (`answer_spec` / `server_only_answer_keys`).
+
+### 2. Audio neural desde Cloudflare R2 y voces US/UK en `U03` (`T-38`, `T-42`)
+- [ ] En producción/preview con `VITE_AUDIO_BASE_URL` apuntando al bucket público de Cloudflare R2 (`english-academy-audio`), abrir **DevTools → Network** y reproducir diálogos (`dialogue`), escuchas (`listening`) y lecturas (`reading`) de `A1-U03`, `A2-U03` y `B1-U03`: confirmar peticiones HTTPS `200` hacia `<VITE_AUDIO_BASE_URL>/<16hex>.mp3` con `Cache-Control: public, max-age=31536000, immutable`, sin errores de CSP (`media-src`) y con alternancia automática de voz entre hablantes distintos (`Daniel`, `Camila`, `Tomas`, `Mateo`, etc.).
+- [ ] En vocabulario de unidad y `/vocabulary`, probar pronunciación diferenciada `en-US` y `en-GB` en los términos nuevos de `U03` (`mom` / `mum`, `roommate` / `flatmate`, `pharmacy` / `chemist`, `bandage` / `plaster`, `resume` / `CV`, `raise` / `pay rise`), sin scroll horizontal en móvil (`360 px`).
+- [ ] En `A1-U03-ASSESS`, `A2-U03-ASSESS` y `B1-U03-ASSESS`, comprobar el reproductor `<LessonAudioPlayer>` sobre la lectura de referencia, los `<SpeakButton>` de ítems/opciones y respuesta modelo, y confirmar que no existen archivos `.mp3` en `public/audio/`.
+
 ## Registro de pruebas manuales
 
 | Fecha | Tarea | Paso | Esperado | Lo que vi | Resultado |

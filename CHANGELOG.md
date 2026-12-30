@@ -6,7 +6,24 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
-- Próximas fases tras la validación de `v0.7.0` (ampliación de nuevas unidades `U03+`, revisión legal previa a apertura pública y sección extra futura de prácticas con canciones/videos de YouTube).
+- Próximas fases tras la validación de `v0.8.0` (ampliación de nuevas unidades `U04+`, revisión legal previa a apertura pública y sección extra futura de prácticas con canciones/videos de YouTube).
+
+## [0.8.0] - 2026-12-30
+
+Cierre de la **Fase 8 — Migración de audios a Cloudflare R2, terceras unidades `A1-U03`, `A2-U03` y `B1-U03`, y corpus neural completo en CDN** (ampliación del catálogo publicado a 9 unidades, 45 lecciones, 270 ejercicios, 81 ítems de *Smart Review*, 9 evaluaciones de unidad y 1,706 clips MP3 neurales Kokoro-82M servidos desde Cloudflare R2 con 0 MP3 en Git, progresión encadenada `U01 → U02 → U03` y salto de nivel actualizado a `U03`, manteniendo piloto `+18` sin fecha de nacimiento, sin cobros ni certificación CEFR oficial).
+
+### Added
+- **Alojamiento de audios neurales en Cloudflare R2 y limpieza de Git (`T-38`):** soporte configurable mediante `VITE_AUDIO_BASE_URL` y validador seguro `resolveConfiguredNeuralAudioBasePath()` en `src/domain/neuralAudioManifest.ts` (respaldo automático a `'/audio'`), actualización de CSP `media-src` en `public/_headers` para autorizar el bucket público de Cloudflare R2 (`english-academy-audio`), retirada de los 1,167 archivos MP3 (`24.53 MB`) del repositorio Git (`public/audio/*.mp3` ignorado + guarda en `neuralAudioManifest.test.ts`) y salida de `scripts/generate_neural_audio.py` movida fuera del repo (`%TEMP%/english_academy_audio_out`).
+- **Paquete curricular completo `A1-U03` (`T-39`):** creación y validación automatizada de `docs/curriculum/pilot_A1_U03.json` (*Family & Relationships* / *Familia y relaciones*: 4 objetivos comunicativos, banco de vocabulario US/UK con variantes `mum`, `gran`, `flatmate`, `neighbour`, 5 lecciones `A1-U03-L01`–`L05`, 30 ejercicios en los 8 tipos soportados, 9 ítems de *Smart Review* y evaluación `A1-U03-ASSESS` con 10 ítems objetivos + tarea productiva guiada autoevaluada).
+- **Paquetes curriculares completos `A2-U03` y `B1-U03` (`T-40`):** creación y validación automatizada de `docs/curriculum/pilot_A2_U03.json` (*Health & Lifestyle* / *Salud y estilo de vida*, con variantes UK `chemist`, `surgery`, `plaster`, `paracetamol`) y `docs/curriculum/pilot_B1_U03.json` (*Work & Career* / *Trabajo y carrera profesional*, con variantes UK `CV`, `pay rise`, `annual leave`, `trainee`), aportando 10 lecciones adicionales (`L01`–`L05` por unidad), 60 ejercicios, 18 ítems de *Smart Review* y las evaluaciones `A2-U03-ASSESS` y `B1-U03-ASSESS`.
+- **Semillas idempotentes `U03` y prerrequisitos actualizados (`T-41`):** migraciones `20261230000500_seed_a1_u03_full.sql`, `20261230000600_seed_a2_u03_full.sql`, `20261230000700_seed_b1_u03_full.sql` y `20261230000800_u03_unit_and_level_prerequisites.sql` añadiendo las 3 unidades `U03` (15 lecciones, 90 ejercicios/claves, 27 `review_items`, 3 evaluaciones con 30 ítems/claves), 3 nuevos enlaces en `public.unit_prerequisites` (`A1-U03 ← A1-U02-ASSESS`, `A2-U03 ← A2-U02-ASSESS`, `B1-U03 ← B1-U02-ASSESS`) y actualización de `public.level_prerequisites` (`A2 ← A1-U03-ASSESS`, `B1 ← A2-U03-ASSESS`).
+- **Audios MP3 neurales `U03` para Cloudflare R2 y modo `--only-new` (`T-42`):** ampliación de `CURRICULUM_FILES` en `scripts/generate_neural_audio.py` a los 9 paquetes (`pilot_A1_U01.json`–`pilot_B1_U03.json`), incorporación de la bandera `--only-new` para sintetizar únicamente clips nuevos fuera del repositorio, generación de los 539 nuevos MP3 neurales de `A1-U03`, `A2-U03` y `B1-U03` (total **1,706 clips únicos** en `src/domain/neuralAudioManifest.ts`, 0 MP3 en Git) y ampliación de `src/domain/neuralAudioManifest.test.ts` (`>= 1706` hashes, frases públicas, turnos `'alt'` y variantes `en-GB` de `U03`).
+
+### Security
+- **CSP estricta para R2, aislamiento de claves `U03` y cero binarios/fugas (`T-38`, `T-39`, `T-40`, `T-41`, `T-42`):** `resolveConfiguredNeuralAudioBasePath()` rechaza esquemas/credenciales/queries inseguros degradando a `'/audio'`; `public/_headers` restringe `media-src` exclusivamente a `'self'` y el origen público de R2; las 120 nuevas claves de `A1-U03`, `A2-U03` y `B1-U03` (90 en `exercise_answer_keys` + 30 en `assessment_answer_keys`) mantienen 0 `GRANT` para clientes; `public.submit_level_placement_assessment` valida el prerrequisito actualizado (`A1-U03-ASSESS`/`A2-U03-ASSESS`) en servidor; y `src/domain/neuralAudioManifest.ts` expone únicamente hashes FNV-1a 64-bit con 0 MP3 en Git.
+
+### Documentation
+- **Cierre documental de Fase 8 (`T-42`):** actualización de `CHANGELOG.md` (`v0.8.0`), incorporación de la guía de prueba funcional de Fase 8 en `docs/PRUEBAS.md`, actualización del conteo del manifiesto R2 (1,706 clips) y corrección cosmética de título (`*Work & Career*`) en `docs/ARQUITECTURA.md`, y ampliación de `src/test/releaseDocs.test.ts`.
 
 ## [0.7.0] - 2026-12-30
 
@@ -133,7 +150,8 @@ Primera versión completa del **Vertical Slice del Piloto A1** (solo adultos `+1
 - **Guía de despliegue y QA (`T-11`):** creación de `docs/DEPLOY.md` (entornos local/preview/prod, Cloudflare Pages, Supabase Auth, migraciones, rollback y límites gratuitos) y guía QA completa del Vertical Slice en `docs/PRUEBAS.md`.
 - **Borrador legal y registro de cambios (`T-12`):** creación de `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador del piloto `+18`, minimización de datos, sin cobros ni certificación CEFR oficial) y `CHANGELOG.md` (`v0.1.0`).
 
-[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/augustoalr/english-academy/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/augustoalr/english-academy/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/augustoalr/english-academy/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/augustoalr/english-academy/compare/v0.4.0...v0.5.0
