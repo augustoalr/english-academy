@@ -6,7 +6,23 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
-- Próximas fases tras la validación de `v0.6.0` (ampliación de nuevas unidades `A1-U02`/`A2-U02`/`B1-U02`, revisión legal previa a apertura pública y sección extra futura de prácticas con canciones/videos de YouTube).
+- Próximas fases tras la validación de `v0.7.0` (ampliación de nuevas unidades `U03+`, revisión legal previa a apertura pública y sección extra futura de prácticas con canciones/videos de YouTube).
+
+## [0.7.0] - 2026-12-30
+
+Cierre de la **Fase 7 — Segundas unidades `A1-U02`, `A2-U02` y `B1-U02`, bloqueo secuencial entre unidades y audio neural completo** (duplicación del catálogo publicado a 6 unidades, 30 lecciones, 180 ejercicios, 54 ítems de *Smart Review*, 6 evaluaciones de unidad y 1,167 clips MP3 neurales Kokoro-82M servidos desde Cloudflare Pages, con progresión validada entre unidades mediante `unit_prerequisites` e `is_unit_unlocked`, manteniendo piloto `+18` sin fecha de nacimiento, sin cobros ni certificación CEFR oficial).
+
+### Added
+- **Paquete curricular completo `A1-U02` (`T-34`):** creación y validación automatizada de `docs/curriculum/pilot_A1_U02.json` (*Personal Information* / *Información personal*: 4 objetivos comunicativos, banco de vocabulario US/UK, 5 lecciones `A1-U02-L01`–`L05`, 30 ejercicios en los 8 tipos soportados, 9 ítems de *Smart Review* y evaluación `A1-U02-ASSESS` con 10 ítems objetivos + tarea productiva guiada autoevaluada).
+- **Paquetes curriculares completos `A2-U02` y `B1-U02` (`T-35`):** creación y validación automatizada de `docs/curriculum/pilot_A2_U02.json` (*Travel & Holidays* / *Viajes y vacaciones*) y `docs/curriculum/pilot_B1_U02.json` (*Future Perspectives* / *Perspectivas futuras*), aportando 10 lecciones adicionales (`L01`–`L05` por unidad), 60 ejercicios, 18 ítems de *Smart Review* y las evaluaciones `A2-U02-ASSESS` y `B1-U02-ASSESS`.
+- **Semillas idempotentes `U02` y desbloqueo secuencial de unidades (`T-36`):** migraciones `20261230000100_seed_a1_u02_full.sql`, `20261230000200_seed_a2_u02_full.sql`, `20261230000300_seed_b1_u02_full.sql` y `20261230000400_unit_prerequisites_and_unlock.sql` con tabla `public.unit_prerequisites` (`A1-U02 ← A1-U01-ASSESS`, `A2-U02 ← A2-U01-ASSESS`, `B1-U02 ← B1-U01-ASSESS`), función `private.is_unit_unlocked`, actualización de `private.is_lesson_unlocked`, `private.is_unit_assessment_unlocked` y `public.level_prerequisites` (`A2 ← A1-U02-ASSESS`, `B1 ← A2-U02-ASSESS`), más estado **Unidad bloqueada** en `LearnerDashboardView` y `UnitDetailView`.
+- **Corpus de audio neural Kokoro-82M ampliado a los 6 paquetes (`T-37`):** ampliación de `CURRICULUM_FILES` en `scripts/generate_neural_audio.py` (`pilot_A1_U01.json`–`pilot_B1_U02.json`), generación incremental de 609 nuevos clips MP3 en `public/audio/` (total **1,167 MP3 válidos**, **24.53 MB**, 0 huérfanos, incluyendo voces `en-US` default/alt y variantes `en-GB` de `U02`), regeneración del manifiesto estático `src/domain/neuralAudioManifest.ts` y ampliación de `src/domain/neuralAudioManifest.test.ts` (`>= 950` clips, tope 40 MB y resolución de frases, diálogos `'alt'` y variantes UK de `A1-U02`, `A2-U02` y `B1-U02`).
+
+### Security
+- **Aislamiento de claves, RLS de prerrequisitos de unidad y cero fugas en audio (`T-34`, `T-35`, `T-36`, `T-37`):** las 120 nuevas claves de `A1-U02`, `A2-U02` y `B1-U02` (90 en `exercise_answer_keys` + 30 en `assessment_answer_keys`) mantienen 0 `GRANT` para clientes; `public.unit_prerequisites` aplica mínimo privilegio (`SELECT` solo a `authenticated`, 0 acceso `anon`, 0 escritura directa) y política RLS `unit_prerequisites_select_published_or_admin`, con desbloqueo obligatorio verificado en servidor (`private.is_unit_unlocked`); `scripts/generate_neural_audio.py` descarta explícitamente `server_only_answer_keys` y `src/domain/neuralAudioManifest.ts` expone únicamente hashes FNV-1a 64-bit sin textos ni claves.
+
+### Documentation
+- **Cierre documental de Fase 7 (`T-37`):** actualización de `CHANGELOG.md` (`v0.7.0`), incorporación de la guía de prueba funcional de Fase 7 en `docs/PRUEBAS.md`, actualización del conteo del corpus de audio neural en `docs/ARQUITECTURA.md` y ampliación de las pruebas automatizadas de documentación de release en `src/test/releaseDocs.test.ts`.
 
 ## [0.6.0] - 2026-12-29
 
@@ -117,7 +133,8 @@ Primera versión completa del **Vertical Slice del Piloto A1** (solo adultos `+1
 - **Guía de despliegue y QA (`T-11`):** creación de `docs/DEPLOY.md` (entornos local/preview/prod, Cloudflare Pages, Supabase Auth, migraciones, rollback y límites gratuitos) y guía QA completa del Vertical Slice en `docs/PRUEBAS.md`.
 - **Borrador legal y registro de cambios (`T-12`):** creación de `docs/PRIVACIDAD_Y_TERMINOS.md` (borrador del piloto `+18`, minimización de datos, sin cobros ni certificación CEFR oficial) y `CHANGELOG.md` (`v0.1.0`).
 
-[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/augustoalr/english-academy/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/augustoalr/english-academy/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/augustoalr/english-academy/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/augustoalr/english-academy/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/augustoalr/english-academy/compare/v0.3.0...v0.4.0
