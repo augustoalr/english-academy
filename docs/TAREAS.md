@@ -419,6 +419,55 @@ Alcance autorizado por Augusto (2026-12-29, Opción A): reemplazar la voz robót
 
 ---
 
+# Fase 7 — Ampliación curricular `A1-U02`, `A2-U02` y `B1-U02` + desbloqueo de unidades (`v0.7.0`)
+
+Alcance autorizado por Augusto (2026-12-30, Opción 1 tras validar `PASÓ` y etiquetar `v0.6.0`): duplicar el contenido académico publicado en los 3 niveles (`A1`, `A2`, `B1`) incorporando las segundas unidades del temario maestro (`01_MASTER_SYLLABUS.md`) —**`A1-U02`** (*Información personal*), **`A2-U02`** (*Viajes y vacaciones*) y **`B1-U02`** (*Perspectivas futuras*)— con 15 lecciones nuevas, 90 ejercicios, 27 ítems de *Smart Review*, 3 evaluaciones de unidad, desbloqueo secuencial entre unidades (`U02 ← U01-ASSESS`) y generación completa de audios MP3 neurales Kokoro-82M.
+
+## T-34 — Paquete curricular `A1-U02` (*Información personal*) y validador estricto de paquetes JSON
+- Historia de usuario: Como estudiante A1 quiero una segunda unidad completa sobre información personal, deletreo, números y posesivos (`A1-U02`), validada automáticamente antes de pasar a base de datos.
+- Objetivo: Crear `docs/curriculum/pilot_A1_U02.json` (5 lecciones, 15–16 vocablos US/UK, 30 ejercicios, 9 `review_items`, evaluación `A1-U02-ASSESS` y 40 claves aisladas) y la suite `supabase/tests/curriculumPackages.test.ts` validando los esquemas Zod, aislamiento de claves y coherencia de normalización de todos los paquetes `pilot_*.json`.
+- Criterios de aceptación:
+  - [ ] `docs/curriculum/pilot_A1_U02.json` alineado 100 % con `01_MASTER_SYLLABUS.md` y 0 claves privadas en payloads públicos.
+  - [ ] `supabase/tests/curriculumPackages.test.ts` valida en verde `pilot_A1_U01`, `pilot_A2_U01`, `pilot_B1_U01` y `pilot_A1_U02`.
+  - [ ] `npm run verify` y `npm run verify:db` en verde.
+- Depende de: T-33 (`v0.6.0`)
+- Marca: —
+- Estado: 🛠️
+
+## T-35 — Paquetes curriculares `A2-U02` (*Viajes y vacaciones*) y `B1-U02` (*Perspectivas futuras*)
+- Historia de usuario: Como estudiante A2 o B1 quiero una segunda unidad completa en mi nivel (`A2-U02` sobre viajes/vacaciones y `B1-U02` sobre metas, planes futuros y cláusulas temporales) con la misma calidad académica y seguridad que las unidades `U01`.
+- Objetivo: Crear `docs/curriculum/pilot_A2_U02.json` y `docs/curriculum/pilot_B1_U02.json` (10 lecciones, 30–32 vocablos US/UK, 60 ejercicios, 18 `review_items`, evaluaciones `A2-U02-ASSESS` / `B1-U02-ASSESS` y 80 claves aisladas) verificados automáticamente por `supabase/tests/curriculumPackages.test.ts`.
+- Criterios de aceptación:
+  - [ ] `pilot_A2_U02.json` y `pilot_B1_U02.json` pasan el 100 % de las aserciones de `curriculumPackages.test.ts` (0 claves privadas filtradas, 8 tipos de ejercicios y variantes US/UK).
+  - [ ] `npm run verify` y `npm run verify:db` en verde.
+- Depende de: T-34
+- Marca: —
+- Estado: ⏳
+
+## T-36 — Semilla BD de `A1-U02`, `A2-U02`, `B1-U02` + desbloqueo de unidades (`unit_prerequisites`) `[DELICADA]`
+- Historia de usuario: Como dueño del producto quiero publicar en Supabase las 3 nuevas unidades con bloqueo secuencial en servidor (`U02` se desbloquea al aprobar `U01-ASSESS`, y saltar de nivel exige aprobar la unidad de cierre `U02-ASSESS` o su examen de salto) preservando cuentas históricas.
+- Objetivo: Crear migraciones idempotentes para `public.unit_prerequisites` (RLS + `private.is_unit_unlocked`), sembrar `A1-U02`, `A2-U02` y `B1-U02` (15 lecciones, 90 ejercicios, 27 `review_items`, 3 evaluaciones, 120 claves aisladas), actualizar `private.is_lesson_unlocked`, `private.is_unit_assessment_unlocked` y `level_prerequisites`, reflejar unidades bloqueadas en Dashboard/`UnitDetailView`/`LessonPlayerView`, validar con Revisor independiente (antes y después) y desplegar en `english-academy-dev`.
+- Criterios de aceptación:
+  - [ ] Migraciones 100 % idempotentes, RLS probado en PGlite (0 acceso a claves, bloqueo de `U02` hasta aprobar `U01-ASSESS`, invariante histórico preservado) y Security Advisor sin alertas nuevas.
+  - [ ] UI muestra claramente unidad bloqueada con enlace a la evaluación previa requerida.
+  - [ ] `npm run verify` y `npm run verify:db` en verde y veredicto `APROBADO` del Revisor independiente.
+- Depende de: T-35
+- Marca: `[DELICADA]`
+- Estado: ⏳
+
+## T-37 — Audios MP3 neurales (`Kokoro-82M`) para `U02` (A1–B1) y cierre documental `v0.7.0`
+- Historia de usuario: Como estudiante quiero escuchar con la misma voz neural natural US/UK (y 2 voces en diálogos) el 100 % del inglés de las nuevas unidades `A1-U02`, `A2-U02` y `B1-U02`.
+- Objetivo: Ampliar `scripts/generate_neural_audio.py` para incluir `pilot_A1_U02.json`, `pilot_A2_U02.json` y `pilot_B1_U02.json`, generar incrementalmente sus MP3 neurales en `public/audio/`, actualizar `src/domain/neuralAudioManifest.ts` y cerrar la documentación de `v0.7.0` (`CHANGELOG.md`, `docs/PRUEBAS.md`, `docs/ARQUITECTURA.md`, `src/test/releaseDocs.test.ts`).
+- Criterios de aceptación:
+  - [ ] Paridad 1:1 en `neuralAudioManifest.test.ts` cubriendo los 6 paquetes (`U01` + `U02` de A1, A2 y B1) sin archivos huérfanos ni modelos en git.
+  - [ ] `CHANGELOG.md` (`v0.7.0`), `docs/PRUEBAS.md` y `releaseDocs.test.ts` actualizados y en verde.
+  - [ ] `npm run verify` y `npm run verify:db` en verde.
+- Depende de: T-36
+- Marca: —
+- Estado: ⏳
+
+---
+
 # Backlog de mejoras a futuro (fuera de Fase 5)
 - **Sección extra de prácticas con videos/canciones de YouTube:** laboratorio opcional de completar letras escuchando videos embebidos de YouTube (respetando CSP, licencias y créditos), separado del tronco principal de lecciones.
 - **Ampliación de unidades (`A1-U02`, `A2-U02`, `B1-U02`):** añadir nuevas unidades por nivel para profundizar la progresión antes de escalar al catálogo completo de 180 lecciones.

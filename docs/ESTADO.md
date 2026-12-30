@@ -1,11 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-30 06:04 (+04:00) por Manager
+Última actualización: 2026-12-30 06:10 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- **Versión `v0.6.0` validada (`PASÓ`) y etiquetada por autorización de Augusto (`T-24`–`T-33`, `33 / 33` CI verde a la primera).**
-- Arrancando **Fase 7 (`v0.7.0`, Opción 1 autorizada por Augusto):** ampliación curricular con las unidades **`A1-U02`** (*Información personal*), **`A2-U02`** (*Viajes y vacaciones*) y **`B1-U02`** (*Perspectivas futuras*) — 15 nuevas lecciones, 90 ejercicios, 3 evaluaciones de unidad, desbloqueo secuencial de unidades (`U02 ← U01-ASSESS`) y generación de audios MP3 neurales Kokoro-82M.
+- **Versión `v0.6.0` validada (`PASÓ`) y etiquetada en GitHub (`7bee449`, PR #93, `33 / 33` CI verde a la primera).**
+- **En curso — Fase 7 (`v0.7.0`, Opción 1 autorizada por Augusto: ampliación curricular `A1-U02`, `A2-U02`, `B1-U02`):** `T-34` — Paquete curricular `docs/curriculum/pilot_A1_U02.json` (*Información personal*) y validador estricto `supabase/tests/curriculumPackages.test.ts`. Prompt guardado en `docs/prompts/T-34.md`.
+- Próximas tareas en automático tras `T-34`: `T-35` (`A2-U02` y `B1-U02` JSON), `T-36` `[DELICADA]` (semilla BD + `unit_prerequisites` + Revisor + deploy Supabase) y `T-37` (MP3 neurales Kokoro-82M `U02` + cierre `v0.7.0`).
 - Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
@@ -75,6 +76,15 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 | T-31 Corpus MP3 neurales US/UK (`Kokoro-82M`) y manifiesto | Subagente Coder T-31 | `t-31-audio-neural-corpus` | local | #87 | ✅ Fusionada | 2026-12-29 | `2414a8d` | 1 | 0 | CI verde a la primera; **558 MP3** (`11.10 MB`) US/UK + 2 voces diálogos, paridad 1:1 en `neuralAudioManifest.test.ts` |
 | T-32 Motor híbrido `speechAudioService` (MP3 + Web Speech) y CSP | Subagente Coder T-32 | `t-32-motor-audio-hibrido` | local | #89 | ✅ Fusionada | 2026-12-29 | `ad9e62b` | 1 | 0 | CI verde a la primera; motor híbrido MP3 neural + Web Speech, voces alternas y `media-src 'self'` + `/audio/*` inmutable |
 | T-33 Cobertura 100 % inglés (ejercicios, `/review`, evaluación) y `v0.6.0` | Subagente Coder T-33 | `t-33-cobertura-audio-v060` | local | #91 | ✅ Fusionada | 2026-12-29 | `1336637` | 1 | 0 | CI verde a la primera; `<SpeakButton>` y `<LessonAudioPlayer>` en todo inglés + cierre documental; `v0.6.0` validada (`PASÓ`) y etiquetada |
+
+## Tabla de tareas (Fase 7 — Ampliación curricular `A1-U02`, `A2-U02`, `B1-U02` y `unit_prerequisites` `v0.7.0`)
+
+| Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T-34 Paquete `A1-U02` (*Información personal*) + validador JSON | Subagente Coder T-34 | `t-34-paquete-a1-u02` | local | — | 🛠️ En curso | 2026-12-30 | | | | Prompt guardado en `docs/prompts/T-34.md`; 5 lecciones, 40 claves aisladas, `curriculumPackages.test.ts` |
+| T-35 Paquetes `A2-U02` (*Viajes*) y `B1-U02` (*Futuro*) | — | — | — | — | ⏳ Pendiente | | | | | 10 lecciones, 80 claves aisladas verificadas por `curriculumPackages.test.ts` |
+| T-36 Semilla BD `U02` (A1–B1) + `unit_prerequisites` `[DELICADA]` | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Revisor antes/después, RLS, UI unidad bloqueada y deploy Supabase dev |
+| T-37 Audios MP3 neurales (`Kokoro-82M`) `U02` y cierre `v0.7.0` | — | — | — | — | ⏳ Pendiente | | | | | MP3 incrementales para `A1/A2/B1-U02` + `CHANGELOG.md` `v0.7.0` |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
 
