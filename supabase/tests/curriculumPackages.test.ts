@@ -125,14 +125,16 @@ const CURRICULUM_DIR = path.resolve(process.cwd(), 'docs', 'curriculum');
 const EXPECTED_PILOT_PACKAGES = [
   'pilot_A1_U01.json',
   'pilot_A1_U02.json',
+  'pilot_A1_U03.json',
   'pilot_A2_U01.json',
   'pilot_A2_U02.json',
   'pilot_B1_U01.json',
   'pilot_B1_U02.json',
 ] as const;
 
-const U02_PILOT_PACKAGES = [
+const STRICT_PEDAGOGICAL_PILOT_PACKAGES = [
   'pilot_A1_U02.json',
+  'pilot_A1_U03.json',
   'pilot_A2_U02.json',
   'pilot_B1_U02.json',
 ] as const;
@@ -191,7 +193,7 @@ function isExactStringSetEqual(
 }
 
 describe('Inventario de paquetes curriculares pilot_*.json', () => {
-  it('incluye todos los paquetes piloto esperados (A1-U01, A1-U02, A2-U01, A2-U02, B1-U01, B1-U02)', () => {
+  it('incluye todos los paquetes piloto esperados (A1-U01, A1-U02, A1-U03, A2-U01, A2-U02, B1-U01, B1-U02)', () => {
     for (const expectedFile of EXPECTED_PILOT_PACKAGES) {
       expect(discoveredPilotFiles).toContain(expectedFile);
     }
@@ -558,8 +560,8 @@ describe.each(discoveredPilotFiles)(
   },
 );
 
-describe.each(U02_PILOT_PACKAGES)(
-  'Criterios pedagógicos específicos de la unidad U02 (%s)',
+describe.each(STRICT_PEDAGOGICAL_PILOT_PACKAGES)(
+  'Criterios pedagógicos estrictos del paquete curricular (%s)',
   (fileName) => {
     const pkg = loadCurriculumPackage(fileName);
 
