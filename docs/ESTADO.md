@@ -1,12 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-30 06:10 (+04:00) por Manager
+Última actualización: 2026-12-30 06:32 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- **Versión `v0.6.0` validada (`PASÓ`) y etiquetada en GitHub (`7bee449`, PR #93, `33 / 33` CI verde a la primera).**
-- **En curso — Fase 7 (`v0.7.0`, Opción 1 autorizada por Augusto: ampliación curricular `A1-U02`, `A2-U02`, `B1-U02`):** `T-34` — Paquete curricular `docs/curriculum/pilot_A1_U02.json` (*Información personal*) y validador estricto `supabase/tests/curriculumPackages.test.ts`. Prompt guardado en `docs/prompts/T-34.md`.
-- Próximas tareas en automático tras `T-34`: `T-35` (`A2-U02` y `B1-U02` JSON), `T-36` `[DELICADA]` (semilla BD + `unit_prerequisites` + Revisor + deploy Supabase) y `T-37` (MP3 neurales Kokoro-82M `U02` + cierre `v0.7.0`).
+- Recién fusionada: `T-34` (`d54cb81`, PR #95) — Paquete curricular `docs/curriculum/pilot_A1_U02.json` (*Información personal*, 5 lecciones, 40 claves aisladas) y validador `supabase/tests/curriculumPackages.test.ts` (24 tests en verde).
+- **En curso — Fase 7 (`v0.7.0`, Opción 1 autorizada por Augusto):** `T-35` — Paquetes curriculares `docs/curriculum/pilot_A2_U02.json` (*Viajes y vacaciones*) y `docs/curriculum/pilot_B1_U02.json` (*Perspectivas futuras*). Prompt guardado en `docs/prompts/T-35.md`.
+- Próximas tareas en automático tras `T-35`: `T-36` `[DELICADA]` (semilla BD + `unit_prerequisites` + Revisor + deploy Supabase) y `T-37` (MP3 neurales Kokoro-82M `U02` + cierre `v0.7.0`).
 - Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
@@ -81,8 +81,8 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-34 Paquete `A1-U02` (*Información personal*) + validador JSON | Subagente Coder T-34 | `t-34-paquete-a1-u02` | local | — | 🛠️ En curso | 2026-12-30 | | | | Prompt guardado en `docs/prompts/T-34.md`; 5 lecciones, 40 claves aisladas, `curriculumPackages.test.ts` |
-| T-35 Paquetes `A2-U02` (*Viajes*) y `B1-U02` (*Futuro*) | — | — | — | — | ⏳ Pendiente | | | | | 10 lecciones, 80 claves aisladas verificadas por `curriculumPackages.test.ts` |
+| T-34 Paquete `A1-U02` (*Información personal*) + validador JSON | Subagente Coder T-34 | `t-34-paquete-a1-u02` | local | #95 | ✅ Fusionada | 2026-12-30 | `d54cb81` | 1 | 0 | CI verde a la primera; `pilot_A1_U02.json` (5 lecciones, 16 vocablos US/UK, 40 claves aisladas) + `curriculumPackages.test.ts` (24 tests) |
+| T-35 Paquetes `A2-U02` (*Viajes*) y `B1-U02` (*Futuro*) | Subagente Coder T-35 | `t-35-paquetes-a2-b1-u02` | local | — | 🛠️ En curso | 2026-12-30 | | | | Prompt guardado en `docs/prompts/T-35.md`; 10 lecciones, 80 claves aisladas verificadas por `curriculumPackages.test.ts` |
 | T-36 Semilla BD `U02` (A1–B1) + `unit_prerequisites` `[DELICADA]` | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Revisor antes/después, RLS, UI unidad bloqueada y deploy Supabase dev |
 | T-37 Audios MP3 neurales (`Kokoro-82M`) `U02` y cierre `v0.7.0` | — | — | — | — | ⏳ Pendiente | | | | | MP3 incrementales para `A1/A2/B1-U02` + `CHANGELOG.md` `v0.7.0` |
 
@@ -104,4 +104,4 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 
 ## Métricas (actualizar al cerrar cada tarea)
 - Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 12
-- CI verde al primer intento: 33 / 33 · Lecciones anotadas: 33
+- CI verde al primer intento: 34 / 34 · Lecciones anotadas: 34
