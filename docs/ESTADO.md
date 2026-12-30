@@ -1,12 +1,12 @@
 # ESTADO del proyecto — English Academy
 
-Última actualización: 2026-12-30 06:32 (+04:00) por Manager
+Última actualización: 2026-12-30 07:05 (+04:00) por Manager
 Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automático: SÍ · Lecciones: `docs/APRENDIZAJE.md`
 
 ## Ahora mismo
-- Recién fusionada: `T-34` (`d54cb81`, PR #95) — Paquete curricular `docs/curriculum/pilot_A1_U02.json` (*Información personal*, 5 lecciones, 40 claves aisladas) y validador `supabase/tests/curriculumPackages.test.ts` (24 tests en verde).
-- **En curso — Fase 7 (`v0.7.0`, Opción 1 autorizada por Augusto):** `T-35` — Paquetes curriculares `docs/curriculum/pilot_A2_U02.json` (*Viajes y vacaciones*) y `docs/curriculum/pilot_B1_U02.json` (*Perspectivas futuras*). Prompt guardado en `docs/prompts/T-35.md`.
-- Próximas tareas en automático tras `T-35`: `T-36` `[DELICADA]` (semilla BD + `unit_prerequisites` + Revisor + deploy Supabase) y `T-37` (MP3 neurales Kokoro-82M `U02` + cierre `v0.7.0`).
+- Recién fusionada: `T-35` (`9a3d821`, PR #97) — Paquetes curriculares `pilot_A2_U02.json` (*Viajes y vacaciones*) y `pilot_B1_U02.json` (*Perspectivas futuras*) validados con `40 / 40` pruebas en `curriculumPackages.test.ts`.
+- **En curso — Fase 7 (`v0.7.0`, Opción 1 autorizada por Augusto):** `T-36` `[DELICADA]` — Semilla BD de `A1-U02`, `A2-U02` y `B1-U02` + `public.unit_prerequisites` + UI unidad bloqueada (prompt v2 `APTO` tras revisión independiente `R-02` que atrapó 4 hallazgos antes de codificar). Prompt guardado en `docs/prompts/T-36.md`.
+- Próxima tarea en automático tras `T-36`: `T-37` (MP3 neurales Kokoro-82M `U02` + cierre `v0.7.0`).
 - Pendiente del humano: Revisar/aprobar legalmente `docs/PRIVACIDAD_Y_TERMINOS.md` antes de abrir a usuarios reales externos.
 
 ## Tabla de tareas (Vertical Slice — Piloto A1)
@@ -82,8 +82,8 @@ Nivel de riesgo del proyecto: 2 · Modo profesor: SÍ · Modo subagentes automá
 | Tarea | Conversación | Rama | Worktree | PR | Estado | Inicio | Merge | Rondas | Errores atrapados | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
 | T-34 Paquete `A1-U02` (*Información personal*) + validador JSON | Subagente Coder T-34 | `t-34-paquete-a1-u02` | local | #95 | ✅ Fusionada | 2026-12-30 | `d54cb81` | 1 | 0 | CI verde a la primera; `pilot_A1_U02.json` (5 lecciones, 16 vocablos US/UK, 40 claves aisladas) + `curriculumPackages.test.ts` (24 tests) |
-| T-35 Paquetes `A2-U02` (*Viajes*) y `B1-U02` (*Futuro*) | Subagente Coder T-35 | `t-35-paquetes-a2-b1-u02` | local | — | 🛠️ En curso | 2026-12-30 | | | | Prompt guardado en `docs/prompts/T-35.md`; 10 lecciones, 80 claves aisladas verificadas por `curriculumPackages.test.ts` |
-| T-36 Semilla BD `U02` (A1–B1) + `unit_prerequisites` `[DELICADA]` | — | — | — | — | ⏳ Pendiente | | | | | `[DELICADA]` Revisor antes/después, RLS, UI unidad bloqueada y deploy Supabase dev |
+| T-35 Paquetes `A2-U02` (*Viajes*) y `B1-U02` (*Futuro*) | Subagente Coder T-35 | `t-35-paquetes-a2-b1-u02` | local | #97 | ✅ Fusionada | 2026-12-30 | `9a3d821` | 1 | 0 | CI verde a la primera; `pilot_A2_U02.json` + `pilot_B1_U02.json` (10 lecciones, 80 claves aisladas, `40 / 40` tests en `curriculumPackages.test.ts`) |
+| T-36 Semilla BD `U02` (A1–B1) + `unit_prerequisites` `[DELICADA]` | Subagente Coder T-36 | `t-36-semilla-u02-unit-unlock` | local | — | 🛠️ En curso | 2026-12-30 | | | 4 | `[DELICADA]` Prompt v2 `APTO` (4 bloqueantes atrapados por Revisor antes de codificar); guardado en `docs/prompts/T-36.md` |
 | T-37 Audios MP3 neurales (`Kokoro-82M`) `U02` y cierre `v0.7.0` | — | — | — | — | ⏳ Pendiente | | | | | MP3 incrementales para `A1/A2/B1-U02` + `CHANGELOG.md` `v0.7.0` |
 
 Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios pedidos · ✅ Fusionada · ⛔ Bloqueada
@@ -103,5 +103,5 @@ Estados: ⏳ Pendiente · 🛠️ En curso · 🔍 En revisión · 🔁 Cambios 
 - Ninguno pendiente del Vertical Slice (`docs/DEPLOY.md`, `docs/PRIVACIDAD_Y_TERMINOS.md` y `CHANGELOG.md` creados y fusionados en `main`).
 
 ## Métricas (actualizar al cerrar cada tarea)
-- Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 12
-- CI verde al primer intento: 34 / 34 · Lecciones anotadas: 34
+- Lead time medio: ~35 min · Bugs en producción este mes: 0 · CAMBIOS NECESARIOS del Revisor: 13
+- CI verde al primer intento: 35 / 35 · Lecciones anotadas: 35
