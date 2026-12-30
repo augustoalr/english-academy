@@ -11,11 +11,12 @@ Reglas de seguridad y arquitectura:
 - Descarga los modelos ONNX en una carpeta de caché FUERA del repositorio
   (`%TEMP%/english_academy_kokoro_cache` o `KOKORO_CACHE_DIR`).
 - Escribe los WAV intermedios en un directorio temporal del sistema (nunca en el repo)
-  y genera únicamente archivos MP3 ligeros (mono, 24 kHz, 48 kbps) en `public/audio/`.
+  y genera únicamente archivos MP3 ligeros (mono, 24 kHz, 48 kbps) fuera del repositorio
+  (por defecto `%TEMP%/english_academy_audio_out`, listos para subir a Cloudflare R2).
 
 Uso típico (usando un virtualenv temporal fuera del repositorio):
     python scripts/generate_neural_audio.py
-    python scripts/generate_neural_audio.py --skip-existing
+    python scripts/generate_neural_audio.py --output-dir C:\temp\audio_out --skip-existing
     python scripts/generate_neural_audio.py --dry-run
 """
 
@@ -44,7 +45,9 @@ CURRICULUM_FILES = (
     "pilot_B1_U01.json",
     "pilot_B1_U02.json",
 )
-OUTPUT_AUDIO_DIR = REPO_ROOT / "public" / "audio"
+DEFAULT_OUTPUT_AUDIO_DIR = (
+    Path(tempfile.gettempdir()) / "english_academy_audio_out"
+)
 MANIFEST_TS_PATH = REPO_ROOT / "src" / "domain" / "neuralAudioManifest.ts"
 
 MODEL_RELEASE_BASE_URL = (
@@ -434,19 +437,87 @@ def write_manifest_ts(sorted_clip_ids: list[str]) -> None:
         [
             "]);",
             "",
+            "function hasUnsafeBasePathChars(value: string): boolean {",
+            "  for (let index = 0; index < value.length; index += 1) {",
+            "    const code = value.charCodeAt(index);",
+            "    if (code <= 0x20 || code === 0x7f) {",
+            "      return true;",
+            "    }",
+            "  }",
+            "  return /[\\s\\\\?#]/.test(value);",
+            "}",
+            "",
+            "function stripTrailingSlashes(value: string): string {",
+            "  let end = value.length;",
+            "  while (end > 0 && value.charCodeAt(end - 1) === 0x2f) {",
+            "    end -= 1;",
+            "  }",
+            "  return value.slice(0, end);",
+            "}",
+            "",
+            "export function resolveConfiguredNeuralAudioBasePath(",
+            "  rawBaseUrl?: string,",
+            "): string {",
+            "  const candidate =",
+            "    rawBaseUrl !== undefined ? rawBaseUrl : import.meta.env?.VITE_AUDIO_BASE_URL;",
+            "  if (typeof candidate !== 'string') {",
+            "    return NEURAL_AUDIO_BASE_PATH;",
+            "  }",
+            "",
+            "  const trimmed = candidate.trim();",
+            "  if (trimmed.length === 0 || hasUnsafeBasePathChars(trimmed)) {",
+            "    return NEURAL_AUDIO_BASE_PATH;",
+            "  }",
+            "",
+            "  if (trimmed.startsWith('/')) {",
+            "    if (trimmed.startsWith('//')) {",
+            "      return NEURAL_AUDIO_BASE_PATH;",
+            "    }",
+            "    const withoutTrailing = stripTrailingSlashes(trimmed);",
+            "    return withoutTrailing.length === 0 ? '/' : withoutTrailing;",
+            "  }",
+            "",
+            "  let parsed: URL;",
+            "  try {",
+            "    parsed = new URL(trimmed);",
+            "  } catch {",
+            "    return NEURAL_AUDIO_BASE_PATH;",
+            "  }",
+            "",
+            "  if (",
+            "    parsed.username.length > 0 ||",
+            "    parsed.password.length > 0 ||",
+            "    parsed.search.length > 0 ||",
+            "    parsed.hash.length > 0",
+            "  ) {",
+            "    return NEURAL_AUDIO_BASE_PATH;",
+            "  }",
+            "",
+            "  const isAllowedHttps = parsed.protocol === 'https:';",
+            "  const isAllowedLocalHttp =",
+            "    parsed.protocol === 'http:' &&",
+            "    (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1');",
+            "",
+            "  if (!isAllowedHttps && !isAllowedLocalHttp) {",
+            "    return NEURAL_AUDIO_BASE_PATH;",
+            "  }",
+            "",
+            "  return stripTrailingSlashes(parsed.toString());",
+            "}",
+            "",
             "function normalizeBasePath(basePath: string): string {",
             "  const trimmed = basePath.trim();",
             "  if (trimmed.length === 0) {",
             "    return NEURAL_AUDIO_BASE_PATH;",
             "  }",
-            "  return trimmed.endsWith('/') ? trimmed.slice(0, -1) : trimmed;",
+            "  return stripTrailingSlashes(trimmed);",
             "}",
             "",
             "export function resolveNeuralAudioUrl(",
             "  text: string,",
             "  accent: SpeechAccent = 'en-US',",
             "  voiceVariant: SpeechVoiceVariant = 'default',",
-            "  basePath: string = NEURAL_AUDIO_BASE_PATH,",
+            "  basePath: string = resolveConfiguredNeuralAudioBasePath(),",
             "): string | null {",
             "  const clipId = computeSpeechAudioClipId(text, accent, voiceVariant);",
             "  if (clipId.length === 0) {",
@@ -473,11 +544,11 @@ def write_manifest_ts(sorted_clip_ids: list[str]) -> None:
     MANIFEST_TS_PATH.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
-def cleanup_orphan_mp3s(valid_clip_ids: set[str]) -> int:
+def cleanup_orphan_mp3s(output_dir: Path, valid_clip_ids: set[str]) -> int:
     removed = 0
-    if not OUTPUT_AUDIO_DIR.is_dir():
+    if not output_dir.is_dir():
         return 0
-    for mp3_path in OUTPUT_AUDIO_DIR.glob("*.mp3"):
+    for mp3_path in output_dir.glob("*.mp3"):
         if mp3_path.stem not in valid_clip_ids:
             mp3_path.unlink()
             removed += 1
@@ -512,6 +583,7 @@ def encode_wav_to_mp3(wav_path: Path, mp3_path: Path) -> None:
 def synthesize_corpus(
     clips: list[AudioClipSpec],
     *,
+    output_dir: Path,
     skip_existing: bool,
 ) -> tuple[int, int]:
     if shutil.which("ffmpeg") is None:
@@ -534,7 +606,7 @@ def synthesize_corpus(
     print("[kokoro] Cargando modelo Kokoro-82M ONNX ...")
     kokoro = Kokoro(str(model_path), str(voices_path))
 
-    OUTPUT_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
     generated = 0
     skipped = 0
     total = len(clips)
@@ -542,7 +614,7 @@ def synthesize_corpus(
     with tempfile.TemporaryDirectory(prefix="english_academy_wav_") as temp_wav_dir:
         temp_dir_path = Path(temp_wav_dir)
         for index, clip in enumerate(clips, start=1):
-            mp3_path = OUTPUT_AUDIO_DIR / f"{clip.clip_id}.mp3"
+            mp3_path = output_dir / f"{clip.clip_id}.mp3"
             if skip_existing and mp3_path.is_file() and mp3_path.stat().st_size > 500:
                 skipped += 1
                 continue
@@ -580,6 +652,15 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         description="Genera el corpus de audios MP3 neurales (Kokoro-82M) y el manifiesto estático."
     )
     parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=DEFAULT_OUTPUT_AUDIO_DIR,
+        help=(
+            "Directorio de salida para los archivos MP3 generados "
+            f"(por defecto fuera del repositorio: {DEFAULT_OUTPUT_AUDIO_DIR})."
+        ),
+    )
+    parser.add_argument(
         "--skip-existing",
         action="store_true",
         help="Omite la síntesis para archivos MP3 ya existentes (> 500 bytes).",
@@ -596,6 +677,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
     verify_golden_hash_vectors()
 
+    output_dir = args.output_dir.expanduser().resolve()
+
     clips_by_id = collect_public_curriculum_clips()
     sorted_clip_ids = sorted(clips_by_id.keys())
     sorted_clips = [clips_by_id[clip_id] for clip_id in sorted_clip_ids]
@@ -608,6 +691,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[corpus] Total de clips únicos públicos: {len(sorted_clips)}")
     for (accent, variant), count in sorted(breakdown.items()):
         print(f"  - {accent} / {variant}: {count}")
+    print(f"[corpus] Directorio de salida MP3: {output_dir}")
 
     if args.dry_run:
         print("[corpus] Dry-run completado sin generar archivos.")
@@ -615,19 +699,20 @@ def main(argv: list[str] | None = None) -> int:
 
     generated, skipped = synthesize_corpus(
         sorted_clips,
+        output_dir=output_dir,
         skip_existing=args.skip_existing,
     )
-    removed = cleanup_orphan_mp3s(set(sorted_clip_ids))
+    removed = cleanup_orphan_mp3s(output_dir, set(sorted_clip_ids))
     write_manifest_ts(sorted_clip_ids)
 
     total_bytes = sum(
-        (OUTPUT_AUDIO_DIR / f"{clip_id}.mp3").stat().st_size
+        (output_dir / f"{clip_id}.mp3").stat().st_size
         for clip_id in sorted_clip_ids
     )
     total_mb = total_bytes / (1024 * 1024)
 
     print(
-        f"[corpus] Listo: {len(sorted_clips)} MP3 válidos "
+        f"[corpus] Listo: {len(sorted_clips)} MP3 válidos en {output_dir} "
         f"(generados={generated}, omitidos={skipped}, huérfanos eliminados={removed}), "
         f"tamaño total={total_mb:.2f} MB ({total_bytes} bytes)."
     )

@@ -115,7 +115,10 @@ describe('Cloudflare Pages deployment configuration', () => {
     expect(scriptSrc).not.toContain("'unsafe-inline'");
 
     expect(directives.get('media-src')).toContain("'self'");
-    expect(directives.get('media-src')).toEqual(["'self'"]);
+    expect(directives.get('media-src')).toEqual([
+      "'self'",
+      'https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev',
+    ]);
 
     const connectSrc = directives.get('connect-src') ?? [];
     expect(connectSrc).toContain("'self'");
@@ -158,6 +161,8 @@ describe('Cloudflare Pages deployment configuration', () => {
     expect(content).toContain('NODE_VERSION');
     expect(content).toContain('VITE_SUPABASE_URL');
     expect(content).toContain('VITE_SUPABASE_ANON_KEY');
+    expect(content).toContain('VITE_AUDIO_BASE_URL');
+    expect(content).toMatch(/Cloudflare R2/i);
     expect(content).toContain('SUPABASE_SERVICE_ROLE_KEY');
 
     // Supabase Auth URLs

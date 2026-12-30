@@ -20,6 +20,9 @@ coverage/
 __pycache__/
 *.py[cod]
 
+# Audios MP3 neurales pre-generados (alojados en Cloudflare R2, nunca en Git)
+public/audio/*.mp3
+
 # Logs
 *.log
 npm-debug.log*

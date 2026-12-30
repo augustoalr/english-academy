@@ -1,11 +1,12 @@
 /// <reference types="node" />
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   NEURAL_AUDIO_BASE_PATH,
   NEURAL_AUDIO_CLIP_IDS,
+  resolveConfiguredNeuralAudioBasePath,
   resolveNeuralAudioUrl,
 } from './neuralAudioManifest';
 import { computeSpeechAudioClipId } from './speechAudio';
@@ -15,56 +16,97 @@ const REPO_ROOT = resolve(CURRENT_DIR, '..', '..');
 const PUBLIC_AUDIO_DIR = resolve(REPO_ROOT, 'public', 'audio');
 
 const CLIP_ID_PATTERN = /^[0-9a-f]{16}$/;
-const MIN_MP3_BYTES = 500;
-const MAX_MP3_BYTES = 350_000;
-const MAX_TOTAL_AUDIO_BYTES = 40 * 1024 * 1024;
+const R2_AUDIO_BASE_URL =
+  'https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev/audio';
 
-describe('neuralAudioManifest and public/audio corpus integrity (T-31, T-37)', () => {
-  it('contains at least 950 unique 16-char lowercase hex clip IDs', () => {
+describe('neuralAudioManifest and R2 CDN configuration (T-31, T-37, T-38)', () => {
+  it('contains at least 1167 unique 16-char lowercase hex clip IDs', () => {
     expect(NEURAL_AUDIO_BASE_PATH).toBe('/audio');
-    expect(NEURAL_AUDIO_CLIP_IDS.size).toBeGreaterThanOrEqual(950);
+    expect(NEURAL_AUDIO_CLIP_IDS.size).toBeGreaterThanOrEqual(1167);
 
     for (const clipId of NEURAL_AUDIO_CLIP_IDS) {
       expect(clipId).toMatch(CLIP_ID_PATTERN);
     }
   });
 
-  it('maintains 1:1 parity between NEURAL_AUDIO_CLIP_IDS and valid MP3 files in public/audio/', () => {
-    expect(existsSync(PUBLIC_AUDIO_DIR)).toBe(true);
-
-    const diskEntries = readdirSync(PUBLIC_AUDIO_DIR);
-    const mp3Files = diskEntries.filter((name) => name.endsWith('.mp3'));
-
-    // Ningún archivo temporal (.wav, .onnx, .bin) ni archivos ajenos en public/audio/
-    expect(diskEntries).toEqual(mp3Files);
-
-    const diskClipIds = new Set(mp3Files.map((name) => name.slice(0, -4)));
-
-    // 0 huérfanos en disco fuera del manifiesto
-    const orphanIds = [...diskClipIds].filter(
-      (clipId) => !NEURAL_AUDIO_CLIP_IDS.has(clipId),
-    );
-    expect(orphanIds).toEqual([]);
-
-    // 0 faltantes del manifiesto y cada MP3 dentro de límites saludables de tamaño
-    let totalBytes = 0;
-    for (const clipId of NEURAL_AUDIO_CLIP_IDS) {
-      const mp3Path = resolve(PUBLIC_AUDIO_DIR, `${clipId}.mp3`);
-      expect(existsSync(mp3Path), `Missing MP3 for ${clipId}`).toBe(true);
-
-      const { size } = statSync(mp3Path);
-      expect(
-        size,
-        `MP3 ${clipId}.mp3 too small (${size} bytes)`,
-      ).toBeGreaterThan(MIN_MP3_BYTES);
-      expect(
-        size,
-        `MP3 ${clipId}.mp3 too large (${size} bytes)`,
-      ).toBeLessThanOrEqual(MAX_MP3_BYTES);
-      totalBytes += size;
+  it('guards against committing or leaving MP3 binaries in public/audio/ inside the repository', () => {
+    if (!existsSync(PUBLIC_AUDIO_DIR)) {
+      expect(existsSync(PUBLIC_AUDIO_DIR)).toBe(false);
+      return;
     }
 
-    expect(totalBytes).toBeLessThan(MAX_TOTAL_AUDIO_BYTES);
+    const mp3Files = readdirSync(PUBLIC_AUDIO_DIR).filter((name) =>
+      name.toLowerCase().endsWith('.mp3'),
+    );
+    expect(mp3Files).toEqual([]);
+  });
+
+  it('validates and normalizes configured VITE_AUDIO_BASE_URL values safely', () => {
+    // URLs válidas de Cloudflare R2 (con y sin barra final, y raíz sin ruta)
+    expect(resolveConfiguredNeuralAudioBasePath(R2_AUDIO_BASE_URL)).toBe(
+      R2_AUDIO_BASE_URL,
+    );
+    expect(resolveConfiguredNeuralAudioBasePath(`${R2_AUDIO_BASE_URL}/`)).toBe(
+      R2_AUDIO_BASE_URL,
+    );
+    expect(
+      resolveConfiguredNeuralAudioBasePath(
+        '  https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev/audio///  ',
+      ),
+    ).toBe(R2_AUDIO_BASE_URL);
+    expect(
+      resolveConfiguredNeuralAudioBasePath(
+        'https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev',
+      ),
+    ).toBe('https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev');
+
+    // Rutas relativas seguras
+    expect(resolveConfiguredNeuralAudioBasePath('/audio')).toBe('/audio');
+    expect(resolveConfiguredNeuralAudioBasePath('/cdn/audio/')).toBe(
+      '/cdn/audio',
+    );
+    expect(resolveConfiguredNeuralAudioBasePath('/')).toBe('/');
+
+    // Orígenes locales HTTP permitidos para desarrollo/pruebas
+    expect(
+      resolveConfiguredNeuralAudioBasePath('http://localhost:8787/audio'),
+    ).toBe('http://localhost:8787/audio');
+    expect(
+      resolveConfiguredNeuralAudioBasePath('http://localhost:8787/audio/'),
+    ).toBe('http://localhost:8787/audio');
+    expect(
+      resolveConfiguredNeuralAudioBasePath('http://127.0.0.1:4173/audio'),
+    ).toBe('http://127.0.0.1:4173/audio');
+
+    // Valores vacíos, inválidos o inseguros degradan a '/audio'
+    const unsafeInputs = [
+      '',
+      '   ',
+      'javascript:alert(1)',
+      'data:audio/mpeg;base64,AAAA',
+      'http://evil.com/audio',
+      'http://localhost.evil.com/audio',
+      '//evil.com/audio',
+      '///evil.com/audio',
+      'https://user:pass@pub-123d063e30094d9ebb415d999adbe92b.r2.dev/audio',
+      'https://user@pub-123d063e30094d9ebb415d999adbe92b.r2.dev/audio',
+      'https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev/audio?token=123',
+      'https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev/audio?',
+      'https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev/audio#frag',
+      'https://pub-123d063e30094d9ebb415d999adbe92b.r2.dev/audio#',
+      '/audio with space',
+      '/audio\nline',
+      '/audio\\backslash',
+      'audio/missing-leading-slash',
+      'not a valid url',
+    ];
+
+    for (const invalidValue of unsafeInputs) {
+      expect(
+        resolveConfiguredNeuralAudioBasePath(invalidValue),
+        `Expected fallback for ${JSON.stringify(invalidValue)}`,
+      ).toBe(NEURAL_AUDIO_BASE_PATH);
+    }
   });
 
   it('resolves real public phrases across A1, A2, B1, en-GB variants, alt dialogue turns, and default fallback', () => {
@@ -187,10 +229,21 @@ describe('neuralAudioManifest and public/audio corpus integrity (T-31, T-37)', (
       );
     }
 
-    // BasePath personalizado normaliza barra final
+    // BasePath personalizado normaliza barra final (relativo y URL R2)
     expect(
       resolveNeuralAudioUrl(a1Example, 'en-US', 'default', '/cdn/audio/'),
     ).toBe(`/cdn/audio/${a1ExampleId}.mp3`);
+    expect(
+      resolveNeuralAudioUrl(
+        a1Example,
+        'en-US',
+        'default',
+        `${R2_AUDIO_BASE_URL}/`,
+      ),
+    ).toBe(`${R2_AUDIO_BASE_URL}/${a1ExampleId}.mp3`);
+    expect(resolveNeuralAudioUrl(a1Example, 'en-US', 'default', '/')).toBe(
+      `/${a1ExampleId}.mp3`,
+    );
 
     // Textos inexistentes o vacíos devuelven null
     expect(
